@@ -22,143 +22,143 @@ There are a few other apps that are specialised or niche and therefore not taken
 - ❔ `missing information`
 - ➖ `no support but due to missing requirement for other features`
 
-| Tracking                                                                        | _GHS_          | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
-| :------------------------------------------------------------------------------ | :------------- | :---------- | :-------- | :--------- | :-------- |
-| Track all figures (Character, Monster + Standees, Summons, Objectives, Escorts) | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Track basic data (HP, Conditions)                                               | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Track Initiative (incl. sorting)                                                | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Monster Abilities                                                               | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Monster Attack Modifier Deck                                                    | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Curse & Bless Attack Modifier                                                   | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Ally Attack Modifier Deck                                                       | ✅             | ✅          | ✅        | ✅         | ⛔        |
-| Scenario Setup (Monster, Objectives, Escorts)                                   | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Separate Rooms/Sections                                                         | ✅             | ✅          | ✅        | ✅         | ⛔        |
-| Character Attack Modifier Deck                                                  | ✅             | ✅          | ⛔        | ✅         | ⛔        |
-| Character Perks                                                                 | ✅             | ✅          | ⛔        | ✅         | ⛔        |
-| Character Scenario XP                                                           | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Character Scenario Gold                                                         | ✅             | ⛔          | ✅        | ✅         | ✅        |
-| Character Progress (XP, Gold/Resources, Items, Perks etc.)                      | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Character Ability Cards                                                         | ✅❗[^1.4]     | ⛔          | ⛔        | ✅         | ⛔        |
-| Character Ability Deck (pick cards on level up)                                 | ✅❗[^1.4]     | ⛔          | ⛔        | ✅         | ⛔        |
-| Play with Character Ability Cards (hand, card selection, piles, rests)          | ✅❗[^1] [^1.4] | ⛔          | ⛔        | ✅         | ⛔        |
-| Personal Quests (incl. automatic progress tracking)                             | ✅             | ⛔          | ⛔        | ❔         | ⛔        |
-| Campaign Progress                                                               | ✅             | ⛔          | ✅❗      | ✅         | ⛔        |
-| Event-Decks                                                                     | ✅[^1]         | ⛔          | ⛔        | ✅         | ⛔        |
-| Battle Goal Deck                                                                | ✅[^1]         | ⛔          | ⛔        | ✅         | ⛔        |
-| Multiple Parties/Campaigns                                                      | ✅             | ✅❗[^1.3]  | ✅        | ✅         | ⛔        |
-| Loot Deck                                                                       | ✅             | ✅          | ✅        | ✅         | ⛔        |
-| Frosthaven Outpost (Calendar, Resources, Buildings, Town Guard etc.)            | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Frosthaven Pets                                                                 | ✅             | ⛔          | ⛔        | ❔         | ⛔        |
-| Town Guard Deck                                                                 | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Item Management (automatic unlocks, buy, craft etc.)                            | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Integrated Scenario Map (interactive)                                           | ⛔             | ⛔          | ⛔        | ✅         | ⛔        |
-| Integrated Scenario/Section Book (interactive)                                  | ⛔             | ⛔          | ⛔        | ✅         | ⛔        |
-| Random Dungeons                                                                 | ✅❗[^1.2]     | ✅❗[^1.2]  | ⛔        | ✅         | ⛔        |
-| World Map                                                                       | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Scenario Flow Chart                                                             | ✅             | ⛔          | ⛔        | ⛔         | ⛔        |
-|                                                                                 |                |             |           |            |           |
-| **Editions**                                                                    | _GHS_          | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
-| Gloomhaven                                                                      | ✅             | ✅          | ⛔        | ✅         | ✅        |
-| Forgotten Circles (including Diviner Mechanics)                                 | ✅             | ✅          | ⛔        | ✅         | ✅        |
-| Jaws Of The Lion                                                                | ✅             | ✅          | ⛔        | ✅         | ✅        |
-| Frosthaven                                                                      | ✅             | ✅          | ✅        | ✅         | ⛔        |
-| Gloomhaven 2nd Edition                                                          | ✅❗[^3.2]     | ✅❗[^3.3]  | ⛔        | ✅❗[^3.4] | ⛔        |
-| Mercenary Packs                                                                 | ✅ [^3]        | ✅          | ⛔        | ✅         | ⛔        |
-| Buttons & Bugs                                                                  | ✅             | ✅[^2.2]    | ⛔        | ⛔         | ⛔        |
-| Gloomhaven: The Roleplaying Game                                                | ✅❗[^3.5]     | ❔          | ⛔        | ❔         | ⛔        |
-| The Crimson Scales                                                              | ✅[^2.1]       | ✅          | ⛔        | ✅         | ⛔        |
-| Trail Of Ashes                                                                  | ✅[^2.1]       | ✅          | ⛔        | ✅         | ⛔        |
-| Solo Scenarios (for supported Editions)                                         | ✅             | ✅          | ⛔        | ✅         | ⛔        |
-| Seeker Of Xorn                                                                  | ✅[^3]         | ✅          | ⛔        | ✅         | ⛔        |
-| Ice Rift                                                                        | ✅❗[^3]       | ⛔          | ⛔        | ⛔         | ⛔        |
-| Blood and Sand                                                                  | ✅[^3]         | ⛔          | ⛔        | ⛔         | ⛔        |
-| supports Envelope X                                                             | ✅[^3]         | ✅          | ⛔        | ✅         | ✅        |
-| supports Frosthaven Crossover Characters                                        | ✅[^3]         | ➖[^19]     | ➖[^19]   | ✅         | ➖[^19]   |
-| support Satire's Extended Battle Goals                                          | ✅[^3.1]       | ⛔          | ⛔        | ✅         | ⛔        |
-| Skulls in the Snow (FH Mini Campaign)                                           | ✅[^3]         | ⛔          | ⛔        | ✅         | ⛔        |
-| ConQuest Personal Quests (FH/GH2E)                                              | ✅[^3]         | ⛔          | ⛔        | ❔         | ⛔        |
-| Updated digital Solo Items                                                      | ✅[^3]         | ⛔          | ⛔        | ❔         | ⛔        |
-| Buttons & Bugs - Promotional Content                                            | ✅[^3]         | ⛔          | ⛔        | ⛔         | ⛔        |
-| CCUG classes                                                                    | ✅[^3]         | ✅          | ⛔        | ✅         | ⛔        |
-|                                                                                 |                |             |           |            |           |
-| **Additional Features**                                                         | _GHS_          | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
-| Synchronize multiple clients                                                    | ✅[^4]         | ✅          | ✅        | ✅         | ✅        |
-| Right Management for clients                                                    | ✅             | ⛔          | ⛔        | ⛔         | ⛔        |
-| Remote Commands (e.g. for external input devices)                               | ✅[^4]         | ⛔          | ⛔        | ⛔         | ⛔        |
-| Undo/Redo function                                                              | ✅             | ✅          | ✅        | ✅[^13]    | ✅        |
-| Undo/Redo history                                                               | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Calculate Abilities (based on stats)                                            | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Add Basic Values to Stats                                                       | ✅             | ✅          | ⛔        | ✅         | ✅        |
-| Show calculated Shield/Retaliate Values                                         | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Inspect/Reorder Monster Ability Cards                                           | ✅             | ✅          | ⛔        | ✅         | ✅        |
-| Update Elements                                                                 | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Consume Elements by Monsters                                                    | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Advanced Element Tracking (Turn created, consumed)                              | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Expire Conditions                                                               | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Automatic Advantage/Disadvantage Draw for AM Decks                              | ✅             | ⛔          | ⛔        | ⛔         | ⛔        |
-| Automatic apply Conditions (like wound, regenerate etc.)                        | ✅             | ⛔          | ✅        | ✅         | ⛔        |
-| Automatic ask for applying Conditions (like poison, ward etc.)                  | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Track Character Shield/Retaliate                                                | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Character Forms (e.g. Blinkblade, Geminate)                                     | ✅             | ⛔          | ⛔        | ❔         | ⛔        |
-| Character Retirement                                                            | ✅             | ⛔          | ⛔        | ❔         | ⛔        |
-| Character Ability Cards Enhancements                                            | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Character Items (manage item states)                                            | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| automatic Loot Deck Setup                                                       | ✅             | ✅          | ⛔        | ✅         | ⛔        |
-| Loot Deck Enhancements                                                          | ✅             | ✅          | ⛔        | ✅         | ⛔        |
-| Assign Loot Cards to Character                                                  | ✅             | ✅          | ⛔        | ✅         | ⛔        |
-| Special Scenario Rules/Notes                                                    | ✅             | ✅          | ⛔        | ✅         | ⛔        |
-| Apply Special Scenario Rules                                                    | ✅             | ✅❗[^16.2] | ⛔        | ✅         | ⛔        |
-| Support Frosthaven Outpost Attacks                                              | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Support Frosthaven Building 81 Mechanics                                        | ✅[^1]         | ⛔          | ⛔        | ✅         | ⛔        |
-| Support Frosthaven Building 90 Mechanics                                        | ✅[^1]         | ⛔          | ⛔        | ✅         | ⛔        |
-| Support for Gloomhaven 2nd Edition Appendix F                                   | ✅[^1]         | ✅          | ⛔        | ✅[^21]    | ⛔        |
-| Support for GH2E Faction Envelope Content                                       | ✅             | ✅          | ⛔        | ✅         | ⛔        |
-| Automatic Standees                                                              | ✅             | ✅          | ✅        | ✅         | ⛔        |
-| Assign Standee Numbers                                                          | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Sort Standees                                                                   | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Select multiple standees                                                        | ✅             | ⛔          | ⛔        | ⛔         | ⛔        |
-| Random Standees                                                                 | ✅             | ✅          | ✅        | ✅         | ✅        |
-| Active Standees                                                                 | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Hide Standees                                                                   | ✅             | ✅          | ⛔        | ✅         | ✅        |
-| Drag Values (Initiative, HP, XP, Gold)                                          | ✅             | ✅❗[^18]   | ✅❗[^18] | ⛔         | ✅        |
-| Play without initiative required                                                | ✅             | ✅          | ✅        | ⛔         | ✅        |
-| Automatic level calculation                                                     | ✅             | ✅          | ⛔        | ✅         | ✅❗[^12] |
-| Apply certain abilities (self conditions, elements, summons)                    | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Automate some special Character Abilities/Perks                                 | ✅[^20]        | ⛔          | ⛔        | ✅         | ⛔        |
-| Ability Card Names                                                              | ✅[^17.1]      | ✅          | ✅[^17.2] | ✅         | ⛔        |
-| Named Summons                                                                   | ✅             | ✅          | ✅        | ✅         | ⛔        |
-| Summon Stats                                                                    | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Display Monster Initiative Range                                                | ✅[^1]         | ⛔          | ⛔        | ✅         | ⛔        |
-| Active Summons                                                                  | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Mark Long Rest                                                                  | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Automatic apply Long Rest (perform Heal 2)                                      | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| (Automatic) apply Event Card Outcomes                                           | ✅❗           | ⛔          | ⛔        | ✅         | ⛔        |
-| Support ≥ 5 Players rules                                                       | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Absent Characters                                                               | ✅             | ⛔          | ⛔        | ✅         | ⛔        |
-| Scenario Statistics                                                             | ✅[^1]         | ⛔          | ⛔        | ✅         | ⛔        |
-| Scenario Recaps                                                                 | ✅             | ⛔          | ⛔        | ⛔         | ⛔        |
-| Game Clock (playtime tracking)                                                  | ✅[^1]         | ⛔          | ⛔        | ❔         | ⛔        |
-| Errata Hints                                                                    | ✅[^1]         | ⛔          | ⛔        | ❔         | ⛔        |
-| Character Full View for player devices                                          | ✅[^1]         | ❔          | ❔        | ❔         | ❔        |
-| Forteller Links                                                                 | ✅[^22]      | ⛔          | ⛔        | ✅         | ⛔        |
-| Localization                                                                    | ✅             | ✅          | ⛔        | ⛔         | ✅❗[^6]  |
-| Keyboard Shortcuts                                                              | ✅             | ❗          | ⛔        | ⛔         | ✅        |
-| Offline Support                                                                 | ✅[^10]        | ✅          | ✅        | ⛔         | ✅        |
-| Push and Audio Notifications                                                    | ⛔             | ⛔          | ⛔        | ✅         | ⛔        |
-|                                                                                 |                |             |           |            |           |
-| **Devices**                                                                     | _GHS_          | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
-| Web                                                                             | ✅             | ⛔          | ⛔        | ✅         | ⛔[^8]    |
-| Windows                                                                         | ✅[^7.1] [^10] | ✅          | ⛔        | ✅❗[^7]   | ❗[^9]    |
-| MacOS                                                                           | ✅[^7.1] [^10] | ✅          | ⛔        | ✅❗[^7]   | ❗[^9]    |
-| Linux                                                                           | ✅[^7.1] [^10] | ✅          | ⛔        | ✅❗[^7]   | ❗[^9]    |
-| Android                                                                         | ✅[^7.2] [^10] | ✅          | ✅        | ✅❗[^7]   | ❗[^9]    |
-| iOS                                                                             | ✅❗[^7] [^10] | ✅          | ✅        | ✅❗[^7]   | ⛔[^8]    |
-|                                                                                 |                |             |           |            |           |
-| **Contribution**                                                                | _GHS_          | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
-| OpenSource License                                                              | ✅[^14]        | ✅[^15]     | ⛔        | ⛔         | ⛔        |
-| Load Custom Content                                                             | ✅             | ⛔          | ⛔        | ⛔         | ⛔        |
-| Editors and Tools                                                               | ✅             | ⛔          | ⛔        | ⛔         | ⛔        |
-| Customize UI (CSS)                                                              | ✅             | ⛔          | ⛔        | ⛔         | ⛔        |
+| Tracking                                                                        | _GHS_           | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
+| :------------------------------------------------------------------------------ | :-------------- | :---------- | :-------- | :--------- | :-------- |
+| Track all figures (Character, Monster + Standees, Summons, Objectives, Escorts) | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Track basic data (HP, Conditions)                                               | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Track Initiative (incl. sorting)                                                | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Monster Abilities                                                               | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Monster Attack Modifier Deck                                                    | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Curse & Bless Attack Modifier                                                   | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Ally Attack Modifier Deck                                                       | ✅              | ✅          | ✅        | ✅         | ⛔        |
+| Scenario Setup (Monster, Objectives, Escorts)                                   | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Separate Rooms/Sections                                                         | ✅              | ✅          | ✅        | ✅         | ⛔        |
+| Character Attack Modifier Deck                                                  | ✅              | ✅          | ⛔        | ✅         | ⛔        |
+| Character Perks                                                                 | ✅              | ✅          | ➖        | ✅         | ➖        |
+| Character Scenario XP                                                           | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Character Scenario Gold                                                         | ✅              | ⛔          | ✅        | ✅         | ✅        |
+| Character Progress (XP, Gold/Resources, Items, Perks etc.)                      | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Character Ability Cards                                                         | ✅❗[^1.4]      | ⛔          | ⛔        | ✅         | ⛔        |
+| Character Ability Deck (pick cards on level up)                                 | ✅❗[^1.4]      | ➖          | ➖        | ✅         | ➖        |
+| Play with Character Ability Cards (hand, card selection, piles, rests)          | ✅❗[^1] [^1.4] | ➖          | ➖        | ✅         | ➖        |
+| Personal Quests (incl. automatic progress tracking)                             | ✅              | ⛔          | ⛔        | ❔         | ⛔        |
+| Campaign Progress                                                               | ✅              | ⛔          | ✅❗      | ✅         | ⛔        |
+| Event-Decks                                                                     | ✅[^1]          | ⛔          | ⛔        | ✅         | ⛔        |
+| Battle Goal Deck                                                                | ✅[^1]          | ⛔          | ⛔        | ✅         | ⛔        |
+| Multiple Parties/Campaigns                                                      | ✅              | ✅❗[^1.3]  | ✅        | ✅         | ⛔        |
+| Loot Deck                                                                       | ✅              | ✅          | ✅        | ✅         | ➖        |
+| Frosthaven Outpost (Calendar, Resources, Buildings, Town Guard etc.)            | ✅              | ⛔          | ⛔        | ✅         | ➖        |
+| Frosthaven Pets                                                                 | ✅              | ⛔          | ⛔        | ❔         | ➖        |
+| Town Guard Deck                                                                 | ✅              | ➖          | ➖        | ✅         | ➖        |
+| Item Management (automatic unlocks, buy, craft etc.)                            | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Integrated Scenario Map (interactive)                                           | ⛔              | ⛔          | ⛔        | ✅         | ⛔        |
+| Integrated Scenario/Section Book (interactive)                                  | ⛔              | ⛔          | ⛔        | ✅         | ⛔        |
+| Random Dungeons                                                                 | ✅❗[^1.2]      | ✅❗[^1.2]  | ⛔        | ✅         | ⛔        |
+| World Map                                                                       | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Scenario Flow Chart                                                             | ✅              | ⛔          | ⛔        | ⛔         | ⛔        |
+|                                                                                 |                 |             |           |            |           |
+| **Editions**                                                                    | _GHS_           | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
+| Gloomhaven                                                                      | ✅              | ✅          | ⛔        | ✅         | ✅        |
+| Forgotten Circles (including Diviner Mechanics)                                 | ✅              | ✅          | ⛔        | ✅         | ✅        |
+| Jaws Of The Lion                                                                | ✅              | ✅          | ⛔        | ✅         | ✅        |
+| Frosthaven                                                                      | ✅              | ✅          | ✅        | ✅         | ⛔        |
+| Gloomhaven 2nd Edition                                                          | ✅❗[^3.2]      | ✅❗[^3.3]  | ⛔        | ✅❗[^3.4] | ⛔        |
+| Mercenary Packs                                                                 | ✅ [^3]         | ✅          | ⛔        | ✅         | ⛔        |
+| Buttons & Bugs                                                                  | ✅              | ✅[^2.2]    | ⛔        | ⛔         | ⛔        |
+| Gloomhaven: The Roleplaying Game                                                | ✅❗[^3.5]      | ❔          | ⛔        | ❔         | ⛔        |
+| The Crimson Scales                                                              | ✅[^2.1]        | ✅          | ⛔        | ✅         | ⛔        |
+| Trail Of Ashes                                                                  | ✅[^2.1]        | ✅          | ⛔        | ✅         | ⛔        |
+| Solo Scenarios (for supported Editions)                                         | ✅              | ✅          | ⛔        | ✅         | ⛔        |
+| Seeker Of Xorn                                                                  | ✅[^3]          | ✅          | ➖        | ✅         | ⛔        |
+| Ice Rift                                                                        | ✅❗[^3]        | ⛔          | ➖        | ⛔         | ⛔        |
+| Blood and Sand                                                                  | ✅[^3]          | ⛔          | ⛔        | ⛔         | ⛔        |
+| supports Envelope X                                                             | ✅[^3]          | ✅          | ➖        | ✅         | ✅        |
+| supports Frosthaven Crossover Characters                                        | ✅[^3]          | ➖[^19]     | ➖[^19]   | ✅         | ➖[^19]   |
+| support Satire's Extended Battle Goals                                          | ✅[^3.1]        | ➖          | ➖        | ✅         | ➖        |
+| Skulls in the Snow (FH Mini Campaign)                                           | ✅[^3]          | ⛔          | ⛔        | ✅         | ➖        |
+| ConQuest Personal Quests (FH/GH2E)                                              | ✅[^3]          | ➖          | ➖        | ❔         | ➖        |
+| Updated digital Solo Items                                                      | ✅[^3]          | ➖          | ➖        | ❔         | ➖        |
+| Buttons & Bugs - Promotional Content                                            | ✅[^3]          | ⛔          | ➖        | ➖         | ➖        |
+| CCUG classes                                                                    | ✅[^3]          | ✅          | ⛔        | ✅         | ⛔        |
+|                                                                                 |                 |             |           |            |           |
+| **Additional Features**                                                         | _GHS_           | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
+| Synchronize multiple clients                                                    | ✅[^4]          | ✅          | ✅        | ✅         | ✅        |
+| Right Management for clients                                                    | ✅              | ⛔          | ⛔        | ⛔         | ⛔        |
+| Remote Commands (e.g. for external input devices)                               | ✅[^4]          | ⛔          | ⛔        | ⛔         | ⛔        |
+| Undo/Redo function                                                              | ✅              | ✅          | ✅        | ✅[^13]    | ✅        |
+| Undo/Redo history                                                               | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Calculate Abilities (based on stats)                                            | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Add Basic Values to Stats                                                       | ✅              | ✅          | ⛔        | ✅         | ✅        |
+| Show calculated Shield/Retaliate Values                                         | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Inspect/Reorder Monster Ability Cards                                           | ✅              | ✅          | ⛔        | ✅         | ✅        |
+| Update Elements                                                                 | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Consume Elements by Monsters                                                    | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Advanced Element Tracking (Turn created, consumed)                              | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Expire Conditions                                                               | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Automatic Advantage/Disadvantage Draw for AM Decks                              | ✅              | ⛔          | ⛔        | ⛔         | ⛔        |
+| Automatic apply Conditions (like wound, regenerate etc.)                        | ✅              | ⛔          | ✅        | ✅         | ⛔        |
+| Automatic ask for applying Conditions (like poison, ward etc.)                  | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Track Character Shield/Retaliate                                                | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Character Forms (e.g. Blinkblade, Geminate)                                     | ✅              | ⛔          | ⛔        | ❔         | ➖        |
+| Character Retirement                                                            | ✅              | ⛔          | ⛔        | ❔         | ⛔        |
+| Character Ability Cards Enhancements                                            | ✅              | ➖          | ➖        | ✅         | ➖        |
+| Character Items (manage item states)                                            | ✅              | ➖          | ➖        | ✅         | ➖        |
+| automatic Loot Deck Setup                                                       | ✅              | ✅          | ⛔        | ✅         | ➖        |
+| Loot Deck Enhancements                                                          | ✅              | ✅          | ⛔        | ✅         | ➖        |
+| Assign Loot Cards to Character                                                  | ✅              | ✅          | ⛔        | ✅         | ➖        |
+| Special Scenario Rules/Notes                                                    | ✅              | ✅          | ⛔        | ✅         | ⛔        |
+| Apply Special Scenario Rules                                                    | ✅              | ✅❗[^16.2] | ⛔        | ✅         | ⛔        |
+| Support Frosthaven Outpost Attacks                                              | ✅              | ➖          | ➖        | ✅         | ➖        |
+| Support Frosthaven Building 81 Mechanics                                        | ✅[^1]          | ➖          | ➖        | ✅         | ➖        |
+| Support Frosthaven Building 90 Mechanics                                        | ✅[^1]          | ➖          | ➖        | ✅         | ➖        |
+| Support for Gloomhaven 2nd Edition Appendix F                                   | ✅[^1]          | ✅          | ➖        | ✅[^21]    | ➖        |
+| Support for GH2E Faction Envelope Content                                       | ✅              | ✅          | ➖        | ✅         | ➖        |
+| Automatic Standees                                                              | ✅              | ✅          | ✅        | ✅         | ⛔        |
+| Assign Standee Numbers                                                          | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Sort Standees                                                                   | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Select multiple standees                                                        | ✅              | ⛔          | ⛔        | ⛔         | ⛔        |
+| Random Standees                                                                 | ✅              | ✅          | ✅        | ✅         | ✅        |
+| Active Standees                                                                 | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Hide Standees                                                                   | ✅              | ✅          | ⛔        | ✅         | ✅        |
+| Drag Values (Initiative, HP, XP, Gold)                                          | ✅              | ✅❗[^18]   | ✅❗[^18] | ⛔         | ✅        |
+| Play without initiative required                                                | ✅              | ✅          | ✅        | ⛔         | ✅        |
+| Automatic level calculation                                                     | ✅              | ✅          | ⛔        | ✅         | ✅❗[^12] |
+| Apply certain abilities (self conditions, elements, summons)                    | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Automate some special Character Abilities/Perks                                 | ✅[^20]         | ⛔          | ⛔        | ✅         | ⛔        |
+| Ability Card Names                                                              | ✅[^17.1]       | ✅          | ✅[^17.2] | ✅         | ⛔        |
+| Named Summons                                                                   | ✅              | ✅          | ✅        | ✅         | ⛔        |
+| Summon Stats                                                                    | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Display Monster Initiative Range                                                | ✅[^1]          | ⛔          | ⛔        | ✅         | ⛔        |
+| Active Summons                                                                  | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Mark Long Rest                                                                  | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Automatic apply Long Rest (perform Heal 2)                                      | ✅              | ➖          | ➖        | ✅         | ➖        |
+| (Automatic) apply Event Card Outcomes                                           | ✅❗            | ➖          | ➖        | ✅         | ➖        |
+| Support ≥ 5 Players rules                                                       | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Absent Characters                                                               | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Scenario Statistics                                                             | ✅[^1]          | ⛔          | ⛔        | ✅         | ⛔        |
+| Scenario Recaps                                                                 | ✅              | ⛔          | ⛔        | ⛔         | ⛔        |
+| Game Clock (playtime tracking)                                                  | ✅[^1]          | ⛔          | ⛔        | ❔         | ⛔        |
+| Errata Hints                                                                    | ✅[^1]          | ⛔          | ⛔        | ❔         | ⛔        |
+| Character Full View for player devices                                          | ✅[^1]          | ❔          | ❔        | ❔         | ❔        |
+| Forteller Links                                                                 | ✅[^22]         | ⛔          | ⛔        | ✅         | ⛔        |
+| Localization                                                                    | ✅              | ✅          | ⛔        | ⛔         | ✅❗[^6]  |
+| Keyboard Shortcuts                                                              | ✅              | ❗          | ⛔        | ⛔         | ✅        |
+| Offline Support                                                                 | ✅[^10]         | ✅          | ✅        | ⛔         | ✅        |
+| Push and Audio Notifications                                                    | ⛔              | ⛔          | ⛔        | ✅         | ⛔        |
+|                                                                                 |                 |             |           |            |           |
+| **Devices**                                                                     | _GHS_           | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
+| Web                                                                             | ✅              | ⛔          | ⛔        | ✅         | ⛔[^8]    |
+| Windows                                                                         | ✅[^7.1] [^10]  | ✅          | ⛔        | ✅❗[^7]   | ❗[^9]    |
+| MacOS                                                                           | ✅[^7.1] [^10]  | ✅          | ⛔        | ✅❗[^7]   | ❗[^9]    |
+| Linux                                                                           | ✅[^7.1] [^10]  | ✅          | ⛔        | ✅❗[^7]   | ❗[^9]    |
+| Android                                                                         | ✅[^7.2] [^10]  | ✅          | ✅        | ✅❗[^7]   | ❗[^9]    |
+| iOS                                                                             | ✅❗[^7] [^10]  | ✅          | ✅        | ✅❗[^7]   | ⛔[^8]    |
+|                                                                                 |                 |             |           |            |           |
+| **Contribution**                                                                | _GHS_           | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
+| OpenSource License                                                              | ✅[^14]         | ✅[^15]     | ⛔        | ⛔         | ⛔        |
+| Load Custom Content                                                             | ✅              | ⛔          | ⛔        | ⛔         | ⛔        |
+| Editors and Tools                                                               | ✅              | ⛔          | ⛔        | ⛔         | ⛔        |
+| Customize UI (CSS)                                                              | ✅              | ⛔          | ⛔        | ⛔         | ⛔        |
 
 [^1]: Need to be enabled in **Settings** Menu
 
