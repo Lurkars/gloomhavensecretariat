@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, OnInit, ViewEncapsulation, inject, input } from '@angular/core';
+import { Component, OnInit, ViewEncapsulation, inject, input, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Element, ElementModel, ElementState } from 'src/app/game/model/data/Element';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -19,7 +19,7 @@ export class ElementIconComponent implements OnInit {
   readonly type = input<string>();
   element: ElementModel | undefined;
   ElementState = ElementState;
-  svg: SafeHtml = '';
+  readonly svg = signal<SafeHtml>('');
 
   ngOnInit(): void {
     this.element = this.inputElement();
@@ -35,7 +35,7 @@ export class ElementIconComponent implements OnInit {
           return response.text();
         })
         .then((data) => {
-          this.svg = this.sanitizer.bypassSecurityTrustHtml(data);
+          this.svg.set(this.sanitizer.bypassSecurityTrustHtml(data));
         })
         .catch(() => {
           if (!!this.element) console.error('Invalid src: ' + './assets/images/element/' + this.element.type + '.svg');
