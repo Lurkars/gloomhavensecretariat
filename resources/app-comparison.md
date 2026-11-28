@@ -38,18 +38,19 @@ There are a few other apps that are specialised or niche and therefore not taken
 | Character Scenario XP                                                           | ✅              | ✅          | ✅        | ✅         | ✅        |
 | Character Scenario Gold                                                         | ✅              | ⛔          | ✅        | ✅         | ✅        |
 | Character Progress (XP, Gold/Resources, Items, Perks etc.)                      | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Character Items                                                                 | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
 | Character Ability Cards                                                         | ✅❗[^1.4]      | ⛔          | ⛔        | ✅         | ⛔        |
 | Character Ability Deck (pick cards on level up)                                 | ✅❗[^1.4]      | ➖          | ➖        | ✅         | ➖        |
-| Play with Character Ability Cards (hand, card selection, piles, rests)          | ✅❗[^1] [^1.4] | ➖          | ➖        | ✅         | ➖        |
+| Play with Character Ability Cards (hand, card selection, piles, rests)          | ✅❗[^1] [^1.4] | ⛔          | ⛔        | ✅         | ⛔        |
 | Personal Quests (incl. automatic progress tracking)                             | ✅              | ⛔          | ⛔        | ❔         | ⛔        |
 | Campaign Progress                                                               | ✅              | ⛔          | ✅❗      | ✅         | ⛔        |
 | Event-Decks                                                                     | ✅[^1]          | ⛔          | ⛔        | ✅         | ⛔        |
 | Battle Goal Deck                                                                | ✅[^1]          | ⛔          | ⛔        | ✅         | ⛔        |
 | Multiple Parties/Campaigns                                                      | ✅              | ✅❗[^1.3]  | ✅        | ✅         | ⛔        |
-| Loot Deck                                                                       | ✅              | ✅          | ✅        | ✅         | ➖        |
-| Frosthaven Outpost (Calendar, Resources, Buildings, Town Guard etc.)            | ✅              | ⛔          | ⛔        | ✅         | ➖        |
-| Frosthaven Pets                                                                 | ✅              | ⛔          | ⛔        | ❔         | ➖        |
-| Town Guard Deck                                                                 | ✅              | ➖          | ➖        | ✅         | ➖        |
+| Loot Deck                                                                       | ✅              | ✅          | ✅        | ✅         | ⛔        |
+| Frosthaven Outpost (Calendar, Resources, Buildings, Town Guard etc.)            | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Frosthaven Pets                                                                 | ✅              | ⛔          | ⛔        | ❔         | ⛔        |
+| Town Guard Deck                                                                 | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
 | Item Management (automatic unlocks, buy, craft etc.)                            | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
 | Integrated Scenario Map (interactive)                                           | ⛔              | ⛔          | ⛔        | ✅         | ⛔        |
 | Integrated Scenario/Section Book (interactive)                                  | ⛔              | ⛔          | ⛔        | ✅         | ⛔        |
@@ -69,16 +70,16 @@ There are a few other apps that are specialised or niche and therefore not taken
 | The Crimson Scales                                                              | ✅[^2.1]        | ✅          | ⛔        | ✅         | ⛔        |
 | Trail Of Ashes                                                                  | ✅[^2.1]        | ✅          | ⛔        | ✅         | ⛔        |
 | Solo Scenarios (for supported Editions)                                         | ✅              | ✅          | ⛔        | ✅         | ⛔        |
-| Seeker Of Xorn                                                                  | ✅[^3]          | ✅          | ➖        | ✅         | ⛔        |
-| Ice Rift                                                                        | ✅❗[^3]        | ⛔          | ➖        | ⛔         | ⛔        |
+| Seeker Of Xorn                                                                  | ✅[^3]          | ✅          | ⛔        | ✅         | ⛔        |
+| Ice Rift                                                                        | ✅❗[^3]        | ⛔          | ⛔        | ⛔         | ⛔        |
 | Blood and Sand                                                                  | ✅[^3]          | ⛔          | ⛔        | ⛔         | ⛔        |
 | supports Envelope X                                                             | ✅[^3]          | ✅          | ➖        | ✅         | ✅        |
 | supports Frosthaven Crossover Characters                                        | ✅[^3]          | ➖[^19]     | ➖[^19]   | ✅         | ➖[^19]   |
 | support Satire's Extended Battle Goals                                          | ✅[^3.1]        | ➖          | ➖        | ✅         | ➖        |
-| Skulls in the Snow (FH Mini Campaign)                                           | ✅[^3]          | ⛔          | ⛔        | ✅         | ➖        |
+| Skulls in the Snow (FH Mini Campaign)                                           | ✅[^3]          | ⛔          | ⛔        | ✅         | ⛔        |
 | ConQuest Personal Quests (FH/GH2E)                                              | ✅[^3]          | ➖          | ➖        | ❔         | ➖        |
 | Updated digital Solo Items                                                      | ✅[^3]          | ➖          | ➖        | ❔         | ➖        |
-| Buttons & Bugs - Promotional Content                                            | ✅[^3]          | ⛔          | ➖        | ➖         | ➖        |
+| Buttons & Bugs - Promotional Content                                            | ✅[^3]          | ⛔          | ⛔        | ⛔         | ⛔        |
 | CCUG classes                                                                    | ✅[^3]          | ✅          | ⛔        | ✅         | ⛔        |
 |                                                                                 |                 |             |           |            |           |
 | **Additional Features**                                                         | _GHS_           | _XHA_       | _FOC_     | _GHFS_     | _GHH_     |
@@ -99,18 +100,18 @@ There are a few other apps that are specialised or niche and therefore not taken
 | Automatic apply Conditions (like wound, regenerate etc.)                        | ✅              | ⛔          | ✅        | ✅         | ⛔        |
 | Automatic ask for applying Conditions (like poison, ward etc.)                  | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
 | Track Character Shield/Retaliate                                                | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
-| Character Forms (e.g. Blinkblade, Geminate)                                     | ✅              | ⛔          | ⛔        | ❔         | ➖        |
+| Character Forms (e.g. Blinkblade, Geminate)                                     | ✅              | ⛔          | ⛔        | ❔         | ⛔        |
 | Character Retirement                                                            | ✅              | ⛔          | ⛔        | ❔         | ⛔        |
-| Character Ability Cards Enhancements                                            | ✅              | ➖          | ➖        | ✅         | ➖        |
-| Character Items (manage item states)                                            | ✅              | ➖          | ➖        | ✅         | ➖        |
-| automatic Loot Deck Setup                                                       | ✅              | ✅          | ⛔        | ✅         | ➖        |
-| Loot Deck Enhancements                                                          | ✅              | ✅          | ⛔        | ✅         | ➖        |
-| Assign Loot Cards to Character                                                  | ✅              | ✅          | ⛔        | ✅         | ➖        |
+| Character Ability Cards Enhancements                                            | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Character Item Usage (manage item states etc.)                                  | ✅              | ➖          | ➖        | ✅         | ➖        |
+| automatic Loot Deck Setup                                                       | ✅              | ✅          | ⛔        | ✅         | ⛔        |
+| Loot Deck Enhancements                                                          | ✅              | ✅          | ⛔        | ✅         | ⛔        |
+| Assign Loot Cards to Character                                                  | ✅              | ✅          | ⛔        | ✅         | ⛔        |
 | Special Scenario Rules/Notes                                                    | ✅              | ✅          | ⛔        | ✅         | ⛔        |
 | Apply Special Scenario Rules                                                    | ✅              | ✅❗[^16.2] | ⛔        | ✅         | ⛔        |
-| Support Frosthaven Outpost Attacks                                              | ✅              | ➖          | ➖        | ✅         | ➖        |
-| Support Frosthaven Building 81 Mechanics                                        | ✅[^1]          | ➖          | ➖        | ✅         | ➖        |
-| Support Frosthaven Building 90 Mechanics                                        | ✅[^1]          | ➖          | ➖        | ✅         | ➖        |
+| Support Frosthaven Outpost Attacks                                              | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Support Frosthaven Building 81 Mechanics                                        | ✅[^1]          | ⛔          | ⛔        | ✅         | ⛔        |
+| Support Frosthaven Building 90 Mechanics                                        | ✅[^1]          | ⛔          | ⛔        | ✅         | ⛔        |
 | Support for Gloomhaven 2nd Edition Appendix F                                   | ✅[^1]          | ✅          | ➖        | ✅[^21]    | ➖        |
 | Support for GH2E Faction Envelope Content                                       | ✅              | ✅          | ➖        | ✅         | ➖        |
 | Automatic Standees                                                              | ✅              | ✅          | ✅        | ✅         | ⛔        |
