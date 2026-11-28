@@ -176,6 +176,8 @@ A basic user guide is available [online](https://help.gloomhaven-secretariat.de)
 
     > Auto-Apply Mode: When setting a summon to Prism Mode, transfer HP damage and conditions from summon to Prism
 
+    > Prism Mode: Mark the summon that is in Prism Mode (only one, unless Code Geminate)
+
     > Repair Drone Mode: Heal 2 self at start of turn
 
     > Code Geminate (level 5): Allow multiple summons in Prism Mode
