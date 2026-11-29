@@ -627,13 +627,6 @@
     }
   },
   "custom": {
-    "city-guard-saw2-solo": {
-      "1": "当收到一个医疗包时，执行：",
-      "2": "在生命值全满或收到医疗包时，从地图中移除%data.monster.city-guard-saw2-solo%。"
-    },
-    "city-guard-sun2-solo": {
-      "1": "在%game.characterIcon.sun%之后立刻行动。"
-    },
     "gh2e": {
       "ancient-artillery": {
         "1": "目标%game.action.range:7%内最远的敌人",
@@ -1271,15 +1264,22 @@
             "2": "%game.action.range:3%内的一个盟友可以从其相邻盟友的遗失区%game.card.recover%一张卡牌。"
           }
         }
+      },
+      "city-guard-saw2-solo": {
+        "1": "当收到一个医疗包时，执行：",
+        "2": "在生命值全满或收到医疗包时，从地图中移除%data.monster.city-guard-saw2-solo%。"
+      },
+      "city-guard-sun2-solo": {
+        "1": "在%game.characterIcon.sun%之后立刻行动。"
+      },
+      "hawthorne": {
+        "1": "未受伤害时所有攻击增加%game.action.attack.valueSign:1%"
+      },
+      "living-spirit-squidface-solo": {
+        "1": "%data.monster.living-spirit-squidface-solo%不带有%game.condition.poison%时，基础护甲为0",
+        "2": "%data.monster.living-spirit-squidface-solo%不带有%game.condition.poison%时不行动。",
+        "3": "%game.characterIcon.squidface%可以令%data.monster.living-spirit-squidface-solo%失去%game.condition.poison%，来增加%game.condition.poison%。"
       }
-    },
-    "hawthorne": {
-      "1": "未受伤害时所有攻击增加%game.action.attack.valueSign:1%"
-    },
-    "living-spirit-squidface-solo": {
-      "1": "%data.monster.living-spirit-squidface-solo%不带有%game.condition.poison%时，基础护甲为0",
-      "2": "%data.monster.living-spirit-squidface-solo%不带有%game.condition.poison%时不行动。",
-      "3": "%game.characterIcon.squidface%可以令%data.monster.living-spirit-squidface-solo%失去%game.condition.poison%，来增加%game.condition.poison%。"
     }
   },
   "deck": {

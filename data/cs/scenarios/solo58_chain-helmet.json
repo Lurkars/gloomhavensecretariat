@@ -7,7 +7,7 @@
   "initial": true,
   "solo": "chain-helmet",
   "rewards": {
-    "custom": "%data.scenario.rewards.solo.58%"
+    "custom": "%data.scenario.rewards.cs.solo58%"
   },
   "monsters": [
     "bandit-archer",

@@ -244,6 +244,7 @@ export class SummonManager {
     );
     summon.state = summonData.special ? SummonState.true : SummonState.new;
     summon.init = false;
+    gameManager.scenarioManager.ensureScenario();
     this.addSummon(character, summon);
     return summon;
   }
@@ -266,6 +267,7 @@ export class SummonManager {
     }
     const summon: Summon = new Summon(gameManager.randomManager.uuid(), name, '', character.level, number, color);
     summon.state = SummonState.new;
+    gameManager.scenarioManager.ensureScenario();
     this.addSummon(character, summon);
     return summon;
   }

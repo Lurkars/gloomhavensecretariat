@@ -1527,5 +1527,17 @@
     "gh": {
       "75": "พบ Cryptogram (ดูหนังสือสถานการณ์หน้า 121)"
     }
+  },
+  "scenario": {
+    "rules": {
+      "gh": {
+        "solo14": {
+          "1": "The Hound คือ Ghost Wolf",
+          "2": "Earth Demon คือ Deep Earth มีพอยท์เลือด Hx2 โดย H คือค่าพอยท์เลือดปกติของ Earth Demon เอลิท",
+          "3": "Flame Demon คือ High Flame เพิ่ม +2 ให้ Retaliate ระยะของ Retaliate และ Shield",
+          "4": "Giant Viper ทั้งหมดเพิ่ม +1 Attack ในการโจมตีทั้งหมด"
+        }
+      }
+    }
   }
 }

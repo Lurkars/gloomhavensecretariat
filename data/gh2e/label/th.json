@@ -508,13 +508,6 @@
     }
   },
   "custom": {
-    "city-guard-saw2-solo": {
-      "1": "เมื่อได้รับชุดปฐมพยาบาล ให้ทำ:",
-      "2": "เอา %data.monster.city-guard-saw2-solo% ออกจากแผนที่หลังรักษาหมดหรือได้รับชุดปฐมพยาบาล"
-    },
-    "city-guard-sun2-solo": {
-      "1": "ทำทันทีหลัง %game.characterIcon.sun%"
-    },
     "gh2e": {
       "ancient-artillery": {
         "1": "โฟกัสศัตรูที่ไกลที่สุดภายใน %game.action.range:7%",
@@ -1045,15 +1038,22 @@
             "2": "พันธมิตรหนึ่งตัวภายใน %game.action.range:3% อาจ %game.card.recover% การ์ดหนึ่งใบจากกองสูญหายของพันธมิตรที่อยู่ติดพวกเขาหนึ่งตัว"
           }
         }
+      },
+      "city-guard-saw2-solo": {
+        "1": "เมื่อได้รับชุดปฐมพยาบาล ให้ทำ:",
+        "2": "เอา %data.monster.city-guard-saw2-solo% ออกจากแผนที่หลังรักษาหมดหรือได้รับชุดปฐมพยาบาล"
+      },
+      "city-guard-sun2-solo": {
+        "1": "ทำทันทีหลัง %game.characterIcon.sun%"
+      },
+      "hawthorne": {
+        "1": "เพิ่ม %game.action.attack.valueSign:1% ให้การโจมตีทั้งหมดขณะที่ยังไม่เสียหาย"
+      },
+      "living-spirit-squidface-solo": {
+        "1": "เกราะฐานเป็น 0 ขณะที่ %data.monster.living-spirit-squidface-solo% ไม่มี %game.condition.poison%",
+        "2": "%data.monster.living-spirit-squidface-solo% ที่ไม่มี %game.condition.poison% ไม่ทำแอ็กชัน",
+        "3": "%game.characterIcon.squidface% อาจให้ %data.monster.living-spirit-squidface-solo% สูญเสีย %game.condition.poison% เพื่อเพิ่ม %game.condition.poison%"
       }
-    },
-    "hawthorne": {
-      "1": "เพิ่ม %game.action.attack.valueSign:1% ให้การโจมตีทั้งหมดขณะที่ยังไม่เสียหาย"
-    },
-    "living-spirit-squidface-solo": {
-      "1": "เกราะฐานเป็น 0 ขณะที่ %data.monster.living-spirit-squidface-solo% ไม่มี %game.condition.poison%",
-      "2": "%data.monster.living-spirit-squidface-solo% ที่ไม่มี %game.condition.poison% ไม่ทำแอ็กชัน",
-      "3": "%game.characterIcon.squidface% อาจให้ %data.monster.living-spirit-squidface-solo% สูญเสีย %game.condition.poison% เพื่อเพิ่ม %game.condition.poison%"
     }
   },
   "deck": {

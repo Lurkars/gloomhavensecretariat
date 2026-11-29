@@ -605,9 +605,6 @@
     }
   },
   "custom": {
-    "city-guard-saw-solo": {
-      "1": "Suffer %game.damage:1% at end of round until fully healed"
-    },
     "gh": {
       "ancient-artillery": {
         "1": "All adjacent enemies suffer %game.damage:2%."
@@ -1134,10 +1131,14 @@
       "winged-horror": {
         "1": "Hatch eggs",
         "2": "%game.action.summon% [C] eggs"
-      }
-    },
-    "ghost-wolf": {
-      "1": "At start of each round:"
+      },
+      "city-guard-saw-solo": {
+        "1": "Suffer %game.damage:1% at end of round until fully healed"
+      },
+      "ghost-wolf": {
+        "1": "At start of each round:"
+      },
+      "char-am-deck": "Uses character AM deck"
     }
   },
   "deck": {

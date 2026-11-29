@@ -315,9 +315,7 @@ export class MonsterManager {
   }
 
   addMonster(monsterData: MonsterData, level: number): Monster {
-    if (!this.game.scenario) {
-      gameManager.scenarioManager.setScenario(gameManager.scenarioManager.createScenario());
-    }
+    gameManager.scenarioManager.ensureScenario();
 
     let monster: Monster | undefined = this.game.figures.find(
       (figure) => figure instanceof MonsterData && figure.name === monsterData.name && figure.edition === monsterData.edition

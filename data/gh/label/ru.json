@@ -108,9 +108,6 @@
     }
   },
   "custom": {
-    "city-guard-saw-solo": {
-      "1": "Получайте %game.damage:1% в конце каждого раунда пока не вылечитесь полностью"
-    },
     "gh": {
       "ancient-artillery": {
         "1": "Все соседние враги получают по %game.damage:2%."
@@ -354,10 +351,14 @@
       "winged-horror": {
         "1": "Отложить яйца",
         "2": "%game.action.summon% [C] яиц"
-      }
-    },
-    "ghost-wolf": {
-      "1": "В начале каждого раунда:"
+      },
+      "city-guard-saw-solo": {
+        "1": "Получайте %game.damage:1% в конце каждого раунда пока не вылечитесь полностью"
+      },
+      "ghost-wolf": {
+        "1": "В начале каждого раунда:"
+      },
+      "char-am-deck": "Использует колоду МА персонажа"
     }
   },
   "deck": {
@@ -633,7 +634,8 @@
   "scenario": {
     "group": {
       "randomDungeon": "%scenario.random%",
-      "randomMonsterCard": "Карты случайных монстров"
+      "randomMonsterCard": "Карты случайных монстров",
+      "solo": "Соло сценарии"
     },
     "rewards": {
       "gh": {

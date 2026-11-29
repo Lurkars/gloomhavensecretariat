@@ -627,13 +627,6 @@
     }
   },
   "custom": {
-    "city-guard-saw2-solo": {
-      "1": "When given a medical pack, perform:",
-      "2": "Remove %data.monster.city-guard-saw2-solo% from the map after being healed fully or given a medical pack."
-    },
-    "city-guard-sun2-solo": {
-      "1": "Acts immediately after %game.characterIcon.sun%."
-    },
     "gh2e": {
       "ancient-artillery": {
         "1": "Focus on the enemy<br>farthest away within %game.action.range:7%",
@@ -1271,15 +1264,22 @@
             "2": "One ally within %game.action.range:3% may %game.card.recover% one card from the lost pile of one ally adjacent to them."
           }
         }
+      },
+      "city-guard-saw2-solo": {
+        "1": "When given a medical pack, perform:",
+        "2": "Remove %data.monster.city-guard-saw2-solo% from the map after being healed fully or given a medical pack."
+      },
+      "city-guard-sun2-solo": {
+        "1": "Acts immediately after %game.characterIcon.sun%."
+      },
+      "hawthorne": {
+        "1": "Adds %game.action.attack.valueSign:1% to all attacks while undamaged"
+      },
+      "living-spirit-squidface-solo": {
+        "1": "Base armor is 0 while %data.monster.living-spirit-squidface-solo% does not have %game.condition.poison%",
+        "2": "%data.monster.living-spirit-squidface-solo%s without %game.condition.poison% do not act.",
+        "3": "%game.characterIcon.squidface% may have the %data.monster.living-spirit-squidface-solo% lose %game.condition.poison% to add %game.condition.poison%."
       }
-    },
-    "hawthorne": {
-      "1": "Adds %game.action.attack.valueSign:1% to all attacks while undamaged"
-    },
-    "living-spirit-squidface-solo": {
-      "1": "Base armor is 0 while %data.monster.living-spirit-squidface-solo% does not have %game.condition.poison%",
-      "2": "%data.monster.living-spirit-squidface-solo%s without %game.condition.poison% do not act.",
-      "3": "%game.characterIcon.squidface% may have the %data.monster.living-spirit-squidface-solo% lose %game.condition.poison% to add %game.condition.poison%."
     }
   },
   "deck": {

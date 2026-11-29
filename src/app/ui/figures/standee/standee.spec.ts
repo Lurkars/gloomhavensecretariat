@@ -227,6 +227,18 @@ describe('StandeeComponent', () => {
       component.doubleClick();
       expect(entity.active).toBe(true);
     });
+
+    it('toggles the summon sheet locally outside of a round', () => {
+      const { character, summon } = buildCharacterWithSummon();
+      gameManager.game.state = GameState.draw;
+      gameManager.game.figures = [character];
+      const component = createComponent(character, summon);
+      component.doubleClick();
+      expect(component.sheet()).toBe(true);
+      expect(summon.active).toBe(false);
+      component.doubleClick();
+      expect(component.sheet()).toBe(false);
+    });
   });
 
   describe('toggleActive (summon)', () => {

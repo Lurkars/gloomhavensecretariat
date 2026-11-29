@@ -23,6 +23,12 @@ export class ScenarioManager {
     return new Scenario(new ScenarioData(), [], [], true);
   }
 
+  ensureScenario() {
+    if (!this.game.scenario) {
+      this.setScenario(this.createScenario());
+    }
+  }
+
   randomScenarioSections(edition: string): ScenarioData[] {
     return gameManager.editionManager.sectionData(edition).filter((sectionData) => sectionData.group === 'randomMonsterCard');
   }

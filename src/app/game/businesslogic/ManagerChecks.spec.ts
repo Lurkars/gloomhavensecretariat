@@ -13,7 +13,7 @@ import { ItemData } from 'src/app/game/model/data/ItemData';
 import { Perk } from 'src/app/game/model/data/Perks';
 import { RoomData } from 'src/app/game/model/data/RoomData';
 import { GameState } from 'src/app/game/model/Game';
-import { SummonState } from 'src/app/game/model/Summon';
+import { SummonColor, SummonState } from 'src/app/game/model/Summon';
 
 describe('manager checks for entity, monster, objective, level and scenario edits', () => {
   beforeEach(() => {
@@ -226,5 +226,12 @@ describe('manager checks for game clock, unlocked items, special actions and act
     expect(gameManager.entityManager.setEntityActive(monster, entity, true)).toBe(true);
     expect(entity.active).toBe(true);
     expect(gameManager.entityManager.canSetEntityActive(monster, entity, true)).toBe(false);
+  });
+
+  it('starts a custom scenario when adding a summon without scenario', () => {
+    const character = createTestCharacter(1);
+    expect(gameManager.game.scenario).toBeUndefined();
+    expect(gameManager.summonManager.addCustomSummon(character, 'test', 1, SummonColor.blue)).toBeDefined();
+    expect(gameManager.game.scenario?.custom).toBe(true);
   });
 });

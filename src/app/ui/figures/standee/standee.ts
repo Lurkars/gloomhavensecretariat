@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
-import { Component, ElementRef, OnInit, inject, input, viewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, inject, input, signal, viewChild } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
@@ -107,6 +107,7 @@ export class StandeeComponent implements OnInit {
   healthClasses: Record<string, boolean> = {};
   conditionCenterBase: boolean = false;
   monsterSummonClasses: Record<string, boolean> = {};
+  sheet = signal(false);
 
   EntityValueFunction = EntityValueFunction;
   EntityConditionState = EntityConditionState;
@@ -128,6 +129,9 @@ export class StandeeComponent implements OnInit {
   }
 
   update(): void {
+    if (this.entity.active && this.sheet()) {
+      this.sheet.set(false);
+    }
     this.activeConditions = gameManager.conditionManager.activeConditions(this.entity, true, this.isTrapSummon);
     this.entity.immunities.forEach((immunity) => {
       if (!this.activeConditions.find((entityCondition) => entityCondition.name === immunity)) {
@@ -211,6 +215,7 @@ export class StandeeComponent implements OnInit {
           (isSummon && this.entity.active && settingsManager.settings.activeSummons)),
       'active-focus': !this.entity.dormant && this.entity.active && settingsManager.settings.activeStandees && !this.figure.active,
       'active-turn': this.activeTurn,
+      sheet: isSummon && (this.entity.active || this.sheet()),
       monster: isMonsterEntity,
       objective: isObjectiveEntity,
       summon: isSummon,
@@ -413,8 +418,16 @@ export class StandeeComponent implements OnInit {
         gameManager.entityManager.setEntityActive(this.figure, this.entity, !this.entity.active);
         gameManager.stateManager.after();
       }
-    } else if (settingsManager.settings.activeSummons && this.entity instanceof Summon) {
-      this.toggleActive();
+    } else if (this.entity instanceof Summon) {
+      if (
+        settingsManager.settings.activeSummons &&
+        gameManager.entityManager.canSetEntityActive(this.figure, this.entity, !this.entity.active)
+      ) {
+        this.toggleActive();
+      } else {
+        this.sheet.set(!this.sheet());
+        this.update();
+      }
     }
   }
 

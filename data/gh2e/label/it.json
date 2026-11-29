@@ -55,5 +55,24 @@
         "randomMonsterCard-558": "Selvaggio"
       }
     }
+  },
+  "custom": {
+    "gh2e": {
+      "city-guard-saw2-solo": {
+        "1": "Quando ricevi un kit medico, esegui:",
+        "2": "Rimuovi %data.monster.city-guard-saw2-solo% dalla mappa dopo essere stato completamente curato o aver ricevuto un kit medico."
+      },
+      "city-guard-sun2-solo": {
+        "1": "Agisce immediatamente dopo %game.characterIcon.sun%."
+      },
+      "hawthorne": {
+        "1": "Aggiunge %game.action.attack.valueSign:1% a tutti gli attacchi quando non si è danneggiati"
+      },
+      "living-spirit-squidface-solo": {
+        "1": "L'armatura base è 0 quando %data.monster.living-spirit-squidface-solo% non ha %game.condition.poison%",
+        "2": "%data.monster.living-spirit-squidface-solo% senza %game.condition.poison% non agiscono.",
+        "3": "%game.characterIcon.squidface% potrebbe avere il %data.monster.living-spirit-squidface-solo% perdere %game.condition.poison% per aggiungere %game.condition.poison%."
+      }
+    }
   }
 }

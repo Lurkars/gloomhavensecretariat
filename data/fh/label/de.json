@@ -757,6 +757,9 @@
       "vestige-of-the-imprisoned-god": {
         "1": "Gelände ändern.",
         "2": "Alle Charaktere, die nicht angegriffen haben, erleiden am Ende der Runde Fallenschaden."
+      },
+      "algox-snowspeaker-trap-solo": {
+        "1": "Alle Gegner in <br>%game.action.range:2% erleiden %game.damage:2%"
       }
     }
   },

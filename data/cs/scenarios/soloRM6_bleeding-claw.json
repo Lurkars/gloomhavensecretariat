@@ -10,7 +10,7 @@
     "items": [
       "114"
     ],
-    "custom": "%data.scenario.rewards.solo.rm6%"
+    "custom": "%data.scenario.rewards.cs.soloRM6%"
   },
   "monsters": [
     "gnashing-drake",

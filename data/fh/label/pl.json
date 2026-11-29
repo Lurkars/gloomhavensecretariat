@@ -1280,12 +1280,6 @@
     }
   },
   "custom": {
-    "algox-snowspeaker-trap-solo": {
-      "1": "Wszyscy Przeciwnicy w zasięgu %game.action.range:2% otrzymują %game.damage:2% obrażeń"
-    },
-    "errata": {
-      "solo28": "Zasady specjalne: Słowo \"Śniegomówca\" powinno zostać zastąpione przez \"Lodomówca\""
-    },
     "fh": {
       "abael-herder": {
         "1": "Przyznaj najbliższej Świni Piranii<br>w %game.action.range:4%:",
@@ -1524,7 +1518,8 @@
         "section154-1": "1st Printing: Map: Black Imp should be Forest Imp. (Fixed in GHS!)",
         "section197-1": "1st Printing: Section 197.1 has outdated descriptions and names of some cards.",
         "section25-3": "1st Printing: Section 25.3 - instead of Door %game.mapMarker.3% opening Section 62.3, this should read Door %game.mapMarker.1%. (Fixed in GHS!)",
-        "tavern3": "1st Printing: This should have a requirement to build of already having 3 coins."
+        "tavern3": "1st Printing: This should have a requirement to build of already having 3 coins.",
+        "solo28": "Zasady specjalne: Słowo \"Śniegomówca\" powinno zostać zastąpione przez \"Lodomówca\""
       },
       "fish-king-scenario-76": {
         "1": "The Fish King does not act."
@@ -1687,12 +1682,15 @@
       "vestige-of-the-imprisoned-god": {
         "1": "Modyfikuj teren.",
         "2": "Wszystkie postacie, które nie zaatakowały, otrzymują obrażenia od pułapki na koniec rundy."
+      },
+      "algox-snowspeaker-trap-solo": {
+        "1": "Wszyscy Przeciwnicy w zasięgu %game.action.range:2% otrzymują %game.damage:2% obrażeń"
+      },
+      "lost-in-seaweed": {
+        "1": "Skup się na wrogu znajdującym się najdalej w zasięgu %game.action.range:6%",
+        "2": "Stwórz 1 pole z wodą<br> w sąsiednim pustym polu.",
+        "3": "na sąsiednim niezajętym <br>polu z kaflem wody."
       }
-    },
-    "lost-in-seaweed": {
-      "1": "Skup się na wrogu znajdującym się najdalej w zasięgu %game.action.range:6%",
-      "2": "Stwórz 1 pole z wodą<br> w sąsiednim pustym polu.",
-      "3": "na sąsiednim niezajętym <br>polu z kaflem wody."
     }
   },
   "deck": {

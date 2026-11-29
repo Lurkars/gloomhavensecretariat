@@ -1,1 +1,28 @@
-{}
+{
+  "items": {
+    "mp-AN": {
+      "": "Ribbon of Friendship",
+      "1": "ทันทีหลังคุณดำเนินการความสามารถ %data.action.custom.gh2e-augment% %data.characterColored.anaphi:Augment% ดำเนินการ:",
+      "2": "คุณอาจดำเนินการความสามารถนี้ราวกับคุณอยู่ในหกเหลี่ยมเดียวกับสิ่งเรียกของคุณหนึ่งตัว"
+    },
+    "mp-CSA": {
+      "": "Basin of Prophecy (A)",
+      "1": "เพิ่ม +1 %data.action.custom.mp-divination% ในการ %data.action.custom.mp-divination% ทั้งหมด"
+    },
+    "mp-CSB": {
+      "": "Basin of Prophecy (B)",
+      "1": "ระหว่างเทิร์นของคุณ ดำเนินการ:",
+      "2": "%game.action.target:1% ศัตรูที่อยู่ในหกเหลี่ยมที่มี %data.action.custom.mp-rift%"
+    },
+    "mp-HL": {
+      "": "No Nonsense Boots",
+      "1": "เมื่อสิ้นสุดเทิร์น ถ้าคุณใช้ %data.action.custom.mp-resolve% 3 หรือมากกว่าในเทิร์นนี้ พลิกการ์ดนี้",
+      "2": "ระหว่างเทิร์นของคุณ ถ้าคุณมี %data.action.custom.mp-irritation% %data.characterColored.hail:Irritation% ที่แอคทีฟ คุณอาจย้ายการ์ดนั้นไปพูลเพื่อเล่นการ์ดอื่นจากพูลและดำเนินการแอ็กชัน %data.action.custom.mp-irritation% %data.characterColored.hail:Irritation% ของมัน แล้วพลิกการ์ดนี้"
+    },
+    "mp-SA": {
+      "": "Crest of Frosthaven",
+      "1": "ทุกครั้งที่พักผ่อนยาว %game.element.ice% และพลิกการ์ดนี้",
+      "2": "ทุกครั้งที่พรรคพวกพักผ่อน คุณอาจพลิกการ์ดนี้เพื่อให้พวกเขา:"
+    }
+  }
+}

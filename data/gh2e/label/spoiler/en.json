@@ -1450,7 +1450,7 @@
     },
     "gh2e-164": {
       "": "Mask of Death",
-      "1": "When you reveal cards from any deck, reveal one additional card."
+      "1": "Add %game.action.attack.valueSign:2% to all your melee attacks while your current hit point value is 1."
     },
     "gh2e-165": {
       "": "Master's Lute",

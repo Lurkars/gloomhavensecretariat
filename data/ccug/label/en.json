@@ -2,14 +2,23 @@
   "character": {
     "ccug": {
       "alchemancer": "Alchemancer",
+      "bulwark": {
+        "": "Bulwark",
+        "tokens": {
+          "tenacity": "Tenacity Token"
+        }
+      },
       "core": "C.O.R.E",
       "dome": "D.O.M.E.",
+      "dreadscourge": "Dreadscourge",
+      "dreamstrider": "Dreamstrider",
       "echowight": "Echowight",
       "frostborn": "Frostborn",
       "glacial-torrent": "Glacial Torrent",
       "jester-twins": "Jester Twins",
       "lifespeaker": "Lifespeaker",
       "lightracer": "Lightracer",
+      "mechanist": "Mechanist",
       "powdercoat": "Powdercoat",
       "progenitor": "Progenitor",
       "reeftender": "Reeftender",
@@ -30,6 +39,8 @@
           "hint": "Gain 1 Hive Token at the start of the scenario"
         }
       },
+      "tunnelforge": "Tunnelforge",
+      "twilight": "Twilight",
       "veilpiercer": "Veilpiercer",
       "vimthreader": "Vimthreader",
       "vitalist": "Vitalist",
@@ -63,6 +74,16 @@
         "7": "Activate 12 %data.action.custom.ccug-experiment% abilities with at least two %data.action.custom.ccug-vial-token% used for bonuses during a single scenario",
         "8": "Consume six elements in one turn twice during a single scenario"
       },
+      "bulwark": {
+        "1": "%game.characterIcon.bulwark% performs: %game.action.move:1%, %data.action.custom.ccug-plow%",
+        "2": "Place this card in your active area. When you would discard a %data.action.custom.ccug-reckoning% card, discard this card instead",
+        "3": "Gain 1 %data.action.custom.ccug-tenacity%",
+        "4": "%game.custom.perks.ignoreNegativeItemFh% and your %game.action.move% abilities with %data.action.custom.ccug-plow% ignore difficult terrain",
+        "5": "Once each scenario, during your turn, gain 3 %data.action.custom.ccug-tenacity% and %game.condition.strengthen%",
+        "6": "Whenever you long rest, after all ability cards have been revealed, you may play a card from your discard pile to perform a %data.action.custom.ccug-reckoning% action of the card. %game.card.recover% that card at the end of the round",
+        "7": "Have four active %data.action.custom.ccug-reckoning%",
+        "8": "Cause at least one enemy to move each round"
+      },
       "core": {
         "1": "Add %game.action.attack.valueSign:1% for each condition you have",
         "2": "At the start of each scenario you may perform \"%game.condition.strengthen%, %game.condition.wound%, Self\" or \"%game.condition.ward%, %game.condition.immobilize%, Self\"",
@@ -79,6 +100,31 @@
         "5": "Once each scenario, at the end of an ally's turn, perform: %data.action.custom.ccug-dome-plus% 5 and %data.action.custom.ccug-dome%, %game.action.target% that ally",
         "6": "Only declare rests while your helper bot is adjacent to a figure, but not adjacent to you.",
         "7": "Never end your turn with 0 or 1 barrier, and absorb (partially or fully) at least 10 attacks with your barrier."
+      },
+      "dreadscourge": {
+        "1": "1 ally that has %data.action.custom.ccug-dread%",
+        "2": "1 enemy that has %data.action.custom.ccug-dread%",
+        "3": "After the attack ability, perform: %game.action.move:2%, %game.action.jump%",
+        "4": "You may bring one additional %game.itemSlot:legs% item into each scenario",
+        "5": "Whenever you command a figure that has %data.action.custom.ccug-dread%, that figure ignores %game.condition.immobilize%, %game.condition.disarm%, %game.condition.stun%, and %game.condition.muddle%",
+        "6": "At the start of each scenario, place one %data.action.custom.ccug-dread% on one enemy. Whenever a new room is revealed, place one %data.action.custom.ccug-dread% on one newly revealed enemy",
+        "7": "Place or remove at least one %data.action.custom.ccug-dread% each round",
+        "8": "Place %data.action.custom.ccug-dread% at least once on every enemy in a scenario and never be targeted by an attack"
+      },
+      "dreamstrider": {
+        "1": "Grant all %data.action.custom.ccug-dream%: %game.action.retaliate:1%",
+        "2": "From a different hex, perform: %game.action.attack:2%",
+        "3": "Whenever you heal from a long rest, add +1 %game.action.heal%",
+        "4": "Once each scenario, when you place your character figure on the board, gain %game.condition.invisible%",
+        "5": "You may summon %data.action.custom.ccug-dream% into empty hexes within %game.action.range:2%",
+        "6": "Have seven %data.action.custom.ccug-dream% on the map simultaneously",
+        "7": "In a single turn, perform abilities from three hexes that are each at least %game.action.range:3% from one another",
+        "8": "%game.characterIcon.dreamstrider% and all %data.action.custom.ccug-dream% add +1 %game.action.range% and %game.action.pierce:1% to their ranged attacks",
+        "9": "All %data.action.custom.ccug-dream% gain %game.action.shield:1%",
+        "10": "All %data.action.custom.ccug-dream% have %game.action.fly%",
+        "11": "Whenever a %data.action.custom.ccug-dream% would be killed by an enemy, if its current hit point value is 2 or more, instead set its hit point value to 1",
+        "12": "The first time %game.characterIcon.dreamstrider% or %data.action.custom.ccug-dream% kill an enemy each turn, %game.characterIcon.dreamstrider% performs: %game.action.attack:2%",
+        "13": "Whenever an enemy enters a hex adjacent to a %data.action.custom.ccug-dream%, that enemy suffers %game.damage:1%"
       },
       "echowight": {
         "1": "One enemy adjacent to %data.action.custom.ccug-fog% suffers %game.damage:1%",
@@ -132,6 +178,15 @@
         "4": "Once each scenario, you may use all of your played cards for their standard action and ignore damage from Speeds that turn",
         "5": "Play 8 unique Speed actions during your first turn across multiple scenarios.",
         "6": "For an entire scenario, have at least 2 Speed cards in your active area at the end of each of your turns."
+      },
+      "mechanist": {
+        "1": "Add %game.action.attack.valueSign:1% for each <b>Loadout</b> in your active area",
+        "2": "After this attack ability, <b>Configure</b>",
+        "3": "Whenever you perform a long rest, %game.element.wild%",
+        "4": "Once per round, when an enemy consumes an element that matches one of your <b>Loadout</b> elements, infuse that element",
+        "5": "Whenever you become exhausted, first perform: %game.action.move:4%, %game.action.jump%, %game.action.attack:X% %game.action.target% all enemies within two hexes, where X is the number of <b>Loadout</b> in your active area",
+        "6": "<b>Configure</b> 4 times in one turn",
+        "7": "For one scenario, <b>Configure</b> each turn"
       },
       "powdercoat": {
         "1": "At end of turn, all adjacent enemies suffer %game.damage:1%.",
@@ -214,6 +269,26 @@
         "5": "Whenever you spend 2 or more %data.action.custom.ccug-hive% in a turn, you may %game.element.earth%.",
         "6": "Play 3 Hivecall abilities before your first rest.",
         "7": "Use the active part of a Hivecall ability each round for 7 rounds in a row."
+      },
+      "tunnelforge": {
+        "1": "After this attack ability, move one <b>Tunnel</b> up to 2 hexes",
+        "2": "After this attack ability, perform: %game.action.move:2%",
+        "3": "All enemies within %game.action.range:1% of a <b>Tunnel</b> suffer %game.damage:1%",
+        "4": "Allies may treat each hex with a <b>Tunnel</b> as adjacent to each other hex with a <b>Tunnel</b> during their move abilities. Ignore the effects of difficult terrain",
+        "5": "Once each scenario, during your turn, move a <b>Tunnel</b> up to 4 hexes. This movement may enter an unlocked door to open it",
+        "6": "Once each scenario, during your turn, one ally may play a card from their hand to perform the bottom action of the card",
+        "7": "In a single scenario, have either you or an ally pass through a <b>Tunnel</b> each round",
+        "8": "In 3 different scenarios, have an enemy be killed by %game.damage% suffered from %game.condition.rupture%"
+      },
+      "twilight": {
+        "1": "Move your form token forward or backward one slot",
+        "2": "Once each scenario, whenever you short rest, first %game.card.recover% either all of your %data.action.custom.ccug-day% cards or all of your %data.action.custom.ccug-night% cards and place your form token on any slot",
+        "3": "Once each scenario, when any character ally would become exhausted by suffering %game.damage%, you may suffer %game.damage:2% to reduce their hit point value to 1 instead",
+        "4": "At the start of each scenario you may play one level 1 card from your hand to perform a persistent action with %game.card.lost% of the card",
+        "5": "Switch forms each round",
+        "6": "Perform a %game.card.lost% action with a summon ability on your first turn and keep that summon alive for the entire scenario, granting it at least 5 actions",
+        "7": "At end of turn, perform: %game.action.heal:1%, %game.action.range:3%",
+        "8": "Whenever you consume both %game.element.light% and %game.element.dark% on the same turn, grant this summon: %game.action.move:+0%, %game.action.attack:+0%"
       },
       "veilpiercer": {
         "1": "The target and all enemies adjacent to it suffer %game.damage:1%",
@@ -314,6 +389,16 @@
     "wild-boar": "Wild Boar",
     "bloodthirsty-swarm": "Bloodthirsty Swarm",
     "being-of-pure-energy": "Being of Pure Energy",
-    "travel-companion": "Travel Companion"
+    "travel-companion": "Travel Companion",
+    "sun-spirit": "Sun Spirit",
+    "night-spirit": "Night Spirit",
+    "herald-of-twilight": "Herald of Twilight",
+    "twilights-echo": "Twilight's Echo",
+    "dream-of-reaching": "Dream of Reaching",
+    "dream-of-protection": "Dream of Protection",
+    "dream-of-flight": "Dream of Flight",
+    "dream-of-eternity": "Dream of Eternity",
+    "dream-of-panic": "Dream of Panic",
+    "dream-of-infinity": "Dream of Infinity"
   }
 }

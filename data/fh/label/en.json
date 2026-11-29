@@ -1298,12 +1298,6 @@
     }
   },
   "custom": {
-    "algox-snowspeaker-trap-solo": {
-      "1": "All enemies within<br>%game.action.range:2% suffer %game.damage:2%"
-    },
-    "errata": {
-      "solo28": "Special rules: \"Snowspeaker\" should be \"Icespeaker\""
-    },
     "fh": {
       "abael-herder": {
         "1": "Grant the closest Piranha Pig<br>within %game.action.range:4%:",
@@ -1925,7 +1919,8 @@
         "section154-1": "1st Printing: Map: Black Imp should be Forest Imp. (Fixed in GHS!)",
         "section197-1": "1st Printing: Section 197.1 has outdated descriptions and names of some cards.",
         "section25-3": "1st Printing: Section 25.3 - instead of Door %game.mapMarker.3% opening Section 62.3, this should read Door %game.mapMarker.1%. (Fixed in GHS!)",
-        "tavern3": "1st Printing: This should have a requirement to build of already having 3 coins."
+        "tavern3": "1st Printing: This should have a requirement to build of already having 3 coins.",
+        "solo28": "Special rules: \"Snowspeaker\" should be \"Icespeaker\""
       },
       "fish-king-scenario-76": {
         "1": "The Fish King does not act."
@@ -2180,12 +2175,15 @@
       "vestige-of-the-imprisoned-god": {
         "1": "Modify terrain.",
         "2": "All characters who did not attack suffer trap damage at end of round."
+      },
+      "algox-snowspeaker-trap-solo": {
+        "1": "All enemies within<br>%game.action.range:2% suffer %game.damage:2%"
+      },
+      "lost-in-seaweed": {
+        "1": "Focus on the enemy<br>farthest away within %game.action.range:6%",
+        "2": "Create one 1-hex water tile<br>in an adjacent empty hex.",
+        "3": "in an adjacent unoccupied<br>hex with a water tile."
       }
-    },
-    "lost-in-seaweed": {
-      "1": "Focus on the enemy<br>farthest away within %game.action.range:6%",
-      "2": "Create one 1-hex water tile<br>in an adjacent empty hex.",
-      "3": "in an adjacent unoccupied<br>hex with a water tile."
     }
   },
   "deck": {

@@ -6,7 +6,7 @@
   "standeeShare": "bandit-archer",
   "baseStat": {
     "type": "normal",
-    "note": "%data.custom.solo.char-am-deck%"
+    "note": "%data.custom.gh.char-am-deck%"
   },
   "stats": [
     {
