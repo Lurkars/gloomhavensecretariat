@@ -1,1 +1,0 @@
-import{b as v,y as C}from"./chunk-DfsomUTX.js";import"./main-IDMN53RL.js";export{v as createArchitectureServices};
