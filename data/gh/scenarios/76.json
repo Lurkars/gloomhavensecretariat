@@ -2,6 +2,7 @@
   "index": "76",
   "name": "Harrower Hive",
   "flowChartGroup": "sealed",
+  "forteller": "7957cbd1-25e9-455b-9ac3-c04ff574c318",
   "coordinates": {
     "x": 464.25,
     "y": 1744,
@@ -16,6 +17,23 @@
     "harrower-infester",
     "living-bones",
     "night-demon"
+  ],
+  "rules": [
+    {
+      "round": "R == 1",
+      "start": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "discard",
+          "value": "3",
+          "scenarioEffect": true
+        }
+      ]
+    }
   ],
   "rooms": [
     {

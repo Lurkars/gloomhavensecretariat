@@ -1,20 +1,18 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { BASE_TYPE } from 'src/app/game/commands/Command';
-import { deckFind, deckMoveCard, deckTargetValid, findCharacter, validSeed } from 'src/app/game/commands/CommandHelper';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import {
   AttackModifierDeckCommandImpl,
   ResolvedAttackModifierDeck
 } from 'src/app/game/commands/attackModifierDeck/AttackModifierDeckCommand';
+import { BASE_TYPE } from 'src/app/game/commands/Command';
+import { deckFind, deckTargetValid, findCharacter, validSeed } from 'src/app/game/commands/CommandHelper';
 import { Character } from 'src/app/game/model/Character';
 import {
   additionalTownGuardAttackModifier,
   AttackModifier,
-  AttackModifierDeck,
   AttackModifierType,
   Gh2ESealedDeckAttackModifier
 } from 'src/app/game/model/data/AttackModifier';
-import { ConditionName } from 'src/app/game/model/data/Condition';
+import { deckCardList } from 'src/app/game/util/deck';
 
 export class AttackModifierDeckShuffleCommand extends AttackModifierDeckCommandImpl {
   id: string = 'attackModifierDeck.shuffle';
@@ -68,33 +66,17 @@ export class AttackModifierDeckRestoreDefaultCommand extends AttackModifierDeckC
     gameManager.game.seed = seed;
     const resolved = this.resolved();
     if (resolved && resolved.character) {
-      gameManager.attackModifierManager.mergeAttackModifierDeck(
+      gameManager.attackModifierBuildManager.mergeAttackModifierDeck(
         resolved.character.attackModifierDeck,
-        gameManager.attackModifierManager.buildCharacterAttackModifierDeck(resolved.character)
+        gameManager.attackModifierBuildManager.buildCharacterAttackModifierDeck(resolved.character)
       );
     } else if (resolved && resolved.townGuard) {
-      resolved.deck = gameManager.attackModifierManager.buildTownGuardAttackModifierDeck(
+      resolved.deck = gameManager.attackModifierBuildManager.buildTownGuardAttackModifierDeck(
         gameManager.game.party,
         gameManager.campaignManager.campaignData()
       );
     } else if (resolved) {
-      let deck: AttackModifierDeck;
-      if (!gameManager.bbRules()) {
-        deck = gameManager.attackModifierManager.buildMonsterAttackModifierDeck(resolved.ally);
-      } else {
-        const editionData = gameManager.editionData.find(
-          (editionData) => editionData.edition === 'bb' && editionData.monsterAmTables && editionData.monsterAmTables.length
-        );
-        if (editionData) {
-          const monsterDifficulty = gameManager.levelManager.bbMonsterDifficutly();
-          deck = new AttackModifierDeck(
-            editionData.monsterAmTables[monsterDifficulty].map((value) => new AttackModifier(value as AttackModifierType)),
-            settingsManager.settings.bbAm
-          );
-        } else {
-          deck = new AttackModifierDeck();
-        }
-      }
+      const deck = gameManager.attackModifierBuildManager.defaultMonsterAttackModifierDeck(resolved.ally);
       if (deckId === 'a') {
         gameManager.game.allyAttackModifierDeck = deck;
       } else {
@@ -116,18 +98,20 @@ export class AttackModifierDeckMoveCommand extends AttackModifierDeckCommandImpl
   }
 
   validParameters(deckId: string | number, fromList: string, cardId: string, toList: string, toIndex: number): boolean {
-    return this.index(fromList, cardId) !== -1 && deckTargetValid(toList, toIndex);
+    const resolved = this.resolved();
+    const index = this.index(fromList, cardId);
+    if (!resolved || index === -1 || !deckTargetValid(toList, toIndex)) {
+      return false;
+    }
+    const position = deckCardList(resolved.deck.current, index);
+    return gameManager.attackModifierManager.canMoveCard(resolved.deck, position.list, position.index, toList, toIndex);
   }
 
   executeWithParameters(deckId: string | number, fromList: string, cardId: string, toList: string, toIndex: number) {
     const resolved = this.resolved();
     if (resolved) {
-      const result = deckMoveCard(resolved.deck.current, this.index(fromList, cardId), toList, toIndex, resolved.deck.cards);
-      resolved.deck.current = result.current;
-      if (toList === 'discarded' && fromList === 'upcoming') {
-        resolved.deck.cards[result.to].revealed = true;
-      }
-      gameManager.attackModifierManager.updateLastVisible(resolved.deck);
+      const position = deckCardList(resolved.deck.current, this.index(fromList, cardId));
+      gameManager.attackModifierManager.moveCard(resolved.deck, position.list, position.index, toList, toIndex);
     } else {
       this.executionError('deck not found');
     }
@@ -169,18 +153,14 @@ export class AttackModifierDeckRemoveCardCommand extends AttackModifierDeckComma
   }
 
   validParameters(deckId: string | number, list: string, cardId: string): boolean {
-    return this.index(list, cardId) !== -1;
+    const resolved = this.resolved();
+    return !!resolved && gameManager.attackModifierManager.canRemoveCard(resolved.deck, this.index(list, cardId));
   }
 
   executeWithParameters(deckId: string | number, list: string, cardId: string) {
     const resolved = this.resolved();
     if (resolved) {
-      const index = this.index(list, cardId);
-      if (index <= resolved.deck.current) {
-        resolved.deck.current--;
-      }
-      resolved.deck.cards.splice(index, 1);
-      gameManager.attackModifierManager.updateLastVisible(resolved.deck);
+      gameManager.attackModifierManager.removeCard(resolved.deck, this.index(list, cardId));
     } else {
       this.executionError('deck not found');
     }
@@ -191,29 +171,10 @@ export class AttackModifierDeckRestoreCardCommand extends AttackModifierDeckComm
   id: string = 'attackModifierDeck.restoreCard';
   requiredParameters: number = 2;
 
-  deletedCards(resolved: ResolvedAttackModifierDeck): AttackModifier[] {
-    let originalDeck: AttackModifierDeck;
-    if (resolved.character) {
-      originalDeck = gameManager.attackModifierManager.buildCharacterAttackModifierDeck(resolved.character);
-    } else if (resolved.townGuard) {
-      originalDeck = gameManager.attackModifierManager.buildTownGuardAttackModifierDeck(
-        gameManager.game.party,
-        gameManager.campaignManager.campaignData()
-      );
-    } else {
-      originalDeck = new AttackModifierDeck();
-    }
-    resolved.deck.cards.forEach((modifier) => {
-      const card = originalDeck.cards.find((orginalCard) => orginalCard.id === modifier.id);
-      if (card) {
-        originalDeck.cards.splice(originalDeck.cards.indexOf(card), 1);
-      }
-    });
-    return originalDeck.cards;
-  }
-
   deletedCard(resolved: ResolvedAttackModifierDeck, cardId: BASE_TYPE): AttackModifier | undefined {
-    return this.deletedCards(resolved).find((am) => am.id === cardId);
+    return gameManager.attackModifierManager
+      .deletedModifiers(resolved.deck, resolved.character, resolved.townGuard)
+      .find((am) => am.id === cardId);
   }
 
   validParameters(deckId: string | number, cardId: string): boolean {
@@ -225,7 +186,7 @@ export class AttackModifierDeckRestoreCardCommand extends AttackModifierDeckComm
     const resolved = this.resolved();
     const card = resolved && this.deletedCard(resolved, cardId);
     if (resolved && card) {
-      resolved.deck.cards.splice(resolved.deck.current + 1, 0, card);
+      gameManager.attackModifierManager.restoreCard(resolved.deck, card, resolved.character, resolved.townGuard);
     } else {
       this.executionError('deck not found');
     }
@@ -259,26 +220,12 @@ export class AttackModifierDeckAddCardCommand extends AttackModifierDeckCommandI
       const attackModifier = townGuardModifier
         ? Object.assign(new AttackModifier(townGuardModifier.type), townGuardModifier)
         : new AttackModifier(type as AttackModifierType);
-      if (townGuardModifier && !resolved.deck.attackModifiers.find((am) => am.id === attackModifier.id)) {
-        resolved.deck.attackModifiers.push(attackModifier);
-      }
-      if (shuffled) {
-        resolved.deck.cards.splice(
-          resolved.deck.current + 1 + gameManager.randomManager.next() * (resolved.deck.cards.length - resolved.deck.current),
-          0,
-          attackModifier
-        );
-      } else {
-        attackModifier.revealed = true;
-        resolved.deck.cards.splice(resolved.deck.current + 1, 0, attackModifier);
-      }
+      gameManager.attackModifierManager.insertModifier(resolved.deck, attackModifier, shuffled, !!townGuardModifier);
     } else {
       this.executionError('deck not found');
     }
   }
 }
-
-const CHANGE_TYPES: string[] = [AttackModifierType.bless, AttackModifierType.curse, AttackModifierType.minus1extra];
 
 export class AttackModifierDeckChangeCommand extends AttackModifierDeckCommandImpl {
   id: string = 'attackModifierDeck.change';
@@ -288,31 +235,24 @@ export class AttackModifierDeckChangeCommand extends AttackModifierDeckCommandIm
     if (!validSeed(seed)) {
       return false;
     }
-    return !!this.resolved() && CHANGE_TYPES.includes(type) && typeof value === 'number' && value !== 0;
+    const resolved = this.resolved();
+    return (
+      !!resolved &&
+      typeof value === 'number' &&
+      gameManager.attackModifierManager.canChangeModifierCount(
+        resolved.deck,
+        type as AttackModifierType,
+        value,
+        !resolved.character && !resolved.ally
+      )
+    );
   }
 
   executeWithParameters(deckId: string | number, type: AttackModifierType, value: number, seed: number) {
     gameManager.game.seed = seed;
     const resolved = this.resolved();
     if (resolved) {
-      if (value > 0) {
-        let batch: AttackModifier[] = [];
-        if (type === AttackModifierType.bless) {
-          batch = gameManager.attackModifierManager.getBless(value);
-        } else if (type === AttackModifierType.curse) {
-          batch = gameManager.attackModifierManager.getCurse(!resolved.character && !resolved.ally, value);
-        } else if (type === AttackModifierType.minus1extra) {
-          batch = gameManager.attackModifierManager.getExtraMinus1(value);
-        }
-        gameManager.attackModifierManager.addModifierBatch(resolved.deck, batch);
-      } else {
-        for (let i = 0; i < -value; i++) {
-          const card = resolved.deck.cards.find((attackModifier, index) => attackModifier.type === type && index > resolved.deck.current);
-          if (card) {
-            resolved.deck.cards.splice(resolved.deck.cards.indexOf(card), 1);
-          }
-        }
-      }
+      gameManager.attackModifierManager.changeModifierCount(resolved.deck, type, value, !resolved.character && !resolved.ally);
     } else {
       this.executionError('deck not found');
     }
@@ -331,14 +271,15 @@ export class AttackModifierDeckAdditionalCommand extends AttackModifierDeckComma
     const source: Character | undefined = findCharacter(number);
     return (
       !!resolved &&
-      (type === AttackModifierType.empower || type === AttackModifierType.enfeeble) &&
       !!source &&
-      !!source.additionalModifier &&
-      source.additionalModifier.some((perk) => perk.attackModifier && perk.attackModifier.type === type) &&
-      (!resolved.character ||
-        !gameManager.entityManager.isImmune(resolved.character, resolved.character, type as string as ConditionName)) &&
       typeof value === 'number' &&
-      value !== 0
+      gameManager.attackModifierManager.canChangeAdditionalCount(
+        resolved.deck,
+        source,
+        type as AttackModifierType,
+        value,
+        resolved.character
+      )
     );
   }
 
@@ -347,21 +288,7 @@ export class AttackModifierDeckAdditionalCommand extends AttackModifierDeckComma
     const resolved = this.resolved();
     const source = findCharacter(number);
     if (resolved && source) {
-      if (value > 0) {
-        gameManager.attackModifierManager.addModifierBatch(
-          resolved.deck,
-          gameManager.attackModifierManager.getAdditional(source, type, value)
-        );
-      } else {
-        for (let i = 0; i < -value; i++) {
-          const card = resolved.deck.cards.find(
-            (am, index) => index > resolved.deck.current && am.type === type && am.id && am.id.startsWith('additional-' + source.name)
-          );
-          if (card) {
-            resolved.deck.cards.splice(resolved.deck.cards.indexOf(card), 1);
-          }
-        }
-      }
+      gameManager.attackModifierManager.changeAdditionalCount(resolved.deck, source, type, value, resolved.character);
     } else {
       this.executionError('deck or character not found');
     }
@@ -376,42 +303,24 @@ export class AttackModifierDeckFactionCommand extends AttackModifierDeckCommandI
     return Gh2ESealedDeckAttackModifier.find((am) => am.id === id);
   }
 
-  has(resolved: ResolvedAttackModifierDeck, id: BASE_TYPE): boolean {
-    return resolved.deck.cards.some((am) => am.id === id);
-  }
-
-  anyHas(resolved: ResolvedAttackModifierDeck, id: BASE_TYPE): boolean {
-    return gameManager.game.figures.some(
-      (figure) => figure instanceof Character && figure !== resolved.character && figure.attackModifierDeck.cards.some((am) => am.id === id)
-    );
-  }
-
   validParameters(deckId: string | number, id: string, value: boolean, force: boolean = false): boolean {
     const resolved = this.resolved();
+    const attackModifier = this.factionModifier(id);
     return (
       !!resolved &&
       !!resolved.character &&
-      !!this.factionModifier(id) &&
+      !!attackModifier &&
       typeof value === 'boolean' &&
-      this.has(resolved, id) !== value &&
-      (!value || !this.anyHas(resolved, id) || force)
+      typeof force === 'boolean' &&
+      gameManager.attackModifierManager.canSetFactionModifier(resolved.deck, resolved.character, attackModifier, value, force)
     );
   }
 
   executeWithParameters(deckId: string | number, id: string, value: boolean, force: boolean = false) {
     const resolved = this.resolved();
     const attackModifier = this.factionModifier(id);
-    if (resolved && attackModifier) {
-      if (!value) {
-        resolved.deck.cards = resolved.deck.cards.filter((am) => am.id !== id);
-      } else {
-        if (!force) {
-          resolved.deck.cards = resolved.deck.cards.filter(
-            (am) => !am.id || gameManager.campaignManager.gh2eFactionUnlocks().every((faction) => !am.id.includes(faction))
-          );
-        }
-        resolved.deck.cards = [...resolved.deck.cards, Object.assign(new AttackModifier(attackModifier.type), attackModifier)];
-      }
+    if (resolved && resolved.character && attackModifier) {
+      gameManager.attackModifierManager.setFactionModifier(resolved.deck, resolved.character, attackModifier, value, force);
     } else {
       this.executionError('deck or faction modifier not found');
     }
@@ -429,19 +338,20 @@ export class AttackModifierDeckDiscardCommand extends AttackModifierDeckCommandI
       : -1;
   }
 
-  validParameters(deckId: string | number, cardId: string, discarded: boolean): boolean {
-    return typeof discarded === 'boolean' && this.index(cardId, discarded) !== -1;
+  validParameters(deckId: string | number, cardId: string, discarded: boolean, force: boolean = false): boolean {
+    const resolved = this.resolved();
+    return (
+      !!resolved &&
+      typeof discarded === 'boolean' &&
+      typeof force === 'boolean' &&
+      gameManager.attackModifierManager.canSetDiscarded(resolved.deck, this.index(cardId, discarded), discarded, force)
+    );
   }
 
-  executeWithParameters(deckId: string | number, cardId: string, discarded: boolean) {
+  executeWithParameters(deckId: string | number, cardId: string, discarded: boolean, force: boolean = false) {
     const resolved = this.resolved();
     if (resolved) {
-      const index = this.index(cardId, discarded);
-      if (discarded) {
-        resolved.deck.discarded.push(index);
-      } else {
-        resolved.deck.discarded = resolved.deck.discarded.filter((i) => i !== index);
-      }
+      gameManager.attackModifierManager.setDiscarded(resolved.deck, this.index(cardId, discarded), discarded, force);
     } else {
       this.executionError('deck not found');
     }

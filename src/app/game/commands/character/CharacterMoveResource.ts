@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter } from 'src/app/game/commands/CommandHelper';
 import { LootType } from 'src/app/game/model/data/Loot';
@@ -21,8 +21,7 @@ export class CharacterMoveResourceCommand extends CommandImpl {
   executeWithParameters(number: number, type: LootType, value: number) {
     const character = findCharacter(number);
     if (character) {
-      gameManager.game.party.loot[type] = (gameManager.game.party.loot[type] || 0) + value;
-      character.progress.loot[type] = (character.progress.loot[type] || 0) - value;
+      gameManager.characterManager.moveResourceToSupply(character, type, value);
     } else {
       this.executionError('character not found');
     }

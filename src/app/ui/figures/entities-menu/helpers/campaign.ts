@@ -1,10 +1,7 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { CountIdentifier } from 'src/app/game/model/data/Identifier';
-import { ItemData } from 'src/app/game/model/data/ItemData';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
-import { GameScenarioModel } from 'src/app/game/model/Scenario';
 import type { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/entities-menu-dialog';
-import { EventRandomItemDialogComponent } from 'src/app/ui/figures/entities-menu/random-item/random-item-dialog';
+import { openEventRandomItemDialog } from 'src/app/ui/figures/entities-menu/random-item/random-item-dialog';
 import { EventRandomScenarioDialogComponent } from 'src/app/ui/figures/entities-menu/random-scenario/random-scenario-dialog';
 import { PartySheetDialogComponent } from 'src/app/ui/figures/party/party-sheet-dialog';
 import { ghsValueSign } from 'src/app/ui/helper/Static';
@@ -54,7 +51,7 @@ export class CampaignHelper {
 
     if (this.inspiration !== 0) {
       gameManager.stateManager.before('eventEffect.inspiration', ghsValueSign(this.inspiration));
-      gameManager.game.party.inspiration += this.inspiration;
+      gameManager.campaignManager.changeInspiration(this.inspiration);
       gameManager.stateManager.after();
     }
 
@@ -72,43 +69,16 @@ export class CampaignHelper {
   }
 
   drawRandomItem(blueprint: boolean = false) {
-    const itemData = gameManager.itemManager.drawRandomItem(gameManager.currentEdition(), blueprint);
+    const itemData = gameManager.itemManager.drawRandomItem(gameManager.editionManager.currentEdition(), blueprint);
     if (itemData || blueprint) {
-      this.component.dialog
-        .open(EventRandomItemDialogComponent, {
-          panelClass: ['dialog'],
-          data: { item: itemData, blueprint: blueprint }
-        })
-        .closed.subscribe({
-          next: (result: unknown) => {
-            if (result) {
-              if (result == true) {
-                if (gameManager.fhRules()) {
-                  gameManager.stateManager.before('eventEffect.inspiration', ghsValueSign(1));
-                  gameManager.game.party.inspiration += 1;
-                  gameManager.stateManager.after();
-                }
-              } else {
-                const itemData = result as ItemData;
-                gameManager.stateManager.before(
-                  'eventEffect.drawRandomItem' + (blueprint ? 'Blueprint' : ''),
-                  itemData.id,
-                  itemData.edition,
-                  itemData.name
-                );
-                gameManager.game.party.unlockedItems.push(new CountIdentifier(itemData.id, itemData.edition));
-                gameManager.stateManager.after();
-              }
-            }
-          }
-        });
+      openEventRandomItemDialog(this.component.dialog, itemData, blueprint);
     }
   }
 
   drawRandomScenario(section: boolean = false) {
     const scenarioData = section
-      ? gameManager.scenarioManager.drawRandomScenarioSection(gameManager.currentEdition())
-      : gameManager.scenarioManager.drawRandomScenario(gameManager.currentEdition());
+      ? gameManager.scenarioManager.drawRandomScenarioSection(gameManager.editionManager.currentEdition())
+      : gameManager.scenarioManager.drawRandomScenario(gameManager.editionManager.currentEdition());
 
     if (scenarioData || section) {
       this.component.dialog
@@ -122,7 +92,7 @@ export class CampaignHelper {
               if (result == true) {
                 if (gameManager.fhRules()) {
                   gameManager.stateManager.before('eventEffect.inspiration', ghsValueSign(1));
-                  gameManager.game.party.inspiration += 1;
+                  gameManager.eventCardManager.applyRandomScenario(undefined);
                   gameManager.stateManager.after();
                 }
               } else {
@@ -138,9 +108,7 @@ export class CampaignHelper {
                     scenarioData.name,
                     unlocks
                   );
-                  gameManager.game.party.conclusions.push(
-                    new GameScenarioModel(scenarioData.index, scenarioData.edition, scenarioData.group)
-                  );
+                  gameManager.eventCardManager.applyRandomScenario(scenarioData, true);
                   gameManager.stateManager.after();
                 } else {
                   gameManager.stateManager.before(
@@ -149,9 +117,7 @@ export class CampaignHelper {
                     scenarioData.edition,
                     scenarioData.name
                   );
-                  gameManager.game.party.manualScenarios.push(
-                    new GameScenarioModel(scenarioData.index, scenarioData.edition, scenarioData.group)
-                  );
+                  gameManager.eventCardManager.applyRandomScenario(scenarioData);
                   gameManager.stateManager.after();
                 }
               }

@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Action } from 'src/app/game/model/data/Action';
 import { ConditionName, EntityCondition } from 'src/app/game/model/data/Condition';
 import { AdditionalIdentifier } from 'src/app/game/model/data/Identifier';
@@ -16,13 +16,11 @@ export interface Entity {
   number: number;
   markers: string[];
   tags: string[];
-  shield: Action | undefined;
-  shieldPersistent: Action | undefined;
-  retaliate: Action[];
-  retaliatePersistent: Action[];
   extraActions: Action[];
   extraActionsPersistent: Action[];
 }
+
+export const SHARED_HP_TAG = 'shared-hp:';
 
 export type EntityCounter = { identifier: AdditionalIdentifier; total: number; killed: number };
 

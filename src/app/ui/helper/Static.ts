@@ -1,9 +1,10 @@
-import { DialogRef } from '@angular/cdk/dialog';
+import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { ConnectionPositionPair } from '@angular/cdk/overlay';
 import { Capacitor } from '@capacitor/core';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Spoilable } from 'src/app/game/model/data/Spoilable';
+import { Entity } from 'src/app/game/model/Entity';
+import { Figure } from 'src/app/game/model/Figure';
 
 export function ghsUnit(): number {
   return (
@@ -12,18 +13,6 @@ export function ghsUnit(): number {
       .getPropertyValue('--ghs-width')
       .replace(/[^\d\+]/g, '') / +window.getComputedStyle(document.body).getPropertyValue('--ghs-factor')
   );
-}
-
-export function ghsShuffleArray(array: any[]): any[] {
-  let i = array.length,
-    r;
-  while (i !== 0) {
-    r = Math.floor(Math.random() * i);
-    i--;
-    [array[i], array[r]] = [array[r], array[i]];
-  }
-
-  return array;
 }
 
 export function ghsHasSpoilers(items: Spoilable[], multiple: boolean = false): boolean {
@@ -70,14 +59,14 @@ export function ghsDurationLabel(value: number, totalHours: boolean = false): st
   const minutes = Math.floor(seconds / 60);
   seconds -= minutes * 60;
 
-  let label = settingsManager.getLabel(
+  let label = labelManager.getLabel(
     'duration.' + ((days && 'days') || (hours && 'hours') || (minutes && 'minutes') || 'seconds'),
     [seconds, minutes, hours, days].map((value) => '' + value),
     false
   );
 
   if (totalHours) {
-    label = settingsManager.getLabel('duration.totalHours', [label, (value / 3600).toFixed(1)]);
+    label = labelManager.getLabel('duration.totalHours', [label, (value / 3600).toFixed(1)]);
   }
 
   return label;
@@ -119,6 +108,32 @@ export function ghsFilterInputFocus(): boolean {
     (window.document.activeElement.tagName !== 'INPUT' &&
       window.document.activeElement.tagName !== 'SELECT' &&
       window.document.activeElement.tagName !== 'TEXTAREA')
+  );
+}
+
+/**
+ * Whether a keydown event should confirm the given dialog: Enter (without modifiers) with keyboard shortcuts enabled,
+ * no input focused and the dialog being the topmost open dialog.
+ */
+export function ghsDialogConfirmKey(event: KeyboardEvent, dialog: Dialog, dialogRef: DialogRef): boolean {
+  return (
+    settingsManager.settings.keyboardShortcuts &&
+    event.key === 'Enter' &&
+    !event.repeat &&
+    !event.ctrlKey &&
+    !event.metaKey &&
+    !event.altKey &&
+    !event.shiftKey &&
+    ghsFilterInputFocus() &&
+    dialog.openDialogs[dialog.openDialogs.length - 1] === dialogRef
+  );
+}
+
+export function ghsCompactPortrait(): boolean {
+  return (
+    settingsManager.settings.automaticAttackModifierFullscreen &&
+    settingsManager.settings.portraitMode &&
+    (window.innerWidth < 800 || window.innerHeight < 400)
   );
 }
 
@@ -240,3 +255,21 @@ export const downloadJson = function (data: unknown, filename: string): void {
 export const downloadJsonString = function (json: string, filename: string): void {
   downloadBlob(new Blob([json], { type: 'application/json' }), filename);
 };
+
+export function ghsRemoveDeadEntities(entities: { entity: Entity; figure: Figure }[]) {
+  if (!gameManager.entityManager.deadEntities(entities).length) {
+    return;
+  }
+  if (!settingsManager.settings.animations) {
+    gameManager.entityManager.removeDeadEntities(entities);
+    return;
+  }
+  gameManager.triggerUiChange(false);
+  setTimeout(async () => {
+    if (gameManager.entityManager.deadEntities(entities).length) {
+      gameManager.stateManager.beforeAutomatic('removeDeadEntities');
+      gameManager.entityManager.removeDeadEntities(entities);
+      await gameManager.stateManager.afterAutomatic();
+    }
+  }, 1500 * settingsManager.settings.animationSpeed);
+}

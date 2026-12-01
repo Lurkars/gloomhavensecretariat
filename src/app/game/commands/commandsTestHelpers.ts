@@ -1,7 +1,6 @@
 // Shared fixtures for command spec files. Not a spec file itself (no *.spec.ts suffix), so it is not
 // picked up as a test suite, but it may be imported by any Command spec under this directory.
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { AttackModifierDeck } from 'src/app/game/model/data/AttackModifier';
 import { ChallengeDeck } from 'src/app/game/model/data/Challenges';
@@ -65,7 +64,7 @@ export function resetTestGame(): void {
   const party = new (gameManager.game.party.constructor as new () => typeof gameManager.game.party)();
   gameManager.game.party = party;
   gameManager.game.parties = [party];
-  gameManager.editionData = [];
+  gameManager.editionManager.editionData = [];
 }
 
 /**
@@ -124,7 +123,7 @@ export function createTestSummon(character: Character, name: string = 'testsummo
 
 export function createTestEdition(data: Partial<EditionData> = {}): EditionData {
   const editionData = Object.assign(new EditionData('test', [], [], [], [], [], []), data);
-  gameManager.editionData = [editionData];
+  gameManager.editionManager.editionData = [editionData];
   if (!settingsManager.settings.editions.includes('test')) {
     settingsManager.settings.editions.push('test');
   }

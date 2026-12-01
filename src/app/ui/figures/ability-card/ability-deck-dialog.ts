@@ -1,10 +1,11 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
 import { GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
@@ -55,7 +56,7 @@ export class AbilityDeckDialogComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.bottomActions = gameManager.monsterManager.hasBottomActions(this.monster);
+    this.bottomActions = gameManager.monsterAbilityManager.hasBottomActions(this.monster);
     this.dialogRef.closed.subscribe(() => {
       this.abilityCards.forEach((abilityCard, i) => {
         if (abilityCard.revealed && !this.keepRevealed[i]) {
@@ -73,11 +74,13 @@ export class AbilityDeckDialogComponent implements OnInit {
   update(init: boolean = false) {
     const abilityNumber = this.monster.ability;
 
-    this.abilityCards = this.monster.abilities.map((value) => gameManager.abilityCards(this.monster)[value]);
+    this.abilityCards = this.monster.abilities.map((value) => gameManager.editionManager.abilityCards(this.monster)[value]);
 
     this.upcomingCards = this.abilityCards.filter((value, index) => index > abilityNumber);
     this.discardedCards = this.abilityCards.filter((value, index) => index <= abilityNumber).reverse();
-    this.deletedCards = gameManager.deckData(this.monster).abilities.filter((abilityCard) => !this.abilityCards.includes(abilityCard));
+    this.deletedCards = gameManager.editionManager
+      .deckData(this.monster)
+      .abilities.filter((abilityCard) => !this.abilityCards.includes(abilityCard));
 
     if (init) {
       this.keepRevealed = [...this.monster.revealedAbilities];
@@ -88,13 +91,13 @@ export class AbilityDeckDialogComponent implements OnInit {
   }
 
   abilityIndex(abilityCard: AbilityCard) {
-    return gameManager.abilityCards(this.monster).indexOf(abilityCard);
+    return gameManager.editionManager.abilityCards(this.monster).indexOf(abilityCard);
   }
 
   shuffle(upcoming: boolean = false) {
     gameManager.stateManager.before('shuffleAbilityDeck' + (upcoming ? 'Upcoming' : ''), 'data.monster.' + this.monster.name);
-    gameManager.monsterManager.shuffleAbilities(this.monster, upcoming);
-    gameManager.sortFigures();
+    gameManager.monsterAbilityManager.shuffleAbilities(this.monster, upcoming);
+    gameManager.roundManager.sortFigures();
     this.keepRevealed = [];
     gameManager.stateManager.after();
     this.update();
@@ -102,25 +105,17 @@ export class AbilityDeckDialogComponent implements OnInit {
 
   draw() {
     gameManager.stateManager.before('drawAbility', 'data.monster.' + this.monster.name);
-    gameManager.monsterManager.drawAbility(this.monster);
-    gameManager.sortFigures();
+    gameManager.monsterAbilityManager.drawAbility(this.monster);
+    gameManager.roundManager.sortFigures();
     gameManager.stateManager.after();
     this.update();
   }
 
   toggleDrawExtra() {
-    if (this.monster.drawExtra) {
-      gameManager.stateManager.before('unsetDrawExtraAbility', 'data.monster.' + this.monster.name);
-      this.monster.drawExtra = false;
-      gameManager.monsterManager.applySameDeck(this.monster);
-      gameManager.stateManager.after();
-    } else if (gameManager.monsterManager.applySameDeck(this.monster)) {
-      gameManager.stateManager.before('setDrawExtraAbility', 'data.monster.' + this.monster.name);
-      this.monster.drawExtra = true;
-      if (gameManager.game.state === GameState.next) {
-        gameManager.monsterManager.drawExtra(this.monster);
-      }
-      gameManager.sortFigures();
+    const drawExtra = !this.monster.drawExtra;
+    if (gameManager.monsterAbilityManager.canSetDrawExtra(this.monster, drawExtra)) {
+      gameManager.stateManager.before(drawExtra ? 'setDrawExtraAbility' : 'unsetDrawExtraAbility', 'data.monster.' + this.monster.name);
+      gameManager.monsterAbilityManager.setDrawExtra(this.monster, drawExtra);
       gameManager.stateManager.after();
     }
     this.update();
@@ -128,20 +123,13 @@ export class AbilityDeckDialogComponent implements OnInit {
 
   dropUpcoming(event: CdkDragDrop<AbilityCard[]>) {
     gameManager.stateManager.before('reorderAbilities', 'data.monster.' + this.monster.name);
-    if (event.container === event.previousContainer) {
-      const offset = this.monster.ability + 1;
-      moveItemInArray(this.monster.abilities, event.previousIndex + offset, event.currentIndex + offset);
-      moveItemInArray(this.monster.revealedAbilities, event.previousIndex + offset, event.currentIndex + offset);
-    } else {
-      const offset = this.monster.ability;
-      moveItemInArray(this.monster.abilities, offset - event.previousIndex, event.currentIndex + offset);
-      moveItemInArray(this.monster.revealedAbilities, offset - event.previousIndex, event.currentIndex + offset);
-      this.monster.ability = this.monster.ability - 1;
-    }
-    const sameDeckMonster = gameManager.monsterManager.getSameDeckMonster(this.monster);
-    if (sameDeckMonster) {
-      gameManager.monsterManager.applySameDeck(sameDeckMonster);
-    }
+    gameManager.monsterAbilityManager.moveAbility(
+      this.monster,
+      event.container === event.previousContainer ? 'upcoming' : 'discarded',
+      event.previousIndex,
+      'upcoming',
+      event.currentIndex
+    );
     gameManager.stateManager.after();
     this.update();
     this.keepRevealed = [...this.monster.revealedAbilities];
@@ -149,24 +137,13 @@ export class AbilityDeckDialogComponent implements OnInit {
 
   dropDiscarded(event: CdkDragDrop<AbilityCard[]>) {
     gameManager.stateManager.before('reorderAbilities', 'data.monster.' + this.monster.name);
-    if (event.container === event.previousContainer) {
-      moveItemInArray(this.monster.abilities, this.monster.ability - event.previousIndex, this.monster.ability - event.currentIndex);
-      moveItemInArray(
-        this.monster.revealedAbilities,
-        this.monster.ability - event.previousIndex,
-        this.monster.ability - event.currentIndex
-      );
-    } else {
-      this.monster.ability = this.monster.ability + 1;
-      const offset = this.monster.ability;
-      moveItemInArray(this.monster.abilities, event.previousIndex + offset, offset - event.currentIndex);
-      moveItemInArray(this.monster.revealedAbilities, event.previousIndex + offset, offset - event.currentIndex);
-    }
-    const sameDeckMonster = gameManager.monsterManager.getSameDeckMonster(this.monster);
-    if (sameDeckMonster) {
-      gameManager.monsterManager.applySameDeck(sameDeckMonster);
-    }
-    gameManager.sortFigures();
+    gameManager.monsterAbilityManager.moveAbility(
+      this.monster,
+      event.container === event.previousContainer ? 'discarded' : 'upcoming',
+      event.previousIndex,
+      'discarded',
+      event.currentIndex
+    );
     gameManager.stateManager.after();
     this.update();
     this.keepRevealed = [...this.monster.revealedAbilities];
@@ -174,19 +151,19 @@ export class AbilityDeckDialogComponent implements OnInit {
 
   restoreDefault(): void {
     gameManager.stateManager.before('restoreDefaultAbilities', 'data.monster.' + this.monster.name);
-    gameManager.monsterManager.restoreDefaultAbilities(this.monster);
+    gameManager.monsterAbilityManager.restoreDefaultAbilities(this.monster);
     gameManager.stateManager.after();
     this.update();
   }
 
   remove(index: number) {
-    const abilityCard: AbilityCard = gameManager.abilityCards(this.monster)[this.monster.abilities[index]];
+    const abilityCard: AbilityCard = gameManager.editionManager.abilityCards(this.monster)[this.monster.abilities[index]];
     gameManager.stateManager.before(
       'removeAbility',
       'data.monster.' + this.monster.name,
       abilityCard.name ? this.abilityLabel(abilityCard) : '' + abilityCard.cardId
     );
-    gameManager.monsterManager.removeAbility(this.monster, index);
+    gameManager.monsterAbilityManager.removeAbility(this.monster, index);
     gameManager.stateManager.after();
     this.update();
   }
@@ -197,13 +174,13 @@ export class AbilityDeckDialogComponent implements OnInit {
       'data.monster.' + this.monster.name,
       abilityCard.name ? this.abilityLabel(abilityCard) : '' + abilityCard.cardId
     );
-    gameManager.monsterManager.restoreAbility(this.monster, abilityCard);
+    gameManager.monsterAbilityManager.restoreAbility(this.monster, abilityCard);
     gameManager.stateManager.after();
     this.update();
   }
 
   toggleKeepRevealed(index: number) {
-    gameManager.stateManager.before('toggleKeepRevelead', 'data.monster.' + this.monster.name, index);
+    gameManager.stateManager.before('toggleKeepRevealed', 'data.monster.' + this.monster.name, index);
     this.keepRevealed[index] = !this.keepRevealed[index];
     if (this.keepRevealed[index] && !!this.abilityCards[index]) {
       this.abilityCards[index].revealed = true;
@@ -226,12 +203,12 @@ export class AbilityDeckDialogComponent implements OnInit {
       label = 'data.ability.' + abilityCard.name;
     } else if (this.monster.deck !== this.monster.name) {
       label = 'data.deck.' + this.monster.deck;
-      if (label.split('.')[label.split('.').length - 1] === applyPlaceholder(settingsManager.getLabel(label)) && this.monster.deck) {
+      if (label.split('.')[label.split('.').length - 1] === applyPlaceholder(labelManager.getLabel(label)) && this.monster.deck) {
         label = 'data.monster.' + this.monster.deck;
       }
     }
 
-    return applyPlaceholder(settingsManager.getLabel(label));
+    return applyPlaceholder(labelManager.getLabel(label));
   }
 
   defaultSort() {

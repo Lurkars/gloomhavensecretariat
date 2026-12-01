@@ -1,7 +1,6 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { EditionData } from 'src/app/game/model/data/EditionData';
 import { ScenarioData, ScenarioRequirement } from 'src/app/game/model/data/ScenarioData';
 import { GameScenarioModel } from 'src/app/game/model/Scenario';
@@ -40,7 +39,7 @@ describe('ScenarioChartDialogComponent', () => {
     gameManager.game.party.achievementsList = [];
     gameManager.game.party.globalAchievementsList = [];
     gameManager.game.unlockedCharacters = [];
-    gameManager.editionData = [
+    gameManager.editionManager.editionData = [
       Object.assign(
         new EditionData('gh', [], [], [], [scenario('1', { unlocks: ['2'], blocks: ['3'] }), scenario('2'), scenario('3')], [], [])
       )
@@ -55,7 +54,7 @@ describe('ScenarioChartDialogComponent', () => {
   });
 
   it('flags worldMap when the edition declares one', () => {
-    gameManager.editionData[0].worldMap = { width: 100, height: 100 };
+    gameManager.editionManager.editionData[0].worldMap = { width: 100, height: 100 };
     const component = createComponent();
     component.update();
     expect(component.worldMap).toBe(true);
@@ -83,7 +82,7 @@ describe('ScenarioChartDialogComponent', () => {
     });
 
     it('renders a locked node for a scenario whose requirements are unmet', () => {
-      gameManager.editionData[0].scenarios.push(
+      gameManager.editionManager.editionData[0].scenarios.push(
         scenario('4', { requirements: [Object.assign(new ScenarioRequirement(), { party: ['secret'] })] })
       );
       const component = createComponent();
@@ -92,7 +91,7 @@ describe('ScenarioChartDialogComponent', () => {
     });
 
     it('unlocks a previously-locked scenario once its requirement is met', () => {
-      gameManager.editionData[0].scenarios.push(
+      gameManager.editionManager.editionData[0].scenarios.push(
         scenario('4', { requirements: [Object.assign(new ScenarioRequirement(), { party: ['secret'] })] })
       );
       gameManager.game.party.achievementsList = ['secret'];
@@ -115,6 +114,67 @@ describe('ScenarioChartDialogComponent', () => {
       component.update();
       expect(component.flow.some((line) => line.includes('1((001))') && line.includes(':::unplayed'))).toBe(true);
       expect(component.flow.some((line) => line.includes('3((003))') && line.includes(':::blocked'))).toBe(false);
+    });
+
+    it('packs a flowChartGroup without any links as grid, together with other self-contained containers', () => {
+      gameManager.game.party.campaignMode = false;
+      gameManager.editionManager.editionData[0].scenarios.push(
+        scenario('4', { flowChartGroup: 'events' }),
+        scenario('5', { flowChartGroup: 'events' })
+      );
+      const component = createComponent();
+      component.update();
+      expect(component.flow).toContain('fcg__events@{ algorithm: elk.rectpacking }');
+      expect(component.flow).toContain('root__unlinked@{ algorithm: elk.box }');
+      const pool = component.flow.indexOf('subgraph root__unlinked [" "]');
+      expect(pool).toBeGreaterThan(-1);
+      expect(component.flow.indexOf('subgraph fcg__events ["data.custom.gh.flowChartGroup.events"]')).toBeGreaterThan(pool);
+    });
+
+    it('wraps multiple unlinked scenarios into an invisible grid, but keeps linked scenarios in the flow', () => {
+      gameManager.game.party.campaignMode = false;
+      gameManager.editionManager.editionData[0].scenarios.push(scenario('4'));
+      const component = createComponent();
+      component.update();
+      const wrapper = component.flow.indexOf('subgraph root__unlinked [" "]');
+      expect(wrapper).toBeGreaterThan(-1);
+      expect(component.flow.findIndex((line) => line.includes('1((001))'))).toBeLessThan(wrapper);
+      expect(component.flow.findIndex((line) => line.includes('3((003))'))).toBeGreaterThan(wrapper);
+      expect(component.flow.findIndex((line) => line.includes('4((004))'))).toBeGreaterThan(wrapper);
+      expect(component.flow).toContain('style root__unlinked fill:none,stroke:none');
+    });
+
+    it('routes labeled edges into another container over a shared label badge inside the target container', () => {
+      gameManager.game.party.campaignMode = false;
+      gameManager.editionManager.editionData[0].scenarios = [
+        scenario('1', { flowChartGroup: 'a', unlocks: ['3'], links: ['3'] }),
+        scenario('2', { flowChartGroup: 'a', unlocks: ['3'], links: ['3'] }),
+        scenario('3', { flowChartGroup: 'b', unlocks: ['4'] }),
+        scenario('4', { flowChartGroup: 'b' })
+      ];
+      const component = createComponent();
+      component.update();
+      expect(component.flow).toContain('\t3__badge0("🔗"):::linkBadge');
+      expect(component.flow).toContain('\t1 --- 3__badge0');
+      expect(component.flow).toContain('\t2 --- 3__badge0');
+      expect(component.flow.filter((line) => line === '\t3__badge0 --- 3')).toHaveLength(1);
+      expect(component.flow.some((line) => line.includes('|🔗|'))).toBe(false);
+      const b = component.flow.indexOf('subgraph fcg__b ["data.custom.gh.flowChartGroup.b"]');
+      expect(component.flow.indexOf('\t3__badge0("🔗"):::linkBadge')).toBeGreaterThan(b);
+    });
+
+    it('declares the main campaign before named groups', () => {
+      gameManager.game.party.campaignMode = false;
+      gameManager.editionManager.editionData[0].scenarios.push(
+        scenario('1', { group: 'other', unlocks: ['2'] }),
+        scenario('2', { group: 'other' })
+      );
+      const component = createComponent();
+      component.update();
+      expect(component.flow.findIndex((line) => line.includes('\t1((001))'))).toBeLessThan(
+        component.flow.indexOf('subgraph group_other ["data.scenario.group.other"]')
+      );
+      expect(component.flow.some((line) => line.includes('other-1 --- other-2'))).toBe(true);
     });
 
     it('returns true the first time and false on a no-op re-run', () => {

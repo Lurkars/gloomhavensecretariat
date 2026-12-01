@@ -1,5 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { createTestCharacter, resetTestGame } from 'src/app/game/commands/commandsTestHelpers';
 import { RoundEndAllTurnsCommand, RoundNextCommand, RoundResetCommand } from 'src/app/game/commands/round/Round';
 import { GameState } from 'src/app/game/model/Game';
@@ -19,7 +18,7 @@ describe('Round commands', () => {
       settingsManager.settings.turnConfirmation = false;
       const character = createTestCharacter(1);
       gameManager.game.state = GameState.next;
-      const toggleFigure = vi.spyOn(gameManager.roundManager, 'toggleFigure').mockImplementation((figure) => {
+      const toggleFigure = vi.spyOn(gameManager.turnManager, 'toggleFigure').mockImplementation((figure) => {
         figure.off = true;
       });
       const nextGameState = vi.spyOn(gameManager.roundManager, 'nextGameState').mockImplementation(() => {});
@@ -42,7 +41,7 @@ describe('Round commands', () => {
       const character = createTestCharacter(1);
       expect(new RoundEndAllTurnsCommand(1).validParameters(1)).toBe(false);
       gameManager.game.state = GameState.next;
-      const afterTurn = vi.spyOn(gameManager.roundManager, 'afterTurn').mockImplementation(() => {});
+      const afterTurn = vi.spyOn(gameManager.turnManager, 'afterTurn').mockImplementation(() => {});
       new RoundEndAllTurnsCommand(1).execute();
       expect(afterTurn).toHaveBeenCalledWith(character);
     });

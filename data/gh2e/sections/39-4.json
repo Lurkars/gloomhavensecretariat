@@ -1,0 +1,44 @@
+{
+  "index": "39.4",
+  "edition": "gh2e",
+  "parent": "56",
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "the-gloom"
+          },
+          "type": "losePermanentCondition",
+          "value": "ward"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "the-gloom"
+          },
+          "type": "loseCondition",
+          "value": "ward"
+        }
+      ],
+      "statEffects": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "the-gloom"
+          },
+          "statEffect": {
+            "immunities": [
+              "ward"
+            ]
+          },
+          "note": ""
+        }
+      ]
+    }
+  ]
+}

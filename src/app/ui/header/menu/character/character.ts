@@ -1,8 +1,9 @@
 import { NgClass } from '@angular/common';
 import { Component, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -38,28 +39,33 @@ export class CharacterMenuComponent implements OnInit {
     this.update();
   }
 
+  editions(): string[] {
+    return this.allEditions ? gameManager.editionManager.editions(true, true) : gameManager.editionManager.relevantEditions();
+  }
+
   update() {
     this.characterData = {};
-    (this.allEditions ? gameManager.editions(true, true) : gameManager.relevantEditions()).forEach((edition) => {
+    this.editions().forEach((edition) => {
       this.characterData[edition] = this.getCharacterData(this.filter, edition);
     });
   }
 
   getCharacterData(filter: string, edition: string): CharacterData[] {
-    return gameManager
+    return gameManager.editionManager
       .charactersData(edition)
+      .filter((characterData) => gameManager.matchesEditionRules(characterData))
       .filter(
         (characterData) =>
           ((!characterData.locked || this.unlocked(characterData)) &&
             (ghsTextSearch(characterData.name, filter) ||
               (this.unlocked(characterData) &&
-                ghsTextSearch(settingsManager.getLabel('data.character.' + characterData.edition + '.' + characterData.name), filter)))) ||
+                ghsTextSearch(labelManager.getLabel('data.character.' + characterData.edition + '.' + characterData.name), filter)))) ||
           (characterData.locked &&
-            ghsTextSearch(settingsManager.getLabel('data.character.' + characterData.edition + '.' + characterData.name), filter, true))
+            ghsTextSearch(labelManager.getLabel('data.character.' + characterData.edition + '.' + characterData.name), filter, true))
       )
       .sort((a, b) => {
-        const aName = settingsManager.getLabel('data.character.' + a.edition + '.' + a.name).toLowerCase();
-        const bName = settingsManager.getLabel('data.character.' + b.edition + '.' + b.name).toLowerCase();
+        const aName = labelManager.getLabel('data.character.' + a.edition + '.' + a.name).toLowerCase();
+        const bName = labelManager.getLabel('data.character.' + b.edition + '.' + b.name).toLowerCase();
 
         if (a.spoiler && !b.spoiler) {
           return 1;
@@ -105,20 +111,8 @@ export class CharacterMenuComponent implements OnInit {
     if (!gameManager.game.unlockedCharacters.includes(characterData.edition + ':' + characterData.name)) {
       if (this.confirm === characterData.name) {
         gameManager.stateManager.before('unlockChar', 'data.character.' + characterData.edition + '.' + characterData.name);
-        gameManager.game.unlockedCharacters.push(characterData.edition + ':' + characterData.name);
+        gameManager.characterManager.unlockCharacter(characterData.edition, characterData.name);
         this.newUnlocks.push(characterData.name);
-        if (settingsManager.settings.events) {
-          if (characterData.unlockEvent) {
-            characterData.unlockEvent.split('|').forEach((unlockEvent) => {
-              if (unlockEvent.split(':').length > 1) {
-                gameManager.eventCardManager.addEvent(unlockEvent.split(':')[0], unlockEvent.split(':')[1], true);
-              } else {
-                gameManager.eventCardManager.addEvent('city', unlockEvent, true);
-                gameManager.eventCardManager.addEvent('road', unlockEvent, true);
-              }
-            });
-          }
-        }
         gameManager.stateManager.after();
       } else {
         this.confirm = characterData.name;
@@ -131,30 +125,14 @@ export class CharacterMenuComponent implements OnInit {
   }
 
   unlockAll(edition: string) {
-    const chars: string[] = gameManager
+    const chars: string[] = gameManager.editionManager
       .charactersData(edition)
       .filter((characterData) => characterData.spoiler && !this.unlocked(characterData))
       .map((characterData) => characterData.name);
     if (chars.length > 0) {
       if (this.confirm === 'confirm-all-' + edition) {
         gameManager.stateManager.before('unlockAllCharacters', 'data.edition.' + edition);
-        gameManager.game.unlockedCharacters.push(...chars.map((c) => edition + ':' + c));
-        if (settingsManager.settings.events) {
-          chars
-            .map((name) => gameManager.getCharacterData(name, edition))
-            .forEach((characterData) => {
-              if (characterData.unlockEvent) {
-                characterData.unlockEvent.split('|').forEach((unlockEvent) => {
-                  if (unlockEvent.split(':').length > 1) {
-                    gameManager.eventCardManager.addEvent(unlockEvent.split(':')[0], unlockEvent.split(':')[1], true);
-                  } else {
-                    gameManager.eventCardManager.addEvent('city', unlockEvent, true);
-                    gameManager.eventCardManager.addEvent('road', unlockEvent, true);
-                  }
-                });
-              }
-            });
-        }
+        chars.forEach((name) => gameManager.characterManager.unlockCharacter(edition, name));
         gameManager.stateManager.after();
       } else {
         this.confirm = 'confirm-all-' + edition;
@@ -163,8 +141,7 @@ export class CharacterMenuComponent implements OnInit {
   }
 
   noResults(): boolean {
-    const editions = this.allEditions ? gameManager.editions(true, true) : gameManager.relevantEditions();
-    return editions.every((edition) => !this.characterData[edition] || this.characterData[edition].length === 0);
+    return this.editions().every((edition) => !this.characterData[edition] || this.characterData[edition].length === 0);
   }
 
   addCharacter(characterData: CharacterData) {

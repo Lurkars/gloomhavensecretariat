@@ -10,6 +10,7 @@ export class EventCard implements Editional {
   options: EventCardOption[];
   attack?: EventCardAttack;
   requirement: EventCardRequirement | undefined;
+  forteller: string | undefined;
 
   constructor(
     cardId: string,
@@ -244,6 +245,7 @@ export class EventCardAttack {
   targetDescription: string;
   narrative: string;
   effects: string[];
+  attackValueX?: string;
 
   constructor(
     attackValue: string | number,

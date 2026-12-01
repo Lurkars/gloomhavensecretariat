@@ -77,6 +77,23 @@
           "type": "killed"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Civilian"
+          },
+          "type": "killed",
+          "value": "5"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

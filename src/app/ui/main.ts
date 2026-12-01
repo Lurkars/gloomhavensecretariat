@@ -1,22 +1,21 @@
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { CdkDragDrop, CdkDragRelease, CdkDragStart, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
-import { ChangeDetectorRef, Component, ElementRef, inject, isDevMode, OnInit } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, ElementRef, inject, Injector, isDevMode, OnInit } from '@angular/core';
 import { SwUpdate } from '@angular/service-worker';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
 import { Subscription } from 'rxjs';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { storageManager } from 'src/app/game/businesslogic/StorageManager';
+import { gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { Figure } from 'src/app/game/model/Figure';
 import { GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
 import { CharacterComponent } from 'src/app/ui/figures/character/character';
-import { CharacterFullViewComponent } from 'src/app/ui/figures/character/fullview/fullview';
 import { MonsterNumberPickerDialog } from 'src/app/ui/figures/monster/dialogs/numberpicker-dialog';
 import { MonsterComponent } from 'src/app/ui/figures/monster/monster';
 import { ObjectiveContainerComponent } from 'src/app/ui/figures/objective-container/objective-container';
@@ -38,7 +37,6 @@ import { environment } from 'src/environments/environment';
     NgClass,
     DragDropModule,
     CharacterComponent,
-    CharacterFullViewComponent,
     MonsterComponent,
     ObjectiveContainerComponent,
     FooterComponent,
@@ -62,6 +60,7 @@ export class MainComponent implements OnInit {
   private ghsManager = inject(GhsManager);
 
   private cdr = inject(ChangeDetectorRef);
+  private injector = inject(Injector);
 
   gameManager: GameManager = gameManager;
   settingsManager: SettingsManager = settingsManager;
@@ -78,7 +77,6 @@ export class MainComponent implements OnInit {
   welcome: boolean = false;
   welcomeOtherEditions: boolean = false;
   welcomeEditionHint: boolean = false;
-  fullviewChar: Character | undefined;
   showBackupHint: boolean = false;
 
   draggingEnabled: boolean = false;
@@ -101,18 +99,12 @@ export class MainComponent implements OnInit {
           (!(figure instanceof Character) || !figure.absent || !settingsManager.settings.hideAbsent)
       );
       if (this.initialized) {
-        const figure = gameManager.game.figures.find((figure) => figure instanceof Character && figure.fullview);
-        if (figure) {
-          this.fullviewChar = figure as Character;
-          this.welcome = false;
-        } else if (gameManager.game.figures.length === 0) {
+        if (gameManager.game.figures.length === 0) {
           this.welcome = true;
-          this.welcomeOtherEditions = settingsManager.settings.editions.length < gameManager.editionData.length;
+          this.welcomeOtherEditions = settingsManager.settings.editions.length < gameManager.editionManager.editionData.length;
           this.welcomeEditionHint =
-            (gameManager.game.edition && settingsManager.getLabel('data.edition.' + gameManager.game.edition + '.hint') !== 'hint') ||
-            false;
+            (gameManager.game.edition && labelManager.getLabel('data.edition.' + gameManager.game.edition + '.hint') !== 'hint') || false;
         } else {
-          this.fullviewChar = undefined;
           this.welcome = false;
           this.calcColumns();
           if (
@@ -155,7 +147,7 @@ export class MainComponent implements OnInit {
         this.serverPing = serverPing;
         if (this.serverPing > 0) {
           this.serverPingInterval = setInterval(() => {
-            gameManager.stateManager.sendPing();
+            gameManager.serverSyncManager.sendPing();
           }, 1000 * this.serverPing);
         }
       }
@@ -185,6 +177,14 @@ export class MainComponent implements OnInit {
       }, 30000);
     } else {
       this.loading = false;
+    }
+
+    // electron: update downloaded by electron-updater (see preload.js)
+    if ((window as any).electron) {
+      (window as any).electron.onUpdateDownloaded(() => {
+        gameManager.stateManager.hasUpdate = true;
+        gameManager.triggerUiChange();
+      });
     }
 
     setInterval(() => {
@@ -240,17 +240,15 @@ export class MainComponent implements OnInit {
     this.initialized = true;
     await gameManager.stateManager.init();
 
-    if (settingsManager.settings.gameClock && settingsManager.settings.automaticGameClock) {
+    if (
+      settingsManager.settings.gameClock &&
+      settingsManager.settings.automaticGameClock &&
+      !gameManager.stateManager.missingEditions.length
+    ) {
       this.automaticClockIn();
     }
 
-    const figure = this.figures.find((figure) => figure instanceof Character && figure.fullview);
-    if (figure) {
-      this.fullviewChar = figure as Character;
-    } else {
-      this.fullviewChar = undefined;
-      this.calcColumns();
-    }
+    this.calcColumns();
 
     if (Capacitor.isNativePlatform()) {
       if (settingsManager.settings.fullscreen) {
@@ -275,20 +273,16 @@ export class MainComponent implements OnInit {
     }
 
     window.addEventListener('resize', () => {
-      if (!this.fullviewChar) {
-        this.calcColumns();
-      }
+      this.calcColumns();
     });
 
     window.addEventListener('fullscreenchange', () => {
-      if (!this.fullviewChar) {
-        this.calcColumns();
-      }
+      this.calcColumns();
     });
 
     window.addEventListener('focus', () => {
-      if (settingsManager.settings.serverAutoconnect && gameManager.stateManager.wsState() !== WebSocket.OPEN) {
-        gameManager.stateManager.connect();
+      if (settingsManager.settings.serverAutoconnect && gameManager.serverSyncManager.wsState() !== WebSocket.OPEN) {
+        gameManager.serverSyncManager.connect();
       }
 
       if (
@@ -302,8 +296,8 @@ export class MainComponent implements OnInit {
 
     if (Capacitor.isNativePlatform()) {
       App.addListener('appStateChange', ({ isActive }) => {
-        if (isActive && settingsManager.settings.serverAutoconnect && gameManager.stateManager.wsState() !== WebSocket.OPEN) {
-          gameManager.stateManager.connect();
+        if (isActive && settingsManager.settings.serverAutoconnect && gameManager.serverSyncManager.wsState() !== WebSocket.OPEN) {
+          gameManager.serverSyncManager.connect();
         }
       });
     }
@@ -327,96 +321,96 @@ export class MainComponent implements OnInit {
     this.debugTesting();
   }
 
-  automaticClockIn() {
-    const lastGameClockTimestamp = gameManager.game.gameClock.length ? gameManager.game.gameClock[0] : undefined;
-    if (!lastGameClockTimestamp || lastGameClockTimestamp.clockOut) {
-      // 7 seconds refresh timeout
-      if (lastGameClockTimestamp && lastGameClockTimestamp.clockOut && new Date().getTime() - lastGameClockTimestamp.clockOut < 7000) {
-        lastGameClockTimestamp.clockOut = undefined;
-      } else {
-        gameManager.toggleGameClock();
-      }
+  reload() {
+    window.location.reload();
+  }
+
+  async automaticClockIn() {
+    if (!gameManager.gameClockManager.clockedIn()) {
+      gameManager.stateManager.beforeAutomatic('gameClock.automaticGameClockIn');
+      gameManager.gameClockManager.automaticClockIn();
+      await gameManager.stateManager.afterAutomatic();
     }
   }
 
   async automaticClockOut() {
-    const lastGameClockTimestamp = gameManager.game.gameClock.length ? gameManager.game.gameClock[0] : undefined;
-    if (lastGameClockTimestamp && !lastGameClockTimestamp.clockOut) {
-      gameManager.stateManager.before('gameClock.automaticGameClockOut');
-      gameManager.toggleGameClock();
-      await gameManager.stateManager.after();
+    if (gameManager.gameClockManager.clockedIn()) {
+      gameManager.stateManager.beforeAutomatic('gameClock.automaticGameClockOut');
+      gameManager.gameClockManager.toggleGameClock();
+      await gameManager.stateManager.afterAutomatic();
     }
   }
 
   startCampaign(edition: string) {
     gameManager.stateManager.before('startCampaign', 'data.edition.' + edition);
-    settingsManager.automaticTheme(edition, gameManager.game.edition);
-    gameManager.game.edition = edition;
-    gameManager.game.party.campaignMode = true;
-    gameManager.game.party.edition = edition;
-    this.welcomeEditionHint = (edition && settingsManager.getLabel('data.edition.' + edition + '.hint') !== 'hint') || false;
-    gameManager.game.party.eventDecks = {};
-    gameManager.eventCardManager.buildPartyDeckMigration(edition);
+    gameManager.campaignManager.startCampaign(edition);
+    this.welcomeEditionHint = (edition && labelManager.getLabel('data.edition.' + edition + '.hint') !== 'hint') || false;
     gameManager.stateManager.after();
   }
 
   cancelCampaign(edition: string) {
     gameManager.stateManager.before('cancelCampaign', 'data.edition.' + edition);
-    gameManager.game.edition = undefined;
-    gameManager.game.party.campaignMode = false;
-    gameManager.game.party.eventDecks = {};
+    gameManager.campaignManager.cancelCampaign();
     gameManager.stateManager.after();
   }
 
   toggleCampaignMode() {
     gameManager.stateManager.before(gameManager.game.party.campaignMode ? 'disablePartyCampaignMode' : 'enablePartyCampaignMode');
-    gameManager.game.party.campaignMode = !gameManager.game.party.campaignMode;
+    gameManager.campaignManager.setCampaignMode(!gameManager.game.party.campaignMode);
     gameManager.stateManager.after();
   }
 
   calcColumns(scrollTo: HTMLElement | undefined = undefined, skipAnimation: boolean = false): void {
     this.grid = [999];
+    // measure and position figures only after the pending render, otherwise freshly added figures stay at scale(0)
+    this.cdr.markForCheck();
     if (!settingsManager.settings.columns) {
-      setTimeout(() => {
-        const containerElement = this.element.nativeElement.getElementsByClassName('figures')[0];
-        if (containerElement) {
-          this.translate(scrollTo, skipAnimation);
-        }
-        this.cdr.markForCheck();
-      }, 1);
-    } else {
-      setTimeout(() => {
-        const containerElement = this.element.nativeElement.getElementsByClassName('figures')[0];
-        if (containerElement) {
-          this.lastScroll = this.lastActive();
-          const figureElements: any[] = Array.from(containerElement.getElementsByClassName('figure'));
-          if (figureElements.length > 0) {
-            const figureWidth = figureElements[0].firstChild.clientWidth;
-            const maxColumns = Math.floor(containerElement.clientWidth / (figureWidth * 1.025));
-            if (maxColumns > 1) {
-              const activeFigureElementHeights = figureElements.slice(0, this.lastScroll + 1).map((element) => element.clientHeight);
-              const columns = this.calcColumnsHelper(
-                activeFigureElementHeights,
-                containerElement.clientHeight,
-                containerElement.clientWidth,
-                figureWidth * 1.025
-              ).filter((column) => column.length);
-              this.grid = columns.map(
-                (column, index, self) =>
-                  self
-                    .map((value) => value.length)
-                    .slice(0, index + 1)
-                    .reduce((a, b) => a + b),
-                0
-              );
-            }
+      afterNextRender(
+        () => {
+          const containerElement = this.element.nativeElement.getElementsByClassName('figures')[0];
+          if (containerElement) {
+            this.translate(scrollTo, skipAnimation);
           }
-          this.lastScrollColumn = this.grid.length > 1 ? this.grid.length - 1 : -1;
+          this.cdr.markForCheck();
+        },
+        { injector: this.injector }
+      );
+    } else {
+      afterNextRender(
+        () => {
+          const containerElement = this.element.nativeElement.getElementsByClassName('figures')[0];
+          if (containerElement) {
+            this.lastScroll = this.lastActive();
+            const figureElements: any[] = Array.from(containerElement.getElementsByClassName('figure'));
+            if (figureElements.length > 0) {
+              const figureWidth = figureElements[0].firstChild.clientWidth;
+              const maxColumns = Math.floor(containerElement.clientWidth / (figureWidth * 1.025));
+              if (maxColumns > 1) {
+                const activeFigureElementHeights = figureElements.slice(0, this.lastScroll + 1).map((element) => element.clientHeight);
+                const columns = this.calcColumnsHelper(
+                  activeFigureElementHeights,
+                  containerElement.clientHeight,
+                  containerElement.clientWidth,
+                  figureWidth * 1.025
+                ).filter((column) => column.length);
+                this.grid = columns.map(
+                  (column, index, self) =>
+                    self
+                      .map((value) => value.length)
+                      .slice(0, index + 1)
+                      .reduce((a, b) => a + b),
+                  0
+                );
+              }
+            }
+            this.lastScrollColumn = this.grid.length > 1 ? this.grid.length - 1 : -1;
 
-          this.translate(scrollTo, skipAnimation);
-        }
-        this.cdr.markForCheck();
-      }, 1);
+            this.translate(scrollTo, skipAnimation);
+          }
+          this.cdr.markForCheck();
+        },
+        { injector: this.injector }
+      );
     }
   }
 
@@ -491,7 +485,7 @@ export class MainComponent implements OnInit {
   lastActive(): number {
     let lastActive = 0;
     this.figures.forEach((figure, index) => {
-      if (index > lastActive && gameManager.gameplayFigure(figure)) {
+      if (index > lastActive && gameManager.entityManager.gameplayFigure(figure)) {
         lastActive = index;
       }
     });

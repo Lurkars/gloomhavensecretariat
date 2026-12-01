@@ -1,7 +1,8 @@
 import { NgClass } from '@angular/common';
 import { Component, input, OnInit, output } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { LootType } from 'src/app/game/model/data/Loot';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -41,6 +42,8 @@ export class PartyDistributionComponent implements OnInit {
   readonly initialPartyValues = input<Partial<Record<string, number>>>({});
   readonly globalTotal = input<number | undefined>(undefined);
   readonly externalPaid = input<number>(0);
+  readonly receiveButtons = input<boolean>(false);
+  readonly characterColumns = input<boolean | undefined>(undefined);
 
   readonly distributionChange = output<DistributionChange>();
 
@@ -57,6 +60,10 @@ export class PartyDistributionComponent implements OnInit {
   }
 
   get showCharacterColumns(): boolean {
+    const characterColumns = this.characterColumns();
+    if (characterColumns !== undefined) {
+      return characterColumns;
+    }
     return this.mode() === 'receive' || this.entries().some((e) => e.type === 'gold') || !settingsManager.settings.fhShareResources;
   }
 
@@ -65,8 +72,14 @@ export class PartyDistributionComponent implements OnInit {
   }
 
   remaining(entry: DistributionEntry): number {
-    const used = this.characterValues.reduce((sum, cv) => sum + (cv[entry.type] || 0), 0);
+    const used =
+      this.characterValues.reduce((sum, cv) => sum + (cv[entry.type] || 0), 0) +
+      (this.showParty() && this.mode() === 'receive' ? this.partyValues[entry.type] || 0 : 0);
     return entry.total - used;
+  }
+
+  partyReceivable(type: LootType | 'gold' | 'experience'): boolean {
+    return this.mode() === 'receive' && this.showParty() && type !== 'gold' && type !== 'experience';
   }
 
   paid(entry: DistributionEntry): number {
@@ -103,8 +116,13 @@ export class PartyDistributionComponent implements OnInit {
     if (!entry) return false;
     if (this.globalTotal() !== undefined && type !== 'gold' && type !== 'experience') {
       if (this.totalPaidNonGold() + this.externalPaid() >= this.globalTotal()!) return false;
+
+      if (this.mode() === 'receive' && this.paid(entry) >= entry.total) return false;
     } else {
       if (this.paid(entry) >= entry.total) return false;
+    }
+    if (this.mode() === 'receive') {
+      return source !== 'party' || this.partyReceivable(type);
     }
     if (source === 'party') {
       return (this.partyValues[type] || 0) < this.partyAvailable(type);

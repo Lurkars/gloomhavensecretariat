@@ -1,0 +1,75 @@
+<div class="container">
+  <ghs-header [standalone]="true"></ghs-header>
+
+  @if (ready()) {
+    <div class="migration">
+      <h2 [ghs-label]="'tools.migration'"></h2>
+      <p [ghs-label]="'tools.migration.hint'"></p>
+
+      <div class="section">
+        <h3 [ghs-label]="'tools.migration.storage'"></h3>
+        @if (storageState() === 'migrated') {
+          <p class="success" [ghs-label]="'tools.migration.storage.migrated'"></p>
+        } @else if (storageState() === 'failed') {
+          <p class="error" [ghs-label]="'tools.migration.storage.failed'"></p>
+        } @else if (!legacyData()) {
+          <p [ghs-label]="'tools.migration.storage.current'"></p>
+        }
+        <div class="actions">
+          @if (legacyData()) {
+            <button [disabled]="storageState() === 'working'" (click)="migrateStorage()">
+              <span [ghs-label]="'tools.migration.storage.migrate'"></span>
+            </button>
+          }
+          <button (click)="downloadDataDump()"><span [ghs-label]="'tools.migration.storage.download'"></span></button>
+        </div>
+      </div>
+
+      <div class="section">
+        <h3 [ghs-label]="'tools.migration.files'"></h3>
+        <p [ghs-label]="'tools.migration.files.hint'"></p>
+        <label class="option">
+          <input type="checkbox" [(ngModel)]="events" />
+          <span [ghs-label]="'tools.migration.events'"></span>
+        </label>
+        <label class="file">
+          <span [ghs-label]="'tools.migration.files.select'"></span>
+          <input type="file" accept=".json,application/json" multiple (change)="migrateFiles($event)" />
+        </label>
+
+        @for (file of files(); track $index) {
+          <div class="file-result">
+            <div class="title">
+              <span class="name">{{ file.name }}</span>
+              @if (file.error) {
+                <span class="error" [ghs-label]="'tools.migration.files.error'"></span>
+              } @else if (file.result) {
+                <span class="type" [ghs-label]="'tools.migration.type.' + file.result.type"></span>
+                @if (file.result.type !== 'unknown') {
+                  <button (click)="download(file)"><span [ghs-label]="'tools.migration.files.download'"></span></button>
+                }
+              }
+            </div>
+            @if (file.result && file.result.type !== 'unknown') {
+              @if (!file.result.migrated) {
+                <p [ghs-label]="'tools.migration.files.current'"></p>
+              } @else if (!file.result.changes.length) {
+                <p [ghs-label]="'tools.migration.files.version'"></p>
+              } @else {
+                <ul>
+                  @for (change of file.result.changes; track $index) {
+                    <li
+                      [ghs-label]="'tools.migration.change.' + change.key"
+                      [ghs-label-args]="change.args"
+                      [ghs-label-args-replace]="false"
+                    ></li>
+                  }
+                </ul>
+              }
+            }
+          </div>
+        }
+      </div>
+    </div>
+  }
+</div>

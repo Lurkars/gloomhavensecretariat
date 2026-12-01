@@ -2,6 +2,7 @@
   "index": "84",
   "name": "Crystalline Cave",
   "flowChartGroup": "sealed",
+  "forteller": "6cc4919d-12fe-4928-bbb4-94786d7441a3",
   "coordinates": {
     "x": 1807,
     "y": 580,
@@ -35,6 +36,24 @@
       "escort": true,
       "health": "4+C+(2xL)",
       "marker": "a"
+    }
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "The Crystal"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

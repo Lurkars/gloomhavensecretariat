@@ -2,6 +2,7 @@
   "index": "70",
   "name": "The True Oak",
   "flowChartGroup": "personal-quests",
+  "forteller": "RbvYcRDNbBIseOVVtfjfmx",
   "errata": "scenario70",
   "coordinates": {
     "x": 446.75,
@@ -21,7 +22,7 @@
   ],
   "rewards": {
     "prosperity": 1,
-    "custom": "%data.scenario.rewards.fh.070%"
+    "characterRetirement": "582"
   },
   "monsters": [
     "city-guard",
@@ -67,7 +68,7 @@
         {
           "identifier": {
             "type": "objective",
-            "edition": "objective",
+            "edition": "escort",
             "name": "The Great Oak"
           },
           "type": "dead"

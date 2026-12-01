@@ -1,0 +1,18 @@
+{
+  "index": "162.5",
+  "name": "Tome of Life",
+  "forteller": "95fed5e8-a590-42f3-a16d-171370ff4bed",
+  "edition": "fh",
+  "parentSections": [
+    [
+      "142.1"
+    ]
+  ],
+  "conclusion": true,
+  "rewards": {
+    "items": [
+      "218"
+    ],
+    "custom": "%data.section.rewards.fh.162-5%"
+  }
+}

@@ -1,5 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter, validSeed } from 'src/app/game/commands/CommandHelper';
 
@@ -21,15 +20,7 @@ export class CharacterBattleGoalDrawCommand extends CommandImpl {
     gameManager.game.seed = seed;
     const character = findCharacter(number);
     if (character) {
-      character.battleGoals = [];
-      character.battleGoal = false;
-      gameManager.battleGoalManager.drawBattleGoal(character);
-      if (!gameManager.trialsManager.apply || !gameManager.trialsManager.activeTrial('fh', 360)) {
-        gameManager.battleGoalManager.drawBattleGoal(character);
-        if (gameManager.fhRules(true) || settingsManager.settings.battleGoalsFh) {
-          gameManager.battleGoalManager.drawBattleGoal(character);
-        }
-      }
+      gameManager.battleGoalManager.drawBattleGoals(character);
     } else {
       this.executionError('character not found');
     }

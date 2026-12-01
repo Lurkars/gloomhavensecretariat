@@ -12,7 +12,12 @@
   "monsters": [
     "city-archer",
     "city-guard",
-    "living-bones"
+    "living-bones",
+    "living-corpse"
+  ],
+  "allies": [
+    "living-bones",
+    "living-corpse"
   ],
   "rooms": [
     {
@@ -41,13 +46,13 @@
           "player4": "elite"
         },
         {
-          "name": "living-bones",
+          "name": "living-corpse",
           "player2": "normal",
           "player3": "normal",
           "player4": "elite"
         },
         {
-          "name": "living-bones",
+          "name": "living-corpse",
           "player2": "normal",
           "player3": "elite",
           "player4": "elite"

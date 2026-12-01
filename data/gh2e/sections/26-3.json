@@ -8,6 +8,32 @@
     "inox-archer",
     "inox-guard"
   ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.12-door%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "inox-archer",
+            "player2": "normal",
+            "player3": "normal",
+            "player4": "elite"
+          }
+        },
+        {
+          "monster": {
+            "name": "inox-guard",
+            "player2": "normal",
+            "player3": "elite",
+            "player4": "elite"
+          }
+        }
+      ]
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 5,

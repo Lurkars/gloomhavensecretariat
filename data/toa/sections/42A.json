@@ -21,14 +21,16 @@
         {
           "edition": "toa",
           "scenario": "80",
+          "group": "solo",
           "index": 0,
-          "section": true
+          "section": false
         },
         {
           "edition": "toa",
           "scenario": "80",
+          "group": "solo",
           "index": 1,
-          "section": true
+          "section": false
         }
       ]
     }

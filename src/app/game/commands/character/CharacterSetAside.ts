@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter } from 'src/app/game/commands/CommandHelper';
 
@@ -13,9 +13,7 @@ export class CharacterSetAsideCommand extends CommandImpl {
   executeWithParameters(number: number) {
     const character = findCharacter(number);
     if (character) {
-      gameManager.game.party.availableCharacters = gameManager.game.party.availableCharacters || [];
-      gameManager.game.party.availableCharacters.push(character.toModel());
-      gameManager.characterManager.removeCharacter(character);
+      gameManager.characterManager.setAsideCharacter(character);
     } else {
       this.executionError('character not found');
     }

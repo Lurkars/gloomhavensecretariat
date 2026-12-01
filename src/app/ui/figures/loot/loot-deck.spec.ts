@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
@@ -160,6 +159,28 @@ describe('LootDeckComponent', () => {
       const opened = vi.spyOn(component, 'open').mockImplementation(() => {});
       component.clickCard(0, {});
       expect(opened).toHaveBeenCalled();
+    });
+  });
+});
+
+describe('LootDeckComponent window listeners', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [LootDeckComponent] }).compileComponents();
+  });
+
+  it('removes its window listeners once destroyed', () => {
+    const added = vi.spyOn(window, 'addEventListener');
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const count = (spy: { mock: { calls: any[][] } }, type: string) => spy.mock.calls.filter((call) => call[0] === type).length;
+
+    const fixture = TestBed.createComponent(LootDeckComponent);
+    fixture.componentRef.setInput('deck', buildDeck([LootType.money]));
+    fixture.componentInstance.ngOnInit();
+    fixture.destroy();
+
+    ['resize', 'fullscreenchange'].forEach((type) => {
+      expect(count(added, type)).toBeGreaterThan(0);
+      expect(count(removed, type)).toBe(count(added, type));
     });
   });
 });

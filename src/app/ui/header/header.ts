@@ -2,9 +2,10 @@ import { Dialog } from '@angular/cdk/dialog';
 import { ConnectionPositionPair, Overlay } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, input, OnInit, viewChild } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { Element } from 'src/app/game/model/data/Element';
 import { GameClockTimestamp, GameState } from 'src/app/game/model/Game';
@@ -47,10 +48,11 @@ export class HeaderComponent implements OnInit {
 
   readonly standalone = input<boolean>(false);
   readonly connection = input<boolean>(false);
+  /** show projected content instead of hints */
+  readonly projectContent = input<boolean>(false);
   readonly mainMenuButton = viewChild.required<ElementRef>('mainMenuButton');
   gameManager: GameManager = gameManager;
   settingsManager: SettingsManager = settingsManager;
-  GameState = GameState;
   WebSocket = WebSocket;
 
   SubMenu = SubMenu;
@@ -100,7 +102,7 @@ export class HeaderComponent implements OnInit {
     );
 
     setInterval(() => {
-      this.wsState = gameManager.stateManager.wsState();
+      this.wsState = gameManager.serverSyncManager.wsState();
       this.syncing = window.document.body.classList.contains('server-sync');
       this.cdr.markForCheck();
     }, 500);
@@ -118,7 +120,11 @@ export class HeaderComponent implements OnInit {
       gameManager.game.figures.every((figure) => !(figure instanceof Character) && !(figure instanceof Monster))
     ) {
       return 'characters';
-    } else if (!gameManager.game.scenario && gameManager.game.figures.every((figure) => !(figure instanceof Monster))) {
+    } else if (
+      !gameManager.game.scenario &&
+      gameManager.scenarioManager.hasScenarios() &&
+      gameManager.game.figures.every((figure) => !(figure instanceof Monster))
+    ) {
       return 'scenario';
     } else if (gameManager.game.figures.every((figure) => !(figure instanceof Monster))) {
       return 'monsters';
@@ -203,7 +209,7 @@ export class HeaderComponent implements OnInit {
     gameManager.stateManager.before(
       'gameClock.' + (this.lastGameClockTimestamp && !this.lastGameClockTimestamp.clockOut ? 'clockOut' : 'clockIn')
     );
-    gameManager.toggleGameClock();
+    gameManager.gameClockManager.toggleGameClock();
     gameManager.stateManager.after();
   }
 }

@@ -5,9 +5,9 @@ import { Component, DestroyRef, ElementRef, inject, OnInit, viewChild } from '@a
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Action, ActionType, ActionValueType } from 'src/app/game/model/data/Action';
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
@@ -82,19 +82,19 @@ export class MonsterEditorComponent implements OnInit {
       this.monsterDataFromJson();
     });
 
-    this.editions = gameManager.editions(true);
-    this.monstersData = gameManager.monstersData(this.edition);
+    this.editions = gameManager.editionManager.editions(true);
+    this.monstersData = gameManager.editionManager.monstersData(this.edition);
 
     this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (queryParams) => {
         if (queryParams['edition']) {
           this.edition = queryParams['edition'];
-          if (this.edition && gameManager.editions(!true).includes(this.edition)) {
+          if (this.edition && gameManager.editionManager.editions(!true).includes(this.edition)) {
             this.edition = undefined;
           }
         }
 
-        this.monstersData = gameManager.monstersData(this.edition);
+        this.monstersData = gameManager.editionManager.monstersData(this.edition);
 
         if (queryParams['monster']) {
           const monsterData = this.monstersData.find((monsterData) => monsterData.name === queryParams['monster']);

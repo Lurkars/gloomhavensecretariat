@@ -1,4 +1,6 @@
 import { ConditionName } from 'src/app/game/model/data/Condition';
+import { Sound } from 'src/app/game/model/data/Sound';
+import { DATA_VERSION } from 'src/app/game/model/DataVersion';
 
 export class Settings {
   [index: string]: any;
@@ -55,6 +57,7 @@ export class Settings {
   automaticStandeesDialog: boolean = false;
   automaticTheme: boolean = true;
   automaticUnlocking: boolean = true;
+  automaticWeekSections: boolean = true;
   autoscroll: boolean = true;
   barsize: number = 1;
   backupHint: boolean = true;
@@ -73,6 +76,7 @@ export class Settings {
   calculateShieldStats: boolean = true;
   calculateStats: boolean = true;
   calendarLocked: boolean | 'permissive' = false;
+  characterAbilityCards: boolean = false;
   characterAttackModifierAnimate: boolean = true;
   characterAttackModifierDeck: boolean = true;
   characterAttackModifierDeckActiveBottom: boolean = false;
@@ -102,21 +106,11 @@ export class Settings {
   columnsForce: boolean = false;
   combineInteractiveAbilities: boolean = true;
   customCss: string = '';
-  combineSummonAction: boolean = true;
   damageHP: boolean = false;
   damageHPToggle: boolean = true;
   debugEditWorldMap: boolean = false;
   debugEventCards: boolean = false;
   debugRightClick: boolean = false;
-  disableAnimations: boolean = false;
-  disableArtwork: boolean = false;
-  disableColumns: boolean = false;
-  disableDragFigures: boolean = false;
-  disablePinchZoom: boolean = false;
-  disabledTurnConfirmation: boolean = false;
-  disableSortFigures: boolean = false;
-  disableStandees: boolean = false;
-  disableWakeLock: boolean = false;
   dragFigures: boolean = true;
   dragValues: boolean = true;
   dragValuesHp: boolean = true;
@@ -141,6 +135,7 @@ export class Settings {
   fhBrewGrid: boolean = false;
   fhChallenges: boolean = false;
   fhChallengesApply: boolean = true;
+  fhChallengesReminder: boolean = true;
   fhGarden: boolean = true;
   fhGhItems: boolean = false;
   fhGh2eItems: boolean = false;
@@ -151,6 +146,7 @@ export class Settings {
   fhTrials: boolean = false;
   fhTrialsApply: boolean = true;
   fontsize: number = 1;
+  fortellerLinks: Partial<Record<string, string>> = {};
   gameClock: boolean = false;
   gameClockMerge: boolean = true;
   gh2eFhItems: boolean = false;
@@ -173,6 +169,7 @@ export class Settings {
   locale: string = 'en';
   logServerMessages: boolean = false;
   lootDeck: boolean = true;
+  maxLog: number = 1000;
   maxUndo: number = 100;
   portraitMode: boolean = true;
   monsters: boolean = true;
@@ -186,6 +183,7 @@ export class Settings {
   randomStandees: boolean = false;
   removeUnusedMonster: boolean = false;
   roundClock: boolean = true;
+  scenarioDialogSetup: boolean = false;
   scenarioNumberInput: boolean = false;
   scenarioRewards: boolean = true;
   scenarioRooms: boolean = true;
@@ -196,7 +194,6 @@ export class Settings {
   serverAutoconnect: boolean = true;
   serverCode: string | undefined;
   serverExportCode: boolean = true;
-  serverPassword: string | undefined;
   serverPing: number = 0;
   serverPort: number | undefined;
   serverSettings: boolean = false;
@@ -210,6 +207,7 @@ export class Settings {
   showHiddenMonster: boolean = false;
   showOnlyUnfinishedScenarios = false;
   sortFigures: boolean = true;
+  soundboardSounds: Sound[] = [];
   spoilers: string[] = [];
   standaloneInitiativeAutomatic: boolean = false;
   standees: boolean = true;
@@ -219,14 +217,13 @@ export class Settings {
   stats: boolean = true;
   summons: boolean = true;
   temporaryEnhancements: boolean = false;
-  theme: string = '';
+  theme: string = 'default';
   tooltips: boolean = true;
   treasures: boolean = true;
   treasuresLoot: boolean = true;
-  treasuresLootItem: boolean = true;
-  treasuresLootScenario: boolean = true;
   turnConfirmation: boolean = true;
   unlockEnvelopeBuildings: boolean = true;
+  version: number = DATA_VERSION;
   wakeLock: boolean = true;
   wrapProsperity: boolean = false;
   zoom: number = 100;
@@ -271,12 +268,6 @@ export const localSettings: string[] = [
   'debugEditWorldMap',
   'debugEventCards',
   'debugRightClick',
-  'disableAnimations',
-  'disableArtwork',
-  'disableColumns',
-  'disableDragFigures',
-  'disablePinchZoom',
-  'disableWakeLock',
   'dragFigures',
   'dragValues',
   'dragValuesHp',
@@ -289,6 +280,7 @@ export const localSettings: string[] = [
   'fhBrewGrid',
   'fhStyle',
   'fontsize',
+  'fortellerLinks',
   'gameClock',
   'gameClockMerge',
   'globalFontsize',
@@ -307,11 +299,11 @@ export const localSettings: string[] = [
   'portraitMode',
   'pressDoubleClick',
   'roundClock',
+  'scenarioDialogSetup',
   'scrollWheelValues',
   'serverAutoconnect',
   'serverCode',
   'serverExportCode',
-  'serverPassword',
   'serverPing',
   'serverPort',
   'serverSettings',

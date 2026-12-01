@@ -2275,7 +2275,7 @@
         "": "Recursos",
         "loot": {
           "": "%game.resource.{0}%: {1}",
-          "hint": "Quantidade de %game.resource{0}% saqueados"
+          "hint": "Quantidade de %game.resource.{0}% saqueados"
         }
       },
       "scenarios": "Cenários",
@@ -3083,10 +3083,6 @@
       "": "Aplicar Recompensas do Cenário",
       "hint": "Aplicar recompensas do cenário automaticamente: dar ouro, XP etc. aos personagens"
     },
-    "scenarioRewardsItems": {
-      "": "Comprar Recompensas de Item Aleatório do Cenário",
-      "hint": "Comprar automaticamente uma carta de Item Aleatório."
-    },
     "scenarioRooms": {
       "": "Salas do Cenário",
       "hint": "Desbloqueio de salas separadas em um cenário. Se não estiver ativo, também desativa a adição automática de standees."
@@ -3814,7 +3810,7 @@
       "removeBuilding": "Remover construção '%data.buildings.{1}%' ({0})",
       "removeCampaignSticker": "Remover Adesivo de Campanha {0}",
       "removeChar": "Remover personagem {0}",
-      "removeCharTreasure": "Remover tesouro {1} de {2}",
+      "removeCharTreasure": "Remover tesouro {0} de {2}",
       "removeCharacterRetaliate": "Remover %game.action.retaliate% de {0}",
       "removeCharacterRetaliatePersistent": "Remover %game.card.persistent% %game.action.retaliate% de {0}",
       "removeCharacterShield": "Remover %game.action.shield% de {0}",

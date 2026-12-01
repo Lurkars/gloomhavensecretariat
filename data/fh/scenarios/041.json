@@ -2,6 +2,7 @@
   "index": "41",
   "name": "Unfettered Shard",
   "flowChartGroup": "algox-2",
+  "forteller": "RbvYcRDNbBIseOVVtfje8z",
   "coordinates": {
     "x": 1678.25,
     "y": 1481.75,
@@ -66,6 +67,21 @@
           "marker": "a"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

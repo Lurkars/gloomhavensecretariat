@@ -28,6 +28,23 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.65%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*",
+            "personalQuest": "12"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

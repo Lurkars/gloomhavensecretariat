@@ -1,6 +1,7 @@
 {
   "index": "73.1",
   "name": "The Collection",
+  "forteller": "RbvYcRDNbBIseOVVtfjxFv",
   "edition": "fh",
   "parent": "87",
   "parentSections": [
@@ -18,6 +19,24 @@
   ],
   "allies": [
     "brother"
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "brother"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
+    }
   ],
   "rooms": [
     {

@@ -1,5 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { CharacterAddCommand } from 'src/app/game/commands/character/CharacterAdd';
 import { CommandInvalidParametersError, CommandMissingParameterError } from 'src/app/game/commands/Command';
 import { resetTestGame } from 'src/app/game/commands/commandsTestHelpers';
@@ -23,7 +22,7 @@ describe('CharacterAddCommand', () => {
     characterData.name = name;
     characterData.edition = edition;
     characterData.stats = [new CharacterStat(1, 10)];
-    gameManager.editionData = [new EditionData(edition, [characterData], [], [], [], [], [])];
+    gameManager.editionManager.editionData = [new EditionData(edition, [characterData], [], [], [], [], [])];
     settingsManager.settings.editions = [edition];
     return characterData;
   }
@@ -77,9 +76,9 @@ describe('CharacterAddCommand', () => {
       const command = new CharacterAddCommand('test', 'brute', 3, 1);
       command.execute();
 
-      // gameManager.charactersData() wraps every match in a fresh `new CharacterData(...)`, so compare
+      // gameManager.editionManager.charactersData() wraps every match in a fresh `new CharacterData(...)`, so compare
       // against what that lookup itself produces rather than the raw fixture object.
-      const expectedCharacterData = gameManager.charactersData('test').find((char) => char.name === 'brute');
+      const expectedCharacterData = gameManager.editionManager.charactersData('test').find((char) => char.name === 'brute');
       expect(addCharacterSpy).toHaveBeenCalledTimes(1);
       expect(addCharacterSpy).toHaveBeenCalledWith(expectedCharacterData, 3);
     });

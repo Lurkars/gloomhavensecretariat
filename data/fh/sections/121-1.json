@@ -1,10 +1,41 @@
 {
   "index": "121.1",
   "name": "Automaton Uprising",
+  "forteller": "RbvYcRDNbBIseOVVtfk6fb",
   "edition": "fh",
   "parent": "59",
   "monsters": [
     "steel-automaton"
+  ],
+  "objectives": [
+    {
+      "name": "Control Console",
+      "health": 0,
+      "trackDamage": true,
+      "tags": [
+        "15-D"
+      ]
+    }
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Control Console",
+            "hp": "HP >= 5",
+            "tags": [
+              "15-D"
+            ]
+          },
+          "type": "present"
+        }
+      ],
+      "finish": "won"
+    }
   ],
   "rooms": [
     {
@@ -26,6 +57,9 @@
           "player3": "elite",
           "player4": "elite"
         }
+      ],
+      "objectives": [
+        1
       ]
     }
   ]

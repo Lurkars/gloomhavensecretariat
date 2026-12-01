@@ -610,9 +610,6 @@
     }
   },
   "custom": {
-    "city-guard-saw-solo": {
-      "1": "在回合结束时受到%game.damage:1%，直到被完全治愈"
-    },
     "gh": {
       "ancient-artillery": {
         "1": "所有相邻的敌人遭受%game.damage:2%。"
@@ -1225,10 +1222,14 @@
       "winged-horror": {
         "1": "将所有卵孵化",
         "2": "%game.action.summon% [C] 个卵"
-      }
-    },
-    "ghost-wolf": {
-      "1": "在每个回合开始时："
+      },
+      "city-guard-saw-solo": {
+        "1": "在回合结束时受到%game.damage:1%，直到被完全治愈"
+      },
+      "ghost-wolf": {
+        "1": "在每个回合开始时："
+      },
+      "char-am-deck": "使用角色修正牌堆"
     }
   },
   "deck": {

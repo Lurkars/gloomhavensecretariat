@@ -2,9 +2,10 @@ import { Dialog } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
 import { Component, ElementRef, OnInit, inject, input, viewChild } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { ActionType } from 'src/app/game/model/data/Action';
 import { MonsterStat, MonsterStatEffect } from 'src/app/game/model/data/MonsterStat';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
@@ -74,7 +75,7 @@ export class MonsterStatsComponent implements OnInit {
     } else {
       this.highlightActions = [ActionType.shield, ActionType.retaliate, ActionType.custom];
     }
-    this.edition = gameManager.getEdition(this.monster);
+    this.edition = gameManager.editionManager.getEdition(this.monster);
     this.catching = this.monster.pet !== undefined && gameManager.buildingsManager.petsAvailable;
     this.catched =
       this.catching &&
@@ -97,13 +98,14 @@ export class MonsterStatsComponent implements OnInit {
         settingsManager.settings.hideStats &&
         this.monster.entities.every((monsterEntity) => monsterEntity.dead || monsterEntity.type !== MonsterType.boss);
     } else {
-      const statsType = !this.monster.bb || !this.monster.tags.includes('bb-elite') ? MonsterType.normal : MonsterType.elite;
+      const statsType =
+        this.monster.editionRules !== 'bb' || !this.monster.tags.includes('bb-elite') ? MonsterType.normal : MonsterType.elite;
       this.stats = gameManager.monsterManager.getStat(this.monster, statsType);
       this.hideStats =
         !this.forceStats() &&
         settingsManager.settings.hideStats &&
         this.monster.entities.every((monsterEntity) => monsterEntity.dead || monsterEntity.type !== statsType);
-      if (!this.monster.bb) {
+      if (this.monster.editionRules !== 'bb') {
         this.eliteStats = gameManager.monsterManager.getStat(this.monster, MonsterType.elite);
         this.hideEliteStats =
           !this.forceStats() &&
@@ -143,7 +145,7 @@ export class MonsterStatsComponent implements OnInit {
   }
 
   openStatsPopup() {
-    if (!this.noClick() && !this.monster.bb) {
+    if (!this.noClick() && this.monster.editionRules !== 'bb') {
       this.dialog.open(MonsterStatsDialogComponent, {
         panelClass: ['dialog'],
         data: this.monster

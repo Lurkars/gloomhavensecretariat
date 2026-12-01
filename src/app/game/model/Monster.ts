@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { MonsterStatEffect } from 'src/app/game/model/data/MonsterStat';
@@ -20,11 +20,11 @@ export class Monster extends MonsterData implements Figure {
   type: string = 'monster';
 
   getInitiative(): number {
-    const abilityCard: AbilityCard | undefined = gameManager.monsterManager.getAbilityCard(
+    const abilityCard: AbilityCard | undefined = gameManager.monsterAbilityManager.getAbilityCard(
       this,
-      gameManager.monsterManager.hasBottomActions(this)
+      gameManager.monsterAbilityManager.hasBottomActions(this)
     );
-    let initiative = (gameManager.gameplayFigure(this) && abilityCard && abilityCard.initiative) || 100;
+    let initiative = (gameManager.entityManager.gameplayFigure(this) && abilityCard && abilityCard.initiative) || 100;
 
     if (this.statEffect && this.statEffect.initiative) {
       initiative = this.statEffect.absolute
@@ -42,6 +42,7 @@ export class Monster extends MonsterData implements Figure {
 
   // Monster
   ability: number = -1;
+  abilityVisible: boolean = false;
   abilities: number[] = [];
   revealedAbilities: boolean[] = [];
   entities: MonsterEntity[] = [];
@@ -108,14 +109,15 @@ export class Monster extends MonsterData implements Figure {
       this.entities.map((value) => value.toModel()),
       this.isAlly,
       this.isAllied,
-      this.tags
+      this.tags,
+      this.abilityVisible
     );
   }
 
   fromModel(model: GameMonsterModel) {
     this.edition = model.edition;
     if (!this.edition) {
-      const monsterData = gameManager.monstersData().find((monsterData) => monsterData.name === model.name);
+      const monsterData = gameManager.editionManager.monstersData().find((monsterData) => monsterData.name === model.name);
       if (monsterData) {
         this.edition = monsterData.edition;
       } else {
@@ -129,9 +131,17 @@ export class Monster extends MonsterData implements Figure {
     this.lastDraw = model.lastDraw;
     this.abilities =
       (model.abilities && model.abilities.length > 0 && model.abilities) ||
-      (gameManager.abilityCards(this) && gameManager.abilityCards(this).map((abilityCard, index) => index)) ||
+      (gameManager.editionManager.abilityCards(this) && gameManager.editionManager.abilityCards(this).map((abilityCard, index) => index)) ||
       [];
     this.revealedAbilities = model.revealedAbilities || [];
+    // local only like Character.initiativeVisible: keep visibility while neither speed nor chosen actions changed
+    const rpgActionsChanged = model.entities.some((value) => {
+      const entity = this.entities.find((monsterEntity) => monsterEntity.number === value.number && monsterEntity.type === value.type);
+      return (entity ? entity.rpgAction : -1) !== (value.rpgAction ?? -1);
+    });
+    if (!this.abilityVisible || this.ability !== model.ability || rpgActionsChanged) {
+      this.abilityVisible = !!model.abilityVisible;
+    }
     this.ability = model.ability;
     this.entities = this.entities.filter((monsterEntity) =>
       model.entities.find((gmem) => gmem.number === monsterEntity.number && gmem.type === monsterEntity.type)
@@ -171,6 +181,7 @@ export class GameMonsterModel {
   isAlly: boolean;
   isAllied: boolean;
   tags: string[];
+  abilityVisible: boolean;
 
   constructor(
     name: string,
@@ -186,7 +197,8 @@ export class GameMonsterModel {
     entities: GameMonsterEntityModel[],
     isAlly: boolean,
     isAllied: boolean,
-    tags: string[]
+    tags: string[],
+    abilityVisible: boolean = false
   ) {
     this.name = name;
     this.edition = edition;
@@ -202,5 +214,6 @@ export class GameMonsterModel {
     this.isAlly = isAlly;
     this.isAllied = isAllied;
     this.tags = JSON.parse(JSON.stringify(tags));
+    this.abilityVisible = abilityVisible;
   }
 }

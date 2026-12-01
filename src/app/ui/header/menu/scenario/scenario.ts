@@ -1,9 +1,10 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, OnInit, inject, output } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { Spoilable, SpoilableMock } from 'src/app/game/model/data/Spoilable';
 import { GameState } from 'src/app/game/model/Game';
@@ -68,7 +69,7 @@ export class ScenarioMenuComponent implements OnInit {
         gameManager.game.party.scenarios.length > 0 &&
         gameManager.game.party.scenarios[gameManager.game.party.scenarios.length - 1].edition) ||
       // set edition or first
-      gameManager.currentEdition();
+      gameManager.editionManager.currentEdition();
 
     this.updateGroups();
     this.setEditions();
@@ -76,16 +77,17 @@ export class ScenarioMenuComponent implements OnInit {
 
   setEditions() {
     if (gameManager.game.edition) {
-      this.editions = gameManager.relevantEditions(gameManager.game.edition, true);
+      this.editions = gameManager.editionManager.relevantEditions(gameManager.game.edition, true);
     } else {
-      this.editions = gameManager.editionData.map((editionData) => editionData.edition);
+      this.editions = gameManager.editionManager.editionData.map((editionData) => editionData.edition);
     }
 
     this.editions = this.editions.filter((edition) => gameManager.scenarioManager.scenarioData(edition).length > 0);
 
     this.hasRandom =
       (this.edition &&
-        gameManager.sectionData(this.edition).find((sectionData) => sectionData.group === 'randomMonsterCard') !== undefined) ||
+        gameManager.editionManager.sectionData(this.edition).find((sectionData) => sectionData.group === 'randomMonsterCard') !==
+          undefined) ||
       false;
   }
 
@@ -179,7 +181,7 @@ export class ScenarioMenuComponent implements OnInit {
             scenarioData,
             successSet.has(`${scenarioData.group ?? ''}:${scenarioData.index}`),
             blockedIndices.has(`${scenarioData.group ?? ''}:${scenarioData.index}`),
-            gameManager.scenarioManager.isLocked(scenarioData)
+            gameManager.scenarioRequirementsManager.isLocked(scenarioData)
           )
       );
 
@@ -196,15 +198,15 @@ export class ScenarioMenuComponent implements OnInit {
   }
 
   setScenario(scenarioData: ScenarioData) {
-    if (!gameManager.scenarioManager.isCurrent(scenarioData)) {
-      if (gameManager.scenarioManager.isLocked(scenarioData)) {
+    if (!gameManager.scenarioRequirementsManager.isCurrent(scenarioData)) {
+      if (gameManager.scenarioRequirementsManager.isLocked(scenarioData)) {
         this.dialog.open(ScenarioRequirementsDialogComponent, {
           panelClass: ['dialog'],
           data: { scenarioData: scenarioData }
         });
       } else {
         gameManager.stateManager.before('setScenario', ...gameManager.scenarioManager.scenarioUndoArgs(new Scenario(scenarioData)));
-        gameManager.scenarioManager.setScenario(scenarioData as Scenario);
+        gameManager.scenarioManager.selectScenario(scenarioData);
         gameManager.stateManager.after();
       }
       this.closed.emit();
@@ -214,50 +216,38 @@ export class ScenarioMenuComponent implements OnInit {
   resetScenario() {
     if (gameManager.game.scenario) {
       gameManager.stateManager.before('resetScenario', ...gameManager.scenarioManager.scenarioUndoArgs());
-      gameManager.roundManager.resetScenario();
-      gameManager.scenarioManager.setScenario(gameManager.game.scenario);
+      gameManager.scenarioManager.resetScenario();
       this.closed.emit();
       gameManager.stateManager.after();
     }
   }
 
   customScenario() {
-    if (!gameManager.game.scenario || !gameManager.game.scenario.custom) {
-      gameManager.stateManager.before('setCustomScenario');
-      gameManager.scenarioManager.setScenario(gameManager.scenarioManager.createScenario());
-      gameManager.stateManager.after();
-    } else {
-      gameManager.stateManager.before('unsetCustomScenario');
-      gameManager.scenarioManager.setScenario(undefined);
-      this.edition = gameManager.game.edition || gameManager.editions()[0];
+    const custom = !gameManager.game.scenario || !gameManager.game.scenario.custom;
+    if (gameManager.scenarioManager.canSetCustomScenario(custom)) {
+      gameManager.stateManager.before(custom ? 'setCustomScenario' : 'unsetCustomScenario');
+      gameManager.scenarioManager.setCustomScenario(custom);
+      if (!custom) {
+        this.edition = gameManager.game.edition || gameManager.editionManager.editions()[0];
+      }
       gameManager.stateManager.after();
     }
   }
 
   customScenarioName(event: any) {
-    if (gameManager.game.scenario && gameManager.game.scenario.custom) {
+    if (gameManager.scenarioManager.canSetCustomScenarioName(event.target.value)) {
       gameManager.stateManager.before('changeCustomScenario', event.target.value);
-      gameManager.game.scenario.name = event.target.value;
+      gameManager.scenarioManager.setCustomScenarioName(event.target.value);
       gameManager.stateManager.after();
     }
   }
 
   randomScenario() {
-    const shuffledSections = gameManager.randomManager.shuffle(
-      gameManager.sectionData(this.edition).filter((sectionData) => sectionData.group === 'randomMonsterCard')
-    );
-
-    if (shuffledSections.length < 3) {
+    if (gameManager.scenarioManager.randomScenarioSections(this.edition).length < 3) {
       return;
     }
-
     gameManager.stateManager.before('setRandomScenario');
-    const scenario = gameManager.scenarioManager.createScenario();
-    scenario.name = '%scenario.random%';
-    scenario.additionalSections = shuffledSections.slice(0, 3).map((sectionData) => sectionData.index);
-    gameManager.scenarioManager.setScenario(undefined);
-    gameManager.scenarioManager.setScenario(scenario);
-    gameManager.scenarioManager.addSection(shuffledSections[0]);
+    gameManager.scenarioManager.setRandomScenario(this.edition);
     gameManager.stateManager.after();
   }
 
@@ -297,7 +287,7 @@ export class ScenarioMenuComponent implements OnInit {
 
   toggleCampaignMode() {
     gameManager.stateManager.before(gameManager.game.party.campaignMode ? 'disablePartyCampaignMode' : 'enablePartyCampaignMode');
-    gameManager.game.party.campaignMode = !gameManager.game.party.campaignMode;
+    gameManager.campaignManager.setCampaignMode(!gameManager.game.party.campaignMode);
     this.clearCache();
     gameManager.stateManager.after();
   }

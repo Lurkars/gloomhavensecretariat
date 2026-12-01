@@ -1,12 +1,11 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter } from 'src/app/game/commands/CommandHelper';
-import { applyPayment, paymentValid } from 'src/app/game/commands/party/payment';
-import { BuildingModel, GardenModel } from 'src/app/game/model/Building';
+import { payment, paymentValid, tradeResult, tradeValid } from 'src/app/game/commands/party/payment';
+import { BuildingModel } from 'src/app/game/model/Building';
+import { Character } from 'src/app/game/model/Character';
 import { BuildingData } from 'src/app/game/model/data/BuildingData';
-import { herbResourceLootTypes, LootType } from 'src/app/game/model/data/Loot';
-import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
+import { LootType } from 'src/app/game/model/data/Loot';
 import { PetIdentifier } from 'src/app/game/model/data/PetCard';
 
 function buildingData(name: BASE_TYPE): BuildingData | undefined {
@@ -18,79 +17,55 @@ function buildingModel(name: BASE_TYPE): BuildingModel | undefined {
   return gameManager.game.party.buildings.find((model) => model.name === name);
 }
 
-function removeRewardConclusion(data: BuildingData, level: number) {
-  if (gameManager.game.party.campaignMode && data.rewards && data.rewards[level] && data.rewards[level].section) {
-    const section = gameManager
-      .sectionData(gameManager.currentEdition())
-      .find((sectionData) => sectionData.index === data.rewards[level].section);
-    if (section) {
-      const conclusion = gameManager.buildingsManager.rewardSection(section);
-      if (conclusion) {
-        gameManager.game.party.conclusions = gameManager.game.party.conclusions.filter(
-          (model) => model.edition !== conclusion.edition || model.group !== conclusion.group || model.index !== conclusion.index
-        );
-      }
-    }
-  }
-}
-
 export class BuildingAddCommand extends CommandImpl {
   id: string = 'building.add';
   requiredParameters: number = 1;
 
   data(building: BASE_TYPE): BuildingData | undefined {
-    const campaign = gameManager.campaignManager.campaignData();
-    if (!campaign || !campaign.buildings || typeof building !== 'string') {
-      return undefined;
-    }
-    return campaign.buildings.find(
-      (buildingData) =>
-        buildingData.name === building.toLowerCase().replaceAll(' ', '-') ||
-        buildingData.id === building ||
-        (!isNaN(+buildingData.id) && !isNaN(+building) && +buildingData.id === +building)
-    );
+    return typeof building === 'string' ? gameManager.buildingsManager.findBuilding(building) : undefined;
   }
 
   validParameters(building: string): boolean {
     const data = this.data(building);
-    return !!data && !buildingModel(data.name);
+    return !!data && gameManager.buildingsManager.canAddBuilding(data);
   }
 
   executeWithParameters(building: string) {
     const data = this.data(building);
     if (data) {
-      gameManager.game.party.buildings.push(new BuildingModel(data.name, 0));
+      gameManager.buildingsManager.addBuilding(data);
     } else {
       this.executionError('building not found');
     }
   }
 }
 
+function paymentParameters(values: BASE_TYPE[]): { force: boolean; payment: BASE_TYPE[] } {
+  return values[0] === true ? { force: true, payment: values.slice(1) } : { force: false, payment: values };
+}
+
 export class BuildingUpgradeCommand extends CommandImpl {
   id: string = 'building.upgrade';
   requiredParameters: number = 1;
 
-  validParameters(name: string, ...payment: BASE_TYPE[]): boolean {
+  validParameters(name: string, ...values: BASE_TYPE[]): boolean {
     const data = buildingData(name);
     const model = buildingModel(name);
-    return !!data && !!model && model.level < data.upgrades.length + 1 && paymentValid(payment);
+    const { force, payment: paymentValues } = paymentParameters(values);
+    return (
+      !!data &&
+      !!model &&
+      paymentValid(paymentValues) &&
+      gameManager.buildingsManager.canUpgrade(data, model, payment(paymentValues), force)
+    );
   }
 
   executeWithParameters(name: string) {
     const data = buildingData(name);
     const model = buildingModel(name);
+    const { force, payment: paymentValues } = paymentParameters(this.parameters.slice(1));
     if (data && model) {
-      applyPayment(this.parameters.slice(1));
-      model.level++;
-      gameManager.personalQuestManager.trackPersonalQuestProgressForParty(PersonalQuestAutotrackType.buildings);
-      if (
-        gameManager.game.party.campaignMode &&
-        settingsManager.settings.applyBuildingRewards &&
-        data.rewards &&
-        data.rewards[model.level - 1]
-      ) {
-        gameManager.buildingsManager.applyRewards(data.rewards[model.level - 1]);
-      }
+      gameManager.buildingsManager.upgradeBuilding(data, model, payment(paymentValues), force);
     } else {
       this.executionError('building not found');
     }
@@ -101,35 +76,17 @@ export class BuildingDowngradeCommand extends CommandImpl {
   id: string = 'building.downgrade';
   requiredParameters: number = 1;
 
-  removable(data: BuildingData): boolean {
-    return !gameManager.buildingsManager.initialBuilding(data) && !gameManager.buildingsManager.availableBuilding(data);
-  }
-
-  remove(data: BuildingData, model: BuildingModel, remove: BASE_TYPE): boolean {
-    return this.removable(data) && (model.level === 0 || !!remove);
-  }
-
-  validParameters(name: string): boolean {
+  validParameters(name: string, remove: boolean = false): boolean {
     const data = buildingData(name);
     const model = buildingModel(name);
-    return !!data && !!model && (this.removable(data) || model.level > 1);
+    return !!data && !!model && typeof remove === 'boolean' && gameManager.buildingsManager.canDowngrade(data, model);
   }
 
   executeWithParameters(name: string, remove: boolean = false) {
     const data = buildingData(name);
     const model = buildingModel(name);
     if (data && model) {
-      if (this.remove(data, model, remove)) {
-        model.state = 'normal';
-        gameManager.game.party.buildings.splice(gameManager.game.party.buildings.indexOf(model), 1);
-        removeRewardConclusion(data, 0);
-      } else {
-        model.level--;
-        if (model.level === 0) {
-          model.state = 'normal';
-        }
-        removeRewardConclusion(data, model.level);
-      }
+      gameManager.buildingsManager.downgradeBuilding(data, model, remove);
     } else {
       this.executionError('building not found');
     }
@@ -140,16 +97,17 @@ export class BuildingStateCommand extends CommandImpl {
   id: string = 'building.state';
   requiredParameters: number = 2;
 
-  validParameters(name: string, state: string): boolean {
+  validParameters(name: string, state: string, force: boolean = false): boolean {
     const data = buildingData(name);
     const model = buildingModel(name);
-    return !!data && !!data.repair && !!model && model.level > 0 && ['normal', 'damaged', 'wrecked'].includes(state);
+    return !!data && !!model && typeof force === 'boolean' && gameManager.buildingsManager.canSetBuildingState(data, model, state, force);
   }
 
-  executeWithParameters(name: string, state: 'normal' | 'damaged' | 'wrecked') {
+  executeWithParameters(name: string, state: 'normal' | 'damaged' | 'wrecked', force: boolean = false) {
+    const data = buildingData(name);
     const model = buildingModel(name);
-    if (model) {
-      model.state = state;
+    if (data && model) {
+      gameManager.buildingsManager.setBuildingState(data, model, state, force);
     } else {
       this.executionError('building not found');
     }
@@ -160,57 +118,47 @@ export class BuildingRepairCommand extends CommandImpl {
   id: string = 'building.repair';
   requiredParameters: number = 1;
 
-  validParameters(name: string, ...payment: BASE_TYPE[]): boolean {
+  validParameters(name: string, ...values: BASE_TYPE[]): boolean {
+    const data = buildingData(name);
     const model = buildingModel(name);
-    return !!buildingData(name) && !!model && model.state !== 'normal' && paymentValid(payment);
+    const { force, payment: paymentValues } = paymentParameters(values);
+    return (
+      !!data && !!model && paymentValid(paymentValues) && gameManager.buildingsManager.canRepair(data, model, payment(paymentValues), force)
+    );
   }
 
   executeWithParameters(name: string) {
+    const data = buildingData(name);
     const model = buildingModel(name);
-    if (model) {
-      applyPayment(this.parameters.slice(1));
-      model.state = 'normal';
+    const { force, payment: paymentValues } = paymentParameters(this.parameters.slice(1));
+    if (data && model) {
+      gameManager.buildingsManager.repairBuilding(data, model, payment(paymentValues), force);
     } else {
       this.executionError('building not found');
     }
   }
 }
 
-function garden(): GardenModel {
-  return Object.assign(new GardenModel(), gameManager.game.party.garden || new GardenModel());
+function gardenSource(source: BASE_TYPE | undefined): Character | 'party' | undefined {
+  return source === -1 ? 'party' : findCharacter(source);
 }
 
 export class GardenPlantCommand extends CommandImpl {
   id: string = 'garden.plant';
   requiredParameters: number = 2;
 
-  validParameters(herb: string, slot: number, source: number = -2): boolean {
-    const character = findCharacter(source);
+  validParameters(herb: string, slot: number, source: number = -2, force: boolean = false): boolean {
     return (
-      herbResourceLootTypes.includes(herb as LootType) &&
       typeof slot === 'number' &&
-      slot >= 0 &&
-      slot < 3 &&
-      garden().plots[slot] !== herb &&
-      (source === -2 ||
-        (source === -1 && (gameManager.game.party.loot[herb as LootType] || 0) > 0) ||
-        (!!character && (character.progress.loot[herb as LootType] || 0) > 0))
+      typeof source === 'number' &&
+      typeof force === 'boolean' &&
+      (source === -2 || !!gardenSource(source)) &&
+      gameManager.buildingsManager.canPlantGardenHerb(herb as LootType, slot, gardenSource(source), force)
     );
   }
 
-  executeWithParameters(herb: LootType, slot: number, source: number = -2) {
-    const model = garden();
-    model.plots = model.plots || [];
-    model.plots[slot] = herb;
-    if (source === -1) {
-      gameManager.game.party.loot[herb] = (gameManager.game.party.loot[herb] || 1) - 1;
-    } else {
-      const character = findCharacter(source);
-      if (character) {
-        character.progress.loot[herb] = (character.progress.loot[herb] || 1) - 1;
-      }
-    }
-    gameManager.game.party.garden = model;
+  executeWithParameters(herb: LootType, slot: number, source: number = -2, force: boolean = false) {
+    gameManager.buildingsManager.plantGardenHerb(herb, slot, gardenSource(source), force);
   }
 }
 
@@ -218,14 +166,12 @@ export class GardenFlipCommand extends CommandImpl {
   id: string = 'garden.flip';
   requiredParameters: number = 1;
 
-  validParameters(value: boolean): boolean {
-    return typeof value === 'boolean';
+  validParameters(value: boolean, force: boolean = false): boolean {
+    return typeof value === 'boolean' && typeof force === 'boolean' && gameManager.buildingsManager.canFlipGarden(force);
   }
 
-  executeWithParameters(value: boolean) {
-    const model = garden();
-    model.flipped = value;
-    gameManager.game.party.garden = model;
+  executeWithParameters(value: boolean, force: boolean = false) {
+    gameManager.buildingsManager.setGardenFlipped(value, force);
   }
 }
 
@@ -234,13 +180,11 @@ export class GardenAutomationCommand extends CommandImpl {
   requiredParameters: number = 1;
 
   validParameters(value: boolean): boolean {
-    return typeof value === 'boolean';
+    return typeof value === 'boolean' && gameManager.buildingsManager.canSetGardenAutomated();
   }
 
   executeWithParameters(value: boolean) {
-    const model = garden();
-    model.automated = value;
-    gameManager.game.party.garden = model;
+    gameManager.buildingsManager.setGardenAutomated(value);
   }
 }
 
@@ -249,20 +193,16 @@ export class GardenHarvestCommand extends CommandImpl {
   requiredParameters: number = 0;
 
   validParameters(): boolean {
-    return garden().plots.length > 0;
+    return gameManager.buildingsManager.canHarvestGarden();
   }
 
   executeWithParameters() {
-    garden().plots.forEach((herb) => {
-      if (herb) {
-        gameManager.game.party.loot[herb] = (gameManager.game.party.loot[herb] || 0) + 1;
-      }
-    });
+    gameManager.buildingsManager.harvestGarden();
   }
 }
 
 function pet(edition: BASE_TYPE, name: BASE_TYPE): PetIdentifier | undefined {
-  return gameManager.game.party.pets.find((value) => value.edition === edition && value.name === name);
+  return gameManager.buildingsManager.findPet(edition as string, name as string);
 }
 
 export class PetCommand extends CommandImpl {
@@ -270,14 +210,19 @@ export class PetCommand extends CommandImpl {
   requiredParameters: number = 3;
 
   validParameters(edition: string, name: string, value: boolean): boolean {
-    return typeof edition === 'string' && typeof name === 'string' && !!name && typeof value === 'boolean';
+    return (
+      typeof edition === 'string' &&
+      typeof name === 'string' &&
+      typeof value === 'boolean' &&
+      (value ? gameManager.buildingsManager.canAddPet(edition, name) : gameManager.buildingsManager.canRemovePet(edition, name))
+    );
   }
 
   executeWithParameters(edition: string, name: string, value: boolean) {
-    if (!value) {
-      gameManager.game.party.pets = gameManager.game.party.pets.filter((value) => value.edition !== edition || value.name !== name);
-    } else if (!pet(edition, name)) {
-      gameManager.game.party.pets.push(new PetIdentifier(name, edition));
+    if (value) {
+      gameManager.buildingsManager.addPet(edition, name);
+    } else {
+      gameManager.buildingsManager.removePet(edition, name);
     }
   }
 }
@@ -287,13 +232,14 @@ export class PetNameCommand extends CommandImpl {
   requiredParameters: number = 3;
 
   validParameters(edition: string, name: string, petname: string): boolean {
-    return !!pet(edition, name) && typeof petname === 'string';
+    const model = pet(edition, name);
+    return !!model && gameManager.buildingsManager.canSetPetName(model, petname);
   }
 
   executeWithParameters(edition: string, name: string, petname: string) {
     const model = pet(edition, name);
     if (model) {
-      model.petname = petname;
+      gameManager.buildingsManager.setPetName(model, petname);
     }
   }
 }
@@ -302,14 +248,17 @@ export class PetLostCommand extends CommandImpl {
   id: string = 'pet.lost';
   requiredParameters: number = 3;
 
-  validParameters(edition: string, name: string, lost: boolean): boolean {
-    return !!pet(edition, name) && typeof lost === 'boolean';
+  validParameters(edition: string, name: string, lost: boolean, force: boolean = false): boolean {
+    const model = pet(edition, name);
+    return (
+      !!model && typeof lost === 'boolean' && typeof force === 'boolean' && gameManager.buildingsManager.canSetPetLost(model, lost, force)
+    );
   }
 
-  executeWithParameters(edition: string, name: string, lost: boolean) {
+  executeWithParameters(edition: string, name: string, lost: boolean, force: boolean = false) {
     const model = pet(edition, name);
     if (model) {
-      model.lost = lost;
+      gameManager.buildingsManager.setPetLost(model, lost, force);
     }
   }
 }
@@ -318,23 +267,36 @@ export class PetActiveCommand extends CommandImpl {
   id: string = 'pet.active';
   requiredParameters: number = 3;
 
-  validParameters(edition: string, name: string, active: boolean): boolean {
-    return !!pet(edition, name) && typeof active === 'boolean';
+  validParameters(edition: string, name: string, active: boolean, force: boolean = false): boolean {
+    const model = pet(edition, name);
+    return (
+      !!model && typeof active === 'boolean' && typeof force === 'boolean' && gameManager.buildingsManager.canSetPetActive(model, force)
+    );
   }
 
   executeWithParameters(edition: string, name: string, active: boolean, force: boolean = false) {
     const model = pet(edition, name);
     if (model) {
-      model.active = active;
-      const stables = gameManager.game.party.buildings.find((building) => building.name === 'stables' && building.level);
-      while (!force && stables && gameManager.game.party.pets.filter((value) => value.active).length > (stables.level < 3 ? 1 : 2)) {
-        const other = gameManager.game.party.pets.find((value) => value.active && value !== model);
-        if (other) {
-          other.active = false;
-        } else {
-          break;
-        }
-      }
+      gameManager.buildingsManager.setPetActive(model, active, force);
+    }
+  }
+}
+
+export class BuildingTradeCommand extends CommandImpl {
+  id: string = 'building.trade';
+  requiredParameters: number = 1;
+
+  validParameters(name: string, ...values: BASE_TYPE[]): boolean {
+    const model = buildingModel(name);
+    return !!model && tradeValid(values) && gameManager.buildingsManager.canApplyTrade(model, tradeResult(values));
+  }
+
+  executeWithParameters(name: string) {
+    const model = buildingModel(name);
+    if (model) {
+      gameManager.buildingsManager.applyTrade(model, tradeResult(this.parameters.slice(1)));
+    } else {
+      this.executionError('building not found');
     }
   }
 }
@@ -356,9 +318,7 @@ export class OutpostBuildingAttackedCommand extends CommandImpl {
   executeWithParameters(name: string, state: 'normal' | 'damaged' | 'wrecked', soldiers: number = 0) {
     const model = buildingModel(name);
     if (model) {
-      gameManager.game.party.soldiers -= soldiers;
-      model.attacked = true;
-      model.state = state;
+      gameManager.outpostAttackManager.attackBuilding(model, state, soldiers);
     } else {
       this.executionError('building not found');
     }

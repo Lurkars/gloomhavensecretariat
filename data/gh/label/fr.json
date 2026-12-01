@@ -857,13 +857,14 @@
       "winged-horror": {
         "1": "Éclosion des Œufs",
         "2": "Invoque [C] Œuf(s)"
-      }
-    },
-    "city-guard-saw-solo": {
-      "1": "Subit 1 dégât à la fin de chaque round tant qu'il n'a pas récupéré tous ses PV"
-    },
-    "ghost-wolf": {
-      "1": "Au début de chaque round:"
+      },
+      "city-guard-saw-solo": {
+        "1": "Subit 1 dégât à la fin de chaque round tant qu'il n'a pas récupéré tous ses PV"
+      },
+      "ghost-wolf": {
+        "1": "Au début de chaque round:"
+      },
+      "char-am-deck": "Utilise le paquet de modificateur d'attaque du personnage"
     }
   },
   "deck": {
@@ -1048,7 +1049,8 @@
   },
   "scenario": {
     "group": {
-      "randomMonsterCard": "Cartes de Monstres Aléatoires"
+      "randomMonsterCard": "Cartes de Monstres Aléatoires",
+      "solo": "Scénarios solo"
     },
     "rules": {
       "gh": {

@@ -2,6 +2,7 @@
   "index": "24",
   "name": "Upper Spire",
   "flowChartGroup": "unfettered",
+  "forteller": "RbvYcRDNbBIseOVVtfjdBD",
   "coordinates": {
     "x": 1909.25,
     "y": 973.5,
@@ -55,6 +56,21 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

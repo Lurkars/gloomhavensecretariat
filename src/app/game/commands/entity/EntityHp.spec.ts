@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { createTestCharacter, createTestMonster, createTestMonsterEntity, resetTestGame } from 'src/app/game/commands/commandsTestHelpers';
 import { EntityHpCommand } from 'src/app/game/commands/entity/EntityHp';
 import { GameState } from 'src/app/game/model/Game';
@@ -38,7 +38,7 @@ describe('EntityHpCommand', () => {
     createTestMonsterEntity(monster, 2);
     gameManager.game.state = GameState.next;
     monster.active = true;
-    const toggleFigure = vi.spyOn(gameManager.roundManager, 'toggleFigure').mockImplementation(() => {});
+    const toggleFigure = vi.spyOn(gameManager.turnManager, 'toggleFigure').mockImplementation(() => {});
 
     new EntityHpCommand('test-testmonster', '', -10).execute();
 

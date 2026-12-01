@@ -1,7 +1,8 @@
 import { NgClass } from '@angular/common';
 import { Component, input, OnChanges, OnInit, SimpleChanges } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { TrialCard } from 'src/app/game/model/data/Trials';
 import { CardRevealDirective } from 'src/app/ui/helper/CardReveal';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -37,7 +38,9 @@ export class TrialCardComponent implements OnInit, OnChanges {
   settingsManager: SettingsManager = settingsManager;
 
   ngOnInit(): void {
-    const editionData = gameManager.editionData.find((editionData) => editionData.edition === this.edition && editionData.trials);
+    const editionData = gameManager.editionManager.editionData.find(
+      (editionData) => editionData.edition === this.edition && editionData.trials
+    );
     if (editionData) {
       this.trialCard = editionData.trials.find((trialCard) => trialCard.edition === this.edition && trialCard.cardId === this.trial);
     }

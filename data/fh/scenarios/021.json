@@ -2,6 +2,7 @@
   "index": "21",
   "name": "Realm of Endless Frost",
   "flowChartGroup": "lurker",
+  "forteller": "RbvYcRDNbBIseOVVtfjd0f",
   "coordinates": {
     "x": 788.25,
     "y": 372.5,
@@ -63,6 +64,21 @@
           "type": "discard",
           "value": "2",
           "scenarioEffect": true
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.fh.door-1%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "enemies",
+            "name": ".*"
+          },
+          "type": "dead"
         }
       ]
     }

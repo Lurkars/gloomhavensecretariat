@@ -1,5 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Game } from 'src/app/game/model/Game';
@@ -73,7 +72,7 @@ export class LevelManager {
   }
 
   bbMonsterDifficutly(): number {
-    let monsterDifficulty = 2 + gameManager.game.levelAdjustment;
+    let monsterDifficulty = 2 + this.game.levelAdjustment;
     if (monsterDifficulty < 0) {
       monsterDifficulty = 0;
     } else if (monsterDifficulty > 4) {
@@ -93,7 +92,7 @@ export class LevelManager {
       ? this.game.figures
           .filter((figure) => figure instanceof Character && !figure.absent)
           .map((figure) => (figure as Character).level)
-          .reduce((a, b) => a + b)
+          .reduce((a, b) => a + b, 0)
       : 1;
 
     return (
@@ -145,6 +144,94 @@ export class LevelManager {
         }
       });
     }
+  }
+
+  canSetManualLevel(level: number): boolean {
+    return Number.isInteger(level) && level >= 0 && level <= 7;
+  }
+
+  setManualLevel(level: number): boolean {
+    if (!this.canSetManualLevel(level)) {
+      return false;
+    }
+    this.setLevel(level);
+    this.game.levelCalculation = false;
+    return true;
+  }
+
+  setSolo(solo: boolean): boolean {
+    if (typeof solo !== 'boolean') {
+      return false;
+    }
+    this.game.solo = solo;
+    return true;
+  }
+
+  canSetPlayerCount(playerCount: number): boolean {
+    return Number.isInteger(playerCount) && (playerCount === -1 || playerCount > 0);
+  }
+
+  canSetBbMonsterDifficulty(level: number): boolean {
+    return Number.isInteger(level) && level >= 0 && level <= 4;
+  }
+
+  private recalculate() {
+    if (this.game.levelCalculation) {
+      this.calculateScenarioLevel();
+    }
+  }
+
+  setLevelCalculation(enabled: boolean) {
+    this.game.levelCalculation = enabled;
+    this.recalculate();
+  }
+
+  setLevelAdjustment(value: number) {
+    this.game.levelAdjustment = value;
+    this.recalculate();
+  }
+
+  setBonusAdjustment(value: number) {
+    this.game.bonusAdjustment = value;
+    this.recalculate();
+  }
+
+  setGe5Player(enabled: boolean) {
+    this.game.ge5Player = enabled;
+    this.recalculate();
+  }
+
+  setGe5PlayerCapped(enabled: boolean) {
+    this.game.ge5PlayerCapped = enabled;
+    this.setLevel(this.game.level, true);
+  }
+
+  setPlayerCount(playerCount: number): boolean {
+    if (!this.canSetPlayerCount(playerCount)) {
+      return false;
+    }
+    const enabling = this.game.playerCount === -1 && playerCount !== -1;
+    this.game.playerCount = playerCount;
+    if (enabling) {
+      this.game.levelCalculation = false;
+    } else {
+      this.recalculate();
+    }
+    return true;
+  }
+
+  setBbMonsterDifficulty(level: number): boolean {
+    if (!this.canSetBbMonsterDifficulty(level)) {
+      return false;
+    }
+    this.game.levelAdjustment = level - 2;
+    const attackModifiers = gameManager.attackModifierBuildManager.bbMonsterAttackModifiers();
+    if (attackModifiers) {
+      this.game.monsterAttackModifierDeck.attackModifiers = attackModifiers;
+      this.game.monsterAttackModifierDeck.cards = gameManager.attackModifierBuildManager.bbMonsterAttackModifiers() || [];
+    }
+    this.game.monsterAttackModifierDeck.bb = settingsManager.settings.bbAm;
+    return true;
   }
 
   characterCountVariable(): number {

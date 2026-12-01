@@ -96,6 +96,22 @@
       "round": "R > 2 && R % 2 == 1",
       "start": true,
       "note": "%data.scenario.rules.gh2e.9.4%"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Hail"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

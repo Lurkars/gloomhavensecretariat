@@ -7,6 +7,37 @@
             <span class="number" [ghs-label]="'%game.scenarioNumber:' + scenario.index + '%'"></span>
             <span class="name" [ghs-label]="gameManager.scenarioManager.scenarioTitle(scenario)"></span>
           </span>
+          @if (attempts.length) {
+            <div class="attempts">
+              <span class="attempts-label" [ghs-label]="'scenario.stats.attempts'"></span>
+              @for (attempt of attempts; track attempt.key; let i = $index) {
+                <span
+                  tabclick
+                  class="attempt"
+                  [class.selected]="i === selectedAttempt"
+                  [class.success]="attempt.success"
+                  [class.failure]="!attempt.success"
+                  (click)="selectAttempt(i)"
+                  [ghs-tooltip]="'scenario.stats.' + (attempt.success ? 'success' : 'failure') + (attempt.timestamp ? '.date' : '')"
+                  [ghs-label-args]="attempt.timestamp ? [attemptDate(attempt.timestamp)] : []"
+                  [ghs-label-args-replace]="false"
+                >
+                  <span class="attempt-number">#{{ i + 1 }}</span>
+                  @if (attempt.difficulty !== undefined) {
+                    <span
+                      class="attempt-info"
+                      [ghs-label]="'scenario.stats.difficulty'"
+                      [ghs-label-args]="[attempt.difficulty]"
+                      [style]="'fh'"
+                    ></span>
+                  }
+                  @if (attempt.rounds) {
+                    <span class="attempt-info" [ghs-label]="'scenario.stats.rounds'" [ghs-label-args]="[attempt.rounds]"></span>
+                  }
+                </span>
+              }
+            </div>
+          }
         }
       </div>
     }
@@ -50,6 +81,48 @@
                 <span class="success">{{ scenarios[characters.length][1] }}</span>
                 <span class="failure">{{ scenarios[characters.length][2] }}</span>
               </td>
+            }
+          </tr>
+          <tr>
+            <th><span [ghs-label]="'scenario.stats.rounds.title'"></span></th>
+            @for (character of characters | trackUUID; track character._trackUUID) {
+              <td>
+                <span
+                  [ghs-label]="'scenario.stats.rounds'"
+                  [ghs-label-args]="[character.scenarioStats.rounds]"
+                  [ghs-tooltip]="'scenario.stats.rounds.hint'"
+                ></span>
+              </td>
+            }
+            @if (!character) {
+              <td>
+                <span
+                  [ghs-label]="'scenario.stats.rounds'"
+                  [ghs-label-args]="[overall.rounds]"
+                  [ghs-tooltip]="'scenario.stats.rounds.hint'"
+                ></span>
+              </td>
+            }
+          </tr>
+        }
+        @if (!!scenario) {
+          <tr>
+            <th><span [ghs-label]="'scenario.stats.level.title'"></span></th>
+            @for (character of characters | trackUUID; track character._trackUUID) {
+              <td>
+                @if (character.scenarioStats.level !== undefined) {
+                  <span
+                    class="character-level"
+                    [ghs-label]="'scenario.stats.level'"
+                    [ghs-label-args]="[character.scenarioStats.level]"
+                    [style]="'fh'"
+                    [ghs-tooltip]="'scenario.stats.level.hint'"
+                  ></span>
+                }
+              </td>
+            }
+            @if (!character) {
+              <td></td>
             }
           </tr>
         }
@@ -428,6 +501,16 @@
                   ></span>
                 }
               </div>
+              <div class="loot">
+                @for (lootType of otherLoot; track lootType) {
+                  <span
+                    [ghs-label]="'scenario.stats.resources.loot'"
+                    [ghs-label-args]="[lootType, character.scenarioStats.loot[lootType] || 0]"
+                    [style]="'fh'"
+                    [ghs-tooltip]="'scenario.stats.resources.loot.hint'"
+                  ></span>
+                }
+              </div>
             </td>
           }
           @if (!character) {
@@ -444,6 +527,16 @@
               </div>
               <div class="loot">
                 @for (lootType of herbs; track lootType) {
+                  <span
+                    [ghs-label]="'scenario.stats.resources.loot'"
+                    [ghs-label-args]="[lootType, overall.loot[lootType] || 0]"
+                    [style]="'fh'"
+                    [ghs-tooltip]="'scenario.stats.resources.loot.hint'"
+                  ></span>
+                }
+              </div>
+              <div class="loot">
+                @for (lootType of otherLoot; track lootType) {
                   <span
                     [ghs-label]="'scenario.stats.resources.loot'"
                     [ghs-label-args]="[lootType, overall.loot[lootType] || 0]"

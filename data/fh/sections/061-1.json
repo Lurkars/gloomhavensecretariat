@@ -1,6 +1,7 @@
 {
   "index": "61.1",
   "name": "Orphan's Core",
+  "forteller": "RbvYcRDNbBIseOVVtfjv9p",
   "edition": "fh",
   "parent": "58",
   "monsters": [
@@ -21,6 +22,31 @@
           "value": "(L+3)xC"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "requiredRules": [
+        {
+          "edition": "fh",
+          "scenario": "61.1",
+          "index": 0,
+          "section": true
+        }
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "orphan",
+            "hp": "HP >= H"
+          },
+          "type": "present"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

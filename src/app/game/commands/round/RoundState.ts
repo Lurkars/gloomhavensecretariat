@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { validSeed } from 'src/app/game/commands/CommandHelper';
 import { GameState } from 'src/app/game/model/Game';
@@ -20,6 +20,8 @@ export class RoundStateCommand extends CommandImpl {
   }
 
   override before(): BASE_TYPE[] {
-    return ['command.' + this.id + (gameManager.game.state === GameState.next ? '.next' : '.draw')];
+    return gameManager.game.state === GameState.next
+      ? ['command.' + this.id + '.roundNext', gameManager.game.round]
+      : ['command.' + this.id + '.roundDraw', gameManager.game.round + 1];
   }
 }

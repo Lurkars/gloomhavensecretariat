@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, OnInit, ViewEncapsulation, inject, input } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { TreasureData, TreasureReward, TreasureRewardType } from 'src/app/game/model/data/RoomData';
 import { ItemDialogComponent } from 'src/app/ui/figures/items/dialog/item-dialog';
@@ -48,7 +48,7 @@ export class TreasureLabelComponent implements OnInit {
     this.treasure = this.inputTreasure();
     this.index = this.inputIndex();
     if (!this.treasure) {
-      const editionData = gameManager.editionData.find((editionData) => editionData.edition === this.edition);
+      const editionData = gameManager.editionManager.editionData.find((editionData) => editionData.edition === this.edition);
       if (editionData && editionData.treasures) {
         const index = this.index < 0 ? this.index : this.index - (editionData.treasureOffset || 0);
         if (index >= 0 && index < editionData.treasures.length) {
@@ -67,7 +67,7 @@ export class TreasureLabelComponent implements OnInit {
 
     if (this.treasure) {
       this.treasure.rewards.forEach((reward, index) => {
-        this.rewardLabel[index] = this.calcRewardLabel(reward);
+        this.rewardLabel[index] = this.calcRewardLabel(reward, index);
       });
 
       if (this.itemCards()) {
@@ -109,7 +109,7 @@ export class TreasureLabelComponent implements OnInit {
     }
   }
 
-  calcRewardLabel(reward: TreasureReward): string[] {
+  calcRewardLabel(reward: TreasureReward, index: number = -1): string[] {
     if (reward.type === 'custom') {
       return ['' + reward.value];
     }
@@ -134,7 +134,7 @@ export class TreasureLabelComponent implements OnInit {
       case TreasureRewardType.randomItem:
       case TreasureRewardType.randomItemDesign:
       case TreasureRewardType.randomItemBlueprint:
-        if (reward.value) {
+        if (!this.isRandomRewardDepleted(reward, index)) {
           return [this.labelPrefix + reward.type, value];
         } else if (gameManager.fhRules()) {
           return [this.labelPrefix + reward.type + '.altFh', value];
@@ -182,7 +182,7 @@ export class TreasureLabelComponent implements OnInit {
                 '%game.item% ' + (itemEdition === this.edition ? item.id : item.id + ' [%data.edition.' + item.edition + '%]')
               );
             }
-            itemNameValues.push('"' + settingsManager.getLabel('data.items.' + item.edition + '-' + item.id) + '"');
+            itemNameValues.push('"' + labelManager.getLabel('data.items.' + item.edition + '-' + item.id) + '"');
           } else {
             console.warn(
               "Invalid Item '" + itemId + "' (Edition " + itemEdition + ") on treasure '" + this.index + "' for Edition " + this.edition
@@ -236,6 +236,17 @@ export class TreasureLabelComponent implements OnInit {
     }
 
     return [];
+  }
+
+  isRandomRewardDepleted(reward: TreasureReward, index: number): boolean {
+    const result = index >= 0 && this.rewardResults ? this.rewardResults[index] : undefined;
+    if (!result || result.some((value) => !!value)) {
+      return false;
+    }
+    if ([TreasureRewardType.randomScenario, TreasureRewardType.randomScenarioFh].includes(reward.type)) {
+      return settingsManager.settings.drawRandomScenario;
+    }
+    return settingsManager.settings.drawRandomItem;
   }
 
   openItemDialog(itemData: ItemData) {

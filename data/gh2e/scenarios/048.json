@@ -18,6 +18,11 @@
     "living-bones",
     "spitting-drake"
   ],
+  "allies": [
+    "city-guard",
+    "living-corpse",
+    "wind-demon"
+  ],
   "rules": [
     {
       "round": "true",
@@ -51,6 +56,54 @@
           "value": "muddle",
           "scenarioEffect": true
         }
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.city-rule%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "wind-demon",
+            "type": "normal"
+          }
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-demons"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.city-rule%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          }
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-merchants"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.city-rule%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "city-guard",
+            "type": "normal"
+          }
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-military"
       ]
     }
   ],

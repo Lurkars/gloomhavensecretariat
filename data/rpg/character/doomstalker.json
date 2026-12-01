@@ -1,0 +1,305 @@
+{
+  "name": "doomstalker",
+  "icon": "gh-angry-face",
+  "noThumbnail": true,
+  "edition": "rpg",
+  "editionRules": "rpg",
+  "color": "#69cde0",
+  "stats": [
+    {
+      "level": 1,
+      "health": 8
+    },
+    {
+      "level": 2,
+      "health": 9
+    },
+    {
+      "level": 3,
+      "health": 11
+    },
+    {
+      "level": 4,
+      "health": 12
+    },
+    {
+      "level": 5,
+      "health": 14
+    },
+    {
+      "level": 6,
+      "health": 15
+    },
+    {
+      "level": 7,
+      "health": 17
+    },
+    {
+      "level": 8,
+      "health": 18
+    },
+    {
+      "level": 9,
+      "health": 20
+    }
+  ],
+  "availableSummons": [
+    {
+      "name": "green-snake",
+      "level": 1,
+      "health": 7,
+      "action": {
+        "type": "attack",
+        "value": 2
+      },
+      "additionalAction": {
+        "type": "move",
+        "value": 3
+      },
+      "specialAction": {
+        "type": "custom",
+        "value": "%data.custom.rpg.doomstalker.green-snake-special%"
+      }
+    },
+    {
+      "name": "battle-boar",
+      "level": 1,
+      "health": 9,
+      "action": {
+        "type": "attack",
+        "value": 2
+      },
+      "additionalAction": {
+        "type": "move",
+        "value": 2
+      },
+      "specialAction": {
+        "type": "custom",
+        "value": "%data.custom.rpg.doomstalker.battle-boar-special%"
+      }
+    },
+    {
+      "name": "vicious-jackal",
+      "level": 1,
+      "health": 6,
+      "action": {
+        "type": "attack",
+        "value": 2,
+        "subActions": [
+          {
+            "type": "condition",
+            "value": "wound",
+            "small": true
+          }
+        ]
+      },
+      "additionalAction": {
+        "type": "move",
+        "value": 3
+      },
+      "specialAction": {
+        "type": "custom",
+        "value": "%data.custom.rpg.doomstalker.vicious-jackal-special%"
+      }
+    },
+    {
+      "name": "staunch-garralev",
+      "level": 4,
+      "health": 12,
+      "action": {
+        "type": "attack",
+        "value": 2,
+        "subActions": [
+          {
+            "type": "pierce",
+            "value": 3,
+            "small": true
+          }
+        ]
+      },
+      "additionalAction": {
+        "type": "move",
+        "value": 3
+      },
+      "specialAction": {
+        "type": "custom",
+        "value": "%data.custom.rpg.doomstalker.staunch-garralev-special%"
+      }
+    },
+    {
+      "name": "war-raptor",
+      "level": 4,
+      "health": 9,
+      "flying": true,
+      "action": {
+        "type": "attack",
+        "value": 3
+      },
+      "additionalAction": {
+        "type": "move",
+        "value": 5
+      }
+    },
+    {
+      "name": "horned-hristek",
+      "level": 4,
+      "health": 10,
+      "action": {
+        "type": "attack",
+        "value": 2
+      },
+      "additionalAction": {
+        "type": "move",
+        "value": 3
+      },
+      "specialAction": {
+        "type": "custom",
+        "value": "%data.custom.rpg.doomstalker.horned-hristek-special%"
+      }
+    },
+    {
+      "name": "great-archinotl",
+      "level": 9,
+      "health": 14,
+      "action": {
+        "type": "attack",
+        "value": 3
+      },
+      "additionalAction": {
+        "type": "move",
+        "value": 4
+      },
+      "specialAction": {
+        "type": "custom",
+        "value": "%data.custom.rpg.doomstalker.great-archinotl-special%"
+      }
+    }
+  ],
+  "perks": [
+    {
+      "type": "replace",
+      "count": 1,
+      "cards": [
+        {
+          "count": 1,
+          "attackModifier": {
+            "type": "minus2",
+            "attribute": 1
+          }
+        },
+        {
+          "count": 1,
+          "attackModifier": {
+            "type": "plus0",
+            "attribute": 2
+          }
+        }
+      ]
+    },
+    {
+      "type": "replace",
+      "count": 3,
+      "cards": [
+        {
+          "count": 1,
+          "attackModifier": {
+            "type": "minus1",
+            "attribute": 2
+          }
+        },
+        {
+          "count": 1,
+          "attackModifier": {
+            "type": "plus1",
+            "attribute": 3,
+            "effects": [
+              {
+                "type": "custom",
+                "value": "%data.custom.rpg.doomstalker.1%"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "replace",
+      "count": 2,
+      "replaceCount": 2,
+      "cards": [
+        {
+          "count": 1,
+          "attackModifier": {
+            "type": "plus0",
+            "attribute": 3
+          }
+        },
+        {
+          "count": 1,
+          "attackModifier": {
+            "type": "plus0",
+            "attribute": 4
+          }
+        },
+        {
+          "count": 2,
+          "attackModifier": {
+            "type": "plus1",
+            "attribute": 4
+          }
+        }
+      ]
+    },
+    {
+      "type": "add",
+      "count": 2,
+      "cards": [
+        {
+          "count": 1,
+          "attackModifier": {
+            "type": "plus0",
+            "attribute": 4,
+            "effects": [
+              {
+                "type": "custom",
+                "value": "%data.custom.rpg.doomstalker.2%"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "add",
+      "count": 2,
+      "cards": [
+        {
+          "count": 1,
+          "attackModifier": {
+            "type": "plus3",
+            "attribute": 4
+          }
+        }
+      ]
+    },
+    {
+      "type": "add",
+      "count": 2,
+      "cards": [
+        {
+          "count": 1,
+          "attackModifier": {
+            "type": "plus1",
+            "attribute": 4,
+            "effects": [
+              {
+                "type": "condition",
+                "value": "stun"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

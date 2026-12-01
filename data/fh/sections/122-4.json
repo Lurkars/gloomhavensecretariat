@@ -1,0 +1,24 @@
+{
+  "index": "122.4",
+  "name": "Great Dallum",
+  "forteller": "51eac8fb-0be8-422c-b7a4-571dd74f6e9d",
+  "edition": "fh",
+  "parentSections": [
+    [
+      "180.1"
+    ]
+  ],
+  "conclusion": true,
+  "named": true,
+  "requirements": [
+    {
+      "traits": [
+        "!educated"
+      ]
+    }
+  ],
+  "rewards": {
+    "custom": "%data.section.rewards.fh.122-4%",
+    "inspiration": 2
+  }
+}

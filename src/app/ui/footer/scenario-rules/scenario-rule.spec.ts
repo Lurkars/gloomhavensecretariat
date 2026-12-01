@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
@@ -38,7 +37,7 @@ describe('ScenarioRuleComponent', () => {
 
     gameManager.game.figures = [];
     gameManager.game.scenario = undefined;
-    gameManager.editionData = [];
+    gameManager.editionManager.editionData = [];
     settingsManager.settings.editions = ['gh'];
   });
 
@@ -79,9 +78,18 @@ describe('ScenarioRuleComponent', () => {
       expect(component.randomDungeonsDungeonLabel()).toEqual(['&nbspd1']);
     });
 
+    it('excludes card ids already present in additionalSections', () => {
+      gameManager.game.scenario = new Scenario(Object.assign(new ScenarioData(), { edition: 'gh', index: '1' }), [], ['m1']);
+      const rule = Object.assign(new ScenarioRule(''), {
+        randomDungeon: Object.assign(new RandomDungeonRule(), { monsterCards: ['m1', 'm2'] })
+      });
+      const component = createComponent(rule);
+      expect(component.randomDungeonsMonsterLabel(rule)).toEqual(['&nbspm2']);
+    });
+
     it('resolves a labeled title when a matching randomDungeonCard section exists', () => {
       const section = Object.assign(new ScenarioData(), { edition: 'gh', index: 'd1', group: 'randomDungeonCard' });
-      gameManager.editionData = [Object.assign(new EditionData('gh', [], [], [], [], [section], []))];
+      gameManager.editionManager.editionData = [Object.assign(new EditionData('gh', [], [], [], [], [section], []))];
       gameManager.game.scenario = new Scenario(Object.assign(new ScenarioData(), { edition: 'gh', index: '1' }));
       const rule = Object.assign(new ScenarioRule(''), {
         randomDungeon: Object.assign(new RandomDungeonRule(), { dungeonCards: ['d1'] })

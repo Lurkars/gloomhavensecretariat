@@ -80,6 +80,23 @@
           "marker": "g"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Villagers"
+          },
+          "type": "killed",
+          "value": "5"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [
@@ -108,15 +125,15 @@
         {
           "name": "vermling-scout",
           "player3": "normal",
-          "player4": "normal"
-        },
-        {
-          "name": "vermling-scout",
-          "player4": "normal"
-        },
-        {
-          "name": "vermling-scout",
           "player4": "elite"
+        },
+        {
+          "name": "vermling-scout",
+          "player4": "normal"
+        },
+        {
+          "name": "vermling-scout",
+          "player4": "normal"
         }
       ],
       "objectives": [

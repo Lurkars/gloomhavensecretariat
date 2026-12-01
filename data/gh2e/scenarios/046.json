@@ -14,6 +14,11 @@
     "deep-terror",
     "lurker-soldier"
   ],
+  "allies": [
+    "city-archer",
+    "frost-demon",
+    "living-corpse"
+  ],
   "rules": [
     {
       "round": "R == 1",
@@ -37,6 +42,69 @@
           "value": "minus1extra:1",
           "scenarioEffect": true
         }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.city-rule%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "frost-demon",
+            "type": "normal"
+          }
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-demons"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.city-rule%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          }
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-merchants"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.city-rule%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "city-archer",
+            "type": "normal"
+          }
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-military"
       ]
     }
   ],

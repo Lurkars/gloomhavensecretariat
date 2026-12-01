@@ -1,9 +1,10 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { EditionData } from 'src/app/game/model/data/EditionData';
 import { RoomData } from 'src/app/game/model/data/RoomData';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
@@ -51,7 +52,7 @@ export class ScenarioComponent {
     this.characterCount = gameManager.characterManager.characterCount(true);
     if (gameManager.game.scenario && gameManager.game.finish && !gameManager.stateManager.scenarioSummary) {
       const conclusion = gameManager.game.finish.conclusion
-        ? gameManager
+        ? gameManager.editionManager
             .sectionData(gameManager.game.finish.conclusion.edition)
             .find(
               (sectionData) =>
@@ -83,7 +84,7 @@ export class ScenarioComponent {
           panelClass: ['dialog'],
           disableClose: true,
           data: {
-            edition: gameManager.game.edition || gameManager.currentEdition(),
+            edition: gameManager.game.edition || gameManager.editionManager.currentEdition(),
             type: gameManager.game.eventDraw
           }
         })
@@ -101,10 +102,10 @@ export class ScenarioComponent {
 
     this.sections = [...gameManager.game.sections];
     this.treasures = !!gameManager.game.scenario
-      ? gameManager.scenarioManager.getTreasures(gameManager.game.scenario, gameManager.game.sections)
+      ? gameManager.treasureManager.getTreasures(gameManager.game.scenario, gameManager.game.sections)
       : [];
     this.unlootedTreasures = !!gameManager.game.scenario
-      ? gameManager.scenarioManager.getTreasures(gameManager.game.scenario, gameManager.game.sections, true)
+      ? gameManager.treasureManager.getTreasures(gameManager.game.scenario, gameManager.game.sections, true)
       : [];
     this.openRooms = gameManager.scenarioManager.openRooms();
     this.closedRooms = gameManager.scenarioManager.closedRooms();
@@ -172,12 +173,15 @@ export class ScenarioComponent {
       if (gameManager.roundManager.firstRound) {
         this.open();
       } else {
-        const editionData: EditionData | undefined = gameManager.editionData.find(
+        const editionData: EditionData | undefined = gameManager.editionManager.editionData.find(
           (value) => gameManager.game.scenario && value.edition === gameManager.game.scenario.edition
         );
 
         if (!editionData) {
           console.error('Could not find edition data!');
+          return;
+        }
+        if (!gameManager.scenarioManager.canRevealRoom(roomData)) {
           return;
         }
         gameManager.stateManager.before(
@@ -187,7 +191,7 @@ export class ScenarioComponent {
           roomData.ref,
           roomData.marker || ''
         );
-        gameManager.scenarioManager.openRoom(roomData, scenario, false);
+        gameManager.scenarioManager.revealRoom(roomData, scenario, false);
         gameManager.stateManager.after();
       }
     }

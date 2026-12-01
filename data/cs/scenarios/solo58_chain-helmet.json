@@ -7,11 +7,29 @@
   "initial": true,
   "solo": "chain-helmet",
   "rewards": {
-    "custom": "%data.scenario.rewards.solo.58%"
+    "custom": "%data.scenario.rewards.cs.solo58%"
   },
   "monsters": [
     "bandit-archer",
     "bandit-guard"
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": ".*"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "finish": "lost"
+    }
   ],
   "rooms": [
     {

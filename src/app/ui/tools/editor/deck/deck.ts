@@ -5,9 +5,10 @@ import { Component, DestroyRef, ElementRef, inject, input, OnInit, viewChild } f
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
 import { Action, ActionType, ActionValueType } from 'src/app/game/model/data/Action';
@@ -141,13 +142,13 @@ export class DeckEditorComponent implements OnInit {
       this.deckDataFromJson();
     });
 
-    this.editions = gameManager.editions(true);
+    this.editions = gameManager.editionManager.editions(true);
 
     this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (queryParams) => {
         if (queryParams['edition']) {
           this.edition = queryParams['edition'];
-          if (this.edition && gameManager.editions(!true).includes(this.edition)) {
+          if (this.edition && gameManager.editionManager.editions(!true).includes(this.edition)) {
             this.edition = undefined;
           }
         }
@@ -185,7 +186,7 @@ export class DeckEditorComponent implements OnInit {
   }
 
   updateDecksData() {
-    this.decksData = gameManager.decksData(this.edition).filter((deckData) => {
+    this.decksData = gameManager.editionManager.decksData(this.edition).filter((deckData) => {
       if (this.character) {
         return deckData.character;
       } else if (this.monster) {
@@ -286,12 +287,14 @@ export class DeckEditorComponent implements OnInit {
   }
 
   changeCardId(event: any, abilityCard: AbilityCard) {
-    if (event.target.value) {
-      abilityCard.cardId = +event.target.value;
-      event.target.value = (abilityCard.cardId < 100 ? '0' : '') + (abilityCard.cardId < 10 ? '0' : '') + abilityCard.cardId;
+    const cardId = +event.target.value;
+    if (event.target.value && Number.isInteger(cardId) && cardId >= 1) {
+      abilityCard.cardId = cardId;
+      event.target.value = (cardId < 100 ? '0' : '') + (cardId < 10 ? '0' : '') + cardId;
     } else {
       abilityCard.cardId = undefined;
     }
+
     this.deckDataToJson();
   }
 
@@ -377,7 +380,7 @@ export class DeckEditorComponent implements OnInit {
     dialog.closed.subscribe({
       next: (value) => {
         if (value === false) {
-          abilityCard.bottomActions.splice(abilityCard.actions.indexOf(action), 1);
+          abilityCard.bottomActions.splice(abilityCard.bottomActions.indexOf(action), 1);
         }
         this.deckDataToJson();
       }

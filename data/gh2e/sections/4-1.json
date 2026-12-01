@@ -3,10 +3,122 @@
   "name": "The Void",
   "edition": "gh2e",
   "parent": "54",
+  "marker": "1",
   "monsters": [
     "black-imp",
     "chaos-demon",
     "harrower-infester"
+  ],
+  "allies": [
+    "city-archer",
+    "city-guard",
+    "frost-demon",
+    "living-corpse",
+    "vermling-scout"
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "vermling-scout",
+            "type": "elite"
+          },
+          "marker": "c"
+        },
+        {
+          "monster": {
+            "name": "vermling-scout",
+            "type": "elite"
+          },
+          "marker": "d"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "an-uneasy-peace"
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "frost-demon",
+            "type": "normal"
+          },
+          "marker": "c"
+        },
+        {
+          "monster": {
+            "name": "frost-demon",
+            "type": "normal"
+          },
+          "marker": "d"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-demons"
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          },
+          "marker": "c"
+        },
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          },
+          "marker": "d"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-merchants"
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "city-guard",
+            "type": "normal"
+          },
+          "marker": "c"
+        },
+        {
+          "monster": {
+            "name": "city-archer",
+            "type": "normal"
+          },
+          "marker": "d"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-military"
+      ]
+    },
+    {
+      "round": "true",
+      "start": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.4-1%"
+    }
   ],
   "rooms": [
     {

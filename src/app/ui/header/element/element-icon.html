@@ -1,6 +1,6 @@
 @if (!!element) {
   <span
-    [innerHTML]="svg"
+    [innerHTML]="svg()"
     [ghs-label]="'game.element.' + element.type"
     [ghs-label-attribute]="'title'"
     [class]="element.type"

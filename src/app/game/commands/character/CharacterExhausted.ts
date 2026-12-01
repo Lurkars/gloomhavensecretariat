@@ -1,4 +1,4 @@
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter } from 'src/app/game/commands/CommandHelper';
 
@@ -13,10 +13,7 @@ export class CharacterExhaustedCommand extends CommandImpl {
   executeWithParameters(number: number, exhausted: boolean) {
     const character = findCharacter(number);
     if (character) {
-      if (exhausted && !character.exhausted && settingsManager.settings.scenarioStats) {
-        character.scenarioStats.exhausts += 1;
-      }
-      character.exhausted = exhausted;
+      gameManager.entityManager.setExhausted(character, exhausted);
     } else {
       this.executionError('character not found');
     }

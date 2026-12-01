@@ -1,13 +1,13 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
 import { EditionData } from 'src/app/game/model/data/EditionData';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { Loot, LootType } from 'src/app/game/model/data/Loot';
+import { PersonalQuest } from 'src/app/game/model/data/PersonalQuest';
 import { ScenarioData, ScenarioRewards } from 'src/app/game/model/data/ScenarioData';
 import { Scenario } from 'src/app/game/model/Scenario';
 import { ScenarioSummaryComponent } from 'src/app/ui/footer/scenario/summary/scenario-summary';
@@ -50,7 +50,7 @@ describe('ScenarioSummaryComponent', () => {
     gameManager.game.party.conclusions = [];
     gameManager.game.lootDeck.cards = [];
     gameManager.game.unlockedCharacters = [];
-    gameManager.editionData = [];
+    gameManager.editionManager.editionData = [];
     settingsManager.settings.editions = ['gh'];
     scenario = new Scenario(Object.assign(new ScenarioData(), { edition: 'gh', index: '1' }));
   });
@@ -75,10 +75,95 @@ describe('ScenarioSummaryComponent', () => {
       expect(component.hasRewards()).toBe(true);
     });
 
+    it('is true for a character retirement (personal quest complete) reward only', () => {
+      const component = createComponent(scenario);
+      component.rewards = Object.assign(new ScenarioRewards(), { characterRetirement: '510' });
+      expect(component.hasRewards()).toBe(true);
+    });
+
     it('is false when rewards exist but every tracked field is empty', () => {
       const component = createComponent(scenario);
       component.rewards = new ScenarioRewards();
       expect(component.hasRewards()).toBe(false);
+    });
+  });
+
+  describe('openRetirements', () => {
+    function mockDialog(component: ScenarioSummaryComponent) {
+      const open = vi.fn(() => ({ closed: { subscribe: (observer: { next: () => void }) => observer.next() } }));
+      (component as any).dialog = { open };
+      return open;
+    }
+
+    afterEach(() => {
+      settingsManager.settings.applyRetirement = false;
+      gameManager.game.party.campaignMode = false;
+    });
+
+    it('opens the retirement dialog one after another for each given character', () => {
+      const component = createComponent(scenario);
+      const open = mockDialog(component);
+      settingsManager.settings.applyRetirement = true;
+      gameManager.game.party.campaignMode = true;
+      const first = buildCharacter('brute');
+      const second = buildCharacter('tinkerer');
+
+      component.openRetirements([first, second]);
+
+      expect(open).toHaveBeenCalledTimes(2);
+      expect((open.mock.calls[0] as any[])[1].data).toBe(first);
+      expect((open.mock.calls[1] as any[])[1].data).toBe(second);
+    });
+
+    it('opens nothing without apply retirement setting or outside campaign mode', () => {
+      const component = createComponent(scenario);
+      const open = mockDialog(component);
+      settingsManager.settings.applyRetirement = false;
+      gameManager.game.party.campaignMode = true;
+      component.openRetirements([buildCharacter()]);
+
+      settingsManager.settings.applyRetirement = true;
+      gameManager.game.party.campaignMode = false;
+      component.openRetirements([buildCharacter()]);
+
+      expect(open).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('retirementCharacter', () => {
+    it('names the character holding the personal quest, matched by card id or alt id', () => {
+      const personalQuest = Object.assign(new PersonalQuest(), { cardId: '509', altId: '12', edition: 'gh' });
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('gh', [], [], [], [], [], []), { personalQuests: [personalQuest] })
+      ];
+      const component = createComponent(scenario);
+      const character = buildCharacter('brute');
+      character.progress.personalQuest = '509';
+      gameManager.game.figures = [buildCharacter('tinkerer'), character];
+
+      const expected = ' (' + gameManager.characterManager.characterName(character, false, true) + ')';
+      expect(component.retirementCharacter('509')).toBe(expected);
+      expect(component.retirementCharacter('12')).toBe(expected);
+    });
+
+    it('is empty when no character holds the personal quest', () => {
+      const component = createComponent(scenario);
+      gameManager.game.figures = [buildCharacter('brute')];
+      expect(component.retirementCharacter('509')).toBe('');
+    });
+  });
+
+  describe('characterRetirementLabel', () => {
+    it('describes a completed personal quest as quest complete outside of GH2E', () => {
+      const component = createComponent(scenario);
+      expect(component.characterRetirementLabel()).toBe('scenario.rewards.questComplete');
+    });
+
+    it('describes a completed personal quest as retirement for GH2E', () => {
+      const component = createComponent(scenario);
+      vi.spyOn(gameManager.editionManager, 'isEditionRelevant').mockReturnValue(true);
+      expect(component.characterRetirementLabel()).toBe('scenario.rewards.characterRetirement');
+      vi.restoreAllMocks();
     });
   });
 
@@ -101,7 +186,7 @@ describe('ScenarioSummaryComponent', () => {
       const component = createComponent(scenario);
       gameManager.game.edition = 'fh';
       settingsManager.settings.editions = ['fh'];
-      gameManager.editionData = [new EditionData('fh', [], [], [], [], [], [])];
+      gameManager.editionManager.editionData = [new EditionData('fh', [], [], [], [], [], [])];
       gameManager.game.party.campaignMode = true;
       component.conclusionOnly = false;
       component.scenario.solo = undefined;
@@ -136,21 +221,6 @@ describe('ScenarioSummaryComponent', () => {
     });
   });
 
-  describe('availableCollectiveResource', () => {
-    it('is 0 with no matching collective resource reward', () => {
-      const component = createComponent(scenario);
-      component.rewards = undefined;
-      expect(component.availableCollectiveResource(LootType.hide)).toEqual(0);
-    });
-
-    it('is the reward pool minus already-distributed amounts', () => {
-      const component = createComponent(scenario);
-      component.rewards = Object.assign(new ScenarioRewards(), { collectiveResources: [{ type: LootType.hide, value: 5 }] });
-      component.collectiveResources = [{ hide: 2 }, { hide: 1 }];
-      expect(component.availableCollectiveResource(LootType.hide)).toEqual(2);
-    });
-  });
-
   describe('lootValue', () => {
     it('sums the value of looted cards of the given type', () => {
       const component = createComponent(scenario);
@@ -175,6 +245,79 @@ describe('ScenarioSummaryComponent', () => {
       gameManager.game.unlockedCharacters = ['gh:brute'];
       expect(component.unlocked('brute')).toBe(true);
       expect(component.unlocked('spellweaver')).toBe(false);
+    });
+  });
+
+  describe('conclusion character rewards', () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    function buildConclusion(rewards: Partial<ScenarioRewards>): Scenario {
+      return new Scenario(
+        Object.assign(new ScenarioData(), {
+          edition: 'gh',
+          index: '1.1',
+          conclusion: true,
+          rewards: Object.assign(new ScenarioRewards(), rewards)
+        })
+      );
+    }
+
+    it('allows solving repeatable conclusions again, but only shows rewards of solved conclusions', () => {
+      gameManager.game.party.conclusions = [{ index: '1.1', edition: 'gh', group: undefined } as any];
+      const repeatable = buildConclusion({});
+      repeatable.repeatable = true;
+      expect(createComponent(repeatable).rewardsOnly).toBe(false);
+      TestBed.resetTestingModule();
+      expect(createComponent(buildConclusion({})).rewardsOnly).toBe(true);
+    });
+
+    it('does not add manual calendar sections by default', () => {
+      gameManager.game.party.campaignMode = true;
+      settingsManager.settings.scenarioRewards = true;
+      const component = createComponent(buildConclusion({ calendarSectionManual: [{ section: '5.1', hint: '' }] }));
+      expect(component.calendarSectionManual).toEqual([-1]);
+    });
+
+    it('shows the character table for conclusions with reward items to distribute', () => {
+      settingsManager.settings.characterSheet = true;
+      gameManager.game.figures = [buildCharacter('brute'), buildCharacter('tinkerer')];
+      const component = createComponent(buildConclusion({}));
+      expect(component.conclusionCharacterRewards()).toBe(false);
+      component.rewardItems = [Object.assign(new ItemData(), { id: 5, edition: 'gh', count: 1 })];
+      expect(component.conclusionCharacterRewards()).toBe(true);
+      component.rewardsOnly = true;
+      expect(component.conclusionCharacterRewards()).toBe(false);
+    });
+
+    it('applies character rewards and the selected reward item when solving a conclusion', async () => {
+      settingsManager.settings.characterSheet = true;
+      settingsManager.settings.characterItems = true;
+      settingsManager.settings.scenarioRewards = true;
+      gameManager.game.party.campaignMode = true;
+      const brute = buildCharacter('brute');
+      const tinkerer = buildCharacter('tinkerer');
+      gameManager.game.figures = [brute, tinkerer];
+      vi.spyOn(gameManager.stateManager, 'before').mockImplementation(() => {});
+      vi.spyOn(gameManager.stateManager, 'after').mockImplementation(async () => {});
+      vi.spyOn(gameManager.scenarioFinishManager, 'finishScenario').mockImplementation(() => {});
+      const addItem = vi.spyOn(gameManager.itemManager, 'grantItem').mockImplementation(() => {});
+      vi.spyOn(gameManager.itemManager, 'addItemCount').mockImplementation(() => {});
+
+      const component = createComponent(buildConclusion({ gold: 50 }));
+      const item = Object.assign(new ItemData(), { id: 5, edition: 'gh', count: 1 });
+      component.rewardItems = [item];
+      component.rewardItemCount = [1];
+      component.items = [[], [0]];
+      vi.spyOn(component, 'close').mockImplementation(() => {});
+
+      await component.finish();
+
+      expect(brute.progress.gold).toEqual(50);
+      expect(tinkerer.progress.gold).toEqual(50);
+      expect(addItem).toHaveBeenCalledTimes(1);
+      expect(addItem).toHaveBeenCalledWith(item, component.characters[1]);
     });
   });
 

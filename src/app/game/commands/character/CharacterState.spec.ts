@@ -1,5 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { CharacterAbsentCommand } from 'src/app/game/commands/character/CharacterAbsent';
 import { CharacterExhaustedCommand } from 'src/app/game/commands/character/CharacterExhausted';
 import { CharacterLevelCommand } from 'src/app/game/commands/character/CharacterLevel';
@@ -62,6 +61,9 @@ describe('Character state commands', () => {
       expect(character.scenarioStats.exhausts).toBe(1);
       new CharacterExhaustedCommand(1, false).execute();
       expect(character.exhausted).toBe(false);
+      expect(character.scenarioStats.exhausts).toBe(0);
+      new CharacterExhaustedCommand(1, true).execute();
+      expect(character.scenarioStats.exhausts).toBe(1);
     });
   });
 
@@ -81,7 +83,7 @@ describe('Character state commands', () => {
   describe('CharacterLevelCommand', () => {
     it('sets the level through the character manager', () => {
       createTestCharacter(1);
-      const setLevel = vi.spyOn(gameManager.characterManager, 'setLevel').mockImplementation(() => {});
+      const setLevel = vi.spyOn(gameManager.characterManager, 'setLevel').mockImplementation(() => true);
       expect(new CharacterLevelCommand(1, 10).validParameters(1, 10)).toBe(false);
       new CharacterLevelCommand(1, 3).execute();
       expect(setLevel).toHaveBeenCalledWith(gameManager.game.figures[0], 3);

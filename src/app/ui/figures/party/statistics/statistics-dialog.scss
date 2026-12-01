@@ -13,6 +13,68 @@
         font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
       }
     }
+
+    .attempts {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
+      margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor)) 0;
+
+      .attempt {
+        display: flex;
+        align-items: center;
+        gap: calc(var(--ghs-unit) * 0.4 * var(--ghs-dialog-factor));
+        padding: 0 calc(var(--ghs-unit) * 0.8 * var(--ghs-dialog-factor));
+        cursor: pointer;
+        opacity: 0.5;
+        transition: opacity 0.2s;
+
+        &:hover {
+          opacity: 0.8;
+        }
+
+        &.selected {
+          opacity: 1;
+          font-weight: bold;
+          font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+          cursor: default;
+        }
+
+        .attempt-number {
+          font-family: var(--ghs-font-title);
+        }
+
+        &.success .attempt-number {
+          color: var(--ghs-color-green);
+        }
+
+        &.failure .attempt-number {
+          color: var(--ghs-color-red);
+        }
+
+        .attempt-info {
+          display: inline-flex;
+          align-items: center;
+          padding-left: calc(var(--ghs-unit) * 0.6 * var(--ghs-dialog-factor));
+          border-left: calc(var(--ghs-unit) * 0.2 * var(--ghs-dialog-factor)) solid var(--ghs-color-darkgray);
+          line-height: 1;
+
+          ::ng-deep .placeholder-game-icon {
+            display: inline-flex;
+            align-items: center;
+            margin-right: calc(var(--ghs-unit) * 0.3 * var(--ghs-dialog-factor));
+
+            .ghs-svg {
+              width: 1em;
+              height: auto;
+              margin: 0;
+            }
+          }
+        }
+      }
+    }
   }
 
   table {
@@ -81,6 +143,23 @@
     .ghs-svg {
       width: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
       height: auto;
+    }
+
+    .character-level {
+      display: inline-flex;
+      align-items: center;
+
+      ::ng-deep .placeholder-game-icon {
+        display: inline-flex;
+        align-items: center;
+        margin-right: calc(var(--ghs-unit) * 0.3 * var(--ghs-dialog-factor));
+
+        // the character level icon is white, the dialog background is light
+        .ghs-svg {
+          margin: 0;
+          filter: invert(1);
+        }
+      }
     }
 
     .loot {

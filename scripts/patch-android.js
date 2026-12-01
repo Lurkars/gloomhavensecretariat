@@ -155,11 +155,10 @@ if (mainActivity.includes('AndroidFullscreenPlugin')) {
 const refName = process.env.GITHUB_REF_NAME || '';
 if (refName) {
   const versionName = refName.replace(/^v/, '') || '1.0';
-  const parts = versionName.split(/[.\-]/);
-  const major = parseInt(parts[0]) || 1;
-  const minor = parseInt(parts[1]) || 0;
-  const patch = parseInt(parts[2]) || 0;
-  const versionCode = major * 1_000_000 + minor * 1_000 + patch;
+  const parts = versionName.split(/[.\-]/).map((part) => parseInt(part) || 0);
+  const [major, minor, patch] = [parts[0] || 0, parts[1] || 0, parts[2] || 0];
+  // 0.x releases were shipped with an offset of 1_000_000 (e.g. 0.176.2 -> 1176002), keep codes monotonic
+  const versionCode = (major + 1) * 1_000_000 + minor * 1_000 + patch;
 
   buildGradle = buildGradle.replace(/versionCode\s+\d+/, `versionCode ${versionCode}`);
   buildGradle = buildGradle.replace(/versionName\s+"[^"]*"/, `versionName "${versionName}"`);

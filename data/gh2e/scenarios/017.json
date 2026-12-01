@@ -17,6 +17,9 @@
     "night-demon",
     "wind-demon"
   ],
+  "allies": [
+    "city-guard-scenario-17"
+  ],
   "rules": [
     {
       "round": "R == 1",

@@ -1,11 +1,19 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { NgClass } from '@angular/common';
+import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, HostListener, inject, input, OnInit, output } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
-import { Condition, ConditionName, ConditionType, EntityCondition, EntityConditionState } from 'src/app/game/model/data/Condition';
+import {
+  Condition,
+  ConditionName,
+  Conditions,
+  ConditionType,
+  EntityCondition,
+  EntityConditionState
+} from 'src/app/game/model/data/Condition';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { Entity } from 'src/app/game/model/Entity';
 import { Figure } from 'src/app/game/model/Figure';
@@ -14,15 +22,17 @@ import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 import { ObjectiveEntity } from 'src/app/game/model/ObjectiveEntity';
 import { Summon } from 'src/app/game/model/Summon';
 import { GhsValueSignPipe } from 'src/app/ui/helper/Pipes';
+import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgClass, GhsTooltipDirective, TrackUUIDPipe, GhsValueSignPipe],
+  imports: [NgClass, NgTemplateOutlet, GhsTooltipDirective, PointerInputDirective, TrackUUIDPipe, GhsValueSignPipe],
   selector: 'ghs-conditions',
   templateUrl: './conditions.html',
-  styleUrls: ['./conditions.scss']
+  styleUrls: ['./conditions.scss'],
+  host: { '[style.display]': "conditions.length ? null : 'none'" }
 })
 export class ConditionsComponent implements OnInit {
   private ghsManager = inject(GhsManager);
@@ -89,7 +99,6 @@ export class ConditionsComponent implements OnInit {
 
   ngOnInit(): void {
     this.type = this.inputType();
-    this.initializeConditions();
     if (this.entities) {
       const types = this.entities
         .map((entity) => entity instanceof MonsterEntity && entity.type)
@@ -104,10 +113,11 @@ export class ConditionsComponent implements OnInit {
         } else if (this.entities.every((entity) => entity instanceof MonsterEntity || entity instanceof Summon)) {
           this.type = 'monster';
         } else if (this.entities.every((entity) => entity instanceof ObjectiveEntity)) {
-          this.type = 'monster';
+          this.type = this.figure instanceof ObjectiveContainer && !this.figure.escort ? 'objective' : 'monster';
         }
       }
     }
+    this.initializeConditions();
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -141,27 +151,25 @@ export class ConditionsComponent implements OnInit {
 
   selectCondition() {
     const index = this.numberStore;
-    if (!(this.figure instanceof ObjectiveContainer) || this.figure.escort) {
-      let condition: Condition | undefined;
-      if (index <= this.conditions.length) {
-        condition = this.conditions[index - 1];
-      } else if (index === this.conditions.length + 1) {
-        this.permanentEnabled = !this.permanentEnabled;
-        this.immunityEnabled = false;
-      } else if (index === this.conditions.length + 2) {
-        this.immunityEnabled = !this.immunityEnabled;
-        this.permanentEnabled = false;
-      }
-      if (
-        condition &&
-        (!this.isImmune(condition.name) ||
-          (this.immunityEnabled &&
-            !!this.entity &&
-            !!this.figure &&
-            !gameManager.entityManager.isImmune(this.entity, this.figure, condition.name, true)))
-      ) {
-        this.toggleCondition(condition);
-      }
+    let condition: Condition | undefined;
+    if (index <= this.conditions.length) {
+      condition = this.conditions[index - 1];
+    } else if (index === this.conditions.length + 1) {
+      this.permanentEnabled = !this.permanentEnabled;
+      this.immunityEnabled = false;
+    } else if (index === this.conditions.length + 2) {
+      this.immunityEnabled = !this.immunityEnabled;
+      this.permanentEnabled = false;
+    }
+    if (
+      condition &&
+      (!this.isImmune(condition.name) ||
+        (this.immunityEnabled &&
+          !!this.entity &&
+          !!this.figure &&
+          !gameManager.conditionManager.isImmune(this.entity, this.figure, condition.name, true)))
+    ) {
+      this.toggleCondition(condition);
     }
     this.timeout = undefined;
     this.numberStore = -1;
@@ -175,18 +183,18 @@ export class ConditionsComponent implements OnInit {
     this.conditions = [];
     this.conditionSeparator = [];
     let negativeConditions: Condition[] = [];
-    negativeConditions.push(...gameManager.conditionsForTypes('standard', 'negative', this.type));
-    negativeConditions.push(...gameManager.conditionsForTypes('upgrade', 'negative', this.type));
-    negativeConditions.push(...gameManager.conditionsForTypes('stack', 'negative', this.type));
+    negativeConditions.push(...gameManager.conditionManager.conditionsForTypes('standard', 'negative', this.type));
+    negativeConditions.push(...gameManager.conditionManager.conditionsForTypes('upgrade', 'negative', this.type));
+    negativeConditions.push(...gameManager.conditionManager.conditionsForTypes('stack', 'negative', this.type));
     negativeConditions = negativeConditions.filter((c, i, s) => s.map((co) => co.name).indexOf(c.name) === i);
 
     if (negativeConditions.length && (!this.isTrapEntity || (this.entity instanceof Summon && this.entity.name !== 'positive-trap'))) {
       this.conditions.push(...negativeConditions);
     }
     let positiveConditions: Condition[] = [];
-    positiveConditions.push(...gameManager.conditionsForTypes('standard', 'positive', this.type));
-    positiveConditions.push(...gameManager.conditionsForTypes('upgrade', 'positive', this.type));
-    positiveConditions.push(...gameManager.conditionsForTypes('stack', 'positive', this.type));
+    positiveConditions.push(...gameManager.conditionManager.conditionsForTypes('standard', 'positive', this.type));
+    positiveConditions.push(...gameManager.conditionManager.conditionsForTypes('upgrade', 'positive', this.type));
+    positiveConditions.push(...gameManager.conditionManager.conditionsForTypes('stack', 'positive', this.type));
     positiveConditions = positiveConditions.filter((c, i, s) => s.map((co) => co.name).indexOf(c.name) === i);
 
     if (positiveConditions.length && (!this.isTrapEntity || (this.entity instanceof Summon && this.entity.name !== 'negative-trap'))) {
@@ -195,9 +203,9 @@ export class ConditionsComponent implements OnInit {
     }
 
     let neutralConditions: Condition[] = [];
-    neutralConditions.push(...gameManager.conditionsForTypes('standard', 'neutral', this.type));
-    neutralConditions.push(...gameManager.conditionsForTypes('upgrade', 'neutral', this.type));
-    neutralConditions.push(...gameManager.conditionsForTypes('stack', 'neutral', this.type));
+    neutralConditions.push(...gameManager.conditionManager.conditionsForTypes('standard', 'neutral', this.type));
+    neutralConditions.push(...gameManager.conditionManager.conditionsForTypes('upgrade', 'neutral', this.type));
+    neutralConditions.push(...gameManager.conditionManager.conditionsForTypes('stack', 'neutral', this.type));
     neutralConditions = neutralConditions.filter((c, i, s) => s.map((co) => co.name).indexOf(c.name) === i);
 
     if (neutralConditions.length) {
@@ -219,6 +227,30 @@ export class ConditionsComponent implements OnInit {
         this.conditions.push(new Condition(ConditionName.empower));
       }
     }
+
+    // immunity only conditions (e.g. push/pull), cannot be applied as condition
+    if (this.immunityEnabled) {
+      const immunityOnly = Conditions.filter((condition) => condition.types.includes(ConditionType.immunityOnly)).map(
+        (condition) => new Condition(condition.name)
+      );
+      if (immunityOnly.length) {
+        this.conditionSeparator.push(this.conditions.length - 1);
+        this.conditions.push(...immunityOnly);
+      }
+    }
+  }
+
+  isValueCondition(condition: Condition): boolean {
+    return condition.types.includes(ConditionType.stack) || condition.types.includes(ConditionType.upgrade);
+  }
+
+  isDisabled(condition: Condition): boolean {
+    return (
+      (!this.hasCondition(condition) &&
+        ((!this.immunityEnabled && this.isImmune(condition.name) && !this.permanentEnabled && !this.isPermanent(condition.name)) ||
+          this.isImmune(condition.name, true))) ||
+      (this.expireEnabled && !condition.types.includes(ConditionType.expire))
+    );
   }
 
   hasCondition(condition: Condition, permanent: boolean = false): boolean {
@@ -231,9 +263,11 @@ export class ConditionsComponent implements OnInit {
           (!this.permanentEnabled || ((permanent || this.permanentEnabled) && entityCondition.permanent))
       );
     } else if (this.entity) {
-      return gameManager.entityManager.hasCondition(this.entity, condition, permanent || this.permanentEnabled);
+      return gameManager.conditionManager.hasCondition(this.entity, condition, permanent || this.permanentEnabled);
     } else {
-      return this.entities.every((entity) => gameManager.entityManager.hasCondition(entity, condition, permanent || this.permanentEnabled));
+      return this.entities.every((entity) =>
+        gameManager.conditionManager.hasCondition(entity, condition, permanent || this.permanentEnabled)
+      );
     }
   }
 
@@ -246,10 +280,10 @@ export class ConditionsComponent implements OnInit {
 
     if (!immune) {
       if (!!this.entity && !!this.figure) {
-        immune = gameManager.entityManager.isImmune(this.entity, this.figure, conditionName, true);
+        immune = gameManager.conditionManager.isImmune(this.entity, this.figure, conditionName, true);
       } else if (this.entities && !!this.figure) {
         immune = this.entities.every(
-          (entity) => !!this.figure && gameManager.entityManager.isImmune(entity, this.figure, conditionName, true)
+          (entity) => !!this.figure && gameManager.conditionManager.isImmune(entity, this.figure, conditionName, true)
         );
       }
     }

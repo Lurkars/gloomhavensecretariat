@@ -150,9 +150,6 @@
     }
   },
   "custom": {
-    "city-guard-saw-solo": {
-      "1": "Erleidet %game.damage:1% am Ende der Runde solange nicht vollständig geheilt"
-    },
     "gh": {
       "ancient-artillery": {
         "1": "Alle angrenzenden Gegner erleiden %game.damage:2%."
@@ -213,10 +210,14 @@
       "winged-horror": {
         "1": "Eier schlüpfen",
         "2": "%game.action.summon% [C] Eier"
-      }
-    },
-    "ghost-wolf": {
-      "1": "Zum Beginn jeder Runde:"
+      },
+      "city-guard-saw-solo": {
+        "1": "Erleidet %game.damage:1% am Ende der Runde solange nicht vollständig geheilt"
+      },
+      "ghost-wolf": {
+        "1": "Zum Beginn jeder Runde:"
+      },
+      "char-am-deck": "Verwendet die Charakter AM Karten"
     }
   },
   "deck": {

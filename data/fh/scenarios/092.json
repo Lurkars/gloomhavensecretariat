@@ -2,6 +2,7 @@
   "index": "92",
   "name": "Sinking Ship",
   "flowChartGroup": "job-postings",
+  "forteller": "RbvYcRDNbBIseOVVtfjh2J",
   "coordinates": {
     "x": 1307,
     "y": 638.75,
@@ -214,6 +215,21 @@
     {
       "round": "R == 12",
       "note": "Tile 14-A is submerged"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

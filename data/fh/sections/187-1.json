@@ -1,0 +1,21 @@
+{
+  "index": "187.1",
+  "name": "All Trials Complete",
+  "forteller": "RbvYcRDNbBIseOVVtfkMR5",
+  "edition": "fh",
+  "conclusion": true,
+  "named": true,
+  "rewards": {
+    "envelopes": [
+      "A"
+    ],
+    "hints": {
+      "envelopes": [
+        "%data.section.rewards.fh.187-1%"
+      ]
+    },
+    "removeEvents": [
+      "summer-road:SR-51"
+    ]
+  }
+}

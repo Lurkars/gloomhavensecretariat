@@ -2,6 +2,7 @@
   "index": "111",
   "name": "Ice Cave",
   "flowChartGroup": "random-scenarios",
+  "forteller": "RbvYcRDNbBIseOVVtfji77",
   "errata": "scenario111",
   "coordinates": {
     "x": 655,
@@ -59,6 +60,21 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

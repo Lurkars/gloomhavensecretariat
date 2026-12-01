@@ -2,8 +2,9 @@ import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { EventCard } from 'src/app/game/model/data/EventCard';
 import { EventCardComponent } from 'src/app/ui/figures/event/event-card';
 import { HeaderComponent } from 'src/app/ui/header/header';
@@ -38,7 +39,7 @@ export class EventCardsToolComponent implements OnInit {
   async ngOnInit() {
     await settingsManager.init(!environment.production);
     gameManager.stateManager.init(true);
-    this.editions = gameManager.editions(true);
+    this.editions = gameManager.editionManager.editions(true);
     this.edition = this.editions[0];
     this.update();
 

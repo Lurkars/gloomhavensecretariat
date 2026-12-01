@@ -2,6 +2,7 @@
   "index": "130",
   "name": "And Then, a Stream",
   "flowChartGroup": "other",
+  "forteller": "RbvYcRDNbBIseOVVtfjjBv",
   "errata": "scenario130",
   "coordinates": {
     "x": 1393.5,
@@ -62,6 +63,21 @@
       "sections": [
         "87.1"
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

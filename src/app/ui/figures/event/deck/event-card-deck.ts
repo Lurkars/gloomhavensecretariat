@@ -3,10 +3,10 @@ import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } fro
 import { NgClass } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { EventCard, EventCardIdentifier } from 'src/app/game/model/data/EventCard';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { EventCard, EventCardIdentifier, EventCardResult } from 'src/app/game/model/data/EventCard';
 import { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/entities-menu-dialog';
 import { EventCardDialogComponent } from 'src/app/ui/figures/event/dialog/event-card-dialog';
 import { EventCardDrawComponent } from 'src/app/ui/figures/event/draw/event-card-draw';
@@ -42,7 +42,7 @@ export class EventCardDeckComponent {
   types: string[] = [];
   upcomingCards: EventCard[] = [];
   newCards: EventCard[] = [];
-  drawnCards: { identifier: EventCardIdentifier; card: EventCard | undefined }[] = [];
+  drawnCards: { identifier: EventCardIdentifier; card: EventCard | undefined; flipped: boolean }[] = [];
 
   filter: string = '';
   allTypes: boolean = false;
@@ -80,7 +80,8 @@ export class EventCardDeckComponent {
     this.drawnCards = gameManager.game.party.eventCards
       .filter((id) => deck.find((e) => e.edition === id.edition && e.type === id.type && e.cardId === id.cardId))
       .map((id) => {
-        return { identifier: id, card: deck.find((card) => card.cardId === id.cardId) };
+        const previous = this.drawnCards.find((model) => model.identifier === id);
+        return { identifier: id, card: deck.find((card) => card.cardId === id.cardId), flipped: previous ? previous.flipped : true };
       })
       .reverse();
   }
@@ -104,27 +105,33 @@ export class EventCardDeckComponent {
   }
 
   dropUpcoming(event: CdkDragDrop<EventCard[]>) {
-    gameManager.stateManager.before('events.deck.reorder', this.type);
     if (event.container === event.previousContainer) {
-      moveItemInArray(gameManager.game.party.eventDecks[this.type] || [], event.previousIndex, event.currentIndex);
+      if (gameManager.eventCardManager.canMoveEvent(this.type, event.previousIndex, event.currentIndex)) {
+        gameManager.stateManager.before('events.deck.reorder', this.type);
+        gameManager.eventCardManager.moveEvent(this.type, event.previousIndex, event.currentIndex);
+        gameManager.stateManager.after();
+      }
     } else {
-      (gameManager.game.party.eventDecks[this.type] || []).splice(
-        event.currentIndex < 0 ? 0 : event.currentIndex,
-        0,
-        this.newCards[event.previousIndex].cardId
-      );
+      const card = this.newCards[event.previousIndex];
+      if (card && gameManager.eventCardManager.canInsertEvent(this.type, card.cardId, event.currentIndex)) {
+        gameManager.stateManager.before('events.deck.reorder', this.type);
+        gameManager.eventCardManager.insertEvent(this.type, card.cardId, event.currentIndex);
+        gameManager.stateManager.after();
+      }
     }
-    gameManager.stateManager.after();
   }
 
   dropNew(event: CdkDragDrop<EventCard[]>) {
-    gameManager.stateManager.before('events.deck.reorder', this.type);
     if (event.container === event.previousContainer) {
       moveItemInArray(this.newCards, event.previousIndex, event.currentIndex);
     } else {
-      (gameManager.game.party.eventDecks[this.type] || []).splice(event.previousIndex, 1);
+      const card = this.upcomingCards[event.previousIndex];
+      if (card && gameManager.eventCardManager.canRemoveEvent(this.type, card.cardId)) {
+        gameManager.stateManager.before('events.deck.reorder', this.type);
+        gameManager.eventCardManager.removeEvent(this.type, card.cardId);
+        gameManager.stateManager.after();
+      }
     }
-    gameManager.stateManager.after();
   }
 
   dropDrawn(event: CdkDragDrop<EventCard[]>) {
@@ -135,59 +142,74 @@ export class EventCardDeckComponent {
       eventCard = this.upcomingCards[event.previousIndex];
     }
 
-    if (eventCard) {
+    if (eventCard && gameManager.eventCardManager.canMarkEventDrawn(event.currentIndex)) {
       gameManager.stateManager.before('events.deck.markDrawn', eventCard.type, eventCard.cardId);
-      gameManager.game.party.eventCards.splice(
-        event.currentIndex,
-        0,
-        new EventCardIdentifier(eventCard.cardId, eventCard.edition, eventCard.type, -1, [], [], false, false)
-      );
+      gameManager.eventCardManager.markEventDrawn(eventCard, event.currentIndex);
       gameManager.stateManager.after();
     }
   }
 
   removeCard(eventCard: EventCard) {
-    gameManager.stateManager.before('events.deck.removeEvent', this.type, eventCard.cardId);
-    gameManager.eventCardManager.removeEvent(eventCard.type, eventCard.cardId);
-    gameManager.stateManager.after();
-  }
-
-  addCard(eventCard: EventCard) {
-    gameManager.stateManager.before('events.deck.addEvent', this.type, eventCard.cardId);
-    gameManager.eventCardManager.addEvent(eventCard.type, eventCard.cardId);
-    gameManager.stateManager.after();
-  }
-
-  removeDrawn(id: EventCardIdentifier) {
-    const index = gameManager.game.party.eventCards.indexOf(id);
-    if (index !== -1) {
-      gameManager.stateManager.before('events.deck.removeDrawn', this.type, id.cardId);
-      gameManager.game.party.eventCards.splice(index, 1);
+    if (gameManager.eventCardManager.canRemoveEvent(eventCard.type, eventCard.cardId)) {
+      gameManager.stateManager.before('events.deck.removeEvent', this.type, eventCard.cardId);
+      gameManager.eventCardManager.removeEvent(eventCard.type, eventCard.cardId);
       gameManager.stateManager.after();
     }
   }
 
-  updateDrawnSelect(id: EventCardIdentifier, change: EventCardIdentifier | undefined = undefined) {
+  addCard(eventCard: EventCard) {
+    if (gameManager.eventCardManager.canAddEvent(eventCard.type, eventCard.cardId)) {
+      gameManager.stateManager.before('events.deck.addEvent', this.type, eventCard.cardId);
+      gameManager.eventCardManager.addEvent(eventCard.type, eventCard.cardId);
+      gameManager.stateManager.after();
+    }
+  }
+
+  removeDrawn(id: EventCardIdentifier) {
+    if (gameManager.eventCardManager.canRemoveDrawnEvent(id)) {
+      gameManager.stateManager.before('events.deck.removeDrawn', this.type, id.cardId);
+      gameManager.eventCardManager.removeDrawnEvent(id);
+      gameManager.stateManager.after();
+    }
+  }
+
+  updateDrawnSelect(id: EventCardIdentifier, change: EventCardResult | undefined = undefined) {
     const newSelected = change ? change.selected : -1;
-    const newSubSelections = change ? change.subSelections : [];
+    const newSubSelections = change ? change.subSelections || [] : [];
+    const checks = id.checks || [];
+    const newChecks = change ? change.checks || [] : checks;
+    const newAttack = change ? change.attack : id.attack;
     if (
       id.selected !== newSelected ||
       id.subSelections.length !== newSubSelections.length ||
-      id.subSelections.some((value) => !newSubSelections.includes(value))
+      id.subSelections.some((value) => !newSubSelections.includes(value)) ||
+      checks.length !== newChecks.length ||
+      checks.some((value, index) => (value || 0) !== (newChecks[index] || 0)) ||
+      id.attack !== newAttack
     ) {
-      gameManager.stateManager.before('events.deck.changeSelection', this.type, id.cardId);
-      id.selected = newSelected;
-      id.subSelections = newSubSelections;
-      gameManager.stateManager.after(!change ? 750 : 0);
+      const result = new EventCardResult(newSelected, newSubSelections, newChecks, newAttack);
+      if (gameManager.eventCardManager.canSetDrawnEventResult(id, result)) {
+        gameManager.stateManager.before('events.deck.changeSelection', this.type, id.cardId);
+        gameManager.eventCardManager.setDrawnEventResult(id, result);
+        gameManager.stateManager.after(!change ? 750 : 0);
+      }
     }
   }
 
   showEventCard(eventCard: EventCard, id: EventCardIdentifier | undefined = undefined) {
-    this.dialog.open(EventCardDialogComponent, {
-      panelClass: ['fullscreen-panel'],
-      disableClose: true,
-      data: { eventCard: eventCard, interactive: true, id: id }
-    });
+    this.dialog
+      .open(EventCardDialogComponent, {
+        panelClass: ['fullscreen-panel'],
+        disableClose: true,
+        data: { eventCard: eventCard, interactive: true, id: id }
+      })
+      .closed.subscribe({
+        next: (result) => {
+          if (id && result instanceof EventCardResult) {
+            this.updateDrawnSelect(id, result);
+          }
+        }
+      });
   }
 
   drawEvent(cardId: string | undefined = undefined) {
@@ -215,13 +237,7 @@ export class EventCardDeckComponent {
   resetDeck() {
     if (this.confirmReset) {
       gameManager.stateManager.before('events.deck.reset', this.type);
-      if (!!gameManager.game.party.eventDecks[this.type]) {
-        gameManager.game.party.eventDecks[this.type] = [];
-        gameManager.game.party.eventCards = gameManager.game.party.eventCards.filter(
-          (value) => value.edition !== this.edition && value.type !== this.type
-        );
-      }
-      gameManager.eventCardManager.buildPartyDeck(this.edition, this.type);
+      gameManager.eventCardManager.resetEventDeck(this.edition, this.type);
       gameManager.stateManager.after();
       this.update();
     } else {

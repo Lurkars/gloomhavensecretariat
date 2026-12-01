@@ -20,6 +20,11 @@
   ],
   "rules": [
     {
+      "round": "R <= 14",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.99%"
+    },
+    {
       "round": "R == 3",
       "start": true,
       "spawns": [

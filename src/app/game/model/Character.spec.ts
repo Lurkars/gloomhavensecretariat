@@ -49,6 +49,15 @@ describe('Character model', () => {
   });
 
   describe('toModel/fromModel round-trip', () => {
+    it('serializes token values without holes or NaN', () => {
+      const character = new Character(buildCharacterData(), 1);
+      character.tokenValues = [];
+      character.tokenValues[2] = 1;
+      character.tokenValues[0] = NaN;
+      const model = character.toModel();
+      expect(JSON.parse(JSON.stringify(model.tokenValues))).toEqual([0, 0, 1]);
+    });
+
     it('reproduces basic scalar fields', () => {
       const character = new Character(buildCharacterData(), 1);
       character.title = 'The Brute';
@@ -167,20 +176,53 @@ describe('Character model', () => {
       const restored = new Character(buildCharacterData(), 1);
       expect(() => restored.fromModel(model)).not.toThrow();
     });
+  });
+});
 
-    it('round-trips shield/retaliate/extraActions by folding shield and retaliate into extraActions', () => {
-      const character = new Character(buildCharacterData(), 1);
-      character.shield = { type: 'shield' } as any;
-      character.retaliate = [{ type: 'retaliate' } as any];
-
-      const model = character.toModel();
-      const restored = new Character(buildCharacterData(), 1);
-      restored.fromModel(model);
-
-      // per Character.fromModel(), shield/retaliate get folded into extraActions and cleared
-      expect(restored.shield).toBeUndefined();
-      expect(restored.retaliate).toEqual([]);
-      expect(restored.extraActions).toEqual(expect.arrayContaining([{ type: 'shield' }, { type: 'retaliate' }]));
+describe('Character regressions', () => {
+  function buildBlinkblade(): Character {
+    const data = Object.assign(new CharacterData(), {
+      name: 'blinkblade',
+      edition: 'fh',
+      identities: ['fast', 'slow'],
+      defaultIdentity: 1,
+      stats: [new CharacterStat(1, 10)]
     });
+    return new Character(data, 1);
+  }
+
+  it('a new Blinkblade keeps its identity through a toModel/fromModel round trip', () => {
+    const character = buildBlinkblade();
+    character.identity = 1;
+    const restored = buildBlinkblade();
+
+    restored.fromModel(character.toModel());
+
+    expect(restored.identity).toBe(1);
+  });
+});
+
+describe('Character model copies', () => {
+  it('fromModel does not change the arrays of the model', () => {
+    const data = Object.assign(new CharacterData(), {
+      name: 'blinkblade',
+      edition: 'fh',
+      identities: ['fast', 'slow'],
+      tokens: ['time'],
+      stats: [new CharacterStat(1, 10)]
+    });
+    const model = new Character(data, 1).toModel();
+    model.tags = [];
+    model.tokenValues = [];
+    model.markers = [];
+    const restored = new Character(data, 1);
+
+    restored.fromModel(model);
+    restored.markers.push('gh-brute');
+    restored.tags.push('test');
+
+    expect(model.tags).toEqual([]);
+    expect(model.tokenValues).toEqual([]);
+    expect(model.markers).toEqual([]);
   });
 });

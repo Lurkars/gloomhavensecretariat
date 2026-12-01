@@ -1,9 +1,7 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { storageManager } from 'src/app/game/businesslogic/StorageManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { validSeed } from 'src/app/game/commands/CommandHelper';
-import { ConditionName } from 'src/app/game/model/data/Condition';
+import { Condition, ConditionName, ConditionType } from 'src/app/game/model/data/Condition';
 import { Identifier } from 'src/app/game/model/data/Identifier';
 import { Favor } from 'src/app/game/model/data/Trials';
 import { GameModel } from 'src/app/game/model/Game';
@@ -13,15 +11,11 @@ export class GameEditionCommand extends CommandImpl {
   requiredParameters: number = 1;
 
   validParameters(edition: string): boolean {
-    return edition === '' || gameManager.editions().includes(edition);
+    return edition === '' || gameManager.editionManager.editions().includes(edition);
   }
 
   executeWithParameters(edition: string) {
-    if (edition) {
-      settingsManager.automaticTheme(edition, gameManager.game.edition);
-    }
-    gameManager.game.edition = edition || undefined;
-    gameManager.game.party.edition = edition || undefined;
+    gameManager.setEdition(edition);
   }
 }
 
@@ -30,14 +24,16 @@ export class GameConditionCommand extends CommandImpl {
   requiredParameters: number = 2;
 
   validParameters(name: string, value: boolean): boolean {
-    return Object.values(ConditionName).includes(name as ConditionName) && name !== ConditionName.invalid && typeof value === 'boolean';
+    return (
+      Object.values(ConditionName).includes(name as ConditionName) &&
+      name !== ConditionName.invalid &&
+      !new Condition(name).types.includes(ConditionType.immunityOnly) &&
+      typeof value === 'boolean'
+    );
   }
 
   executeWithParameters(name: ConditionName, value: boolean) {
-    gameManager.game.conditions = gameManager.game.conditions.filter((conditionName) => conditionName !== name);
-    if (value) {
-      gameManager.game.conditions.push(name);
-    }
+    gameManager.conditionManager.setGameCondition(name, value);
   }
 }
 
@@ -50,7 +46,7 @@ export class GameFavorsKeepCommand extends CommandImpl {
   }
 
   executeWithParameters(keep: boolean) {
-    gameManager.game.keepFavors = keep;
+    gameManager.trialsManager.setKeepFavors(keep);
   }
 }
 
@@ -59,8 +55,8 @@ export class GameFavorsCommand extends CommandImpl {
   requiredParameters: number = 0;
 
   availableFavors(): Favor[] {
-    const editionData = gameManager.editionData.find(
-      (editionData) => editionData.edition === gameManager.currentEdition() && editionData.favors
+    const editionData = gameManager.editionManager.editionData.find(
+      (editionData) => editionData.edition === gameManager.editionManager.currentEdition() && editionData.favors
     );
     return (editionData && editionData.favors) || [];
   }
@@ -75,40 +71,29 @@ export class GameFavorsCommand extends CommandImpl {
     );
   }
 
-  validParameters(...values: (string | number)[]): boolean {
-    const points = this.points();
+  identifiers(): Identifier[] | undefined {
     const favors = this.favors();
-    const totalPoints = points.length ? points.reduce((a, b) => a + b) : 0;
-    const spentPoints = favors.length ? favors.map((favor) => (favor ? favor.points : 0)).reduce((a, b) => a + b) : 0;
+    return favors.every((favor) => !!favor) ? favors.map((favor) => new Identifier(favor.name, favor.edition)) : undefined;
+  }
+
+  force(): boolean {
+    return this.parameters.includes(true);
+  }
+
+  validParameters(...values: (string | number | boolean)[]): boolean {
+    const identifiers = this.identifiers();
     return (
-      values.every((value) => typeof value === 'string' || value === 1 || value === 2) &&
-      favors.every((favor) => !!favor) &&
-      totalPoints <= 7 &&
-      spentPoints <= totalPoints
+      values.every((value) => typeof value === 'string' || typeof value === 'number' || value === true) &&
+      !!identifiers &&
+      gameManager.trialsManager.canApplyFavors(identifiers, this.points(), this.force())
     );
   }
 
   executeWithParameters() {
-    const gameFavorPoints = this.points();
-    const favors = this.favors();
-    const spentPoints = favors.length ? favors.map((favor) => favor.points).reduce((a, b) => a + b) : 0;
-    let availablePoints = Math.min(Math.max((gameFavorPoints.length ? gameFavorPoints.reduce((a, b) => a + b) : 0) - spentPoints, 0), 7);
-
-    while (availablePoints) {
-      if (availablePoints > 2 && gameFavorPoints.includes(2)) {
-        gameFavorPoints.splice(gameFavorPoints.indexOf(2), 1);
-        availablePoints -= 2;
-      } else if (gameFavorPoints.includes(1)) {
-        gameFavorPoints.splice(gameFavorPoints.indexOf(1), 1);
-        availablePoints--;
-      } else {
-        gameFavorPoints.splice(gameFavorPoints.indexOf(2), 1);
-        availablePoints = Math.max(availablePoints - 2, 0);
-      }
+    const identifiers = this.identifiers();
+    if (identifiers) {
+      gameManager.trialsManager.applyFavors(identifiers, this.points(), this.force());
     }
-
-    gameManager.game.favors = favors.map((favor) => new Identifier(favor.name, favor.edition));
-    gameManager.game.favorPoints = gameFavorPoints;
   }
 }
 
@@ -125,14 +110,7 @@ export class GameImbuementCommand extends CommandImpl {
 
   executeWithParameters(mode: string, seed: number) {
     gameManager.game.seed = seed;
-    const deck = gameManager.game.monsterAttackModifierDeck;
-    if (mode === 'disable') {
-      gameManager.imbuementManager.disable(deck);
-    } else if (mode === 'advanced') {
-      gameManager.imbuementManager.advanced(deck);
-    } else {
-      gameManager.imbuementManager.enable(deck);
-    }
+    gameManager.imbuementManager.setMode(mode as 'enable' | 'advanced' | 'disable');
   }
 }
 
@@ -156,15 +134,7 @@ export class GameImportCommand extends CommandImpl {
   executeWithParameters(json: string) {
     const gameModel = this.model(json);
     if (gameModel) {
-      if (gameModel.revision < gameManager.game.revision) {
-        storageManager.addBackup(gameManager.game.toModel());
-        gameModel.revision = gameManager.game.revision;
-        gameModel.revisionOffset = gameManager.game.revisionOffset;
-      }
-      if (gameModel.edition) {
-        settingsManager.automaticTheme(gameModel.edition, gameManager.game.edition);
-      }
-      gameManager.game.fromModel(gameModel, false, true);
+      gameManager.importGame(gameModel);
     } else {
       this.executionError('invalid game model');
     }

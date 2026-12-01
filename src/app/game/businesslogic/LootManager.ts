@@ -1,15 +1,27 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { SelectResourceResult } from 'src/app/game/model/data/BuildingData';
-import { Condition, ConditionName } from 'src/app/game/model/data/Condition';
-import { CountIdentifier } from 'src/app/game/model/data/Identifier';
+import { AdditionalIdentifier, Identifier } from 'src/app/game/model/data/Identifier';
 import { ItemData } from 'src/app/game/model/data/ItemData';
-import { appliableLootTypes, fullLootDeck, Loot, LootDeck, LootDeckConfig, LootType } from 'src/app/game/model/data/Loot';
+import {
+  appliableLootTypes,
+  enhancableLootTypes,
+  fullLootDeck,
+  Loot,
+  LootDeck,
+  LootDeckConfig,
+  LootType,
+  resourceLootTypes
+} from 'src/app/game/model/data/Loot';
 import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
-import { TreasureData, TreasureReward, TreasureRewardType } from 'src/app/game/model/data/RoomData';
+import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Game } from 'src/app/game/model/Game';
 import { GameScenarioModel } from 'src/app/game/model/Scenario';
+import { deckMove, deckMoveValid } from 'src/app/game/util/deck';
+
+export const LOOT_RANDOM_ITEM_MARKER = 'loot-random-item';
+
+export type CharacterResources = { character: Character; gold: number; experience: number; loot: Partial<Record<LootType, number>> };
 
 export class LootManager {
   game: Game;
@@ -22,10 +34,10 @@ export class LootManager {
 
   drawCard(deck: LootDeck, character: Character | undefined = undefined): ItemData | undefined {
     let result: ItemData | undefined = undefined;
-    deck.current++;
-    if (deck.current >= deck.cards.length) {
-      deck.current = deck.cards.length - 1;
+    if (deck.current + 1 >= deck.cards.length) {
+      return result;
     }
+    deck.current++;
 
     const loot = deck.cards[deck.current];
     if (loot) {
@@ -52,8 +64,7 @@ export class LootManager {
       loot.type === LootType.random_item &&
       this.game.scenario &&
       this.game.party.campaignMode &&
-      settingsManager.settings.characterItems &&
-      settingsManager.settings.applyLootRandomItem
+      settingsManager.settings.drawRandomItem
     ) {
       result = gameManager.itemManager.drawRandomItem(this.game.scenario.edition);
       if (!result) {
@@ -80,6 +91,214 @@ export class LootManager {
     return result;
   }
 
+  lootCardHolder(index: number): Character | undefined {
+    return this.game.figures.find((figure) => figure instanceof Character && figure.lootCards.includes(index)) as Character | undefined;
+  }
+
+  applyRandomItemEnabled(): boolean {
+    return settingsManager.settings.characterItems && settingsManager.settings.applyLootRandomItem;
+  }
+
+  canApplyRandomItem(character: Character, index: number): boolean {
+    const loot = this.game.lootDeck.cards[index];
+    return !!loot && loot.type === LootType.random_item && this.game.figures.includes(character);
+  }
+
+  applyRandomItem(character: Character, index: number, item: ItemData): boolean {
+    if (!this.canApplyRandomItem(character, index)) {
+      return false;
+    }
+    gameManager.itemManager.addItemCount(item);
+    if (!character.lootCards.includes(index)) {
+      character.lootCards.push(index);
+      character.lootCards.sort((a, b) => a - b);
+    }
+    if (character.progress.items.some((existing) => existing.name === '' + item.id && existing.edition === item.edition)) {
+      character.progress.gold += gameManager.itemManager.itemSellValue(item);
+    } else {
+      const itemIdentifier: Identifier = new Identifier(item.id, item.edition);
+      character.progress.items.push(itemIdentifier);
+      character.progress.equippedItems.push(
+        new AdditionalIdentifier(itemIdentifier.name, itemIdentifier.edition, undefined, LOOT_RANDOM_ITEM_MARKER)
+      );
+    }
+    return true;
+  }
+
+  lootRandomItem(character: Character): ItemData | undefined {
+    const identifier = character.progress.equippedItems.find((value) => value.marker === LOOT_RANDOM_ITEM_MARKER);
+    return identifier ? gameManager.itemManager.getItem(identifier.name, identifier.edition, true) : undefined;
+  }
+
+  removeLootCard(character: Character, index: number): ItemData | undefined {
+    const loot = this.game.lootDeck.cards[index];
+    character.lootCards = character.lootCards.filter((value) => value !== index);
+    if (loot && loot.type === LootType.money) {
+      character.loot -= this.getValue(loot);
+    } else if (loot && loot.type === LootType.random_item) {
+      const identifier = character.progress.equippedItems.find((value) => value.marker === LOOT_RANDOM_ITEM_MARKER);
+      if (identifier) {
+        character.progress.items = character.progress.items.filter(
+          (value) => value.edition !== identifier.edition || value.name !== identifier.name
+        );
+        character.progress.equippedItems = character.progress.equippedItems.filter((value) => value !== identifier);
+        return gameManager.itemManager.getItem(identifier.name, identifier.edition, true);
+      }
+    }
+    return undefined;
+  }
+
+  canAssignLootCard(index: number, character: Character | undefined): boolean {
+    const holder = this.lootCardHolder(index);
+    return (
+      Number.isInteger(index) &&
+      !!this.game.lootDeck.cards[index] &&
+      index <= this.game.lootDeck.current &&
+      holder !== character &&
+      (character ? this.game.figures.includes(character) : !!holder)
+    );
+  }
+
+  assignLootCard(index: number, character: Character | undefined, applyRandomItem: boolean = false): ItemData | undefined {
+    const loot = this.game.lootDeck.cards[index];
+    const holder = this.lootCardHolder(index);
+    if (!loot || !this.canAssignLootCard(index, character)) {
+      return undefined;
+    }
+    const randomItem = holder ? this.removeLootCard(holder, index) : undefined;
+    if (!character) {
+      return undefined;
+    }
+    let result: ItemData | undefined;
+    if (loot.type === LootType.random_item && randomItem) {
+      result = randomItem;
+      character.lootCards.push(index);
+      character.lootCards.sort((a, b) => a - b);
+    } else {
+      result = this.applyLoot(loot, character, index);
+    }
+    if (result && applyRandomItem && this.applyRandomItemEnabled()) {
+      this.applyRandomItem(character, index, result);
+    }
+    return result;
+  }
+
+  enhancementDeck(): Loot[] {
+    return this.fullLootDeck()
+      .filter((loot) => enhancableLootTypes.includes(loot.type))
+      .sort((a, b) => a.cardId - b.cardId);
+  }
+
+  changeEnhancement(enhancementDeck: Loot[], loot: Loot, value: number) {
+    loot.enhancements = Math.max(0, loot.enhancements + value);
+    this.game.lootDeckEnhancements = enhancementDeck.filter((other) => other.enhancements > 0);
+  }
+
+  setFixed(type: LootType, value: boolean) {
+    this.game.lootDeckFixed = this.game.lootDeckFixed.filter((fixed) => fixed !== type);
+    if (value) {
+      this.game.lootDeckFixed.push(type);
+    }
+  }
+
+  canRemoveCard(deck: LootDeck, index: number): boolean {
+    return Number.isInteger(index) && index >= 0 && index < deck.cards.length;
+  }
+
+  removeCard(deck: LootDeck, index: number): boolean {
+    if (!this.canRemoveCard(deck, index)) {
+      return false;
+    }
+    if (index <= deck.current) {
+      deck.current--;
+    }
+    deck.cards.splice(index, 1);
+    this.game.figures.forEach((figure) => {
+      if (figure instanceof Character) {
+        figure.lootCards = figure.lootCards.filter((other) => other !== index).map((other) => (other < index ? other : other - 1));
+      }
+    });
+    return true;
+  }
+
+  dropUpcomingLootCards(deck: LootDeck) {
+    this.game.figures.forEach((figure) => {
+      if (figure instanceof Character) {
+        figure.lootCards = figure.lootCards.filter((index) => index <= deck.current);
+      }
+    });
+  }
+
+  lootDeckSectionApplied(section: string): boolean {
+    return this.game.party.conclusions.some(
+      (model) => model.edition === gameManager.editionManager.currentEdition() && model.index === section
+    );
+  }
+
+  removeLootDeckSection(section: string) {
+    gameManager.campaignManager.removeConclusion(gameManager.editionManager.currentEdition(), section);
+  }
+
+  addLootDeckSection(section: string, character: Character | undefined = undefined) {
+    const edition = gameManager.editionManager.currentEdition();
+    this.game.lootDeckSections.push(section);
+    if (!this.lootDeckSectionApplied(section)) {
+      this.game.party.conclusions.push(new GameScenarioModel(section, edition));
+    }
+    const rewards = gameManager.editionManager
+      .sectionData(edition)
+      .find((sectionData) => sectionData.index === section && sectionData.conclusion)?.rewards;
+    if (!rewards) {
+      return;
+    }
+    if (character) {
+      if (rewards.lootingGold) {
+        character.progress.gold += EntityValueFunction(rewards.lootingGold);
+      }
+      (rewards.items || []).forEach((item) => {
+        if (!character.progress.items.some((value) => value.edition === edition && value.name === item)) {
+          character.progress.items.push(new Identifier(item, edition));
+        }
+      });
+    }
+    (rewards.removeLootDeckCards || []).forEach((cardId) => {
+      const loot = fullLootDeck.find((loot) => loot.cardId === cardId);
+      if (loot && this.game.lootDeckFixed.includes(loot.type)) {
+        this.game.lootDeckFixed.splice(this.game.lootDeckFixed.indexOf(loot.type), 1);
+      }
+    });
+  }
+
+  canMoveCard(deck: LootDeck, fromList: string, fromIndex: number, toList: string, toIndex: number): boolean {
+    return deckMoveValid(deck.current, deck.cards.length, fromList, fromIndex, toList, toIndex);
+  }
+
+  moveCard(deck: LootDeck, fromList: string, fromIndex: number, toList: string, toIndex: number): boolean {
+    if (!this.canMoveCard(deck, fromList, fromIndex, toList, toIndex)) {
+      return false;
+    }
+    const result = deckMove(deck.current, fromList, fromIndex, toList, toIndex, deck.cards);
+    deck.current = result.current;
+    this.game.figures.forEach((figure) => {
+      if (figure instanceof Character && figure.lootCards) {
+        figure.lootCards = figure.lootCards
+          .map((index) => {
+            if (result.from < result.to && index > result.from && index <= result.to) {
+              index--;
+            } else if (result.from > result.to && index >= result.to && index < result.from) {
+              index++;
+            } else if (index === result.from) {
+              index = result.to;
+            }
+            return index;
+          })
+          .filter((index) => index <= deck.current)
+          .sort((a, b) => a - b);
+      }
+    });
+    return true;
+  }
+
   shuffleDeck(deck: LootDeck, onlyUpcoming: boolean = false) {
     const current = deck.current;
     const restoreCards: Loot[] = onlyUpcoming && current > -1 ? deck.cards.splice(0, current + 1) : [];
@@ -89,6 +308,22 @@ export class LootManager {
       deck.current = current;
       deck.cards.unshift(...restoreCards);
     }
+  }
+
+  // value of the drawn loot cards of a character per loot type
+  characterLoot(character: Character): Partial<Record<LootType, number>> {
+    const loot: Partial<Record<LootType, number>> = {};
+    (character.lootCards || []).forEach((index) => {
+      const card = this.game.lootDeck.cards[index];
+      if (card) {
+        loot[card.type] = (loot[card.type] || 0) + this.getValue(card);
+      }
+    });
+    return loot;
+  }
+
+  characterLootValue(character: Character, lootType: LootType): number {
+    return this.characterLoot(character)[lootType] || 0;
   }
 
   getTotal(deck: LootDeck, type: LootType): number {
@@ -115,267 +350,6 @@ export class LootManager {
         gameManager.personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.differentHerbs, loot.type);
       }
     }
-  }
-
-  lootTreasure(character: Character, index: number, edition: string): string[][] {
-    const rewardResults: string[][] = [];
-    const editionData = gameManager.editionData.find((editionData) => editionData.edition === edition);
-    if (editionData && editionData.treasures) {
-      index = index < 0 ? index : index - (editionData.treasureOffset || 0);
-      if (index >= 0 && index < editionData.treasures.length) {
-        const tresureString = editionData.treasures[index];
-        const treasure = new TreasureData(tresureString, index);
-        if (treasure.rewards) {
-          treasure.rewards.forEach((reward) => {
-            rewardResults.push(this.applyTreasureReward(character, reward, edition));
-          });
-        }
-      } else if (index < 0 && editionData.treasures.length + index + 1 > 0) {
-        const tresureString = editionData.treasures[editionData.treasures.length + index + 1];
-        const treasure = new TreasureData(tresureString, index);
-        if (treasure.rewards) {
-          treasure.rewards.forEach((reward) => {
-            rewardResults.push(this.applyTreasureReward(character, reward, edition));
-          });
-        }
-      } else {
-        console.warn("Invalid treasure index: '" + index + "' for Edition " + edition);
-      }
-    }
-
-    gameManager.personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.treasures);
-    return rewardResults;
-  }
-
-  hasTreasure(character: Character, treasure: string | number, index: number): boolean {
-    return character.treasures.some(
-      (value) =>
-        value === treasure ||
-        (typeof value === 'string' && (value.startsWith(treasure + ':') || (treasure === 'G' && value === 'G-' + index)))
-    );
-  }
-
-  applyTreasureReward(character: Character, reward: TreasureReward, edition: string): string[] {
-    const result: string[] = [];
-    switch (reward.type) {
-      case TreasureRewardType.gold:
-      case TreasureRewardType.goldFh:
-        if (typeof reward.value === 'number') {
-          character.progress.gold += reward.value;
-          if (reward.value > 0) {
-            gameManager.personalQuestManager.trackPersonalQuestProgress(
-              character,
-              PersonalQuestAutotrackType.gold,
-              undefined,
-              reward.value
-            );
-          }
-        }
-        break;
-      case TreasureRewardType.experience:
-      case TreasureRewardType.experienceFh:
-        if (typeof reward.value === 'number') {
-          character.progress.experience += reward.value;
-        }
-        break;
-      case TreasureRewardType.battleGoal:
-        if (typeof reward.value === 'number') {
-          character.progress.battleGoals += reward.value;
-          if (reward.value > 0) {
-            gameManager.personalQuestManager.trackPersonalQuestProgress(
-              character,
-              PersonalQuestAutotrackType.battleGoals,
-              undefined,
-              reward.value
-            );
-          }
-        }
-        break;
-      case TreasureRewardType.damage:
-        if (typeof reward.value === 'number') {
-          gameManager.entityManager.changeHealth(character, character, -reward.value, true);
-        } else if (reward.value === 'terrain') {
-          gameManager.entityManager.changeHealth(character, character, -gameManager.levelManager.terrain(), true);
-        }
-        break;
-      case TreasureRewardType.heal:
-        if (typeof reward.value === 'number') {
-          gameManager.entityManager.changeHealth(character, character, reward.value);
-        }
-        break;
-      case TreasureRewardType.loot:
-        if (typeof reward.value === 'number') {
-          character.loot += reward.value;
-        }
-        break;
-      case TreasureRewardType.resource:
-        if (typeof reward.value === 'string') {
-          reward.value.split('+').forEach((resourceValue) => {
-            const resource = resourceValue.split('-')[0] as LootType;
-            const value = +resourceValue.split('-')[1];
-            character.progress.loot[resource] = (character.progress.loot[resource] || 0) + value;
-          });
-        }
-        break;
-      case TreasureRewardType.condition:
-        if (typeof reward.value === 'string') {
-          reward.value.split('+').forEach((condition) => {
-            gameManager.entityManager.addCondition(character, character, new Condition(condition as ConditionName));
-          });
-        }
-        break;
-      case TreasureRewardType.item:
-      case TreasureRewardType.itemDesign:
-      case TreasureRewardType.itemBlueprint:
-      case TreasureRewardType.itemFh:
-        if (reward.value) {
-          ('' + reward.value).split('+').forEach((itemValue) => {
-            let itemEdition = edition;
-            let itemId = -1;
-            if (isNaN(+itemValue)) {
-              itemId = +itemValue.split('-')[0];
-              itemEdition = itemValue.split('-')[1];
-            } else {
-              itemId = +itemValue;
-            }
-            const item = gameManager.itemManager.getItem(itemId, itemEdition, true);
-            if (item) {
-              const identifier = new CountIdentifier(item.id, item.edition);
-              if (reward.type === TreasureRewardType.item || reward.type === TreasureRewardType.itemFh) {
-                if (settingsManager.settings.characterItems || settingsManager.settings.characterSheet) {
-                  if (
-                    character.progress.items.find(
-                      (existing) => existing.name === identifier.name && existing.edition === identifier.edition
-                    )
-                  ) {
-                    const sellValue = gameManager.itemManager.itemSellValue(item);
-                    character.progress.gold += sellValue;
-                    gameManager.personalQuestManager.trackPersonalQuestProgress(
-                      character,
-                      PersonalQuestAutotrackType.gold,
-                      undefined,
-                      sellValue
-                    );
-                  } else {
-                    gameManager.itemManager.addItem(item, character);
-                  }
-                }
-                gameManager.itemManager.addItemCount(item);
-              } else {
-                gameManager.game.party.unlockedItems.push(identifier);
-              }
-            }
-          });
-        }
-        break;
-      case TreasureRewardType.calendarSection:
-        if (reward.value && typeof reward.value === 'string' && reward.value.split('-').length > 1) {
-          const section = reward.value.split('-')[0];
-          const week = gameManager.game.party.weeks + +reward.value.split('-')[1];
-          gameManager.game.party.weekSections[week] = [...(gameManager.game.party.weekSections[week] || []), section];
-        }
-        break;
-      case TreasureRewardType.campaignSticker:
-        if (reward.value && typeof reward.value === 'string') {
-          gameManager.game.party.campaignStickers.push(reward.value);
-        }
-        break;
-      case TreasureRewardType.partyAchievement:
-        if (reward.value && typeof reward.value === 'string') {
-          gameManager.game.party.achievementsList.push(reward.value);
-        }
-        break;
-      case TreasureRewardType.lootCards:
-        if (typeof reward.value === 'number') {
-          gameManager.game.lootDeck.active = true;
-          for (let i = 0; i < reward.value; i++) {
-            this.drawCard(gameManager.game.lootDeck, character);
-            gameManager.triggerUiChange(false);
-          }
-        }
-        break;
-      case TreasureRewardType.scenario:
-        if (reward.value) {
-          const scenario = new GameScenarioModel('' + reward.value, edition);
-          if (
-            !gameManager.game.party.manualScenarios.find(
-              (scenarioModel) =>
-                scenarioModel.index === scenario.index &&
-                scenarioModel.edition === scenario.edition &&
-                scenarioModel.group === scenario.group &&
-                !scenarioModel.custom
-            ) &&
-            !gameManager.game.party.scenarios.find(
-              (scenarioModel) =>
-                scenarioModel.index === scenario.index &&
-                scenarioModel.edition === scenario.edition &&
-                scenarioModel.group === scenario.group &&
-                !scenarioModel.custom
-            )
-          ) {
-            gameManager.game.party.manualScenarios.push(scenario);
-          }
-        }
-        break;
-      case TreasureRewardType.randomScenario:
-        if (settingsManager.settings.drawRandomScenario) {
-          const scenarioData = gameManager.scenarioManager.drawRandomScenario(edition);
-          if (scenarioData) {
-            gameManager.game.party.manualScenarios.push(
-              new GameScenarioModel('' + scenarioData.index, scenarioData.edition, scenarioData.group)
-            );
-            result.push(scenarioData.index, gameManager.scenarioManager.scenarioTitle(scenarioData));
-          }
-        }
-        break;
-      case TreasureRewardType.randomScenarioFh:
-        if (settingsManager.settings.drawRandomScenario) {
-          const sectionData = gameManager.scenarioManager.drawRandomScenarioSection(edition);
-          if (sectionData) {
-            gameManager.game.party.conclusions.push(new GameScenarioModel('' + sectionData.index, sectionData.edition, sectionData.group));
-            result.push(
-              sectionData.index,
-              gameManager.scenarioManager.scenarioTitle(sectionData, true),
-              sectionData.unlocks ? sectionData.unlocks.map((unlock) => '%data.scenarioNumber:' + unlock + '%').join(', ') : ''
-            );
-          } else if (gameManager.fhRules()) {
-            gameManager.game.party.inspiration += 1;
-          }
-        }
-        break;
-      case TreasureRewardType.randomItem:
-      case TreasureRewardType.randomItemDesign:
-      case TreasureRewardType.randomItemBlueprint:
-        if (settingsManager.settings.drawRandomItem) {
-          let from = -1;
-          let to = -1;
-          if (typeof reward.value === 'string' && reward.value.includes('-')) {
-            from = +reward.value.split('-')[0];
-            to = +reward.value.split('-')[1];
-          }
-
-          const itemData: ItemData | undefined = gameManager.itemManager.drawRandomItem(
-            edition,
-            reward.type === TreasureRewardType.randomItemBlueprint,
-            from,
-            to
-          );
-
-          if (itemData) {
-            if (reward.type === TreasureRewardType.randomItem) {
-              gameManager.itemManager.addItem(itemData, character);
-            } else {
-              gameManager.game.party.unlockedItems.push(new CountIdentifier(itemData.id, itemData.edition));
-            }
-            result.push('' + itemData.id, 'data.items.' + itemData.name, itemData.edition);
-          } else if (gameManager.fhRules()) {
-            gameManager.game.party.inspiration += 1;
-          }
-        }
-        break;
-    }
-
-    return result;
   }
 
   getValue(loot: Loot, enhancements: boolean = true): number {
@@ -411,7 +385,7 @@ export class LootManager {
       });
     }
 
-    if (gameManager.game.party.name !== 'Paws of the Lion') {
+    if (this.game.party.name !== 'Paws of the Lion') {
       this.easterParty = false;
       this.easter = false;
     } else if (!this.easterParty) {
@@ -479,7 +453,7 @@ export class LootManager {
 
   randomItemLooted(): boolean {
     return (
-      gameManager.game.party.randomItemLooted.find(
+      this.game.party.randomItemLooted.find(
         (model) =>
           this.game.scenario &&
           model.index === this.game.scenario.index &&
@@ -501,6 +475,41 @@ export class LootManager {
     }
   }
 
+  private resourcesValid(loot: Partial<Record<LootType, number>>): boolean {
+    return resourceLootTypes.every((type) => {
+      const value = loot[type];
+      return value === undefined || value === null || (Number.isInteger(value) && value >= 0);
+    });
+  }
+
+  canSetResources(partyLoot: Partial<Record<LootType, number>>, characters: CharacterResources[]): boolean {
+    return (
+      this.resourcesValid(partyLoot) &&
+      characters.every(
+        (value) =>
+          this.game.figures.includes(value.character) &&
+          Number.isInteger(value.gold) &&
+          value.gold >= 0 &&
+          Number.isInteger(value.experience) &&
+          value.experience >= 0 &&
+          this.resourcesValid(value.loot)
+      )
+    );
+  }
+
+  setResources(partyLoot: Partial<Record<LootType, number>>, characters: CharacterResources[]): boolean {
+    if (!this.canSetResources(partyLoot, characters)) {
+      return false;
+    }
+    resourceLootTypes.forEach((type) => (this.game.party.loot[type] = partyLoot[type] || undefined));
+    characters.forEach((value) => {
+      value.character.progress.gold = value.gold;
+      value.character.progress.experience = value.experience;
+      resourceLootTypes.forEach((type) => (value.character.progress.loot[type] = value.loot[type] || undefined));
+    });
+    return true;
+  }
+
   applySelectResources(result: SelectResourceResult) {
     result.characters.forEach((character, index) => {
       if (result.characterSpent[index].gold) {
@@ -515,18 +524,41 @@ export class LootManager {
       if (result.characterSpent[index].metal) {
         character.progress.loot[LootType.metal] = (character.progress.loot[LootType.metal] || 0) - result.characterSpent[index].metal;
       }
+      const received = result.characterReceived[index];
+      if (received) {
+        if (received.gold) {
+          character.progress.gold += received.gold;
+        }
+        if (received.hide) {
+          character.progress.loot[LootType.hide] = (character.progress.loot[LootType.hide] || 0) + received.hide;
+        }
+        if (received.lumber) {
+          character.progress.loot[LootType.lumber] = (character.progress.loot[LootType.lumber] || 0) + received.lumber;
+        }
+        if (received.metal) {
+          character.progress.loot[LootType.metal] = (character.progress.loot[LootType.metal] || 0) + received.metal;
+        }
+      }
     });
     if (result.fhSupportSpent.hide) {
-      gameManager.game.party.loot[LootType.hide] = (gameManager.game.party.loot[LootType.hide] || 0) - result.fhSupportSpent.hide;
+      this.game.party.loot[LootType.hide] = (this.game.party.loot[LootType.hide] || 0) - result.fhSupportSpent.hide;
     }
     if (result.fhSupportSpent.lumber) {
-      gameManager.game.party.loot[LootType.lumber] = (gameManager.game.party.loot[LootType.lumber] || 0) - result.fhSupportSpent.lumber;
+      this.game.party.loot[LootType.lumber] = (this.game.party.loot[LootType.lumber] || 0) - result.fhSupportSpent.lumber;
     }
     if (result.fhSupportSpent.metal) {
-      gameManager.game.party.loot[LootType.metal] = (gameManager.game.party.loot[LootType.metal] || 0) - result.fhSupportSpent.metal;
+      this.game.party.loot[LootType.metal] = (this.game.party.loot[LootType.metal] || 0) - result.fhSupportSpent.metal;
     }
     if (result.fhSupportSpent.manual) {
-      gameManager.game.party.inspiration -= result.fhSupportSpent.manual;
+      this.game.party.inspiration -= result.fhSupportSpent.manual;
+    }
+    const fhSupportReceived = result.fhSupportReceived;
+    if (fhSupportReceived) {
+      ([LootType.hide, LootType.lumber, LootType.metal] as const).forEach((type) => {
+        if (fhSupportReceived[type]) {
+          this.game.party.loot[type] = (this.game.party.loot[type] || 0) + fhSupportReceived[type];
+        }
+      });
     }
   }
 }

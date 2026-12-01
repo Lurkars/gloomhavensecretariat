@@ -2,6 +2,7 @@
   "index": "30",
   "name": "War of the Spire B",
   "flowChartGroup": "algox-2",
+  "forteller": "RbvYcRDNbBIseOVVtfjdWJ",
   "coordinates": {
     "x": 1801,
     "y": 1067.75,
@@ -43,6 +44,18 @@
   ],
   "allies": [
     "algox-icespeaker"
+  ],
+  "objectives": [
+    {
+      "name": "Ice Pillar",
+      "escort": true,
+      "health": 1
+    },
+    {
+      "name": "Ice Core",
+      "escort": true,
+      "health": 1
+    }
   ],
   "lootDeckConfig": {
     "money": 12,
@@ -131,6 +144,22 @@
     {
       "round": "R == 12",
       "finish": "won"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Ice Core"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [
@@ -201,6 +230,20 @@
           "player3": "elite",
           "player4": "elite"
         }
+      ],
+      "objectives": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2
       ]
     }
   ]

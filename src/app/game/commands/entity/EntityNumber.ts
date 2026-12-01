@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { CommandImpl } from 'src/app/game/commands/Command';
 import { findEntity, findFigure } from 'src/app/game/commands/CommandHelper';
 import { Monster } from 'src/app/game/model/Monster';
@@ -19,7 +19,7 @@ export class EntityNumberCommand extends CommandImpl {
     if (figure instanceof Monster && entity instanceof MonsterEntity) {
       return number === 0 || (number > 0 && number <= gameManager.monsterManager.monsterStandeeMax(figure));
     } else if (figure instanceof ObjectiveContainer && entity instanceof ObjectiveEntity) {
-      return number > 0 && number <= 12 && !figure.entities.some((other) => other !== entity && other.number === number);
+      return gameManager.objectiveManager.canSetObjectiveNumber(figure, entity, number);
     }
     return false;
   }
@@ -32,21 +32,9 @@ export class EntityNumberCommand extends CommandImpl {
     const figure = findFigure(figureId);
     const entity = findEntity(figure, entityId);
     if (figure instanceof Monster && entity instanceof MonsterEntity) {
-      const newNumber = this.newNumber(figure, number);
-      const existing = gameManager.monsterManager.monsterStandeeUsed(figure, newNumber);
-      if (existing && existing !== entity) {
-        let otherNumber = -1;
-        while (gameManager.monsterManager.monsterStandeeUsed(figure, otherNumber)) {
-          otherNumber -= 1;
-        }
-        existing.number = otherNumber;
-      }
-      if (entity.number < 0) {
-        entity.revealed = false;
-      }
-      entity.number = newNumber;
-    } else if (entity instanceof ObjectiveEntity) {
-      entity.number = number;
+      gameManager.monsterManager.renumberStandee(figure, entity, this.newNumber(figure, number));
+    } else if (figure instanceof ObjectiveContainer && entity instanceof ObjectiveEntity) {
+      gameManager.objectiveManager.setObjectiveNumber(figure, entity, number);
     } else {
       this.executionError('entity not found');
     }

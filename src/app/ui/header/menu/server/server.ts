@@ -1,8 +1,10 @@
 import { KeyValuePipe, NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { randomUUID } from 'src/app/game/businesslogic/RandomManager';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { Identifier } from 'src/app/game/model/data/Identifier';
 import { Monster } from 'src/app/game/model/Monster';
@@ -12,7 +14,6 @@ import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { TabClickDirective } from 'src/app/ui/helper/tabclick';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 import { environment } from 'src/environments/environment';
-import { v4 as uuidv4 } from 'uuid';
 
 @Component({
   imports: [KeyValuePipe, NgClass, GhsLabelDirective, TabClickDirective, TrackUUIDPipe],
@@ -72,7 +73,7 @@ export class ServerMenuComponent implements OnInit {
   connect(url: string, port: string, code: string): void {
     if (url && !isNaN(+port) && code) {
       settingsManager.setServer(url, +port, code);
-      gameManager.stateManager.connect();
+      gameManager.serverSyncManager.connect();
       this.tryConnect = true;
     }
   }
@@ -85,24 +86,24 @@ export class ServerMenuComponent implements OnInit {
   }
 
   createUUID() {
-    settingsManager.settings.serverCode = uuidv4();
+    settingsManager.settings.serverCode = randomUUID();
   }
 
   disconnect() {
-    gameManager.stateManager.disconnect();
+    gameManager.serverSyncManager.disconnect();
     this.permissions = gameManager.stateManager.permissions;
   }
 
   reconnect() {
     this.disconnect();
-    gameManager.stateManager.connect();
+    gameManager.serverSyncManager.connect();
     this.tryConnect = true;
   }
 
   selectServer(event: any) {
     this.selectedServerIndex = -1;
     if (!isNaN(+event.target.value)) {
-      gameManager.stateManager.serverVersion = '';
+      gameManager.serverSyncManager.serverVersion = '';
       this.selectedServerIndex = +event.target.value;
       if (this.selectedServerIndex > -1 && this.selectedServerIndex < this.publicServer.length) {
         const server = this.publicServer[this.selectedServerIndex];
@@ -130,7 +131,7 @@ export class ServerMenuComponent implements OnInit {
   async checkServerVersion() {
     this.serverUpdateVersion = undefined;
     if (!this.branded) return;
-    if (gameManager.stateManager.serverVersion) {
+    if (gameManager.serverSyncManager.serverVersion) {
       await fetch('https://api.github.com/repos/lurkars/ghs-server/releases/latest')
         .then((response) => {
           if (!response.ok) {
@@ -141,7 +142,8 @@ export class ServerMenuComponent implements OnInit {
         .then((value: any) => {
           this.serverUpdateVersion = {
             latest:
-              value.tag_name === gameManager.stateManager.serverVersion || value.tag_name === 'v' + gameManager.stateManager.serverVersion,
+              value.tag_name === gameManager.serverSyncManager.serverVersion ||
+              value.tag_name === 'v' + gameManager.serverSyncManager.serverVersion,
             version: value.tag_name,
             url: value.html_url
           };
@@ -207,7 +209,7 @@ export class ServerMenuComponent implements OnInit {
         (value) => value.name === character.name && value.edition === character.edition
       );
       if (value) {
-        this.permissions.character.splice(this.permissions.character.indexOf(value, 1));
+        this.permissions.character.splice(this.permissions.character.indexOf(value), 1);
       } else {
         this.permissions.character.push(new Identifier(character.name, character.edition));
       }
@@ -231,7 +233,7 @@ export class ServerMenuComponent implements OnInit {
         (value) => value.name === monster.name && value.edition === monster.edition
       );
       if (value) {
-        this.permissions.monster.splice(this.permissions.monster.indexOf(value, 1));
+        this.permissions.monster.splice(this.permissions.monster.indexOf(value), 1);
       } else {
         this.permissions.monster.push(new Identifier(monster.name, monster.edition));
       }

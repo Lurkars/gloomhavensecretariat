@@ -1,6 +1,7 @@
 {
   "index": "106.1",
   "name": "Corrupted Camp",
+  "forteller": "RbvYcRDNbBIseOVVtfk3mH",
   "edition": "fh",
   "parent": "39",
   "marker": "2",
@@ -11,6 +12,39 @@
   "allies": [
     "algox-scout"
   ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "disableRules": [
+        {
+          "edition": "fh",
+          "scenario": "39",
+          "index": 1,
+          "section": false
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "algox-scout",
+            "tags": [
+              "door-2"
+            ]
+          },
+          "type": "setHp",
+          "value": "[Math.min(HP, (L+6-R)x2)]"
+        }
+      ]
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 4,
@@ -18,7 +52,10 @@
       "monster": [
         {
           "name": "algox-scout",
-          "type": "normal"
+          "type": "normal",
+          "tags": [
+            "door-2"
+          ]
         },
         {
           "name": "deep-terror",

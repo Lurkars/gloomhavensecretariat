@@ -1,8 +1,15 @@
 import { NgClass } from '@angular/common';
 import { Component, input, OnChanges, OnInit, output, SimpleChanges } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { EventCard, EventCardConditionType, EventCardEffectType, EventCardIdentifier } from 'src/app/game/model/data/EventCard';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import {
+  EventCard,
+  EventCardConditionType,
+  EventCardEffectType,
+  EventCardIdentifier,
+  EventCardOutcome
+} from 'src/app/game/model/data/EventCard';
 import { EventCardAttackComponent } from 'src/app/ui/figures/event/attack/event-card-attack';
 import { EventCardConditionComponent } from 'src/app/ui/figures/event/condition/event-card-condition';
 import { EventCardEffectComponent } from 'src/app/ui/figures/event/effect/event-card-effect';
@@ -79,26 +86,35 @@ export class EventCardComponent implements OnInit, OnChanges {
         }
       });
       this.noLabel = this.event.options.every((o) => !o.label);
-      const model =
-        this.identifier ||
-        gameManager.game.party.eventCards.find(
-          (id) => this.event && id.cardId === this.event.cardId && id.type === this.event.type && id.edition === this.event.edition
-        );
-      if (model && model.checks) {
-        this.checks = [...model.checks];
-      }
+
+      this.checks = this.resolveChecks();
     }
     this.spoilerFree = this.spoiler();
     this.selected = this.select();
-    this.subSelections = this.subSelect();
+    this.subSelections = [...this.subSelect()];
+  }
+
+  private resolveChecks(): number[] {
+    if (this.identifier) {
+      return [...(this.identifier.checks || [])];
+    }
+    if (this.inputChecks().length || !this.event) {
+      return [...this.inputChecks()];
+    }
+    const lastResult = gameManager.eventCardManager.lastEventCardResult(this.event.edition, this.event.type, this.event.cardId);
+    return lastResult && lastResult.checks ? [...lastResult.checks] : [];
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     this.event = this.inputEventCard();
-    this.checks = this.inputChecks();
     this.flipped = this.inputFlipped();
+    if (changes['inputIdentifier'] && !changes['inputIdentifier'].firstChange) {
+      this.checks = this.resolveChecks();
+    } else if (changes['inputChecks']) {
+      this.checks = [...this.inputChecks()];
+    }
     const select = this.select();
-    if (changes['identifier'] && changes['identifier'].previousValue !== changes['identifier'].currentValue) {
+    if (changes['inputIdentifier'] && changes['inputIdentifier'].previousValue !== changes['inputIdentifier'].currentValue) {
       if (!this.event && this.identifier) {
         this.event = gameManager.eventCardManager.getEventCardForEdition(
           this.identifier.edition,
@@ -107,15 +123,20 @@ export class EventCardComponent implements OnInit, OnChanges {
         );
         if (this.event) {
           this.selected = this.identifier.selected;
-          this.subSelections = this.identifier.subSelections;
+          this.subSelections = [...this.identifier.subSelections];
         }
         if (this.identifier.checks) {
           this.checks = [...this.identifier.checks];
         }
       }
-    } else if (changes['select'] && changes['select'].previousValue !== changes['select'].currentValue && this.selected !== select) {
+    }
+    if (changes['select'] && changes['select'].previousValue !== changes['select'].currentValue && this.selected !== select) {
       this.selectOption(select, true);
-    } else if (changes['spoiler'] && changes['spoiler'].previousValue !== changes['spoiler'].currentValue) {
+      if (this.subSelect().length) {
+        this.subSelections = [...this.subSelect()];
+      }
+    }
+    if (changes['spoiler'] && changes['spoiler'].previousValue !== changes['spoiler'].currentValue) {
       this.spoilerFree = this.spoiler();
     }
     this.light = (this.event && ['city'].includes(this.event.type)) || false;
@@ -193,16 +214,15 @@ export class EventCardComponent implements OnInit, OnChanges {
       } else if ((this.resolvable[this.selected] && this.resolvable[this.selected][index]) || force) {
         this.subSelections.push(index);
         if (!force) {
-          const condition = this.event.options[this.selected].outcomes[index].condition;
-          if (condition && typeof condition !== 'string' && condition.type === EventCardConditionType.otherwise) {
+          const outcomes = this.event.options[this.selected].outcomes;
+          const isOtherwise = (outcome: EventCardOutcome) =>
+            !!outcome.condition && typeof outcome.condition !== 'string' && outcome.condition.type === EventCardConditionType.otherwise;
+          if (isOtherwise(outcomes[index])) {
             this.subSelections = [index];
           } else {
-            const otherwise = this.event.options[this.selected].outcomes.find(
-              (outcome) =>
-                outcome.condition && typeof outcome.condition !== 'string' && outcome.condition.type === EventCardConditionType.otherwise
-            );
-            if (otherwise) {
-              this.subSelections = this.subSelections.splice(this.event.options[this.selected].outcomes.indexOf(otherwise), 1);
+            const otherwiseIndex = outcomes.findIndex((outcome) => isOtherwise(outcome));
+            if (otherwiseIndex !== -1) {
+              this.subSelections = this.subSelections.filter((value) => value !== otherwiseIndex);
             }
           }
         }
@@ -220,7 +240,7 @@ export class EventCardComponent implements OnInit, OnChanges {
           false
         )
       );
-    } else if (force) {
+    } else if (this.selected !== optionIndex) {
       this.selectOption(optionIndex, false);
     }
     if (event) {
@@ -229,7 +249,7 @@ export class EventCardComponent implements OnInit, OnChanges {
   }
 
   onCheck(index: number, checks: number) {
-    this.checks = this.checks || [];
+    this.checks = [...(this.checks || [])];
     this.checks[index] = checks;
     if (this.event) {
       this.selectCard.emit(

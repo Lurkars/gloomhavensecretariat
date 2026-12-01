@@ -2,6 +2,7 @@
   "index": "19",
   "name": "Forgotten Crypt",
   "flowChartGroup": "demon-and-rift",
+  "forteller": "92d3d436-730a-472d-8b22-28e24f54f013",
   "coordinates": {
     "x": 984.5,
     "y": 1861,
@@ -152,6 +153,22 @@
           "marker": "e"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Hail"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { CharacterConditionCommand } from 'src/app/game/commands/character/CharacterCondition';
 import { CommandMissingParameterError } from 'src/app/game/commands/Command';
 import { createTestCharacter, resetTestGame } from 'src/app/game/commands/commandsTestHelpers';
@@ -63,7 +63,7 @@ describe('CharacterConditionCommand', () => {
     it('adds the condition when the character does not have it yet', () => {
       const character = createTestCharacter(1);
       const index = woundIndex();
-      expect(gameManager.entityManager.hasCondition(character, new Condition(ConditionName.wound))).toBe(false);
+      expect(gameManager.conditionManager.hasCondition(character, new Condition(ConditionName.wound))).toBe(false);
 
       const command = new CharacterConditionCommand(character.number, index);
       command.execute();

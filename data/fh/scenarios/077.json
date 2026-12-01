@@ -2,6 +2,7 @@
   "index": "77",
   "name": "Fish King's Ascension",
   "flowChartGroup": "personal-quests",
+  "forteller": "RbvYcRDNbBIseOVVtfjgBZ",
   "coordinates": {
     "x": 2033,
     "y": 375.75,
@@ -36,7 +37,7 @@
     "events": [
       "boat:B-19"
     ],
-    "custom": "%data.scenario.rewards.fh.077%"
+    "characterRetirement": "509"
   },
   "monsters": [
     "fish-king",

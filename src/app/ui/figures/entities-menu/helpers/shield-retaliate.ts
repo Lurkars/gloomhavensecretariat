@@ -1,120 +1,65 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
-import { Action, ActionType, ActionValueType } from 'src/app/game/model/data/Action';
+import { Action, ActionType } from 'src/app/game/model/data/Action';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Monster } from 'src/app/game/model/Monster';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 import type { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/entities-menu-dialog';
 
 export class ShieldRetaliateHelper {
+  private initialTaunt: boolean = false;
+  private initialTauntPersistent: boolean = false;
+
   constructor(private component: EntitiesMenuDialogComponent) {}
 
-  private actionList(persistent: boolean) {
-    return persistent ? 'extraActionsPersistent' : 'extraActions';
-  }
-
-  private createRangeAction(value: string | number = 1): Action {
-    const rangeAction = new Action(ActionType.range, value);
-    rangeAction.small = true;
-    return rangeAction;
-  }
-
-  private createRetaliateAction(value: string | number, range: string | number = 1): Action {
+  private shieldChanged(entities: any[], persistent: boolean, value: string | number): boolean {
     const numericValue = EntityValueFunction(value);
-    const retaliateAction = new Action(ActionType.retaliate, Math.abs(numericValue));
-    if (numericValue < 0) {
-      retaliateAction.valueType = ActionValueType.minus;
+    if (!this.component.entity) {
+      return numericValue !== 0 && entities.length > 0;
     }
-    retaliateAction.subActions = [];
-
-    if (EntityValueFunction(range) !== 1) {
-      retaliateAction.subActions.push(this.createRangeAction(range));
-    }
-
-    return retaliateAction;
-  }
-
-  private shieldAction(entity: any, persistent: boolean): Action | undefined {
-    return entity[this.actionList(persistent)].find((action: Action) => action.type === ActionType.shield);
-  }
-
-  private retaliateActions(entity: any, persistent: boolean): Action[] {
-    return entity[this.actionList(persistent)].filter((action: Action) => action.type === ActionType.retaliate);
-  }
-
-  private rangeValue(action: Action): string | number {
-    const rangeSubAction = action.subActions.find((subAction) => subAction.type === ActionType.range);
-    return rangeSubAction ? rangeSubAction.value : 1;
-  }
-
-  private sameRetaliateProfile(first: Action, second: Action): boolean {
-    return JSON.stringify(first.subActions) === JSON.stringify(second.subActions);
-  }
-
-  private effectiveActionValue(action: Action | undefined): number {
-    if (!action) return 0;
-    const val = EntityValueFunction(action.value);
-    return action.valueType === ActionValueType.minus ? -val : val;
-  }
-
-  private setShieldAction(entity: any, persistent: boolean, value: string | number, additive: boolean) {
-    const actionList = this.actionList(persistent);
-    const shieldAction = this.shieldAction(entity, persistent);
-    const numericValue = EntityValueFunction(value);
-
-    if (additive && shieldAction) {
-      const newEffective = this.effectiveActionValue(shieldAction) + numericValue;
-      if (newEffective < 0) {
-        shieldAction.valueType = ActionValueType.minus;
-        shieldAction.value = -newEffective;
-      } else {
-        shieldAction.valueType = ActionValueType.fixed;
-        shieldAction.value = newEffective;
-      }
-    } else {
-      entity[actionList] = entity[actionList].filter((action: Action) => action.type !== ActionType.shield);
-      if (numericValue !== 0) {
-        const newAction = new Action(ActionType.shield, Math.abs(numericValue));
-        if (numericValue < 0) {
-          newAction.valueType = ActionValueType.minus;
-        }
-        entity[actionList].push(gameManager.actionsManager.copyAction(newAction));
-      }
-    }
-
-    entity[actionList] = entity[actionList].filter(
-      (action: Action) => action.type !== ActionType.shield || this.effectiveActionValue(action) !== 0
+    return entities.some(
+      (entity) =>
+        gameManager.shieldRetaliateManager.effectiveValue(gameManager.shieldRetaliateManager.shieldAction(entity, persistent)) !==
+        numericValue
     );
   }
 
-  private setRetaliateActions(entity: any, persistent: boolean, retaliateActions: Action[], additive: boolean) {
-    const actionList = this.actionList(persistent);
-
-    if (additive) {
-      retaliateActions.forEach((retaliateAction) => {
-        const existing = this.retaliateActions(entity, persistent).find((action) => this.sameRetaliateProfile(action, retaliateAction));
-        if (existing) {
-          const newEffective = this.effectiveActionValue(existing) + this.effectiveActionValue(retaliateAction);
-          if (newEffective < 0) {
-            existing.valueType = ActionValueType.minus;
-            existing.value = -newEffective;
-          } else {
-            existing.valueType = ActionValueType.fixed;
-            existing.value = newEffective;
-          }
-        } else {
-          entity[actionList].push(gameManager.actionsManager.copyAction(retaliateAction));
-        }
-      });
-    } else {
-      entity[actionList] = entity[actionList].filter((action: Action) => action.type !== ActionType.retaliate);
-      retaliateActions.forEach((retaliateAction) => entity[actionList].push(gameManager.actionsManager.copyAction(retaliateAction)));
+  private retaliateChanged(entities: any[], persistent: boolean, retaliate: Action[]): boolean {
+    if (!this.component.entity) {
+      return entities.length > 0 && retaliate.some((retaliateAction) => EntityValueFunction(retaliateAction.value) !== 0);
     }
-
-    entity[actionList] = entity[actionList].filter(
-      (action: Action) => action.type !== ActionType.retaliate || EntityValueFunction(action.value) !== 0
+    return retaliate.some((retaliateAction) =>
+      entities.some(
+        (entity) =>
+          (EntityValueFunction(retaliateAction.value) > 0 &&
+            !gameManager.shieldRetaliateManager
+              .retaliateActions(entity, persistent)
+              .some((action) => JSON.stringify(retaliateAction) === JSON.stringify(action))) ||
+          gameManager.shieldRetaliateManager
+            .retaliateActions(entity, persistent)
+            .some(
+              (action) =>
+                JSON.stringify(action.subActions) === JSON.stringify(retaliateAction.subActions) &&
+                EntityValueFunction(action.value) !== EntityValueFunction(retaliateAction.value)
+            )
+      )
     );
+  }
+
+  private retaliateLabel(retaliate: Action[]): string {
+    return retaliate
+      .map(
+        (action) =>
+          '%game.action.retaliate% ' +
+          EntityValueFunction(action.value) +
+          (action.subActions &&
+          action.subActions[0] &&
+          action.subActions[0].type === ActionType.range &&
+          EntityValueFunction(action.subActions[0].value) > 1
+            ? ' %game.action.range% ' + EntityValueFunction(action.subActions[0].value)
+            : '')
+      )
+      .join(', ');
   }
 
   update() {
@@ -124,26 +69,51 @@ export class ShieldRetaliateHelper {
           this.component.figures.find((figure) => figure instanceof ObjectiveContainer && figure.escort) !== undefined)) ||
       (settingsManager.settings.standeeShieldRetaliate && this.component.figures.find((figure) => figure instanceof Monster) !== undefined);
 
-    if (this.component.shieldAndRetaliate && this.component.entity) {
-      this.component.entityShield.value = this.effectiveActionValue(this.shieldAction(this.component.entity, false));
-      this.component.entityShieldPersistent.value = this.effectiveActionValue(this.shieldAction(this.component.entity, true));
+    this.component.taunt = this.component.shieldAndRetaliate && gameManager.rpgRules();
+    if (this.component.taunt) {
+      const entities = this.component.applicableEntities.filter((entity) => gameManager.shieldRetaliateManager.enabled(entity));
+      this.initialTaunt = entities.length > 0 && entities.every((entity) => gameManager.shieldRetaliateManager.hasTaunt(entity, false));
+      this.initialTauntPersistent =
+        entities.length > 0 && entities.every((entity) => gameManager.shieldRetaliateManager.hasTaunt(entity, true));
+      this.component.entityTaunt = this.initialTaunt;
+      this.component.entityTauntPersistent = this.initialTauntPersistent;
+    }
 
-      const retaliate = this.retaliateActions(this.component.entity, false);
+    if (this.component.shieldAndRetaliate && this.component.entity) {
+      this.component.entityShield.value = gameManager.shieldRetaliateManager.effectiveValue(
+        gameManager.shieldRetaliateManager.shieldAction(this.component.entity, false)
+      );
+      this.component.entityShieldPersistent.value = gameManager.shieldRetaliateManager.effectiveValue(
+        gameManager.shieldRetaliateManager.shieldAction(this.component.entity, true)
+      );
+
+      const retaliate = gameManager.shieldRetaliateManager.retaliateActions(this.component.entity, false);
       this.component.entityRetaliate = retaliate.length
-        ? retaliate.map((action) => new Action(ActionType.retaliate, this.effectiveActionValue(action)))
+        ? retaliate.map((action) => new Action(ActionType.retaliate, gameManager.shieldRetaliateManager.effectiveValue(action)))
         : [new Action(ActionType.retaliate, 0)];
       this.component.entityRetaliateRange = retaliate.length
-        ? retaliate.map((action) => this.createRangeAction(this.rangeValue(action)))
-        : [this.createRangeAction()];
+        ? retaliate.map((action) => gameManager.shieldRetaliateManager.rangeAction(gameManager.shieldRetaliateManager.rangeValue(action)))
+        : [gameManager.shieldRetaliateManager.rangeAction()];
 
-      const retaliatePersistent = this.retaliateActions(this.component.entity, true);
+      const retaliatePersistent = gameManager.shieldRetaliateManager.retaliateActions(this.component.entity, true);
       this.component.entityRetaliatePersistent = retaliatePersistent.length
-        ? retaliatePersistent.map((action) => new Action(ActionType.retaliate, this.effectiveActionValue(action)))
+        ? retaliatePersistent.map((action) => new Action(ActionType.retaliate, gameManager.shieldRetaliateManager.effectiveValue(action)))
         : [new Action(ActionType.retaliate, 0)];
       this.component.entityRetaliateRangePersistent = retaliatePersistent.length
-        ? retaliatePersistent.map((action) => this.createRangeAction(this.rangeValue(action)))
-        : [this.createRangeAction()];
+        ? retaliatePersistent.map((action) =>
+            gameManager.shieldRetaliateManager.rangeAction(gameManager.shieldRetaliateManager.rangeValue(action))
+          )
+        : [gameManager.shieldRetaliateManager.rangeAction()];
     }
+  }
+
+  toggleTaunt(persistent: boolean) {
+    if (persistent) {
+      this.component.entityTauntPersistent = !this.component.entityTauntPersistent;
+    } else {
+      this.component.entityTaunt = !this.component.entityTaunt;
+    }
+    this.component.ghsManager.triggerUiChange();
   }
 
   changeShield(value: number) {
@@ -201,147 +171,57 @@ export class ShieldRetaliateHelper {
   close() {
     const applicableEntities = this.component.applicableEntities;
 
-    const shieldValue = this.component.entityShield.value;
-    if (
-      applicableEntities.some(
-        (entity) =>
-          (EntityValueFunction(shieldValue) !== 0 && !this.shieldAction(entity, false)) ||
-          (this.shieldAction(entity, false) &&
-            this.effectiveActionValue(this.shieldAction(entity, false)) !== EntityValueFunction(shieldValue))
-      )
-    ) {
-      this.component.before('changeShield', shieldValue);
-      applicableEntities.forEach((entity) => {
-        if (
-          (entity instanceof Character && settingsManager.settings.characterShieldRetaliate) ||
-          (!(entity instanceof Character) && settingsManager.settings.standeeShieldRetaliate)
-        ) {
-          this.setShieldAction(entity, false, shieldValue, !this.component.entity && !!this.shieldAction(entity, false));
+    if (this.component.taunt) {
+      [false, true].forEach((persistent) => {
+        const value = persistent ? this.component.entityTauntPersistent : this.component.entityTaunt;
+        const initial = persistent ? this.initialTauntPersistent : this.initialTaunt;
+        if (value !== initial) {
+          this.component.before(value ? 'addTaunt' : 'removeTaunt', persistent ? '%game.card.persistent% ' : '');
+          applicableEntities
+            .filter((entity) => gameManager.shieldRetaliateManager.enabled(entity))
+            .forEach((entity) => gameManager.shieldRetaliateManager.setTaunt(entity, persistent, value));
+          gameManager.stateManager.after();
         }
       });
-      gameManager.stateManager.after();
     }
 
-    const shieldPersistentValue = this.component.entityShieldPersistent.value;
-    if (
-      applicableEntities.some(
-        (entity) =>
-          (EntityValueFunction(shieldPersistentValue) !== 0 && !this.shieldAction(entity, true)) ||
-          (this.shieldAction(entity, true) &&
-            this.effectiveActionValue(this.shieldAction(entity, true)) !== EntityValueFunction(shieldPersistentValue))
-      )
-    ) {
-      this.component.before('changeShieldPersistent', shieldPersistentValue);
-      applicableEntities.forEach((entity) => {
-        if (
-          (entity instanceof Character && settingsManager.settings.characterShieldRetaliate) ||
-          (!(entity instanceof Character) && settingsManager.settings.standeeShieldRetaliate)
-        ) {
-          this.setShieldAction(entity, true, shieldPersistentValue, !this.component.entity && !!this.shieldAction(entity, true));
-        }
-      });
-      gameManager.stateManager.after();
-    }
+    const entities = applicableEntities.filter((entity) => gameManager.shieldRetaliateManager.enabled(entity));
 
-    const retaliate = this.component.entityRetaliate.map((action, index) =>
-      this.createRetaliateAction(action.value, this.component.entityRetaliateRange[index]?.value || 1)
-    );
-
-    if (
-      retaliate.length > 0 &&
-      retaliate.some((retaliateAction) =>
-        applicableEntities.some(
-          (entity) =>
-            (EntityValueFunction(retaliateAction.value) > 0 &&
-              !this.retaliateActions(entity, false).some((action) => JSON.stringify(retaliateAction) === JSON.stringify(action))) ||
-            (this.retaliateActions(entity, false).length &&
-              this.retaliateActions(entity, false).some(
-                (action) =>
-                  JSON.stringify(action.subActions) === JSON.stringify(retaliateAction.subActions) &&
-                  EntityValueFunction(action.value) !== EntityValueFunction(retaliateAction.value)
-              ))
-        )
-      )
-    ) {
-      this.component.before(
-        'changeRetaliate',
-        retaliate
-          .map(
-            (action) =>
-              '%game.action.retaliate% ' +
-              EntityValueFunction(action.value) +
-              (action.subActions &&
-              action.subActions[0] &&
-              action.subActions[0].type === ActionType.range &&
-              EntityValueFunction(action.subActions[0].value) > 1
-                ? ' %game.action.range% ' + EntityValueFunction(action.subActions[0].value)
-                : '')
-          )
-          .join(', ')
-      );
-      applicableEntities.forEach((entity) => {
-        if (
-          (entity instanceof Character && settingsManager.settings.characterShieldRetaliate) ||
-          (!(entity instanceof Character) && settingsManager.settings.standeeShieldRetaliate)
-        ) {
-          this.setRetaliateActions(entity, false, retaliate, !this.component.entity && this.retaliateActions(entity, false).length > 0);
-        }
-      });
-
-      gameManager.stateManager.after();
-    }
-
-    const retaliatePersistent = this.component.entityRetaliatePersistent.map((action, index) =>
-      this.createRetaliateAction(action.value, this.component.entityRetaliateRangePersistent[index]?.value || 1)
-    );
-
-    if (
-      retaliatePersistent.length > 0 &&
-      retaliatePersistent.some((retaliatePersitentAction) =>
-        applicableEntities.some(
-          (entity) =>
-            (EntityValueFunction(retaliatePersitentAction.value) > 0 &&
-              !this.retaliateActions(entity, true).some((action) => JSON.stringify(retaliatePersitentAction) === JSON.stringify(action))) ||
-            (this.retaliateActions(entity, true).length &&
-              this.retaliateActions(entity, true).some(
-                (action) =>
-                  JSON.stringify(action.subActions) === JSON.stringify(retaliatePersitentAction.subActions) &&
-                  EntityValueFunction(action.value) !== EntityValueFunction(retaliatePersitentAction.value)
-              ))
-        )
-      )
-    ) {
-      this.component.before(
-        'changeRetaliatePersistent',
-        retaliatePersistent
-          .map(
-            (action) =>
-              '%game.action.retaliate% ' +
-              EntityValueFunction(action.value) +
-              (action.subActions &&
-              action.subActions[0] &&
-              action.subActions[0].type === ActionType.range &&
-              EntityValueFunction(action.subActions[0].value) > 1
-                ? ' %game.action.range% ' + EntityValueFunction(action.subActions[0].value)
-                : '')
-          )
-          .join(', ')
-      );
-      applicableEntities.forEach((entity) => {
-        if (
-          (entity instanceof Character && settingsManager.settings.characterShieldRetaliate) ||
-          (!(entity instanceof Character) && settingsManager.settings.standeeShieldRetaliate)
-        ) {
-          this.setRetaliateActions(
+    [false, true].forEach((persistent) => {
+      const shieldValue = persistent ? this.component.entityShieldPersistent.value : this.component.entityShield.value;
+      if (this.shieldChanged(entities, persistent, shieldValue)) {
+        this.component.before(persistent ? 'changeShieldPersistent' : 'changeShield', shieldValue);
+        entities.forEach((entity) =>
+          gameManager.shieldRetaliateManager.setShield(
             entity,
-            true,
-            retaliatePersistent,
-            !this.component.entity && this.retaliateActions(entity, true).length > 0
-          );
-        }
-      });
+            persistent,
+            shieldValue,
+            !this.component.entity && !!gameManager.shieldRetaliateManager.shieldAction(entity, persistent)
+          )
+        );
+        gameManager.stateManager.after();
+      }
+    });
 
-      gameManager.stateManager.after();
-    }
+    [false, true].forEach((persistent) => {
+      const retaliate = (persistent ? this.component.entityRetaliatePersistent : this.component.entityRetaliate).map((action, index) =>
+        gameManager.shieldRetaliateManager.retaliateAction(
+          action.value,
+          (persistent ? this.component.entityRetaliateRangePersistent : this.component.entityRetaliateRange)[index]?.value || 1
+        )
+      );
+      if (retaliate.length > 0 && this.retaliateChanged(entities, persistent, retaliate)) {
+        this.component.before(persistent ? 'changeRetaliatePersistent' : 'changeRetaliate', this.retaliateLabel(retaliate));
+        entities.forEach((entity) =>
+          gameManager.shieldRetaliateManager.setRetaliate(
+            entity,
+            persistent,
+            retaliate,
+            !this.component.entity && gameManager.shieldRetaliateManager.retaliateActions(entity, persistent).length > 0
+          )
+        );
+        gameManager.stateManager.after();
+      }
+    });
   }
 }

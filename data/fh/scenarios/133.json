@@ -2,6 +2,7 @@
   "index": "133",
   "name": "Bolt",
   "flowChartGroup": "job-postings",
+  "forteller": "RbvYcRDNbBIseOVVtfjjMT",
   "coordinates": {
     "x": 551.25,
     "y": 880.25,
@@ -37,6 +38,23 @@
     "corpsecap": 1,
     "random_item": 1
   },
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 1,

@@ -18,9 +18,10 @@
     "harrower-infester",
     "the-gloom"
   ],
+  "allies": [],
   "rules": [
     {
-      "round": "R % 3 != 0",
+      "round": "R == 1",
       "start": true,
       "figures": [
         {
@@ -37,17 +38,6 @@
     {
       "round": "R % 3 == 0",
       "start": true,
-      "figures": [
-        {
-          "identifier": {
-            "type": "monster",
-            "name": "the-gloom"
-          },
-          "type": "losePermanentCondition",
-          "value": "ward",
-          "scenarioEffect": false
-        }
-      ],
       "spawns": [
         {
           "monster": {
@@ -83,6 +73,70 @@
           },
           "marker": "c"
         }
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "sections": [
+        "118.4"
+      ],
+      "requiredGlobalAchievements": [
+        "an-uneasy-peace"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "sections": [
+        "46.2"
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-demons"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "sections": [
+        "110.2"
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-merchants"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "sections": [
+        "45.5"
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-military"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "sections": [
+        "6.1"
+      ],
+      "requiredGlobalAchievements": [
+        "the-candle-kept"
+      ]
+    },
+    {
+      "round": "R == 3",
+      "start": true,
+      "sections": [
+        "39.4"
+      ]
+    },
+    {
+      "round": "R == 4",
+      "start": true,
+      "sections": [
+        "60.5"
       ]
     }
   ],

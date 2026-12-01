@@ -1,6 +1,7 @@
 {
   "index": "72.1",
   "name": "The Frosthaven Seal",
+  "forteller": "RbvYcRDNbBIseOVVtfjx8t",
   "edition": "fh",
   "parent": "64",
   "monsters": [
@@ -56,22 +57,6 @@
             "name": "Tree|Militia"
           },
           "type": "remove"
-        }
-      ]
-    },
-    {
-      "round": "true",
-      "always": true,
-      "once": true,
-      "spawns": [
-        {
-          "monster": {
-            "name": "burrowing-blade",
-            "player2": "normal",
-            "player3": "normal",
-            "player4": "elite"
-          },
-          "marker": "g"
         }
       ]
     },

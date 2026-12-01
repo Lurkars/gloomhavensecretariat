@@ -1,7 +1,6 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { BattleGoal } from 'src/app/game/model/data/BattleGoal';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
@@ -43,7 +42,7 @@ describe('CharacterBattleGoalsDialog', () => {
     gameManager.roundManager.firstRound = true;
     settingsManager.settings.editions = ['gh'];
     settingsManager.settings.animations = false;
-    gameManager.editionData = [
+    gameManager.editionManager.editionData = [
       Object.assign(
         new EditionData('gh', [], [], [], [], [], [], undefined, [Object.assign(new BattleGoal(), { name: 'bg1', edition: 'gh' })])
       )

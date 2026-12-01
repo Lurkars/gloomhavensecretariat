@@ -1,0 +1,17 @@
+{
+  "index": "125.1",
+  "name": "Portal of Pain",
+  "forteller": "RbvYcRDNbBIseOVVtfk7WL",
+  "edition": "fh",
+  "conclusion": true,
+  "named": true,
+  "unlocks": [
+    "123"
+  ],
+  "forcedLinks": [
+    "123"
+  ],
+  "rewards": {
+    "custom": "%data.section.rewards.fh.125-1%"
+  }
+}

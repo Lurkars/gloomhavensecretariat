@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { Character, GameCharacterModel } from 'src/app/game/model/Character';
 
@@ -13,7 +13,7 @@ export class CharacterReplayCommand extends CommandImpl {
   }
 
   character(model: GameCharacterModel): Character {
-    const character = new Character(gameManager.getCharacterData(model.name, model.edition), model.level);
+    const character = new Character(gameManager.editionManager.getCharacterData(model.name, model.edition), model.level);
     character.fromModel(model);
     return character;
   }
@@ -25,15 +25,7 @@ export class CharacterReplayCommand extends CommandImpl {
   executeWithParameters(edition: string, name: string, number: number) {
     const model = this.model(edition, name, number);
     if (model) {
-      const character = this.character(model);
-      gameManager.game.party.availableCharacters = gameManager.game.party.availableCharacters.filter((other) => other !== model);
-      gameManager.game.figures.forEach((figure) => {
-        if (figure instanceof Character && figure.number === character.number) {
-          gameManager.game.party.availableCharacters.push(figure.toModel());
-          gameManager.characterManager.removeCharacter(figure);
-        }
-      });
-      gameManager.game.figures.push(character);
+      gameManager.characterManager.replayCharacter(this.character(model));
     } else {
       this.executionError('character not found');
     }

@@ -1,0 +1,11 @@
+{
+  "index": "142.1",
+  "name": "Tome of Life",
+  "forteller": "RbvYcRDNbBIseOVVtfkBXz",
+  "edition": "fh",
+  "conclusion": true,
+  "named": true,
+  "rewards": {
+    "custom": "%data.section.rewards.fh.142-1%"
+  }
+}

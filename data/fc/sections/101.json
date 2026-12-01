@@ -6,5 +6,11 @@
   "blockedSections": [
     "37",
     "44"
+  ],
+  "rules": [
+    {
+      "round": "R == 15",
+      "finish": "lost"
+    }
   ]
 }

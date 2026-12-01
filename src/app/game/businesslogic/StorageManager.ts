@@ -1,12 +1,15 @@
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { settingsManager } from 'src/app/game/businesslogic/Managers';
+import { DATA_VERSION } from 'src/app/game/model/DataVersion';
 import { GameModel } from 'src/app/game/model/Game';
-import { Settings } from 'src/app/game/model/Settings';
-import { downloadJson } from 'src/app/ui/helper/Static';
 
 export class StorageManager {
   db: IDBDatabase | undefined;
 
   async init(): Promise<any> {
+    // already initialized (e.g. main app and an editor/tool both initialize on load)
+    if (this.db) {
+      return true;
+    }
     const persistent = await navigator.storage.persist();
     if (!persistent) {
       console.warn('Storage may be cleared by the UA under storage pressure.');
@@ -14,7 +17,7 @@ export class StorageManager {
 
     return new Promise<any>((resolve, reject) => {
       if (window.indexedDB) {
-        const request: IDBOpenDBRequest = window.indexedDB.open('ghs-db', 1);
+        const request: IDBOpenDBRequest = window.indexedDB.open('ghs-db', 2);
 
         request.onupgradeneeded = (event: any) => {
           console.debug('Upgrade DB', event);
@@ -27,14 +30,14 @@ export class StorageManager {
             db.createObjectStore('undo-infos', { autoIncrement: true });
             db.createObjectStore('game-backup', { autoIncrement: true });
           }
+          if (event.oldVersion < 2) {
+            // replaces 'undo-infos', which is only read by the migration of older data
+            db.createObjectStore('log', { autoIncrement: true });
+          }
         };
 
         request.onsuccess = (event: any) => {
           this.db = event.target.result;
-          // migration
-          if (localStorage.getItem('ghs-game')) {
-            this.migrate();
-          }
           resolve(true);
         };
 
@@ -259,6 +262,66 @@ export class StorageManager {
     });
   }
 
+  /**
+   * Append a single object to an (auto increment) array store without rewriting the whole store.
+   * The local storage fallback has no partial writes, so all objects (including the new one) are required.
+   */
+  append(store: string, object: any, objects: any[]): Promise<void> {
+    if (this.db) {
+      return this.write(store, undefined, object);
+    }
+    return this.writeArray(store, objects);
+  }
+
+  /** remove the most recent object of an (auto increment) array store */
+  removeLast(store: string, objects: any[]): Promise<void> {
+    if (!this.db) {
+      return this.writeArray(store, objects);
+    }
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction(store, 'readwrite');
+      const request = transaction.objectStore(store).openCursor(null, 'prev');
+      request.onsuccess = (event: any) => {
+        const cursor: IDBCursorWithValue | null = event.target.result;
+        if (cursor) {
+          cursor.delete();
+        }
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
+  /** remove the oldest objects of an (auto increment) array store, keeping at most `keep` objects */
+  trim(store: string, keep: number, objects: any[]): Promise<void> {
+    if (!this.db) {
+      return this.writeArray(store, objects);
+    }
+    return new Promise((resolve, reject) => {
+      const transaction = this.db!.transaction(store, 'readwrite');
+      const objectStore = transaction.objectStore(store);
+      const countRequest = objectStore.count();
+      countRequest.onsuccess = () => {
+        let remove = countRequest.result - Math.max(0, keep);
+        if (remove > 0) {
+          const request = objectStore.openCursor();
+          request.onsuccess = (event: any) => {
+            const cursor: IDBCursorWithValue | null = event.target.result;
+            if (cursor && remove > 0) {
+              cursor.delete();
+              remove--;
+              cursor.continue();
+            }
+          };
+        }
+      };
+      transaction.oncomplete = () => resolve();
+      transaction.onerror = () => reject(transaction.error);
+      transaction.onabort = () => reject(transaction.error);
+    });
+  }
+
   clear(store: string | undefined = undefined): Promise<void> {
     return new Promise((resolve, reject) => {
       if (this.db) {
@@ -320,153 +383,88 @@ export class StorageManager {
     });
   }
 
-  async datadump(migrate: boolean = false): Promise<any> {
+  async datadump(): Promise<any> {
     const datadump: any = {};
-    if (this.db && !migrate) {
+    if (this.db) {
       datadump['game'] = await this.readGameModel();
       datadump['settings'] = await this.read('settings', 'default');
       datadump['undo'] = await this.readAll('undo');
       datadump['redo'] = await this.readAll('redo');
-      datadump['undo-infos'] = await this.readAll('undo-infos');
+      datadump['log'] = await this.readAll('log');
       datadump['game-backup'] = await this.readAll('game-backup');
     } else {
-      if (!migrate) {
-        console.warn('No IndexedDB, fallback to Local Storage');
-      }
+      console.warn('No IndexedDB, fallback to Local Storage');
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key) {
           const data = localStorage.getItem(key);
           if (data) {
-            datadump[key] = JSON.parse(data);
+            try {
+              datadump[key] = JSON.parse(data);
+            } catch {
+              // keep values which are no JSON (e.g. written by other code on the same origin) instead of failing the whole dump
+              datadump[key] = data;
+            }
           }
         }
       }
     }
 
     if (!settingsManager.settings.serverExportCode) {
-      datadump['settings']['serverCode'] = '';
+      const settings = datadump['settings'] || datadump['ghs-settings'];
+      if (settings) {
+        settings['serverCode'] = '';
+      }
     }
 
     return Promise.resolve(datadump);
   }
 
-  async migrate() {
-    console.warn('Migration of old local storage');
-
+  // data of older versions, which has to be migrated
+  async hasLegacyData(): Promise<boolean> {
+    if (this.db && ['ghs-game', 'ghs-settings', 'ghs-undo', 'ghs-redo'].some((key) => localStorage.getItem(key) !== null)) {
+      return true;
+    }
+    const legacy = (model: any) => !!model && !(typeof model.version === 'number' && model.version >= DATA_VERSION);
     try {
-      const datadump: any = await storageManager.datadump(true);
-      downloadJson(datadump, 'ghs-migration-backup.json');
+      if (legacy(await this.read('settings', 'default'))) {
+        return true;
+      }
     } catch {
-      console.warn('Could not read datadump');
+      // nothing stored
     }
-
-    const gameString: string | null = localStorage.getItem('ghs-game');
-    if (gameString) {
-      const game = JSON.parse(gameString);
-      this.write('game', 'default', game)
-        .then(() => {
-          localStorage.removeItem('ghs-game');
-        })
-        .catch();
-    }
-
-    const settingsString: string | null = localStorage.getItem('ghs-settings');
-    if (settingsString) {
-      const settings = JSON.parse(settingsString);
-      this.write('settings', 'default', Object.assign(new Settings(), settings))
-        .then(() => {
-          localStorage.removeItem('ghs-settings');
-        })
-        .catch();
-    }
-
-    const undoString: string | null = localStorage.getItem('ghs-undo');
-    if (undoString !== null) {
-      const undos = JSON.parse(undoString);
-      let count = 1;
-      let additionalUndoString = localStorage.getItem('ghs-undo-' + count);
-      while (additionalUndoString) {
-        const additionalUndo: GameModel[] = JSON.parse(additionalUndoString);
-        undos.push(...additionalUndo);
-        count++;
-        additionalUndoString = localStorage.getItem('ghs-undo-' + count);
+    try {
+      if (legacy(await this.readGameModel())) {
+        return true;
       }
-
-      this.writeArray('undo', undos)
-        .then(() => {
-          localStorage.removeItem('ghs-undo');
-          let additionalUndoString = localStorage.getItem('ghs-undo-' + count);
-          while (additionalUndoString) {
-            localStorage.removeItem('ghs-undo-' + count);
-            count++;
-            additionalUndoString = localStorage.getItem('ghs-undo-' + count);
-          }
-        })
-        .catch();
+    } catch {
+      // nothing stored
     }
-    const redoString: string | null = localStorage.getItem('ghs-redo');
-    if (redoString !== null) {
-      const redos = JSON.parse(redoString);
-      let count = 1;
-      let additionalRedoString = localStorage.getItem('ghs-redo-' + count);
-      while (additionalRedoString) {
-        const additionalRedo: GameModel[] = JSON.parse(additionalRedoString);
-        redos.push(...additionalRedo);
-        count++;
-        additionalRedoString = localStorage.getItem('ghs-redo-' + count);
+    try {
+      return (await this.readAll('undo-infos')).length > 0;
+    } catch {
+      return false;
+    }
+  }
+
+  // migrates data of older versions in place, the migration is loaded only if needed
+  async migrateLegacyData(editionData: any[]): Promise<boolean> {
+    if (!(await this.hasLegacyData())) {
+      return false;
+    }
+    try {
+      const { migrateBrowserStorage } = await import('src/app/game/migration/Migration');
+      const result = await migrateBrowserStorage(this, !!this.db, editionData);
+      if (result && result.backup) {
+        this.addBackup(result.backup);
       }
-
-      this.writeArray('redo', redos)
-        .then(() => {
-          localStorage.removeItem('ghs-redo');
-          let additionalRedoString = localStorage.getItem('ghs-redo-' + count);
-          while (additionalRedoString) {
-            localStorage.removeItem('ghs-redo-' + count);
-            count++;
-            additionalRedoString = localStorage.getItem('ghs-redo-' + count);
-          }
-        })
-        .catch();
-    }
-
-    const undoInfosString: string | null = localStorage.getItem('ghs-undo-infos');
-    if (undoInfosString !== null) {
-      const undoInfos = JSON.parse(undoInfosString);
-      let count = 1;
-      let additionalUndoInfosString = localStorage.getItem('ghs-undo-infos-' + count);
-      while (additionalUndoInfosString) {
-        const additionalUndoInfos: string[][] = JSON.parse(additionalUndoInfosString);
-        undoInfos.push(...additionalUndoInfos);
-        count++;
-        additionalUndoInfosString = localStorage.getItem('ghs-undo-infos-' + count);
+      if (result && result.changes.length) {
+        console.info('Migrated stored data', result.changes);
       }
-
-      this.writeArray('undo-infos', undoInfos)
-        .then(() => {
-          localStorage.removeItem('ghs-undo-infos');
-          let additionalUndoInfosString = localStorage.getItem('ghs-undo-infos-' + count);
-          while (additionalUndoInfosString) {
-            localStorage.removeItem('ghs-undo-infos-' + count);
-            count++;
-            additionalUndoInfosString = localStorage.getItem('ghs-undo-infos-' + count);
-          }
-        })
-        .catch();
-    }
-
-    let count = 1;
-    let backup = localStorage.getItem('ghs-game-backup-' + count);
-    while (backup) {
-      this.write('game-backup', undefined, backup)
-        .then(() => {
-          localStorage.removeItem('ghs-game-backup-' + count);
-        })
-        .catch();
-      count++;
-      backup = localStorage.getItem('ghs-game-backup-' + count);
+      return !!result;
+    } catch (error) {
+      console.error('Migration of stored data failed', error);
+      return false;
     }
   }
 }
-
-export const storageManager: StorageManager = new StorageManager();

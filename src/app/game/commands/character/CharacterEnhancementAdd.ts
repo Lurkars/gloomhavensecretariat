@@ -1,8 +1,7 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter } from 'src/app/game/commands/CommandHelper';
-import { Enhancement, EnhancementAction } from 'src/app/game/model/data/Enhancement';
-import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
+import { EnhancementAction } from 'src/app/game/model/data/Enhancement';
 
 export class CharacterEnhancementAddCommand extends CommandImpl {
   id: string = 'character.enhancement.add';
@@ -14,7 +13,8 @@ export class CharacterEnhancementAddCommand extends CommandImpl {
     actionIndex: string,
     enhancementIndex: number,
     action: string,
-    costs: number = 0
+    costs: number = 0,
+    force: boolean = false
   ): boolean {
     const character = findCharacter(number);
     return (
@@ -26,23 +26,31 @@ export class CharacterEnhancementAddCommand extends CommandImpl {
       typeof action === 'string' &&
       !!action &&
       typeof costs === 'number' &&
-      costs >= 0 &&
-      character.progress.gold >= costs &&
-      !(character.progress.enhancements || []).some(
-        (enhancement) => enhancement.cardId === cardId && enhancement.actionIndex === actionIndex && enhancement.index === enhancementIndex
-      )
+      typeof force === 'boolean' &&
+      gameManager.enhancementsManager.canAddEnhancement(character, cardId, actionIndex, enhancementIndex, costs, force)
     );
   }
 
-  executeWithParameters(number: number, cardId: number, actionIndex: string, enhancementIndex: number, action: string, costs: number = 0) {
+  executeWithParameters(
+    number: number,
+    cardId: number,
+    actionIndex: string,
+    enhancementIndex: number,
+    action: string,
+    costs: number = 0,
+    force: boolean = false
+  ) {
     const character = findCharacter(number);
     if (character) {
-      if (!character.progress.enhancements) {
-        character.progress.enhancements = [];
-      }
-      character.progress.enhancements.push(new Enhancement(cardId, actionIndex, enhancementIndex, action as EnhancementAction));
-      gameManager.personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.enhancements);
-      character.progress.gold -= costs;
+      gameManager.enhancementsManager.addEnhancement(
+        character,
+        cardId,
+        actionIndex,
+        enhancementIndex,
+        action as EnhancementAction,
+        costs,
+        force
+      );
     } else {
       this.executionError('character not found');
     }

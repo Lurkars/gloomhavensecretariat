@@ -1,0 +1,12 @@
+{
+  "index": "183.3",
+  "name": "Visiting Trader",
+  "forteller": "RbvYcRDNbBIseOVVtfkLPn",
+  "edition": "fh",
+  "conclusion": true,
+  "repeatable": true,
+  "named": true,
+  "rewards": {
+    "custom": "%data.section.rewards.fh.visiting-trader%"
+  }
+}

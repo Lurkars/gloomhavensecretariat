@@ -2,6 +2,7 @@
   "index": "82",
   "name": "Expedition North",
   "flowChartGroup": "other",
+  "forteller": "RbvYcRDNbBIseOVVtfjgT9",
   "coordinates": {
     "x": 553.5,
     "y": 1110,
@@ -150,6 +151,21 @@
           "marker": "h"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

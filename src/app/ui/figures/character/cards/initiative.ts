@@ -14,9 +14,10 @@ import {
   viewChild
 } from '@angular/core';
 import { CharacterManager } from 'src/app/game/businesslogic/CharacterManager';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { GameState } from 'src/app/game/model/Game';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
@@ -179,26 +180,9 @@ export class CharacterInitiativeComponent implements OnInit, OnChanges, AfterVie
   }
 
   setInitiative(initiative: number) {
-    if (
-      (((gameManager.game.state === GameState.draw || !settingsManager.settings.initiativeRequired) && initiative >= 0) ||
-        initiative > 0) &&
-      initiative < 100 &&
-      initiative !== this.figure.initiative
-    ) {
-      if (this.character) {
-        gameManager.entityManager.before(this.character, this.figure, 'setInitiative', initiative);
-        this.character.initiativeVisible = true;
-        if (this.character.name !== 'prism' || !this.character.tags.includes('long_rest')) {
-          this.character.longRest = false;
-        }
-        if (initiative === 99) {
-          this.character.longRest = true;
-        }
-      }
-      this.figure.initiative = initiative;
-      if (gameManager.game.state === GameState.next) {
-        gameManager.sortFigures(this.character);
-      }
+    if (gameManager.roundManager.canSetInitiative(this.figure, initiative) && initiative !== this.figure.initiative) {
+      gameManager.entityManager.before(this.character, this.figure, 'setInitiative', initiative);
+      gameManager.roundManager.setInitiative(this.figure, initiative);
       gameManager.stateManager.after();
     }
   }
@@ -206,10 +190,7 @@ export class CharacterInitiativeComponent implements OnInit, OnChanges, AfterVie
   longRestOff(event: any) {
     if (this.character && this.character.longRest) {
       gameManager.stateManager.before('characterLongRestOff', gameManager.characterManager.characterName(this.character, true, true));
-      this.character.longRest = false;
-      if (gameManager.game.state === GameState.next) {
-        gameManager.sortFigures(this.character);
-      }
+      gameManager.roundManager.setLongRest(this.character, false);
       gameManager.stateManager.after();
       event.preventDefault();
     }

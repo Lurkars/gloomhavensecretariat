@@ -143,7 +143,7 @@ export const fullLootDeck: Loot[] = [
   new Loot(LootType.lumber, 1407, 1),
   new Loot(LootType.lumber, 1408, 1),
   // 8x metal
-  new Loot(LootType.metal, 1408, 1, 2, 2),
+  new Loot(LootType.metal, 1409, 1, 2, 2),
   new Loot(LootType.metal, 1410, 1, 2, 2),
   new Loot(LootType.metal, 1411, 1, 2, 2),
   new Loot(LootType.metal, 1412, 1, 1, 2),
@@ -168,28 +168,7 @@ export class LootDeck {
   fromModel(model: LootDeck) {
     this.current = model.current;
     this.cards = model.cards;
-    lootCardIdMigration(this.cards);
 
     this.active = model.active;
   }
-}
-
-export function lootCardIdMigration(cards: Loot[]) {
-  cards.forEach((loot, index, self) => {
-    if (!loot.cardId) {
-      const lootCard = fullLootDeck.find(
-        (lootCard) =>
-          lootCard.type === loot.type &&
-          lootCard.value2P === loot.value2P &&
-          lootCard.value3P === loot.value3P &&
-          lootCard.value4P === loot.value4P &&
-          !self.find((existing) => existing.cardId === lootCard.cardId)
-      );
-      if (lootCard) {
-        loot.cardId = lootCard.cardId;
-      } else {
-        console.warn('Cannot map cardId for loot:', loot);
-      }
-    }
-  });
 }

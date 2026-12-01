@@ -1,6 +1,7 @@
 {
   "index": "87.1",
   "name": "And Then, a Stream",
+  "forteller": "RbvYcRDNbBIseOVVtfjzrf",
   "edition": "fh",
   "parent": "130",
   "parentSections": [
@@ -24,15 +25,7 @@
         },
         {
           "name": "frozen-corpse",
-          "type": "normal"
-        },
-        {
-          "name": "frozen-corpse",
           "player3": "normal",
-          "player4": "normal"
-        },
-        {
-          "name": "frozen-corpse",
           "player4": "normal"
         },
         {
@@ -55,15 +48,6 @@
         {
           "name": "shrike-fiend",
           "type": "normal"
-        },
-        {
-          "name": "shrike-fiend",
-          "type": "normal"
-        },
-        {
-          "name": "shrike-fiend",
-          "player3": "normal",
-          "player4": "normal"
         },
         {
           "name": "shrike-fiend",

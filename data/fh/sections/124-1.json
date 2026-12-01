@@ -1,10 +1,25 @@
 {
   "index": "124.1",
   "name": "Puzzle Solution",
+  "forteller": "RbvYcRDNbBIseOVVtfk7Ln",
   "edition": "fh",
+  "parentSections": [
+    [
+      "26.5"
+    ]
+  ],
   "conclusion": true,
   "named": true,
   "unlocks": [
     "17"
+  ],
+  "requirements": [
+    {
+      "scenarios": [
+        [
+          "9"
+        ]
+      ]
+    }
   ]
 }

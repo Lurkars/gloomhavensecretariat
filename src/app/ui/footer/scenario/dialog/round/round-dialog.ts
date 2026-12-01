@@ -1,7 +1,8 @@
 import { DialogRef } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { GameState } from 'src/app/game/model/Game';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsNumberInput } from 'src/app/ui/helper/number-input/number-input';
@@ -55,16 +56,7 @@ export class RoundDialogComponent {
 
   setReset(value: number): void {
     gameManager.stateManager.before('setRoundReset', '' + value);
-    const hidden = gameManager.game.roundResetsHidden;
-    if (hidden.length === 0) {
-      if (value !== 0) {
-        hidden.push(value);
-      }
-    } else if (value === 0) {
-      hidden.splice(hidden.length - 1, 1);
-    } else {
-      hidden[hidden.length - 1] = value;
-    }
+    gameManager.roundManager.setRoundReset(value);
     gameManager.stateManager.after();
   }
 

@@ -2,6 +2,7 @@
   "index": "126",
   "name": "Joseph the Lion",
   "flowChartGroup": "other",
+  "forteller": "RbvYcRDNbBIseOVVtfjixr",
   "coordinates": {
     "x": 2042.75,
     "y": 1898.5,
@@ -263,6 +264,23 @@
           "marker": "e"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Helper"
+          },
+          "type": "dead",
+          "value": "C"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

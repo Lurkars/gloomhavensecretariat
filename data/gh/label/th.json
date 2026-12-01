@@ -590,9 +590,6 @@
     }
   },
   "custom": {
-    "city-guard-saw-solo": {
-      "1": "รับความเสียหาย %game.damage:1% เมื่อจบรอบจนกว่าจะรักษาหาย"
-    },
     "gh": {
       "ancient-artillery": {
         "1": "ศัตรูที่อยู่ติดกันทั้งหมดรับความเสียหาย %game.damage:2%"
@@ -1116,10 +1113,14 @@
       "winged-horror": {
         "1": "ฟักไข่",
         "2": "%game.action.summon% [C] ไข่"
-      }
-    },
-    "ghost-wolf": {
-      "1": "เมื่อเริ่มต้นแต่ละรอบ:"
+      },
+      "city-guard-saw-solo": {
+        "1": "รับความเสียหาย %game.damage:1% เมื่อจบรอบจนกว่าจะรักษาหาย"
+      },
+      "ghost-wolf": {
+        "1": "เมื่อเริ่มต้นแต่ละรอบ:"
+      },
+      "char-am-deck": "ใช้เด็ค AM ตัวละคร"
     }
   },
   "deck": {
@@ -1270,7 +1271,8 @@
   "scenario": {
     "group": {
       "randomDungeon": "%scenario.random%",
-      "randomMonsterCard": "การ์ดมอนสเตอร์สุ่ม"
+      "randomMonsterCard": "การ์ดมอนสเตอร์สุ่ม",
+      "solo": "ฉากโซโล"
     },
     "rewards": {
       "gh": {

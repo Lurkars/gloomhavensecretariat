@@ -1,7 +1,8 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { ItemComponent } from 'src/app/ui/figures/items/item/item';
@@ -52,7 +53,7 @@ export class ItemShareDialogComponent {
   }
 
   apply() {
-    if (this.selected) {
+    if (this.selected && gameManager.itemManager.canShareItem(this.item, this.character, this.selected)) {
       gameManager.stateManager.before(
         'shareItem',
         gameManager.characterManager.characterName(this.character, true, true),
@@ -60,8 +61,7 @@ export class ItemShareDialogComponent {
         this.item.id,
         this.item.edition
       );
-      gameManager.itemManager.removeItem(this.item, this.character);
-      gameManager.itemManager.addItem(this.item, this.selected);
+      gameManager.itemManager.shareItem(this.item, this.character, this.selected);
       gameManager.stateManager.after();
       ghsDialogClosingHelper(this.dialogRef);
     }

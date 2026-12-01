@@ -2,7 +2,7 @@
   "name": "demon-prince",
   "noArtwork": true,
   "edition": "bb",
-  "bb": true,
+  "editionRules": "bb",
   "count": 4,
   "baseStat": {
     "type": "bb",
@@ -14,7 +14,7 @@
       },
       {
         "type": "shield",
-        "value": 2
+        "value": 1
       }
     ],
     "immunities": [

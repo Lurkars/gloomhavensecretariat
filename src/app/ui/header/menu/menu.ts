@@ -3,9 +3,10 @@ import { NgClass, SlicePipe } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { ObjectiveData } from 'src/app/game/model/data/ObjectiveData';
@@ -103,47 +104,20 @@ export class MainMenuComponent implements OnInit {
   update() {
     const undos = gameManager.stateManager.undos;
     const redos = gameManager.stateManager.redos;
-    const undoInfos = gameManager.stateManager.undoInfos;
-    if (undos.length > 0 && undoInfos.length >= undos.length) {
-      this.undoInfo = undoInfos[undos.length - 1];
+    if (undos.length > 0) {
+      this.undoInfo = gameManager.historyManager.undoInfo(undos.length - 1, gameManager.game.state === GameState.draw);
       this.undoOffset =
         gameManager.game.revision -
         (gameManager.game.revisionOffset || 0) -
         (undos[undos.length - 1].revision - (undos[undos.length - 1].revisionOffset || 0)) -
         1;
-      if (this.undoInfo && this.undoInfo.length > 1 && this.undoInfo[0] === 'serverSync') {
-        if (gameManager.game.state === GameState.draw && this.undoInfo[1] === 'setInitiative' && this.undoInfo.length > 3) {
-          this.undoInfo = ['serverSync', settingsManager.getLabel('state.info.' + this.undoInfo[1], [this.undoInfo[2], ''])];
-        } else {
-          this.undoInfo = ['serverSync', settingsManager.getLabel('state.info.' + this.undoInfo[1], this.undoInfo.slice(2))];
-        }
-      } else if (this.undoInfo && this.undoInfo.length === 1 && this.undoInfo[0] === 'serverSync') {
-        this.undoInfo = ['serverSync', ''];
-      } else if (!this.undoInfo) {
-        this.undoInfo = ['unknown'];
-      }
     } else {
       this.undoInfo = [];
       this.undoOffset = 0;
     }
-    if (redos.length > 0 && undoInfos.length > undos.length) {
-      this.redoInfo = undoInfos[undos.length];
-      if (this.redoInfo && this.redoInfo.length > 1 && this.redoInfo[0] === 'serverSync') {
-        if (this.redoInfo[1] === 'setInitiative' && this.redoInfo.length > 3) {
-          this.redoInfo = ['serverSync', settingsManager.getLabel('state.info.' + this.redoInfo[1], [this.redoInfo[2], ''])];
-        } else {
-          this.redoInfo = ['serverSync', settingsManager.getLabel('state.info.' + this.redoInfo[1], this.redoInfo.slice(2))];
-        }
-      } else if (this.redoInfo && this.redoInfo.length === 1 && this.redoInfo[0] === 'serverSync') {
-        this.redoInfo = ['serverSync', ''];
-      } else if (!this.redoInfo) {
-        this.redoInfo = ['unknown'];
-      }
-    } else {
-      this.redoInfo = [];
-    }
+    this.redoInfo = redos.length > 0 ? gameManager.historyManager.redoInfo(0) : [];
 
-    this.isUpdateAvailable = (window as any).electron ? (window as any).electron.updateAvailable : gameManager.stateManager.hasUpdate;
+    this.isUpdateAvailable = gameManager.stateManager.hasUpdate;
   }
 
   openUndoDialog(event: any) {
@@ -157,12 +131,6 @@ export class MainMenuComponent implements OnInit {
 
   setActive(active: SubMenu) {
     this.active = active;
-  }
-
-  hasSections(): boolean {
-    return gameManager.editionData.some(
-      (editionData) => editionData.edition === gameManager.currentEdition() && editionData.sections && editionData.sections.length > 0
-    );
   }
 
   characters(): Character[] {
@@ -196,10 +164,10 @@ export class MainMenuComponent implements OnInit {
       })
       .sort((a, b) => {
         const aName = (
-          a.title ? a.title : settingsManager.getLabel(a.name ? 'data.objective.' + a.name : a.escort ? 'escort' : 'objective')
+          a.title ? a.title : labelManager.getLabel(a.name ? 'data.objective.' + a.name : a.escort ? 'escort' : 'objective')
         ).toLowerCase();
         const bName = (
-          b.title ? b.title : settingsManager.getLabel(b.name ? 'data.objective.' + b.name : b.escort ? 'escort' : 'objective')
+          b.title ? b.title : labelManager.getLabel(b.name ? 'data.objective.' + b.name : b.escort ? 'escort' : 'objective')
         ).toLowerCase();
         if (aName > bName) {
           return 1;
@@ -221,8 +189,8 @@ export class MainMenuComponent implements OnInit {
         return figure as Monster;
       })
       .sort((a, b) => {
-        const aName = settingsManager.getLabel('data.monster.' + a.name).toLowerCase();
-        const bName = settingsManager.getLabel('data.monster.' + b.name).toLowerCase();
+        const aName = labelManager.getLabel('data.monster.' + a.name).toLowerCase();
+        const bName = labelManager.getLabel('data.monster.' + b.name).toLowerCase();
         if (aName > bName) {
           return 1;
         }
@@ -244,7 +212,7 @@ export class MainMenuComponent implements OnInit {
 
   removeAllCharacters() {
     gameManager.stateManager.before('removeAllChars');
-    gameManager.game.figures = gameManager.game.figures.filter((figure) => !(figure instanceof Character));
+    gameManager.characterManager.removeAllCharacters();
     this.close();
     gameManager.stateManager.after();
   }
@@ -268,7 +236,7 @@ export class MainMenuComponent implements OnInit {
 
   removeAllObjectives() {
     gameManager.stateManager.before('removeAllObjectives');
-    gameManager.game.figures = gameManager.game.figures.filter((figure) => !(figure instanceof ObjectiveContainer));
+    gameManager.objectiveManager.removeAllObjectives();
     this.close();
     gameManager.stateManager.after();
   }
@@ -284,18 +252,13 @@ export class MainMenuComponent implements OnInit {
 
   removeAllMonsters(unused: boolean = false) {
     gameManager.stateManager.before('removeAllMonster');
-    gameManager.game.figures = gameManager.game.figures.filter((figure) => {
-      return (
-        !(figure instanceof Monster) ||
-        (unused && figure.entities.some((monsterEntity) => gameManager.entityManager.isAlive(monsterEntity)))
-      );
-    });
+    gameManager.monsterManager.removeAllMonsters(unused);
     this.close();
     gameManager.stateManager.after();
   }
 
   hasAllMonster() {
-    return gameManager
+    return gameManager.editionManager
       .monstersData()
       .every((monsterData) =>
         gameManager.game.figures.some(
@@ -317,7 +280,7 @@ export class MainMenuComponent implements OnInit {
 
   updateApplication(force: boolean = false): void {
     if (this.isUpdateAvailable || force) {
-      if ((window as any).electron) {
+      if ((window as any).electron && gameManager.stateManager.hasUpdate) {
         (window as any).electron.quitAndInstall();
       } else if (this.swUpdate.isEnabled) {
         this.swUpdate.activateUpdate().then(() => {

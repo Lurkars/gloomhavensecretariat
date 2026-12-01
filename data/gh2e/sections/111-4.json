@@ -1,5 +1,6 @@
 {
   "index": "111.4",
+  "name": "Back Alley Brawl",
   "edition": "gh2e",
   "parent": "96",
   "marker": "1",
@@ -11,6 +12,24 @@
     "flame-demon",
     "inox-guard",
     "savvas-lavaflow"
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "city-guard|city-archer"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "finish": "lost"
+    }
   ],
   "rooms": [
     {

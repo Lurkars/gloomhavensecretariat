@@ -1,9 +1,9 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, inject, viewChild } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { EditionData } from 'src/app/game/model/data/EditionData';
 import { RoomData } from 'src/app/game/model/data/RoomData';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
@@ -14,10 +14,9 @@ import { ScenarioRecapDialogComponent } from 'src/app/ui/figures/scenario-recap/
 import { ScenarioRulesDialogComponent } from 'src/app/ui/footer/scenario-rules/dialog/scenario-rules-dialog';
 import { RandomMonsterCardDialogComponent } from 'src/app/ui/footer/scenario/dialog/random-monster-card/random-monster-card-dialog';
 import { RoundDialogComponent } from 'src/app/ui/footer/scenario/dialog/round/round-dialog';
-import { ScenarioConclusionComponent } from 'src/app/ui/footer/scenario/scenario-conclusion/scenario-conclusion';
 import { ScenarioSetupComponent } from 'src/app/ui/footer/scenario/scenario-setup/scenario-setup';
 import { SectionDialogComponent } from 'src/app/ui/footer/scenario/section/section-dialog';
-import { ScenarioSummaryComponent } from 'src/app/ui/footer/scenario/summary/scenario-summary';
+import { openScenarioFinish } from 'src/app/ui/footer/scenario/summary/scenario-finish';
 import { ScenarioTreasuresDialogComponent } from 'src/app/ui/footer/scenario/treasures/treasures-dialog';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { ghsDialogClosingHelper } from 'src/app/ui/helper/Static';
@@ -25,7 +24,7 @@ import { TabClickDirective } from 'src/app/ui/helper/tabclick';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
-  imports: [NgClass, FormsModule, GhsLabelDirective, TabClickDirective, TrackUUIDPipe, ScenarioSetupComponent],
+  imports: [NgClass, GhsLabelDirective, TabClickDirective, TrackUUIDPipe, ScenarioSetupComponent],
   selector: 'ghs-scenario-dialog',
   templateUrl: './scenario-dialog.html',
   styleUrls: ['./scenario-dialog.scss']
@@ -39,7 +38,6 @@ export class ScenarioDialogComponent {
 
   readonly setupComponent = viewChild<ScenarioSetupComponent>('setupComponent');
 
-  setup: boolean = false;
   openRooms: RoomData[] = [];
   closedRooms: RoomData[] = [];
   availableSections: ScenarioData[] = [];
@@ -54,6 +52,10 @@ export class ScenarioDialogComponent {
     this.characterCount = gameManager.characterManager.characterCount(true);
   }
 
+  toggleSetup() {
+    settingsManager.toggle('scenarioDialogSetup');
+  }
+
   finishScenario(success: boolean) {
     this.close();
     const conclusions = gameManager.scenarioManager
@@ -64,45 +66,15 @@ export class ScenarioDialogComponent {
           sectionData.parent === this.scenario.index &&
           sectionData.group === this.scenario.group &&
           sectionData.conclusion &&
-          gameManager.scenarioManager.getRequirements(sectionData).length === 0
+          gameManager.scenarioRequirementsManager.getRequirements(sectionData).length === 0
       );
-    if (conclusions.length < 2 || !success) {
-      this.dialog.open(ScenarioSummaryComponent, {
-        panelClass: ['dialog'],
-        data: {
-          scenario: this.scenario,
-          conclusion: conclusions.length === 1 ? conclusions[0] : undefined,
-          success: success
-        }
-      });
-    } else {
-      this.dialog
-        .open(ScenarioConclusionComponent, {
-          panelClass: ['dialog'],
-          data: { conclusions: conclusions, parent: this.scenario }
-        })
-        .closed.subscribe({
-          next: (conclusion: unknown) => {
-            if (conclusion) {
-              this.dialog.open(ScenarioSummaryComponent, {
-                panelClass: ['dialog'],
-                data: {
-                  scenario: this.scenario,
-                  conclusion: conclusion,
-                  success: success
-                }
-              });
-            }
-          }
-        });
-    }
+    openScenarioFinish(this.dialog, this.scenario, success, conclusions);
   }
 
   resetScenario() {
     this.close();
     gameManager.stateManager.before('resetScenario', ...gameManager.scenarioManager.scenarioUndoArgs());
-    gameManager.roundManager.resetScenario();
-    gameManager.scenarioManager.setScenario(this.scenario, true);
+    gameManager.scenarioManager.resetScenario();
     gameManager.stateManager.after();
   }
 
@@ -133,10 +105,15 @@ export class ScenarioDialogComponent {
   }
 
   openRoom(roomData: RoomData) {
-    const editionData: EditionData | undefined = gameManager.editionData.find((value) => value.edition === this.scenario.edition);
+    const editionData: EditionData | undefined = gameManager.editionManager.editionData.find(
+      (value) => value.edition === this.scenario.edition
+    );
 
     if (!editionData) {
       console.error('Could not find edition data!');
+      return;
+    }
+    if (!gameManager.scenarioManager.canRevealRoom(roomData)) {
       return;
     }
     gameManager.stateManager.before(
@@ -146,7 +123,7 @@ export class ScenarioDialogComponent {
       roomData.ref,
       roomData.marker || ''
     );
-    gameManager.scenarioManager.openRoom(roomData, this.scenario, false);
+    gameManager.scenarioManager.revealRoom(roomData, this.scenario, false);
     gameManager.stateManager.after();
     const setupComponent = this.setupComponent();
     if (!!setupComponent) {

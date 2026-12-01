@@ -1,7 +1,8 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { Loot, LootType } from 'src/app/game/model/data/Loot';
@@ -47,14 +48,7 @@ export class CharacterLootCardsDialog {
   }
 
   randomItem(loot: Loot): ItemData | undefined {
-    if (loot.type === LootType.random_item) {
-      const itemIdentifier = this.character.progress.equippedItems.find((value) => value.marker === 'loot-random-item');
-      if (itemIdentifier) {
-        const itemData = gameManager.itemManager.getItem(itemIdentifier.name, itemIdentifier.edition, true);
-        return itemData;
-      }
-    }
-    return undefined;
+    return loot.type === LootType.random_item ? gameManager.lootManager.lootRandomItem(this.character) : undefined;
   }
 
   randomItemDialog(loot: Loot) {

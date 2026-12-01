@@ -21,10 +21,28 @@
   "allies": [
     "thrax"
   ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "thrax"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "finish": "lost"
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 1,
-      "ref": "B3a+I1a",
+      "ref": "B4a+I1a",
       "initial": true,
       "rooms": [
         2,
@@ -79,7 +97,7 @@
         },
         {
           "name": "thrax",
-          "player4": "elite"
+          "type": "normal"
         }
       ]
     },

@@ -2,6 +2,7 @@
   "index": "84",
   "name": "Here There Be Oozes",
   "flowChartGroup": "job-postings",
+  "forteller": "RbvYcRDNbBIseOVVtfjgaB",
   "coordinates": {
     "x": 325.25,
     "y": 809,
@@ -50,6 +51,38 @@
           "type": "amAdd",
           "value": "minus1extra:2",
           "scenarioEffect": true
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "alwaysApply": true,
+      "statEffects": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "elder-ooze"
+          },
+          "reference": {
+            "identifier": {
+              "type": "monster",
+              "edition": "fh",
+              "name": "ooze"
+            },
+            "type": "killed",
+            "value": "C"
+          },
+          "statEffect": {
+            "actions": [
+              {
+                "type": "shield",
+                "value": "[Math.max(0,X)]"
+              }
+            ]
+          },
+          "note": "%data.scenario.rules.fh.84%"
         }
       ]
     }

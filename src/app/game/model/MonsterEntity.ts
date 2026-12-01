@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Action } from 'src/app/game/model/data/Action';
 import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/app/game/model/data/Condition';
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
@@ -28,12 +28,9 @@ export class MonsterEntity implements Entity {
   immunities: ConditionName[] = [];
   markers: string[] = [];
   tags: string[] = [];
-  shield: Action | undefined;
-  shieldPersistent: Action | undefined;
-  retaliate: Action[] = [];
-  retaliatePersistent: Action[] = [];
   extraActions: Action[] = [];
   extraActionsPersistent: Action[] = [];
+  rpgAction: number = -1;
 
   constructor(number: number, type: MonsterType, monster: Monster) {
     this.number = number;
@@ -76,16 +73,13 @@ export class MonsterEntity implements Entity {
       this.dormant,
       this.health,
       this.maxHealth,
-      this.entityConditions.map((condition) => condition.toModel()),
+      this.entityConditions.filter((condition) => !condition.temporary).map((condition) => condition.toModel()),
       this.immunities,
       this.markers,
       this.tags || [],
-      this.shield,
-      this.shieldPersistent,
-      this.retaliate,
-      this.retaliatePersistent,
       this.extraActions,
-      this.extraActionsPersistent
+      this.extraActionsPersistent,
+      this.rpgAction
     );
   }
 
@@ -111,32 +105,9 @@ export class MonsterEntity implements Entity {
     this.markers = model.markers || [];
     this.tags = model.tags || [];
 
-    this.shield = model.shield ? JSON.parse(model.shield) : undefined;
-    this.shieldPersistent = model.shieldPersistent ? JSON.parse(model.shieldPersistent) : undefined;
-    this.retaliate = (model.retaliate || []).map((value) => JSON.parse(value));
-    this.retaliatePersistent = (model.retaliatePersistent || []).map((value) => JSON.parse(value));
     this.extraActions = (model.extraActions || []).map((value) => JSON.parse(value) as Action);
     this.extraActionsPersistent = (model.extraActionsPersistent || []).map((value) => JSON.parse(value) as Action);
-
-    if (this.shield) {
-      this.extraActions.push(this.shield);
-      this.shield = undefined;
-    }
-
-    if (this.retaliate.length) {
-      this.extraActions.push(...this.retaliate);
-      this.retaliate = [];
-    }
-
-    if (this.shieldPersistent) {
-      this.extraActionsPersistent.push(this.shieldPersistent);
-      this.shieldPersistent = undefined;
-    }
-
-    if (this.retaliatePersistent.length) {
-      this.extraActionsPersistent.push(...this.retaliatePersistent);
-      this.retaliatePersistent = [];
-    }
+    this.rpgAction = model.rpgAction ?? -1;
   }
 }
 
@@ -156,12 +127,9 @@ export class GameMonsterEntityModel {
   immunities: ConditionName[];
   markers: string[];
   tags: string[];
-  shield: string;
-  shieldPersistent: string;
-  retaliate: string[];
-  retaliatePersistent: string[];
   extraActions: string[];
   extraActionsPersistent: string[];
+  rpgAction: number;
 
   constructor(
     number: number,
@@ -179,12 +147,9 @@ export class GameMonsterEntityModel {
     immunities: ConditionName[],
     markers: string[],
     tags: string[],
-    shield: Action | undefined,
-    shieldPersistent: Action | undefined,
-    retaliate: Action[],
-    retaliatePersistent: Action[],
     extraActions: Action[],
-    extraActionsPersistent: Action[]
+    extraActionsPersistent: Action[],
+    rpgAction: number = -1
   ) {
     this.number = number;
     this.marker = marker;
@@ -201,11 +166,8 @@ export class GameMonsterEntityModel {
     this.immunities = JSON.parse(JSON.stringify(immunities));
     this.markers = JSON.parse(JSON.stringify(markers));
     this.tags = JSON.parse(JSON.stringify(tags));
-    this.shield = shield ? JSON.stringify(shield) : '';
-    this.shieldPersistent = shieldPersistent ? JSON.stringify(shieldPersistent) : '';
-    this.retaliate = retaliate.map((action) => JSON.stringify(action));
-    this.retaliatePersistent = retaliatePersistent.map((action) => JSON.stringify(action));
     this.extraActions = extraActions.map((action) => JSON.stringify(action));
     this.extraActionsPersistent = extraActionsPersistent.map((action) => JSON.stringify(action));
+    this.rpgAction = rpgAction;
   }
 }

@@ -1,4 +1,5 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
+import { CharacterAbilityCards } from 'src/app/game/model/CharacterAbilityCards';
 import { CharacterProgress, ScenarioStats } from 'src/app/game/model/CharacterProgress';
 import { Action } from 'src/app/game/model/data/Action';
 import { AttackModifierDeck, GameAttackModifierDeckModel } from 'src/app/game/model/data/AttackModifier';
@@ -40,12 +41,10 @@ export class Character extends CharacterData implements Entity, Figure {
 
   battleGoals: Identifier[] = [];
   battleGoal: boolean = false;
-  shield: Action | undefined;
-  shieldPersistent: Action | undefined;
-  retaliate: Action[] = [];
-  retaliatePersistent: Action[] = [];
   extraActions: Action[] = [];
   extraActionsPersistent: Action[] = [];
+
+  abilityCards: CharacterAbilityCards | undefined;
 
   // from figure
   level: number;
@@ -69,7 +68,7 @@ export class Character extends CharacterData implements Entity, Figure {
 
     if (
       this.exhausted ||
-      (this.longRest && (this.name !== 'prism' || !this.tags.includes('long_rest'))) ||
+      (this.longRest && !gameManager.specialActionsManager.keepInitiativeOnLongRest(this)) ||
       this.health <= 0 ||
       this.absent
     ) {
@@ -113,7 +112,8 @@ export class Character extends CharacterData implements Entity, Figure {
 
     this.health = this.maxHealth;
     this.progress = new CharacterProgress();
-    this.attackModifierDeck = gameManager.attackModifierManager.buildCharacterAttackModifierDeck(this);
+    gameManager.characterManager.normalizeProgress(this);
+    this.attackModifierDeck = gameManager.attackModifierBuildManager.buildCharacterAttackModifierDeck(this);
     this.tokens.forEach((token, index) => {
       this.tokenValues[index] = this.tokenValues[index] || 0;
     });
@@ -137,7 +137,7 @@ export class Character extends CharacterData implements Entity, Figure {
       this.active,
       this.health,
       this.maxHealth,
-      this.entityConditions.map((condition) => condition.toModel()),
+      this.entityConditions.filter((condition) => !condition.temporary).map((condition) => condition.toModel()),
       this.immunities,
       this.markers,
       this.tags || [],
@@ -153,18 +153,15 @@ export class Character extends CharacterData implements Entity, Figure {
       this.attackModifierDeck.toModel(),
       this.donations,
       this.token,
-      this.tokenValues,
+      Array.from(this.tokenValues, (value) => value || 0),
       this.absent,
       this.longRest,
       this.battleGoals,
       this.battleGoal,
-      this.shield,
-      this.shieldPersistent,
-      this.retaliate,
-      this.retaliatePersistent,
       this.extraActions,
       this.extraActionsPersistent,
-      this.fullview
+      this.fullview,
+      this.abilityCards
     );
   }
 
@@ -172,7 +169,7 @@ export class Character extends CharacterData implements Entity, Figure {
     this.edition = model.edition;
 
     if (!this.edition) {
-      const characterData = gameManager.charactersData().find((characterData) => characterData.name === model.name);
+      const characterData = gameManager.editionManager.charactersData().find((characterData) => characterData.name === model.name);
       if (characterData) {
         this.edition = characterData.edition;
       } else {
@@ -221,8 +218,9 @@ export class Character extends CharacterData implements Entity, Figure {
       });
     }
     this.immunities = model.immunities || [];
-    this.markers = model.markers || this.markers;
-    this.tags = model.tags || this.tags || [];
+    // copies, changes must not affect the model (e.g. an undo snapshot)
+    this.markers = [...(model.markers || this.markers || [])];
+    this.tags = [...(model.tags || this.tags || [])];
     this.identity = model.identity || 0;
 
     this.summons = this.summons.filter((summon) => model.summons.some((value) => value.uuid && value.uuid === summon.uuid));
@@ -253,18 +251,11 @@ export class Character extends CharacterData implements Entity, Figure {
       this.progress.scenarioStats = model.progress.scenarioStats ? [...model.progress.scenarioStats] : [];
       this.progress.deck = model.progress.deck ? [...model.progress.deck] : [];
       this.progress.enhancements = model.progress.enhancements ? [...model.progress.enhancements] : [];
+      this.progress.rpg = model.progress.rpg ? JSON.parse(JSON.stringify(model.progress.rpg)) : undefined;
 
-      if (
-        gameManager.currentEdition() === 'fh' &&
-        this.progress.personalQuest === '581' &&
-        !this.tags.includes('fh-pq-581-migration') &&
-        this.progress.personalQuestProgress[0]
-      ) {
-        this.tags.push('fh-pq-581-migration');
-        this.progress.personalQuestProgress[0] = (1 << this.progress.personalQuestProgress[0]) - 1;
-      }
+      gameManager.characterManager.normalizeProgress(this);
 
-      gameManager.characterManager.previousEnhancements(this, gameManager.enhancementsManager.temporary);
+      gameManager.enhancementsManager.previousEnhancements(this, gameManager.enhancementsManager.temporary);
     }
 
     this.scenarioStats = new ScenarioStats();
@@ -273,26 +264,19 @@ export class Character extends CharacterData implements Entity, Figure {
       this.scenarioStats = Object.assign(new ScenarioStats(), model.scenarioStats);
     }
 
-    const attackModifierDeck = gameManager.attackModifierManager.buildCharacterAttackModifierDeck(this);
+    const attackModifierDeck = gameManager.attackModifierBuildManager.buildCharacterAttackModifierDeck(this);
     if (model.attackModifierDeck) {
-      gameManager.attackModifierManager.fromModel(attackModifierDeck, model.attackModifierDeck);
+      gameManager.attackModifierBuildManager.fromModel(attackModifierDeck, model.attackModifierDeck);
       this.attackModifierDeck.active = model.attackModifierDeck.active;
     }
-    gameManager.attackModifierManager.mergeAttackModifierDeck(this.attackModifierDeck, attackModifierDeck);
-    if (model.attackModifierDeckVisible) {
-      this.attackModifierDeckVisible = true;
-    }
-
-    if (model.lootCardsVisible) {
-      this.lootCardsVisible = true;
-    }
-    if (model.itemsVisible) {
-      this.itemsVisible = true;
-    }
+    gameManager.attackModifierBuildManager.mergeAttackModifierDeck(this.attackModifierDeck, attackModifierDeck);
+    this.attackModifierDeckVisible = !!model.attackModifierDeckVisible;
+    this.lootCardsVisible = !!model.lootCardsVisible;
+    this.itemsVisible = !!model.itemsVisible;
 
     this.donations = model.donations || 0;
     this.token = model.token || 0;
-    this.tokenValues = model.tokenValues || [];
+    this.tokenValues = [...(model.tokenValues || [])];
     this.tokens.forEach((token, index) => {
       this.tokenValues[index] = this.tokenValues[index] || 0;
     });
@@ -301,45 +285,15 @@ export class Character extends CharacterData implements Entity, Figure {
     this.battleGoals = model.battleGoals || [];
     this.battleGoal = model.battleGoal;
 
-    this.shield = model.shield ? JSON.parse(model.shield) : undefined;
-    this.shieldPersistent = model.shieldPersistent ? JSON.parse(model.shieldPersistent) : undefined;
-    this.retaliate = (model.retaliate || []).map((value) => JSON.parse(value));
-    this.retaliatePersistent = (model.retaliatePersistent || []).map((value) => JSON.parse(value));
     if (model.fullView) {
       this.fullview = model.fullView;
     }
 
     this.extraActions = (model.extraActions || []).map((value) => JSON.parse(value) as Action);
     this.extraActionsPersistent = (model.extraActionsPersistent || []).map((value) => JSON.parse(value) as Action);
-
-    if (this.shield) {
-      this.extraActions.push(this.shield);
-      this.shield = undefined;
-    }
-
-    if (this.retaliate.length) {
-      this.extraActions.push(...this.retaliate);
-      this.retaliate = [];
-    }
-
-    if (this.shieldPersistent) {
-      this.extraActionsPersistent.push(this.shieldPersistent);
-      this.shieldPersistent = undefined;
-    }
-
-    if (this.retaliatePersistent.length) {
-      this.extraActionsPersistent.push(...this.retaliatePersistent);
-      this.retaliatePersistent = [];
-    }
-
-    // Blinkblade migration
-    if (this.edition === 'fh' && this.name === 'blinkblade' && !this.tags.includes('blinkblade-identity-migration')) {
-      this.identity = this.identity + 1;
-      if (this.identity >= this.identities.length) {
-        this.identity = 0;
-      }
-      this.tags.push('blinkblade-identity-migration');
-    }
+    this.abilityCards = model.abilityCards
+      ? Object.assign(new CharacterAbilityCards(), JSON.parse(JSON.stringify(model.abilityCards)))
+      : undefined;
   }
 }
 
@@ -380,13 +334,10 @@ export class GameCharacterModel {
   longRest: boolean;
   battleGoals: Identifier[];
   battleGoal: boolean;
-  shield: string;
-  shieldPersistent: string;
-  retaliate: string[];
-  retaliatePersistent: string[];
   extraActions: string[];
   extraActionsPersistent: string[];
   fullView: boolean;
+  abilityCards: CharacterAbilityCards | undefined;
 
   constructor(
     name: string,
@@ -425,13 +376,10 @@ export class GameCharacterModel {
     longRest: boolean,
     battleGoals: Identifier[],
     battleGoal: boolean,
-    shield: Action | undefined,
-    shieldPersistent: Action | undefined,
-    retaliate: Action[],
-    retaliatePersistent: Action[],
     extraActions: Action[],
     extraActionsPersistent: Action[],
-    fullView: boolean
+    fullView: boolean,
+    abilityCards: CharacterAbilityCards | undefined = undefined
   ) {
     this.name = name;
     this.edition = edition;
@@ -469,12 +417,9 @@ export class GameCharacterModel {
     this.longRest = longRest;
     this.battleGoals = JSON.parse(JSON.stringify(battleGoals));
     this.battleGoal = battleGoal;
-    this.shield = shield ? JSON.stringify(shield) : '';
-    this.shieldPersistent = shieldPersistent ? JSON.stringify(shieldPersistent) : '';
-    this.retaliate = retaliate.map((action) => JSON.stringify(action));
-    this.retaliatePersistent = retaliatePersistent.map((action) => JSON.stringify(action));
     this.extraActions = extraActions.map((action) => JSON.stringify(action));
     this.extraActionsPersistent = extraActionsPersistent.map((action) => JSON.stringify(action));
     this.fullView = fullView;
+    this.abilityCards = abilityCards ? JSON.parse(JSON.stringify(abilityCards)) : undefined;
   }
 }

@@ -89,6 +89,50 @@
   "character": {
     "": "Charakter",
     "abilities": {
+      "cards": {
+        "active": "Aktiv",
+        "apply": "Übernehmen",
+        "changeHand": "Handkarten ändern",
+        "continue": "Weiter",
+        "declareLongRest": "Lange Rast",
+        "disable": {
+          "": "Deaktivieren",
+          "hint": "Doppelklick, um Fertigkeitskarten für diesen Charakter zu deaktivieren"
+        },
+        "discard": "Ablage ({0})",
+        "editDeck": "Deck bearbeiten",
+        "half": {
+          "bottom": "Unten",
+          "defaultBottom": "Bewegung 2",
+          "defaultTop": "Angriff 2",
+          "top": "Oben"
+        },
+        "hand": "Hand ({0})",
+        "lost": "Verloren ({0})",
+        "move": {
+          "activeBottom": "Aktiv (unten)",
+          "activeTop": "Aktiv (oben)",
+          "discard": "Ablage",
+          "hand": "Hand",
+          "lost": "Verloren"
+        },
+        "prompt": {
+          "cardsSelected": "Initiative {0} - übernehmen, um die Karten zu bestätigen",
+          "chooseHand": "Handkarten wählen: {0}/{1} Karten",
+          "handComplete": "Handkarten vollständig: {0}/{1} Karten - übernehmen, um fortzufahren",
+          "longRest": "Lange Rast: eine Karte zum Verlieren wählen, dann übernehmen",
+          "longRestDeclared": "Lange Rast angekündigt",
+          "mustRest": "Weniger als 2 Handkarten - kurze oder lange Rast machen",
+          "playCards": "Gespielte Hälfte jeder Karte anklicken, erneut für die Standardaktion, dann übernehmen",
+          "selectCards": "2 Handkarten für diese Runde wählen: {0}/2",
+          "selectCardsOrRest": "2 Handkarten für diese Runde wählen oder eine lange Rast ankündigen: {0}/2"
+        },
+        "rerollShortRest": "'{0}' behalten und andere Karte verlieren (1 Schaden)",
+        "selected": "Ausgewählt",
+        "shortRest": "Kurze Rast",
+        "shortRestLost": "Durch kurze Rast verloren",
+        "switch": "Initiativkarte tauschen"
+      },
       "currentDeck": "Aktuelles Kartendeck",
       "deckWarning": "Keine korrekte Kartenauswahl möglich, da zu viele Karten im Kartendeck sind!",
       "enhancements": {
@@ -189,6 +233,13 @@
       "allEditions": "Alle Editionen",
       "noResult": "Kein Ergebnis"
     },
+    "fullview": {
+      "": "Vollansicht",
+      "board": "Board",
+      "noCharacters": "Keine Charaktere im aktuellen Spiel.",
+      "notFound": "Charakter '{0}' im aktuellen Spiel nicht gefunden.",
+      "sheet": "Characterbogen"
+    },
     "lootCards": {
       "drawn": "In gezogener Reihenfolge anordnen",
       "sort": "Nach Typ anordnen"
@@ -222,6 +273,7 @@
           "disabled": "Automatische Fortschrittsverfolgung ist für diese Persönliche Quest deaktiviert. Klicke, um sie für Anforderungen zu aktivieren, die verfolgt werden können.",
           "enabled": "Automatische Fortschrittsverfolgung ist für diese Persönliche Quest aktiviert. Klicke, um sie zu deaktivieren und den Fortschritt wieder manuell zu verfolgen."
         },
+        "concluded": "Abgeschlossen",
         "counter": "Zähler",
         "draw": "Persönliche-Quest-Karte ziehen",
         "drawDialog": {
@@ -241,6 +293,7 @@
           "randomScenario": "%data.section:{0}% öffnen, %data.scenarioNumber:{1}% freischalten",
           "randomScenarioInfo": "Erhalte ein zufälliges Nebenszenario."
         },
+        "scenarioChain": "Abgeschlossenes Szenario der Kette",
         "unlockCharacter": {
           "": "Schachtel %game.characterIcon.{0}% öffnen",
           "itemDesign": {
@@ -620,6 +673,7 @@
       "swing": "Schwingen",
       "target": "Ziel",
       "targets": "Ziele",
+      "taunt": "Hohn",
       "teleport": "Teleportieren",
       "trigger": "Auslöser"
     },
@@ -751,6 +805,10 @@
         "": "Segen",
         "hint": "%game.conditionIcon.bless% Segen: Mische eine %game.attackmodifier.bless% Karte ins Angriffsmodifikatordeck"
       },
+      "blind": {
+        "": "Blendung",
+        "hint": "%game.conditionIcon.blind% Blendung: Reduziere die Reichweite auf 1. Entferne am Ende des nächsten Zugs."
+      },
       "brittle": {
         "": "Spröde",
         "hint": "%game.conditionIcon.brittle% Spröde: Verdopple den nächsten %game.damage%, anschließend entfernen. Auch bei Heilung entfernt."
@@ -823,6 +881,14 @@
         "": "Gift {0}",
         "hint": "%game.conditionIcon.poison_x:X% Gift X: Alle Angreifer bekommen +X %game.action.attack%. Verhindert Heilung. Bei Heilung entfernen."
       },
+      "pull": {
+        "": "Ziehen",
+        "hint": "%game.conditionIcon.pull% Ziehen X: Bewege das Ziel X Felder, jedes näher zum Angreifer."
+      },
+      "push": {
+        "": "Schieben",
+        "hint": "%game.conditionIcon.push% Schieben X: Bewege das Ziel X Felder, jedes weiter weg vom Angreifer."
+      },
       "regenerate": {
         "": "Regeneration",
         "hint": "%game.conditionIcon.regenerate% Regeneration: %game.action.heal:1% zu Beginn des Zuges. Bei Schaden entfernen."
@@ -863,6 +929,7 @@
       "advantage": "Vorteil",
       "disadvantage": "Angreifer erhalten Nachteil",
       "instead": "Stattdessen",
+      "materialResource": "+{0} Material",
       "math": {
         "ceil": "(aufgerundet)",
         "floor": "(abgerundet)",
@@ -1129,6 +1196,7 @@
       },
       "outpostAttack": {
         "": "Bedrohung",
+        "cancel": "Bedrohung abbrechen",
         "effects": "Folgendes wird auf die Bedrohung angewendet"
       },
       "requirements": {
@@ -1221,6 +1289,7 @@
         "": "Suchen…",
         "affordable": "Nur erschwingliche Gegenstände",
         "all": "Alle Gegenstände anzeigen",
+        "available": "Verfügbare Gegenstände anzeigen",
         "filtered": "Entfernt",
         "filtert": "Entfernte",
         "owned": "Nur eigene Gegenstände",
@@ -1467,6 +1536,12 @@
   "menu": {
     "backToMain": "Zurück zum %menu.main%",
     "main": "Hauptmenu"
+  },
+  "missingData": {
+    "": "Die Spieldaten für <b>{0}</b> konnten nicht geladen werden, werden aber von deinem Spiel verwendet. Damit dein Spiel nicht unvollständig gespeichert wird (z.B. ohne das aktuelle Szenario oder die Herausforderungskarten), wurde es nicht geladen. Bitte prüfe deine Verbindung und lade neu.",
+    "force": "Trotzdem fortfahren",
+    "forceHint": "Achtung: Alles in deinem Spiel, das die fehlenden Daten verwendet, geht verloren!",
+    "reload": "Neu laden"
   },
   "monster": {
     "": "Monster",
@@ -1844,8 +1919,10 @@
   "round": {
     "draw": "Ziehen",
     "hint": {
+      "abilityCards": "Nicht alle Charaktere mit Fertigkeitskarten haben ihre Karten gewählt oder die Karte für ihre lange Rast verloren!",
       "active": "Es waren noch nicht alle Figuren am Zug. Trotzdem die Runde beenden?",
       "battleGoals": "Es haben noch nicht alle Charaktere ein Kampfziel ausgewählt. Trotzdem die Runde starten?",
+      "challenges": "Es wurden noch nicht alle Herausforderungskarten gezogen. Trotzdem die Runde starten?",
       "confirm": "Bestätigen",
       "confirmFailed": "Szenario mit Niederlage beenden",
       "confirmFinish": "Szenario mit Erfolg beenden",
@@ -2058,6 +2135,8 @@
         }
       },
       "campaignSticker": "Kampagnenbogensticker",
+      "characterRetirement": "Der Charakter mit der Persönlichen Quest \"%data.personalQuest.{0}.{1}%\" {2} geht in der nächsten Stadtphase in den Ruhestand.",
+      "characterRetirementSkipEvents": "Der Charakter mit der Persönlichen Quest \"%data.personalQuest.{0}.{1}%\" {2} geht in der nächsten Stadtphase in den Ruhestand, fügt aber nicht die normalen Ereignisse für den Ruhestand seiner Klasse hinzu.",
       "chooseItem": "Wähle eines der folgenden aus",
       "chooseLocation": "Schalte eine der folgenden Optionen frei",
       "collectiveGold": "{0} gemeinschaftliches Gold",
@@ -2097,6 +2176,7 @@
       "perks": "Jeweils {0} Verbesserungen",
       "pet": "Füge %data.pets.{1}-{0}% (Haustier {0}) zu den Ställen hinzu. Dies kann die Kapazität der Ställe überschreiten.",
       "prosperity": "{0} Wohlstand",
+      "questComplete": "Quest \"%data.personalQuest.{0}.{1}%\" abgeschlossen. {2}",
       "randomItemBlueprint": "Erhalte einen zufälligen Gegenstandsplan",
       "randomItemBlueprints": "Füge Gegenstände %game.itemFh.{0}% bis %game.itemFh.{1}% zu den zufälligen Gegenstandsblaupausen hinzu.",
       "randomItems": "Jeder Charakter erhält ein zufälligen Gegenstand ({0}-{1})",
@@ -2157,12 +2237,14 @@
         "scenarioEffect": "als Szenarioeffekt",
         "setAbility": "Aktive Fertigkeitskarte von {0} auf '{1}' festlegen",
         "setHp": "{0} TP auf {2}",
+        "shareHp": "{0} teilen sich ihre Trefferpunkte",
         "shuffleAbilities": "Mische Fertigkeitendeck für {0}",
         "toggleAfterTurnSummon": "Beschwörungen agieren erst nach Charakter umschalten für {0}",
         "toggleOff": "{0} inaktiv setzen",
         "toggleOn": "{0} aktiv setzen",
         "transfer": "{0} wird zu %data.monster.{1}% {4}",
-        "transferEntities": "{0} wird zu %data.monster.{1}% {4}"
+        "transferEntities": "{0} wird zu %data.monster.{1}% {4}",
+        "unshareHp": "{0} teilen sich nicht mehr ihre Trefferpunkte"
       },
       "finish": {
         "lost": "Szenario verloren!",
@@ -2228,6 +2310,7 @@
     "showAllSections": "Alle Sektionen anzeigen",
     "stats": {
       "": "Szenario Statistiken",
+      "attempts": "Versuche",
       "bossKills": {
         "": "%game.monsterType.boss%: {0}",
         "hint": "Anzahl an getöteten %game.monsterType.boss% Monster"
@@ -2239,6 +2322,10 @@
         "": "%game.action.attack% {0}",
         "hint": "Verteilter Schaden"
       },
+      "difficulty": {
+        "": "%game.gameIcon:level% {0}",
+        "hint": "Szenariostufe"
+      },
       "eliteKills": {
         "": "%game.monsterType.elite%: {0}",
         "hint": "Anzahl an getöteten %game.monsterType.elite% Monster"
@@ -2246,6 +2333,10 @@
       "exhausts": {
         "": "%game.gameIcon:status/exhausted% {0}",
         "hint": "Erschöpft"
+      },
+      "failure": {
+        "": "Niederlage",
+        "date": "Niederlage ({0})"
       },
       "gold": {
         "": "%game.gameIcon:loot%: {0}",
@@ -2264,6 +2355,11 @@
       },
       "kills": {
         "": "Tötungen"
+      },
+      "level": {
+        "": "%game.gameIcon:status/level% {0}",
+        "hint": "Charakterstufe",
+        "title": "Stufe"
       },
       "max": {
         "": "Max."
@@ -2293,10 +2389,19 @@
         "": "Ressourcen",
         "loot": {
           "": "%game.resource.{0}%: {1}",
-          "hint": "Anzahl an erbeuteten %game.resource{0}%"
+          "hint": "Anzahl an erbeuteten %game.resource.{0}%"
         }
       },
+      "rounds": {
+        "": "Runden: {0}",
+        "hint": "Anzahl gespielter Runden",
+        "title": "Runden"
+      },
       "scenarios": "Szenarien",
+      "success": {
+        "": "Erfolg",
+        "date": "Erfolg ({0})"
+      },
       "summons": {
         "": "Beschwörungen"
       },
@@ -2563,8 +2668,8 @@
       "hint": "Automatisch Beute dem aktiven/ausgewählten Charakter zuweisen nachdem eine Beute Karte gezogen wurde"
     },
     "applyLootRandomItem": {
-      "": "Zufälliger Gegenstand bei Beute",
-      "hint": "Automatisch einen zufälligen Gegenstand auswählen und anlegen für den aktiven/ausgewählten Charakter nachdem eine Zufälliger Gegenstand Beute Karte gezogen wurde."
+      "": "Zufälligen Gegenstand aus Beute anlegen",
+      "hint": "Den gezogenen zufälligen Gegenstand einer Zufälliger-Gegenstand-Beutekarte den Gegenständen des aktiven/ausgewählten Charakters hinzufügen und anlegen (oder verkaufen, falls bereits vorhanden). Wenn deaktiviert, wird der Gegenstand stattdessen für die Gruppe freigeschaltet."
     },
     "applyRetirement": {
       "": "Ruhestand Boni anwenden",
@@ -2654,7 +2759,7 @@
       "": "Charakteranzahl beschränken",
       "hint": "Erlaube maximal einen Charakter als normale Solo-Variante. Falls deaktiviert können beliebig viele Charaktere hinzugefügt werden."
     },
-    "bbRules": "Button & Bugs Regeln",
+    "bbRules": "Buttons & Bugs Regeln",
     "bbStandeeLimit": {
       "": "Monster Aufsteller beschränken",
       "hint": "Verwende das normale Limit von maximal 4 Aufstellern. Falls deaktiviert können bis zu 10 Aufsteller hinzugefügt werden."
@@ -2703,13 +2808,17 @@
       "": "Auto. aktives AM-Deck",
       "hint": "Automatisch das AM-Deck des aktiven Charakters umschalten."
     },
+    "characterAbilityCards": {
+      "": "Fertigkeitskarten",
+      "hint": "Ermöglicht das Spielen mit Fertigkeitskarten pro Charakter: Handkarten wählen, Karten für die Runde auswählen und ausspielen. Klick auf die Handkartenanzahl, um die Karten zu verwalten."
+    },
     "characterCompact": {
       "": "Kompaktes Charakterboard",
       "hint": "Zeige eine schmaleres Charakterboard an. (Aktuell keine Unterstützung für das Moderne Thema)"
     },
     "characterFullView": {
       "": "Charakter Vollansicht",
-      "hint": "Doppelklick auf das Charaktericon um eine Vollansicht für den Charakter zu aktivieren."
+      "hint": "Doppelklick auf das Charaktericon öffnet eine eigenständige Vollansicht für den Charakter (Charakterboard und -bogen), z.B. für das eigene Gerät eines Spielers."
     },
     "characterHandSize": {
       "": "Handkartenanzahl und Stufe anzeigen",
@@ -2760,8 +2869,8 @@
       "hint": "Sortiere Charaktere zwischen den Runden nach Spieler # Nummer."
     },
     "characterTraits": {
-      "": "Eigenschaften anzeigen",
-      "hint": "Zeige die Eigenschaften auf dem Charakterboard an."
+      "": "Eigenschaften/Attribute anzeigen",
+      "hint": "Zeige die Eigenschaften oder RPG-Attribute auf dem Charakterboard an."
     },
     "columns": {
       "": "Mehrspaltiges Layout",
@@ -2793,7 +2902,16 @@
     "debug": {
       "": "Debug Einstellung/Werkzeuge",
       "logServerMessages": "Servermeldungen protokollieren",
-      "rightClick": "Rechtsklick immer erlauben"
+      "rightClick": "Rechtsklick immer erlauben",
+      "soundboardSounds": {
+        "": "Soundboard",
+        "hint": "Sounds des Soundboards. Einen Sound per ID und URL (z.B. https://example.com/sound.ogg) hinzufügen. Diese Einstellung sollte zwischen allen Clients synchronisiert werden, da Sounds über ihre Position in der Liste abgespielt werden.",
+        "id": "ID",
+        "src": "URL",
+        "play": "Sound abspielen",
+        "add": "Sound hinzufügen",
+        "remove": "Sound entfernen"
+      }
     },
     "display": "Anzeige",
     "dragFigures": {
@@ -2864,6 +2982,10 @@
       "": "Herausforderungen anwenden",
       "hint": "Automatisch aktive Herausforderungskarten anwenden (wenn möglich)."
     },
+    "fhChallengesReminder": {
+      "": "Herausforderungen Erinnerung",
+      "hint": "Zeigt eine Erinnerung vor dem Start der ersten Runde falls noch nicht alle Herausforderungskarten gezogen wurden."
+    },
     "fhGarden": {
       "": "Unterstützung für Garten",
       "hint": "Pflanzen und Ernten von Kräutern (Gebäude 24 Garten)"
@@ -2916,6 +3038,12 @@
       "hint": "Schriftgröße von Fertigkeiten und Werten einstellen",
       "inc": "Fertigkeit Schriftgröße erhöhen",
       "reset": "Fertigkeit Schriftgröße zurücksetzen"
+    },
+    "forteller": {
+      "": "Forteller Kampagnen-Link",
+      "hint": "Link der eigenen Forteller-Kampagne einfügen (forteller.gg/play/...). Szenarien, Abschnitte und Ereignisse verlinken dann auf ihre Vertonung in Forteller.",
+      "open": "In Forteller öffnen",
+      "placeholder": "https://forteller.gg/play/..."
     },
     "fullscreen": {
       "": "Vollbild",
@@ -3024,6 +3152,10 @@
       "hint": "Beute Deck aktivieren"
     },
     "lurkarsDefaults": "Lurkars' persönliche Einstellungen anwenden",
+    "maxLog": {
+      "": "Max. Anzahl Protokolleinträge",
+      "hint": "Das Protokoll speichert alle Änderungen, Rückgängig- und Wiederherstellen-Vorgänge ohne den Spielstand und kann daher deutlich länger sein als der Rückgängig-Verlauf. Die Beschriftungen des Rückgängig-Verlaufs stammen aus dem Protokoll, daher ist es mindestens so lang wie die max. Anzahl Rückgängigvorgänge. -1 für ein unbegrenztes Protokoll."
+    },
     "maxUndo": {
       "": "Max. Anzahl Rückgängigvorgänge",
       "hint": {
@@ -3095,10 +3227,6 @@
     "scenarioRewards": {
       "": "Belohnungen von Szenario anwenden",
       "hint": "Automatische Belohnungen für Szenario anwenden: Gold, XP etc. an die entsprechenden Charaktere"
-    },
-    "scenarioRewardsItems": {
-      "": "Zufälligen Gegenstand für Szenario ziehen",
-      "hint": "Automatisch einen zufälligen Gegenstand für Szenario Belohnung ziehen."
     },
     "scenarioRooms": {
       "": "Szenario Räume",
@@ -3225,6 +3353,7 @@
   "state": {
     "clear": {
       "": "Aufräumen",
+      "log": "Protokoll aufräumen",
       "redos": "Wiederherstellen aufräumen",
       "undos": "Rückgängig aufräumen"
     },
@@ -3253,6 +3382,7 @@
         "summon": "{3}x %game.condition.{2}% '{1}' von {0}",
         "summons": "{2}x %game.condition.{1}% alle {0} Beschwörungen"
       },
+      "addCustomSummon": "Eigene Beschwörung {1} ({2}) für {0} hinzufügen",
       "addGameCondition": "%game.condition.{0}% zum aktuellen Spiel hinzufügen",
       "addGlobalAchievement": "Füge globalen Erfolg '%data.globalAchievements.{0}%' hinzu",
       "addImmunity": {
@@ -3266,6 +3396,7 @@
         "summons": "%game.immunity.{1}% Immunität alle {0} Beschwörungen"
       },
       "addItem": "Gegenstand {1} (%data.edition.{2}%) für {0}",
+      "addLootCard": "Beutekarte {1} ({2}) {0} zuweisen",
       "addManualScenario": "Szenario #{0} {1} ({2}) freischalten",
       "addMarker": {
         "char": "%data.characterIconColored.{2}% {1} Markierung von {0}",
@@ -3298,6 +3429,7 @@
       "addSummon": "Beschwöre '{1}' von {0}",
       "addTreasure": "Schatz {1} '%data.treasures.{0}.{1}%' (%data.edition.{0}%) hinzufügen",
       "addTreasures": "Schatz {1} (%data.edition.{0}%) hinzufügen",
+      "addUnlockedItem": "Gegenstand {1} \"%data.items.{0}-{1}%\" (%data.edition.{0}%) freischalten",
       "applyCondition": {
         "char": "%game.condition.{1}% anwenden auf {0}",
         "monster": "%game.condition.{2}% anwenden auf '{1}' von {0}",
@@ -3306,6 +3438,7 @@
         "objectiveContainer": "%game.condition.{2}% anwenden auf {1} von {0}",
         "summon": "%game.condition.{2}% anwenden auf '{1}' von {0}"
       },
+      "applyFavorSelection": "Auswahl der Gefälligkeiten anwenden",
       "applyHighlightAction": {
         "condition": "%game.condition.{0}%",
         "elementConsume": "Reiche {0} an",
@@ -3317,6 +3450,7 @@
         "switchType": "Tauschen von %game.monsterType.normal% und %game.monsterType.elite% Aufstellern"
       },
       "applyInteractiveActions": "Anwenden von {0} für Aufsteller {1} von {2}",
+      "applyResourceChange": "Ressourcenänderungen anwenden",
       "applyScenarioRule": "Szenario Regel anwenden",
       "battleGoals": {
         "deselect": "Kampfziel von {0} abwählen",
@@ -3335,12 +3469,36 @@
       "brewPotion": "Trank \"%data.items.{2}-{1}%\" für {0} brauen",
       "brewPotionOther": "{0} braut Trank \"%data.items.{2}-{1}%\" für {3}",
       "buildBuilding": "'%data.buildings.{1}%' ({0}) gebaut",
+      "outpostAttack": {
+        "cancel": "Bedrohung abbrechen",
+        "finish": "Bedrohung beenden",
+        "manual": "Bedrohung auf Wert {0} mit {1} Zielen setzen",
+        "order": "Reihenfolge der Angriffsziele ändern",
+        "randomize": "Angriffsziele zufällig anordnen",
+        "resource": {
+          "disable": "Ressource der Stadtwache-Karte deaktivieren",
+          "enable": "Ressource der Stadtwache-Karte aktivieren"
+        },
+        "result": "Stadtwache-Karte für Ergebnis der Bedrohung wählen",
+        "soldiers": "{0} Soldaten gegen die Bedrohung einsetzen",
+        "start": "Bedrohung starten",
+        "target": "Ziele der Bedrohung ändern"
+      },
       "buildingAttacked": {
         "damaged": "Angriff beschädigt '%data.buildings.{1}%' ({0})",
         "normal": "Angriff auf '%data.buildings.{1}%' ({0}) erfolgreich verteidigt",
         "wrecked": "Angriff zertrümmert '%data.buildings.{1}%' ({0})"
       },
+      "buildingTrade": "{1} gegen {2} bei %data.buildings.{0}% handeln",
       "buildings": {
+        "garden": {
+          "automationOff": "Garten-Automatisierung ausschalten",
+          "automationOn": "Garten-Automatisierung einschalten",
+          "flipHarvest": "Garten auf Ernteseite drehen",
+          "flipPlant": "Garten auf Pflanzseite drehen",
+          "harvest": "Garten ernten",
+          "plant": "%game.resource.{0}% im Garten pflanzen"
+        },
         "stables": {
           "pets": {
             "add": "Haustier %data.pets.{0}-{1}% zu Ställen hinzufügen",
@@ -3356,6 +3514,7 @@
         }
       },
       "buyItem": "Gegenstand {1} (%data.edition.{2}%) für {0} kaufen",
+      "cancelCampaign": "{0} Kampagne abbrechen",
       "cancelScenario": "Szenario #{0} {1} ({2}) abbrechen",
       "challengeDeck": {
         "clear": "Gezogene Herausforderungen verwerfen",
@@ -3370,6 +3529,12 @@
       },
       "changeBuildingState": "Zustand von Gebäude '%data.buildings.{1}%' ({0}) zu %party.campaign.sheet.buildings.state.{2}%",
       "changeCustomScenario": "Namen '{0}' für benutzerdefiniertes Szenario",
+      "changeEntityExtraActions": {
+        "char": "{1} von {0} entfernen",
+        "monster": "{2} von '{1}' von {0} entfernen",
+        "objectiveContainer": "{2} von {1} von {0} entfernen",
+        "summon": "{2} von '{1}' von {0} entfernen"
+      },
       "changeEntityHp": "TP {1} für Aufsteller {2} von {0}: {3}",
       "changeEntityMaxHp": "Max. TP {1} für Aufsteller von {0}: {3}",
       "changeHP": "TP {1} für {0}",
@@ -3384,12 +3549,27 @@
       "changeObjectiveMaxHp": "Max. TP {1} für Ziel {0}",
       "changeObjectivesHP": "HP {1} für alle {0}",
       "changeParty": "Wechsel zu Gruppe '{0}'",
+      "changeRetiredCharacterEnhancements": "Fertigkeitsverbesserungen von Charakter im Ruhestand {0} ändern",
       "changeSummonAttack": "Angriff {2} für Beschwörung '{1}' von {0}",
       "changeSummonHp": "TP {2} für Beschwörung '{1}' von {0}",
       "changeSummonMaxHp": "Max. TP {2} für Beschwörung '{1}' von {0}",
       "changeSummonMove": "Bewegung {2} für Beschwörung '{1}' von {0}",
       "changeSummonRange": "Reichweite {2} für Beschwörung '{1}' von {0}",
       "changeXP": "EP {1} für {0}",
+      "character": {
+        "abilityCardsDisable": "Fertigkeitskarten für {0} deaktivieren",
+        "cardFromDeck": "Karte '{1}' aus den Fertigkeitskarten von {0} entfernen",
+        "cardToDeck": "Karte '{1}' zu den Fertigkeitskarten von {0} hinzufügen",
+        "longRestCard": "Lange Rast von {0}, Karte '{1}' verlieren",
+        "moveCard": "Karte '{1}' von {0} nach {2} verschieben",
+        "playCards": "{0} spielt {1}",
+        "rerollShortRest": "Kurze Rast von {0} neu ziehen",
+        "resetDeck": "Fertigkeitskarten von {0} zurücksetzen",
+        "selectCards": "Karten {1} für {0} auswählen",
+        "setHand": "Handkarten von {0} festlegen ({1} Karten)",
+        "shortRest": "Kurze Rast von {0}",
+        "undoLastCard": "Zuletzt gezogene Fertigkeitskarte von {0} zurücknehmen"
+      },
       "characterItemApply": {
         "consumed": "{0} verbraucht Gegenstand {1} \"{3}\"",
         "flipped": "{0} dreht Gegenstand {1} \"{3}\" um",
@@ -3406,8 +3586,12 @@
         "slotBack": "{0} markiert Slot von Gegenstand {1} \"{3}\"",
         "spent": "{0} erneuert Gegenstand {1} \"{3}\""
       },
+      "characterItemsHide": "Gegenstände von {0} ausblenden",
+      "characterItemsShow": "Gegenstände von {0} einblenden",
       "characterLongRest": "Lange Rast für {0} setzen",
       "characterLongRestOff": "Lange Rast für {0} deaktivieren",
+      "characterLootCardsHide": "Beutekarten von {0} ausblenden",
+      "characterLootCardsShow": "Beutekarten von {0} einblenden",
       "characterReplay": "{0} wieder spielen für Spieler {1}",
       "characterSetAside": "Lege {0} beiseite für Spieler {1}",
       "clearDiscardedScenarioRules": "Verworfene Szenario Regeln wiederherstellen",
@@ -3418,7 +3602,9 @@
         "round": {
           "state": {
             "draw": "Ziehen",
-            "next": "Nächste Runde"
+            "next": "Nächste Runde",
+            "roundDraw": "Ziehen (Runde {0})",
+            "roundNext": "Nächste Runde (Ende Runde {0})"
           }
         }
       },
@@ -3455,6 +3641,7 @@
       },
       "enabledManualPlayerCount": "Manuelle Charakter Anzahl einschalten",
       "endAllTurns": "Alle Züge beenden",
+      "enhanceCard": "Karte {1} von {0} verbessern",
       "entities": {
         "addCharacterMarker": {
           "": "%data.characterIconColored.{0}% %data.character.{1}% Markierung auf Auswahl",
@@ -3500,6 +3687,16 @@
           "character": "Aktiviere Spezialaction {0} für {1}",
           "summon": "Aktiviere Spezialaction {0} für {2} von {1}"
         },
+        "addTaunt": {
+          "": "{0}%game.action.taunt% für Auswahl",
+          "character": "{0}%game.action.taunt% für {1}",
+          "monsterEntity": "{0}%game.action.taunt% für '{2}' von {1}",
+          "monsters": "{0}%game.action.taunt% für {2} von {1}",
+          "objectiveEntity": "{0}%game.action.taunt% für {2} von {1}",
+          "objectives": "{0}%game.action.taunt% für {2} von {1}",
+          "summon": "{0}%game.action.taunt% für '{2}' von {1}",
+          "summons": "{0}%game.action.taunt% für Beschwörungen {2} von {1}"
+        },
         "applyTrap": {
           "summon": "Falle '{2}' von {1} auf {0} anwenden"
         },
@@ -3517,6 +3714,36 @@
           "monsterEntity": "Ändere %game.monsterType.{0}% Aufsteller von %game.monsterType.{0}.{1}% auf %game.monsterType.{0}.{2}% für {3}",
           "objective": "Ändere Marker von %game.objectiveMarker.{0}% auf %game.objectiveMarker.{1}% für {2}",
           "objectiveEntity": "Ändere Marker von %game.objectiveMarker.{0}% auf %game.objectiveMarker.{1}% für {3} von {2}"
+        },
+        "changeExtraActions": {
+          "accept": {
+            "character": "Zusätzliche Aktion {0} für {1} annehmen",
+            "monsterEntity": "Zusätzliche Aktion {0} für '{2}' von {1} annehmen",
+            "objectiveEntity": "Zusätzliche Aktion {0} für {2} von {1} annehmen",
+            "summon": "Zusätzliche Aktion {0} für '{2}' von {1} annehmen"
+          },
+          "character": "Zusätzliche Aktionen {0} für {1}",
+          "decline": {
+            "character": "Zusätzliche Aktion {0} für {1} ablehnen",
+            "monsterEntity": "Zusätzliche Aktion {0} für '{2}' von {1} ablehnen",
+            "objectiveEntity": "Zusätzliche Aktion {0} für {2} von {1} ablehnen",
+            "summon": "Zusätzliche Aktion {0} für '{2}' von {1} ablehnen"
+          }
+        },
+        "changeExtraActionsPersistent": {
+          "accept": {
+            "character": "%game.card.persistent% Zusätzliche Aktion {0} für {1} annehmen",
+            "monsterEntity": "%game.card.persistent% Zusätzliche Aktion {0} für '{2}' von {1} annehmen",
+            "objectiveEntity": "%game.card.persistent% Zusätzliche Aktion {0} für {2} von {1} annehmen",
+            "summon": "%game.card.persistent% Zusätzliche Aktion {0} für '{2}' von {1} annehmen"
+          },
+          "character": "%game.card.persistent% Zusätzliche Aktionen {0} für {1}",
+          "decline": {
+            "character": "%game.card.persistent% Zusätzliche Aktion {0} für {1} ablehnen",
+            "monsterEntity": "%game.card.persistent% Zusätzliche Aktion {0} für '{2}' von {1} ablehnen",
+            "objectiveEntity": "%game.card.persistent% Zusätzliche Aktion {0} für {2} von {1} ablehnen",
+            "summon": "%game.card.persistent% Zusätzliche Aktion {0} für '{2}' von {1} ablehnen"
+          }
         },
         "changeHP": {
           "": "{0} %game.statusIcon:health% TP für Auswahl",
@@ -3659,6 +3886,16 @@
           "character": "Spezialactionen {0} von {1} entfernen",
           "summon": "Spezialactionen {0} von {2} von {1} entfernen"
         },
+        "removeTaunt": {
+          "": "{0}%game.action.taunt% von Auswahl entfernen",
+          "character": "{0}%game.action.taunt% von {1} entfernen",
+          "monsterEntity": "{0}%game.action.taunt% von '{2}' von {1} entfernen",
+          "monsters": "{0}%game.action.taunt% von {2} von {1} entfernen",
+          "objectiveEntity": "{0}%game.action.taunt% von {2} von {1} entfernen",
+          "objectives": "{0}%game.action.taunt% von {2} von {1} entfernen",
+          "summon": "{0}%game.action.taunt% von '{2}' von {1} entfernen",
+          "summons": "{0}%game.action.taunt% von Beschwörungen {2} von {1} entfernen"
+        },
         "setAbsent": {
           "character": "{0} abwesend"
         },
@@ -3707,6 +3944,12 @@
           "monsterEntity": "Monstertypen tauschen für Aufsteller '{1}' von {0}",
           "monsters": "Monstertypen tauschen für Aufsteller {1} von {0}"
         },
+        "triggerSpecialTagSlot": {
+          "character": "Feld von Spezialaktion {0} für {1} markieren",
+          "revert": {
+            "character": "Markierung von Feld der Spezialaktion {0} für {1} entfernen"
+          }
+        },
         "unsetAbsent": {
           "character": "{0} anwesend"
         },
@@ -3729,8 +3972,11 @@
           "summon": "Titel '{0}' von {2} von {1] entfernen"
         }
       },
+      "dismissRetirement": "Ruhestand für {0} verwerfen",
       "entityDead": "Töte {1} Aufsteller {2} von {0}",
+      "removeDeadEntities": "Besiegte Aufsteller entfernen",
       "equipItem": "Gegenstand {1} (%data.edition.{2}%) von {0} anlegen",
+      "eventDistribution": "Ereignis-Verteilung anwenden",
       "eventDraw": {
         "accept": "%game.events.type.{1}% Ereignis {2} abschließen",
         "cancel": "Ziehen von %game.events.type.{1}% Ereignis abbrechen",
@@ -3759,22 +4005,56 @@
         "reputation": "{0} Ansehen",
         "setConditionValue": "%game.condition.{0}% auf {1} für {2}"
       },
+      "events": {
+        "deck": {
+          "addEvent": "%game.events.type.{0}% Ereignis {1} zum Deck hinzufügen",
+          "changeSelection": "Ergebnis von %game.events.type.{0}% Ereignis {1} ändern",
+          "markDrawn": "%game.events.type.{0}% Ereignis {1} als gezogen markieren",
+          "removeDrawn": "%game.events.type.{0}% Ereignis {1} von den gezogenen Karten entfernen",
+          "removeEvent": "%game.events.type.{0}% Ereignis {1} aus dem Deck entfernen",
+          "reorder": "%game.events.type.{0}% Ereignis-Deck neu anordnen",
+          "reset": "%game.events.type.{0}% Ereignis-Deck zurücksetzen",
+          "shuffle": "%game.events.type.{0}% Ereignis-Deck mischen"
+        }
+      },
+      "favorKeepOff": "Gefälligkeiten nicht mehr für jedes Szenario beibehalten",
+      "favorKeepOn": "Gefälligkeiten für jedes Szenario beibehalten",
+      "filterItem": "Gegenstand {1} \"%data.items.{0}-{1}%\" (%data.edition.{0}%) aus verfügbaren Gegenständen entfernen",
       "finishConclusion": "Sektion #{0} {1} ({2}) abschließen",
       "finishScenario": {
         "battleGoal": "Kampfziele Harken für %data.character.{0}.{1}% auf {2} setzen",
         "close": "Szenario Zusammenfassung schließen",
-        "dialog": "Szenario Zusammenfassung von #{0} {1} ({2})",
+        "dialog": {
+          "": "Szenario Zusammenfassung von #{0} {1} ({2})",
+          "calendarSectionManual": "Wochen für Kalender-Sektion auf {1} setzen",
+          "challenge": "Abgeschlossene Herausforderung umschalten",
+          "challenges": "Zweite abgeschlossene Herausforderung umschalten",
+          "chooseLocation": "Ort {0} zum Freischalten wählen",
+          "chooseUnlockCharacter": "Charakter {0} zum Freischalten wählen",
+          "collectiveGold": "Gemeinsames Gold auf {1} setzen",
+          "collectiveResource": "Gemeinsame %game.resource.{0}% auf {2} setzen",
+          "item": "Belohnungsgegenstand {1} umschalten",
+          "overlayCustomText": "Eigener Text \"{0}\""
+        },
         "failure": "Szenario #{0} {1} ({2}) gescheitert",
         "linked": "Szenario #{0} {1} erfolgreich, weiter mit #{3} ({2})",
         "remove": "Entferne Szenario #{0} {1} ({2}) von Erfolgreichen",
+        "removeCasual": "Entferne Szenario #{0} {1} ({2}) von abgeschlossenen Gelegenheits-Szenarien",
         "restart": "Gescheitertes Szenario #{0} {1} ({2}) neustarten",
-        "success": "Szenario #{0} {1} ({2}) erfolgreich"
+        "success": "Szenario #{0} {1} ({2}) erfolgreich",
+        "trial": "Prüfung für {0} umschalten"
       },
       "gameClock": {
+        "automaticGameClockIn": "Spieltimer automatisch starten",
         "automaticGameClockOut": "Spieltimer automatisch pausieren",
         "clockIn": "Spieltimer starten",
         "clockOut": "Spieltimer pausieren",
         "merge": "Spieltimer zusammenfügen"
+      },
+      "gh2eImbuement": {
+        "": "Monster-Durchtränkung aktivieren",
+        "advanced": "Erweiterte Monster-Durchtränkung aktivieren",
+        "disable": "Monster-Durchtränkung deaktivieren"
       },
       "hideScenarioRule": "Szenario Regel nicht mehr anzeigen",
       "importCharacter": "Charakter {0} von Datei importieren",
@@ -3811,14 +4091,16 @@
       "removeAllChars": "Alle Charaktere entfernen",
       "removeAllMonster": "Alle Monster entfernen",
       "removeAllObjectives": "Alle Ziele entfernen",
+      "removeAllUnlocks": "Alle freigeschalteten Charaktere entfernen",
       "removeBuilding": "Entferne Gebäude '%data.buildings.{1}%' ({0})",
       "removeCampaignSticker": "Kampagnenbogensticker {0} entfernen",
       "removeChar": "Charakter {0} entfernen",
-      "removeCharTreasure": "Entferne Schatz {1} von {2}",
+      "removeCharTreasure": "Entferne Schatz {0} von {2}",
       "removeCharacterRetaliate": "Entferne %game.action.retaliate% von {0}",
       "removeCharacterRetaliatePersistent": "Entferne %game.card.persistent% %game.action.retaliate% von {0}",
       "removeCharacterShield": "Entferne %game.action.shield% von {0}",
       "removeCharacterShieldPersistent": "Entferne %game.card.persistent% %game.action.shield% von {0}",
+      "removeConclusion": "Lösung %data.section:{1}% entfernen",
       "removeCondition": {
         "char": "%game.condition.{1}% von {0} entfernen",
         "monster": "%game.condition.{2}% von {1} von {0} entfernen",
@@ -3839,6 +4121,7 @@
         "summon": "{3}x %game.condition.{2}% von '{1}' von {0} entfernen",
         "summons": "{2}x %game.condition.{1}% von allen {0} Beschwörungen entfernen"
       },
+      "removeEnhancement": "Fertigkeitsverbesserung von Karte {1} von {0} entfernen",
       "removeEntityMarker": {
         "monster": "Entferne Markierung %game.mapMarker.{2}% für '{1}' von {0}",
         "objectiveContainer": "Entferne Markierung %game.mapMarker.{2}% für %game.objectiveMarker.{1}% von {0}"
@@ -3867,6 +4150,7 @@
         "objectiveContainer": "%game.card.persistent% %game.action.shield% für %game.objectiveMarker.{1}% von {0} entfernen",
         "summon": "%game.card.persistent% %game.action.shield% für '{1}' von {0} entfernen"
       },
+      "removeFilterItem": "Gegenstand {1} \"%data.items.{0}-{1}%\" (%data.edition.{0}%) wieder zu verfügbaren Gegenständen hinzufügen",
       "removeGameCondition": "%game.condition.{0}% vom aktuellen Spiel entfernen",
       "removeGlobalAchievement": "Entferne globalen Erfolg '%data.globalAchievements.{0}%'",
       "removeImmunity": {
@@ -3880,6 +4164,7 @@
         "summons": "%game.immunity.{1}% Immunität von allen {0} Beschwörungen entfernen"
       },
       "removeItem": "Gegenstand {1} (%data.edition.{2}%) von {0} entfernen",
+      "removeLootCard": "Beutekarte {1} ({2}) von {0} entfernen",
       "removeManualScenario": "Szenario #{0} {1} ({2}) von Freigeschalteten entfernen",
       "removeMarker": {
         "char": "Markierung %data.characterIconColored.{2}% {1} von {0} entfernen",
@@ -3905,6 +4190,7 @@
       "removeSpecialTagsSummon": "Entferne Spezialaktionen {1} von {2} von {0}",
       "removeTreasure": "Schatz {1} (%data.edition.{0}%) entfernen",
       "removeTreasures": "Schatz {1} (%data.edition.{0}%) entfernen",
+      "removeUnlockedItem": "Freigeschalteten Gegenstand {1} \"%data.items.{0}-{1}%\" (%data.edition.{0}%) entfernen",
       "reorder": "Figuren neu anordnen",
       "reorderAbilities": "Fertigkeitskarten von {0} neu anordnen",
       "repairBuilding": "'%data.buildings.{1}%' ({0}) repariert",
@@ -3912,6 +4198,8 @@
       "resetScenario": "Szenario #{0} {1} ({2}) zurücksetzen",
       "restoreAbility": "Fertigkeitskarte \"{1}\" für {0} wiederherstellen",
       "restoreDefaultAbilities": "Ursprüngliche Fertigkeitskarten für {0} wiederherstellen",
+      "roundDraw": "Ziehen (Runde {0})",
+      "roundNext": "Nächste Runde (Ende Runde {0})",
       "sellItem": "Gegenstand {1} (%data.edition.{2}%) von {0} verkaufen",
       "serverSync": "Server: {0}",
       "serverSyncEmpty": "Server Sync",
@@ -3934,6 +4222,7 @@
         "summon": "%game.condition.{2}% auf {3} für '{1}' von {0}"
       },
       "setCustomScenario": "Benutzerdefiniertes Szenario",
+      "setDormant": "{0} ruhend setzen",
       "setDrawExtraAbility": "Zusätzlich Aufdecken für {0} aktivieren",
       "setEdition": "Edition {0} setzen",
       "setEditionAll": "Alle Editionen auswählen",
@@ -3964,16 +4253,21 @@
       },
       "setEntitySummonState": "Beschwörung {3} für {1} Aufsteller {2} von {0}",
       "setExhausted": "{0} erschöpft",
+      "setExtraPerks": "Zusätzliche Verbesserungen {1} für {0}",
       "setFactionReputation": "%data.gh2eFaction:{0}% auf {1}",
       "setGold": "Gold {1} für {0}",
       "setIdentity": "Setze Form auf %data.character.{3}.{1}.{2}% für {0}",
       "setInitiative": "Initiative {1} für {0}",
+      "setItems": "Gegenstandsnotizen \"{1}\" für {0}",
       "setLevel": "Level {1} für {0}",
+      "setLootCardSection": "Beutekarten-Sektion %data.section:{0}% lesen",
       "setNotes": "Notizen \"{1}\" für {0}",
       "setObjectiveEntityMarker": "Setze Markierung für %game.objectiveMarker.{1}% von {0} auf %game.mapMarker.{2}%",
       "setObjectiveExhausted": "Ziel {0} erschöpft",
       "setObjectiveInitiative": "Initiative {1} für Ziel {0}",
+      "setPartyImbuement": "Durchtränkung der Gruppe auf {0} setzen",
       "setPQ": "Persönliche Quest {1} für {0}",
+      "setPQAutotrack": "Automatische Fortschrittsverfolgung der Persönlichen Quest für {0} einschalten",
       "setPQProgress": "Setzte Persönlichen Quest Zähler {1} auf {2} für {0}",
       "setPartyAchievements": "Gruppenerfolge",
       "setPartyDonations": "Spenden auf {0}",
@@ -4001,6 +4295,8 @@
       "setScenarioLevel": "Szenario Level {0}",
       "setSummonState": "Beschwörung {1} {2} für {0}",
       "setTitle": "Titel '{1}' für {0}",
+      "setTrial": "Prüfung {1} für {0}",
+      "setupCampaign": "Kampagne eingerichtet",
       "setXP": "EP {1} für {0}",
       "shareItem": "{0} teilt \"%data.items.{3}-{2}%\" (Gegenstand {2}) mit {1}",
       "shuffleAbilityDeck": "Fertigkeitskarten mischen für {0}",
@@ -4010,8 +4306,10 @@
       "summonActive": "Beschwörung '{1}' von {0} aktiv",
       "summonDead": "Töte Beschwörung '{1}' von {0}",
       "summonInactive": "Beschwörung '{1}' von {0} nicht aktiv",
+      "toggleKeepRevealed": "Aufgedeckt lassen von Fertigkeitskarte {1} von {0} umschalten",
       "toggleTypeAll": "Monstertypen tauschen für alle Aufsteller von {0}",
       "unequipItem": "Gegenstand {1} (%data.edition.{2}%) von {0} ablegen",
+      "unlockAllCharacters": "Alle Charaktere von {0} freischalten",
       "unlockChar": "{0} freischalten",
       "unlockPersonalQuest": "Persönliche Quest %data.personalQuest.{0}.{1}% freischalten",
       "unsetAbsent": "{0} anwesend",
@@ -4019,10 +4317,13 @@
       "unsetAllied": "{0} von Fraktion entfernen",
       "unsetAlly": "{0} als Gegner",
       "unsetCustomScenario": "Benutzerdefiniertes Szenario deaktivieren",
+      "unsetDormant": "{0} wieder aktiv setzen",
       "unsetDrawExtraAbility": "Zusätzlich Aufdecken für {0} deaktivieren",
       "unsetEntityActive": "Aufsteller {1} von {0} inaktiv",
       "unsetExhausted": "{0} nicht erschöpft",
+      "unsetLootCardSection": "Beutekarten-Sektion %data.section:{0}% entfernen",
       "unsetObjectiveExhausted": "Ziel {0} nicht erschöpft",
+      "unsetPQAutotrack": "Automatische Fortschrittsverfolgung der Persönlichen Quest für {0} ausschalten",
       "unsetRetired": "{0} zurück aus dem Ruhestand",
       "unsetTitle": "Titel '{1}' von {0} entfernen",
       "updateAttackModifierDeck": {
@@ -4030,6 +4331,10 @@
         "addCard": "Karte {1} zu {0} AM Deck hinzufügen",
         "addCardShuffled": "Neue {1} Karte in {0} AM Deck mischen",
         "addCurse": "Fluch zu {0} AM Deck zufügen",
+        "addEmpower": "Verstärkung zu {0} AM Deck zufügen",
+        "addEnfeeble": "Schwächung zu {0} AM Deck zufügen",
+        "addFactionModifier": "Fraktionskarte {1} zu {0} AM Deck zufügen",
+        "addMinus1": "-1 Karte zu {0} AM Deck zufügen",
         "amDeckHide": "{0} AM Deck ausblenden",
         "amDeckShow": "{0} AM Deck einblenden",
         "discardFromActive": "Aktive Karte in {0} AM Deck ablegen",
@@ -4040,11 +4345,17 @@
         "removeCard": "Karte {1} von {0} AM Deck entfernen",
         "removeCurse": "Fluch von {0} AM Deck entfernen",
         "removeDrawnDiscards": "Entferne gezogene Abgeworfene von {0} AM Deck",
+        "removeEmpower": "Verstärkung von {0} AM Deck entfernen",
+        "removeEnfeeble": "Schwächung von {0} AM Deck entfernen",
+        "removeFactionModifier": "Fraktionskarte {1} von {0} AM Deck entfernen",
+        "removeMinus1": "-1 Karte von {0} AM Deck entfernen",
         "reorder": "{0} AM Deck anordnen",
+        "restoreCard": "Karte {1} von {0} AM Deck wiederherstellen",
         "restoreDefault": "Standard {0} AM Deck wiederherstellen",
         "restoreToActive": "Aktive Karte für {0} AM Deck wiederherstellen",
         "shuffle": "{0} AM Deck mischen",
-        "shuffleUpcoming": "Nicht gezogene Karten von {0} AM Deck mischen"
+        "shuffleUpcoming": "Nicht gezogene Karten von {0} AM Deck mischen",
+        "toggleKeepRevealed": "Aufgedeckt lassen von Karte {1} von {0} AM Deck umschalten"
       },
       "updateBonusAdjustment": "Anpassung Boni Szenariostufe {0}",
       "updateElement": "Element {0} {1}",
@@ -4054,9 +4365,20 @@
       "updateManualPlayerCount": "Manuelle Charakter Anzahl auf {0}",
       "updatePartyAchievements": "Gruppenerfolg auf {0}",
       "updateStandee": "Ändere {1} Aufsteller Nummer {2} zu {3} für {0}",
+      "updateUnlockedItemCount": "Verfügbare Anzahl von Gegenstand {1} \"%data.items.{0}-{1}%\" (%data.edition.{0}%) ändern",
       "upgradeBuilding": "Gebäude '%data.buildings.{1}%' ({0}) auf Level {2} aufrüsten"
     },
     "loadMore": "Mehr anzeigen",
+    "log": {
+      "": "Protokoll",
+      "allParties": "Alle Kampagnen",
+      "currentParty": "Aktuelle Kampagne",
+      "party": "Kampagne: {0}",
+      "server": "Vom Server empfangen",
+      "time": "Zeit: {0}",
+      "tooltip": "{0}",
+      "unknown": "Änderung"
+    },
     "missing": "Fehlende Zustände: {0}",
     "redo": "Wiederherstellen",
     "reset": "Zurücksetzen",
@@ -4211,11 +4533,69 @@
       "toggleFullscreen": "<i>Vollbild</i> umschalten",
       "toggleHandSize": "<i>Handkartenanzahl und Stufe anzeigen</i> umschalten",
       "togglePlayerNumber": "<i>Spielernummer anzeigen</i> umschalten",
-      "toggleTraits": "<i>Eigenschaften anzeigen</i> umschalten",
+      "toggleTraits": "<i>Eigenschaften/Attribute anzeigen</i> umschalten",
       "undo": "Rückgängig",
       "zoomIn": "Reinzoomen",
       "zoomOut": "Rauszoomen",
       "zoomReset": "Zoom zurücksetzen"
+    },
+    "migration": {
+      "": "Datenmigration",
+      "change": {
+        "achievementsList": "Gruppe '{0}': Erfolge in eine Liste umgewandelt",
+        "attackModifierId": "Angriffsmodifikator-Karte '{0}' umbenannt in '{1}'",
+        "blinkblade": "{0}: Identitäten der Blinkblade getauscht",
+        "calendarSectionManual": "Manuelle Kalenderabschnitte der Szenariozusammenfassung umbenannt",
+        "campaignSticker": "Kampagnenaufkleber '{0}' ersetzt durch '{1}'",
+        "discardedAttackModifiers": "Abgelegte Angriffsmodifikatoren umbenannt",
+        "discardedScenarioRules": "Verworfene Szenarioregeln umbenannt",
+        "eventDecks": "Gruppe '{0}': Ereignisstapel aus dem Kampagnenfortschritt erstellt",
+        "globalAchievements": "Globaler Erfolg '{0}' ersetzt durch '{1}'",
+        "globalAchievementsList": "Gruppe '{0}': globale Erfolge in eine Liste umgewandelt",
+        "log": "Rückgängig-Infos in {0} Protokolleinträge umgewandelt",
+        "lootCardId": "Kartennummer {1} der Beutekarte '{0}' zugewiesen",
+        "lootCardIdMetal": "Kartennummer der Metall-Beutekarte von {0} auf {1} korrigiert",
+        "lootCardIdUnknown": "Keine Kartennummer für Beutekarte '{0}' gefunden",
+        "lootValue": "Wert '{1}' der Beutekarte '{0}' umgewandelt",
+        "lootValueUnknown": "Unbekannter Beutewert '{0}'",
+        "monsterName": "Monster '{0}' umbenannt in '{1}'",
+        "objective": "Ziel '{0}' in Zielcontainer umgewandelt",
+        "partyAchievements": "Gruppenerfolg '{0}' ersetzt durch '{1}'",
+        "personalQuestScenarioChain": "{0}: Szenariofortschritt der persönlichen Aufgabe {1} umgewandelt",
+        "randomScenario": "Zufälliges Szenario {0} als Abschluss von Abschnitt {1} gespeichert",
+        "rpgTalents": "{0}: RPG-Talentzeilen umgewandelt",
+        "setting": "Einstellung '{0}' migriert nach '{1}'",
+        "specialItems": "{0}: Spezialgegenstände '{1}' an die Gruppe übergeben",
+        "summonUuid": "{0}: Kennung für Beschwörung '{1}' vergeben",
+        "unlockedCharacter": "Freigeschalteter Charakter '{0}' ersetzt durch '{1}'",
+        "unlockedCharacterUnknown": "Freigeschalteter Charakter '{0}' nicht gefunden"
+      },
+      "events": "Fehlende Ereignisstapel für Kampagnen erstellen",
+      "files": {
+        "": "Dateien migrieren",
+        "current": "Bereits aktuell, nichts zu migrieren.",
+        "download": "Migrierte Datei herunterladen",
+        "error": "Ungültige Datei",
+        "hint": "Exportierte Spiele, Einstellungen, Charaktere oder Datensicherungen (auch sehr alter Versionen) auswählen, um eine migrierte Datei zu erhalten, die in die aktuelle Version importiert werden kann.",
+        "select": "Dateien auswählen",
+        "version": "Datenversion aktualisiert, keine weiteren Änderungen."
+      },
+      "hint": "Daten älterer Versionen werden beim Öffnen oder Importieren automatisch migriert. Mit diesem Werkzeug können alte Dateien manuell geprüft oder migriert werden.",
+      "storage": {
+        "": "Browserspeicher",
+        "current": "Die gespeicherten Daten sind aktuell.",
+        "download": "Datensicherung herunterladen",
+        "failed": "Migration der gespeicherten Daten fehlgeschlagen, weitere Details in der Browserkonsole.",
+        "migrate": "Gespeicherte Daten migrieren",
+        "migrated": "Die gespeicherten Daten wurden migriert, das ursprüngliche Spiel wurde zu den Spielsicherungen hinzugefügt."
+      },
+      "type": {
+        "character": "Charakter",
+        "dump": "Datensicherung",
+        "game": "Spiel",
+        "settings": "Einstellungen",
+        "unknown": "Unbekannte Datei"
+      }
     },
     "validateEditionData": "Verifiziere Editionsdaten"
   },

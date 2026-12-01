@@ -1,0 +1,57 @@
+.container {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  ghs-header {
+    z-index: 2;
+  }
+}
+
+.migration {
+  overflow: auto;
+  padding: 0 1em 1em;
+  color: var(--ghs-color-white);
+  font-size: 1.2em;
+
+  .section {
+    margin-top: 1em;
+    padding: 0.5em 1em;
+    background-color: var(--ghs-color-darkgray);
+  }
+
+  .actions,
+  .title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5em;
+  }
+
+  .option,
+  .file {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0.5em 0;
+  }
+
+  .file-result {
+    margin-top: 1em;
+    padding-top: 0.5em;
+    border-top: 1px solid var(--ghs-color-gray);
+
+    .name {
+      font-weight: bold;
+    }
+  }
+
+  .success {
+    color: var(--ghs-color-green);
+  }
+
+  .error {
+    color: var(--ghs-color-red);
+  }
+}

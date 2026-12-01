@@ -2,6 +2,7 @@
   "index": "35",
   "name": "Scrap Pit",
   "flowChartGroup": "unfettered",
+  "forteller": "RbvYcRDNbBIseOVVtfjdnt",
   "coordinates": {
     "x": 1876.25,
     "y": 1396.25,
@@ -55,6 +56,12 @@
           "value": 2
         }
       ]
+    },
+    {
+      "name": "Debris",
+      "health": 0,
+      "trackDamage": true,
+      "marker": "b"
     }
   ],
   "lootDeckConfig": {
@@ -89,13 +96,49 @@
         {
           "identifier": {
             "type": "objective",
-            "edition": "objective",
+            "edition": "escort",
             "name": "Crain"
           },
           "type": "dead"
         }
       ],
       "finish": "lost"
+    },
+    {
+      "round": "true",
+      "start": true,
+      "once": true,
+      "sections": [
+        "71.3"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Debris",
+            "hp": "HP >= 3",
+            "marker": "b"
+          },
+          "type": "present"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Debris",
+            "hp": "HP >= 4",
+            "marker": "e"
+          },
+          "type": "present"
+        }
+      ],
+      "finish": "won"
     }
   ],
   "rooms": [
@@ -132,7 +175,8 @@
         }
       ],
       "objectives": [
-        1
+        1,
+        2
       ]
     }
   ]

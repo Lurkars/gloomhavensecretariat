@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { Element, ElementModel } from 'src/app/game/model/data/Element';
 
@@ -19,13 +19,13 @@ export class ElementToggleCommand extends CommandImpl {
     const elementType = this.elements[element - 1];
     const elementModel = gameManager.game.elementBoard.find((value) => value.type === elementType);
     if (elementModel) {
-      gameManager.applyElementState(elementModel, gameManager.nextElementState(elementModel));
+      gameManager.elementManager.applyElementState(elementModel, gameManager.elementManager.nextElementState(elementModel));
     }
   }
 
   override before(): BASE_TYPE[] {
     const elementModel = new ElementModel(this.elements[(this.parameters[0] as number) - 1]);
-    const elementState = gameManager.nextElementState(elementModel);
+    const elementState = gameManager.elementManager.nextElementState(elementModel);
     return ['updateElement', 'game.element.' + elementModel.type, 'game.element.state.' + elementState];
   }
 }

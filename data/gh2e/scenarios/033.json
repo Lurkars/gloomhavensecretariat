@@ -50,20 +50,24 @@
         },
         {
           "name": "living-corpse",
-          "type": "normal"
+          "player2": "normal",
+          "player3": "normal",
+          "player4": "elite"
         },
         {
           "name": "living-corpse",
-          "type": "normal"
-        },
-        {
-          "name": "living-corpse",
+          "player2": "normal",
           "player3": "elite",
           "player4": "elite"
         },
         {
           "name": "living-corpse",
-          "player4": "elite"
+          "player3": "normal",
+          "player4": "normal"
+        },
+        {
+          "name": "living-corpse",
+          "player4": "normal"
         }
       ]
     }

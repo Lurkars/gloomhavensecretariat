@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { findEntity, findFigure } from 'src/app/game/commands/CommandHelper';
 import { EntityCondition } from 'src/app/game/model/data/Condition';
@@ -28,11 +28,11 @@ export class EntityConditionApplyCommand extends CommandImpl {
     const entityCondition = this.entityCondition(entity, name);
     if (figure && entity && entityCondition) {
       if (decline) {
-        gameManager.entityManager.declineApplyCondition(entity, figure, entityCondition);
+        gameManager.conditionManager.declineApplyCondition(entity, figure, entityCondition);
       } else {
-        gameManager.entityManager.applyCondition(entity, figure, entityCondition);
+        gameManager.conditionManager.applyCondition(entity, figure, entityCondition);
         if (double) {
-          gameManager.entityManager.applyCondition(entity, figure, entityCondition);
+          gameManager.conditionManager.applyCondition(entity, figure, entityCondition);
         }
       }
     } else {

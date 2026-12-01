@@ -14,6 +14,13 @@
     "cultist-scenario-54",
     "harrower-infester"
   ],
+  "allies": [
+    "city-archer",
+    "city-guard",
+    "living-bones",
+    "night-demon",
+    "vermling-scout"
+  ],
   "rules": [
     {
       "round": "R == 1",
@@ -28,6 +35,98 @@
           "value": "curse:2",
           "scenarioEffect": true
         }
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "vermling-scout",
+            "type": "elite"
+          },
+          "marker": "a"
+        },
+        {
+          "monster": {
+            "name": "vermling-scout",
+            "type": "elite"
+          },
+          "marker": "b"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "an-uneasy-peace"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "night-demon",
+            "type": "normal"
+          },
+          "marker": "a"
+        },
+        {
+          "monster": {
+            "name": "night-demon",
+            "type": "normal"
+          },
+          "marker": "b"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-demons"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-bones",
+            "type": "normal"
+          },
+          "marker": "a"
+        },
+        {
+          "monster": {
+            "name": "living-bones",
+            "type": "normal"
+          },
+          "marker": "b"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-merchants"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "city-guard",
+            "type": "normal"
+          },
+          "marker": "a"
+        },
+        {
+          "monster": {
+            "name": "city-archer",
+            "type": "normal"
+          },
+          "marker": "b"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-military"
       ]
     }
   ],

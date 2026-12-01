@@ -2,9 +2,11 @@ import { Platform } from '@angular/cdk/platform';
 import { NgClass } from '@angular/common';
 import { Component, inject, output, viewChildren } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { StorageManager, storageManager } from 'src/app/game/businesslogic/StorageManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { LabelManager } from 'src/app/game/businesslogic/LabelManager';
+import { gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { StorageManager } from 'src/app/game/businesslogic/StorageManager';
 import { Condition, ConditionName, ConditionType } from 'src/app/game/model/data/Condition';
 import { GameState } from 'src/app/game/model/Game';
 import { SettingMenuComponent, SettingMenuTitleComponent } from 'src/app/ui/header/menu/settings/setting/setting';
@@ -44,6 +46,7 @@ export class SettingsMenuComponent {
 
   gameManager: GameManager = gameManager;
   settingsManager: SettingsManager = settingsManager;
+  labelManager: LabelManager = labelManager;
   storageManager: StorageManager = storageManager;
   GameState = GameState;
   SubMenu = SubMenu;
@@ -72,7 +75,7 @@ export class SettingsMenuComponent {
       const condition = new Condition(conditionName);
       if (
         !gameManager.game.edition ||
-        gameManager
+        gameManager.conditionManager
           .conditions(gameManager.game.edition)
           .map((condition) => condition.name)
           .includes(condition.name) ||
@@ -107,8 +110,8 @@ export class SettingsMenuComponent {
         const setting = item.setting();
         const labelMatch =
           ghsTextSearch(setting, this.filter) ||
-          ghsTextSearch(settingsManager.getLabel('settings.' + setting), this.filter) ||
-          ghsTextSearch(settingsManager.getLabel('settings.' + setting + '.hint'), this.filter);
+          ghsTextSearch(labelManager.getLabel('settings.' + setting), this.filter) ||
+          ghsTextSearch(labelManager.getLabel('settings.' + setting + '.hint'), this.filter);
 
         if (item.values().length > 0) {
           // Radio-type: filter individual value rows
@@ -120,7 +123,7 @@ export class SettingsMenuComponent {
               labelMatch ||
               (value !== undefined &&
                 (ghsTextSearch(value, this.filter) ||
-                  ghsTextSearch(settingsManager.getLabel('settings.' + item.setting() + '.' + value), this.filter)));
+                  ghsTextSearch(labelManager.getLabel('settings.' + item.setting() + '.' + value), this.filter)));
             el.classList.toggle('filter-hidden', !valueMatch);
             if (valueMatch) {
               anyVisible = true;
@@ -205,10 +208,9 @@ export class SettingsMenuComponent {
     settingsManager.settings.characterAttackModifierDeck = false;
     settingsManager.settings.characterIdentities = false;
     settingsManager.settings.characterItems = false;
+    settingsManager.settings.characterAbilityCards = false;
     settingsManager.settings.characterHandSize = false;
     settingsManager.settings.characterSheet = false;
-    settingsManager.settings.disabledTurnConfirmation = true;
-    settingsManager.settings.disableStandees = false;
     settingsManager.settings.dragValuesHp = true;
     settingsManager.settings.dragValuesInitiative = true;
     settingsManager.settings.dragValuesLoot = true;
@@ -254,10 +256,9 @@ export class SettingsMenuComponent {
     settingsManager.settings.characterAttackModifierDeck = false;
     settingsManager.settings.characterIdentities = false;
     settingsManager.settings.characterItems = false;
+    settingsManager.settings.characterAbilityCards = false;
     settingsManager.settings.characterHandSize = false;
     settingsManager.settings.characterSheet = false;
-    settingsManager.settings.disabledTurnConfirmation = true;
-    settingsManager.settings.disableStandees = false;
     settingsManager.settings.dragValuesHp = true;
     settingsManager.settings.dragValuesInitiative = true;
     settingsManager.settings.dragValuesLoot = true;
@@ -323,6 +324,7 @@ export class SettingsMenuComponent {
     settingsManager.settings.automaticStandeesDialog = false;
     settingsManager.settings.automaticTheme = true;
     settingsManager.settings.automaticUnlocking = true;
+    settingsManager.settings.automaticWeekSections = false;
     settingsManager.settings.backupHint = false;
     settingsManager.settings.battleGoals = true;
     settingsManager.settings.battleGoalsCharacter = false;
@@ -331,6 +333,7 @@ export class SettingsMenuComponent {
     settingsManager.settings.calculate = true;
     settingsManager.settings.calculateStats = true;
     settingsManager.settings.calculateShieldStats = false;
+    settingsManager.settings.characterAbilityCards = false;
     settingsManager.settings.characterAttackModifierAnimate = true;
     settingsManager.settings.characterAttackModifierDeck = true;
     settingsManager.settings.characterAttackModifierDeckPermanent = true;
@@ -349,7 +352,6 @@ export class SettingsMenuComponent {
     settingsManager.settings.columns = true;
     settingsManager.settings.columnsForce = true;
     settingsManager.settings.combineInteractiveAbilities = false;
-    settingsManager.settings.combineSummonAction = true;
     settingsManager.settings.dragFigures = true;
     settingsManager.settings.dragValuesHp = true;
     settingsManager.settings.dragValuesInitiative = true;

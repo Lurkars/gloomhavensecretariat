@@ -1,6 +1,7 @@
 {
   "index": "3.2",
   "name": "Call of the Harbinger",
+  "forteller": "RbvYcRDNbBIseOVVtfjjvd",
   "edition": "fh",
   "parent": "56",
   "monsters": [
@@ -53,6 +54,22 @@
           },
           "type": "setHp",
           "value": "[Math.floor(H/3)]"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "harbinger-of-shadow-1|harbinger-of-shadow-2"
+          },
+          "type": "shareHp",
+          "value": "harbinger"
         }
       ]
     }

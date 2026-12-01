@@ -605,9 +605,6 @@
     }
   },
   "custom": {
-    "city-guard-saw-solo": {
-      "1": "Suffer %game.damage:1% at end of round until fully healed"
-    },
     "gh": {
       "ancient-artillery": {
         "1": "All adjacent enemies suffer %game.damage:2%."
@@ -1134,10 +1131,14 @@
       "winged-horror": {
         "1": "Hatch eggs",
         "2": "%game.action.summon% [C] eggs"
-      }
-    },
-    "ghost-wolf": {
-      "1": "At start of each round:"
+      },
+      "city-guard-saw-solo": {
+        "1": "Suffer %game.damage:1% at end of round until fully healed"
+      },
+      "ghost-wolf": {
+        "1": "At start of each round:"
+      },
+      "char-am-deck": "Uses character AM deck"
     }
   },
   "deck": {
@@ -1317,7 +1318,7 @@
         "5": "%game.items.slots.small% items"
       },
       "512": {
-        "": "Greed Is Gold"
+        "": "Greed Is Good"
       },
       "513": {
         "": "Finding the Cure",
@@ -1428,11 +1429,7 @@
     },
     "rewards": {
       "gh": {
-        "54": "Immediately retire the Seeker of Xorn. City and Road events instead of normal retirement events for the class",
-        "56": "\"Take Back the Trees\" quest complete",
-        "58": "\"Vengeance\" quest complete",
-        "60": "\"Finding the Cure\" quest complete",
-        "62": "\"The Fall of Man\" quest complete"
+        "54": "Immediately retire the Seeker of Xorn. City and Road events instead of normal retirement events for the class"
       }
     },
     "rules": {
@@ -1486,6 +1483,7 @@
         "86": {
           "1": "towards the end of the docks %game.mapMarker.b%"
         },
+        "88": "All characters and character summons deduct -1 %game.action.move% from all of their Move abilities as a scenario effect.",
         "89": {
           "1": "All Cultists summon elite Giant Vipers instead of normal Living Bones."
         }

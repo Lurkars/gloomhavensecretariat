@@ -1,5 +1,6 @@
 {
   "index": "74.2",
+  "name": "Overgrown Graveyard",
   "edition": "gh2e",
   "parent": "81",
   "marker": "1",
@@ -8,6 +9,12 @@
     "crystal-rot",
     "living-bones",
     "living-spirit"
+  ],
+  "objectives": [
+    {
+      "name": "Grave",
+      "health": 1
+    }
   ],
   "rules": [
     {
@@ -77,6 +84,9 @@
           "name": "living-spirit",
           "player4": "elite"
         }
+      ],
+      "objectives": [
+        "1:[3+Math.floor((C-2)x3/2)]"
       ]
     }
   ]

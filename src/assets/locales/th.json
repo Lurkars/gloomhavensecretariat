@@ -2050,7 +2050,7 @@
         "": "ทรัพยากร",
         "loot": {
           "": "%game.resource.{0}%: {1}",
-          "hint": "จำนวน %game.resource{0}% ที่ปล้นได้"
+          "hint": "จำนวน %game.resource.{0}% ที่ปล้นได้"
         }
       },
       "scenarios": "ฉาก",
@@ -2402,7 +2402,7 @@
       "": "จำกัดตัวละคร",
       "hint": "อนุญาตแค่ตัวละครเดียวแบบโซโล ถ้าปิด สามารถเพิ่มหลายตัวได้"
     },
-    "bbRules": "กฎ Button & Bugs",
+    "bbRules": "กฎ Buttons & Bugs",
     "bbStandeeLimit": {
       "": "จำกัดสแตนดีมอนสเตอร์",
       "hint": "ใช้ขีดจำกัดสแตนดี 4 ตัวต่อมอนสเตอร์ ถ้าปิด สามารถเพิ่มได้ถึง 10 ตัว"
@@ -2802,10 +2802,6 @@
     "scenarioRewards": {
       "": "ใช้รางวัลฉาก",
       "hint": "ใช้รางวัลสมบัติอัตโนมัติ: ให้ทอง XP ฯลฯ แก่ตัวละคร"
-    },
-    "scenarioRewardsItems": {
-      "": "รางวัลฉากไอเทมสุ่ม",
-      "hint": "จั่วการ์ดไอเทมสุ่มอัตโนมัติ"
     },
     "scenarioRooms": {
       "": "ห้องในฉาก",
@@ -3217,7 +3213,7 @@
       "removeBuilding": "เอาอาคาร '%data.buildings.{1}%' ({0}) ออก",
       "removeCampaignSticker": "เอาสติกเกอร์แคมเปญ {0} ออก",
       "removeChar": "เอาตัวละคร {0} ออก",
-      "removeCharTreasure": "เอาสมบัติ {1} ออกจาก {2}",
+      "removeCharTreasure": "เอาสมบัติ {0} ออกจาก {2}",
       "removeCharacterRetaliate": "เอา %game.action.retaliate% ออกจาก {0}",
       "removeCharacterRetaliatePersistent": "เอา %game.card.persistent% %game.action.retaliate% ออกจาก {0}",
       "removeCharacterShield": "เอา %game.action.shield% ออกจาก {0}",

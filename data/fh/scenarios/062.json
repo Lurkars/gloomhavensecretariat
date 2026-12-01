@@ -2,6 +2,7 @@
   "index": "62",
   "name": "The Unfettered Seal",
   "flowChartGroup": "puzzle-book",
+  "forteller": "RbvYcRDNbBIseOVVtfjfKp",
   "coordinates": {
     "x": 2108.5,
     "y": 1174.5,
@@ -59,6 +60,24 @@
     "arrowvine": 2,
     "random_item": 1
   },
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Crain"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 1,

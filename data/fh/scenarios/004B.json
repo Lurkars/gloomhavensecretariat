@@ -2,6 +2,7 @@
   "index": "4B",
   "name": "Heart of Ice B",
   "flowChartGroup": "intro",
+  "forteller": "ae52495f-b617-44b2-9b12-1d393fe6dfce",
   "coordinates": {
     "x": 903.5,
     "y": 1083.5,
@@ -61,6 +62,21 @@
           "type": "amAdd",
           "value": "minus1extra:2",
           "scenarioEffect": true
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.fh.door-1%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "enemies",
+            "name": ".*"
+          },
+          "type": "dead"
         }
       ]
     }

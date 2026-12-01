@@ -1,10 +1,11 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
 import { Component, EventEmitter, inject, OnInit } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import {
   additionalTownGuardAttackModifier,
@@ -142,31 +143,9 @@ export class AttackModifierDeckDialogComponent implements OnInit {
   update() {
     this.upcomingCards = this.deck.cards.filter((attackModifier, index) => index > this.deck.current);
     this.discardedCards = this.deck.cards.filter((AttackModifier, index) => index <= this.deck.current).reverse();
-    let originalDeck: AttackModifierDeck | undefined;
-    if (this.character) {
-      originalDeck = gameManager.attackModifierManager.buildCharacterAttackModifierDeck(this.character);
-    } else if (this.townGuard) {
-      originalDeck = gameManager.attackModifierManager.buildTownGuardAttackModifierDeck(
-        gameManager.game.party,
-        gameManager.campaignManager.campaignData()
-      );
-      gameManager.game.party.townGuardDeck = this.deck.toModel();
-    } else {
-      originalDeck = new AttackModifierDeck();
-    }
+    this.deletedCards = gameManager.attackModifierManager.deletedModifiers(this.deck, this.character, this.townGuard);
 
-    this.deck.cards.forEach((modifier) => {
-      if (originalDeck) {
-        const card = originalDeck.cards.find((orginalCard) => orginalCard.id === modifier.id);
-        if (card) {
-          originalDeck.cards.splice(originalDeck.cards.indexOf(card), 1);
-        }
-      }
-    });
-
-    this.deletedCards = originalDeck.cards;
-
-    if (!this.character || !gameManager.entityManager.isImmune(this.character, this.character, ConditionName.empower)) {
+    if (!this.character || !gameManager.conditionManager.isImmune(this.character, this.character, ConditionName.empower)) {
       this.empowerChars = gameManager.game.figures
         .filter(
           (figure) =>
@@ -178,7 +157,7 @@ export class AttackModifierDeckDialogComponent implements OnInit {
         .map((figure) => figure as Character);
     }
 
-    if (!this.character || !gameManager.entityManager.isImmune(this.character, this.character, ConditionName.enfeeble)) {
+    if (!this.character || !gameManager.conditionManager.isImmune(this.character, this.character, ConditionName.enfeeble)) {
       this.enfeebleChars = gameManager.game.figures
         .filter(
           (figure) =>
@@ -212,32 +191,18 @@ export class AttackModifierDeckDialogComponent implements OnInit {
   restoreDefault(): void {
     this.before.emit(new AttackModiferDeckChange(this.deck, 'restoreDefault'));
     if (this.character) {
-      gameManager.attackModifierManager.mergeAttackModifierDeck(
+      gameManager.attackModifierBuildManager.mergeAttackModifierDeck(
         this.character.attackModifierDeck,
-        gameManager.attackModifierManager.buildCharacterAttackModifierDeck(this.character)
+        gameManager.attackModifierBuildManager.buildCharacterAttackModifierDeck(this.character)
       );
-      gameManager.attackModifierManager.fromModel(this.deck, this.character.attackModifierDeck.toModel());
+      gameManager.attackModifierBuildManager.fromModel(this.deck, this.character.attackModifierDeck.toModel());
     } else if (this.townGuard) {
-      this.deck = gameManager.attackModifierManager.buildTownGuardAttackModifierDeck(
+      this.deck = gameManager.attackModifierBuildManager.buildTownGuardAttackModifierDeck(
         gameManager.game.party,
         gameManager.campaignManager.campaignData()
       );
-      gameManager.game.party.townGuardDeck = this.deck.toModel();
-    } else if (!gameManager.bbRules()) {
-      this.deck = gameManager.attackModifierManager.buildMonsterAttackModifierDeck(this.ally);
     } else {
-      const editionData = gameManager.editionData.find(
-        (editionData) => editionData.edition === 'bb' && editionData.monsterAmTables && editionData.monsterAmTables.length
-      );
-      if (editionData) {
-        const monsterDifficulty = gameManager.levelManager.bbMonsterDifficutly();
-        this.deck = new AttackModifierDeck(
-          editionData.monsterAmTables[monsterDifficulty].map((value) => new AttackModifier(value as AttackModifierType)),
-          settingsManager.settings.bbAm
-        );
-      } else {
-        this.deck = new AttackModifierDeck();
-      }
+      this.deck = gameManager.attackModifierBuildManager.defaultMonsterAttackModifierDeck(this.ally);
     }
     this.after.emit(new AttackModiferDeckChange(this.deck, 'restoreDefault'));
     this.update();
@@ -255,37 +220,30 @@ export class AttackModifierDeckDialogComponent implements OnInit {
   }
 
   dropUpcoming(event: CdkDragDrop<AttackModifier[]>) {
-    this.before.emit(new AttackModiferDeckChange(this.deck, 'reorder'));
-    if (event.container === event.previousContainer) {
-      const offset = this.deck.current + 1;
-      moveItemInArray(this.deck.cards, event.previousIndex + offset, event.currentIndex + offset);
-      moveItemInArray(this.keepRevealed, event.previousIndex + offset, event.currentIndex + offset);
-    } else {
-      const offset = this.deck.current;
-      moveItemInArray(this.deck.cards, offset - event.previousIndex, event.currentIndex + offset);
-      moveItemInArray(this.keepRevealed, offset - event.previousIndex, event.currentIndex + offset);
-      this.deck.current = this.deck.current - 1;
-    }
-    gameManager.attackModifierManager.updateLastVisible(this.deck);
-    this.after.emit(new AttackModiferDeckChange(this.deck, 'reorder'));
-    this.update();
+    this.moveCard(
+      event.container === event.previousContainer ? 'upcoming' : 'discarded',
+      event.previousIndex,
+      'upcoming',
+      event.currentIndex
+    );
   }
 
   dropDiscarded(event: CdkDragDrop<AttackModifier[]>) {
-    this.before.emit(new AttackModiferDeckChange(this.deck, 'reorder'));
-    if (event.container === event.previousContainer) {
-      moveItemInArray(this.deck.cards, this.deck.current - event.previousIndex, this.deck.current - event.currentIndex);
-      moveItemInArray(this.keepRevealed, this.deck.current - event.previousIndex, this.deck.current - event.currentIndex);
-    } else {
-      this.deck.current++;
-      const offset = this.deck.current;
-      moveItemInArray(this.deck.cards, event.previousIndex + offset, offset - event.currentIndex);
-      moveItemInArray(this.keepRevealed, event.previousIndex + offset, offset - event.currentIndex);
-      this.deck.cards[offset - event.currentIndex].revealed = true;
-      gameManager.attackModifierManager.updateLastVisible(this.deck);
+    this.moveCard(
+      event.container === event.previousContainer ? 'discarded' : 'upcoming',
+      event.previousIndex,
+      'discarded',
+      event.currentIndex
+    );
+  }
+
+  private moveCard(fromList: string, fromIndex: number, toList: string, toIndex: number) {
+    if (gameManager.attackModifierManager.canMoveCard(this.deck, fromList, fromIndex, toList, toIndex)) {
+      this.before.emit(new AttackModiferDeckChange(this.deck, 'reorder'));
+      gameManager.attackModifierManager.moveCard(this.deck, fromList, fromIndex, toList, toIndex, this.keepRevealed);
+      this.after.emit(new AttackModiferDeckChange(this.deck, 'reorder'));
+      this.update();
     }
-    this.after.emit(new AttackModiferDeckChange(this.deck, 'reorder'));
-    this.update();
   }
 
   toggleKeepRevealed(index: number) {
@@ -298,40 +256,37 @@ export class AttackModifierDeckDialogComponent implements OnInit {
   }
 
   remove(index: number) {
-    this.before.emit(new AttackModiferDeckChange(this.deck, 'removeCard', index));
-    if (index <= this.deck.current) {
-      this.deck.current--;
-      this.currentAttackModifier = this.deck.current;
+    if (!gameManager.attackModifierManager.canRemoveCard(this.deck, index)) {
+      return;
     }
-    this.deck.cards.splice(index, 1);
-    gameManager.attackModifierManager.updateLastVisible(this.deck);
+    this.before.emit(new AttackModiferDeckChange(this.deck, 'removeCard', index));
+    gameManager.attackModifierManager.removeCard(this.deck, index);
+    this.currentAttackModifier = this.deck.current;
     this.after.emit(new AttackModiferDeckChange(this.deck, 'removeCard', index));
     this.update();
   }
 
   restore(index: number) {
+    const attackModifier = this.deletedCards[index];
+    if (!attackModifier || !gameManager.attackModifierManager.canRestoreCard(this.deck, attackModifier, this.character, this.townGuard)) {
+      return;
+    }
     this.before.emit(new AttackModiferDeckChange(this.deck, 'restoreCard', index));
-    this.deck.cards.splice(this.deck.current + 1, 0, this.deletedCards[index]);
+    gameManager.attackModifierManager.restoreCard(this.deck, attackModifier, this.character, this.townGuard);
     this.after.emit(new AttackModiferDeckChange(this.deck, 'restoreCard', index));
     this.update();
   }
 
   newFirst(type: AttackModifierType) {
     this.before.emit(new AttackModiferDeckChange(this.deck, 'addCard', 'game.attackModifiers.types.' + type));
-    const attackModifier = new AttackModifier(type);
-    attackModifier.revealed = true;
-    this.deck.cards.splice(this.deck.current + 1, 0, attackModifier);
+    gameManager.attackModifierManager.insertModifier(this.deck, new AttackModifier(type), false);
     this.after.emit(new AttackModiferDeckChange(this.deck, 'addCard', 'game.attackModifiers.types.' + type));
     this.update();
   }
 
   newShuffle(type: AttackModifierType) {
     this.before.emit(new AttackModiferDeckChange(this.deck, 'addCardShuffled', 'game.attackModifiers.types.' + type));
-    this.deck.cards.splice(
-      this.deck.current + 1 + gameManager.randomManager.next() * (this.deck.cards.length - this.deck.current),
-      0,
-      new AttackModifier(type)
-    );
+    gameManager.attackModifierManager.insertModifier(this.deck, new AttackModifier(type), true);
     this.after.emit(new AttackModiferDeckChange(this.deck, 'addCardShuffled', 'game.attackModifiers.types.' + type));
     this.update();
   }
@@ -339,11 +294,7 @@ export class AttackModifierDeckDialogComponent implements OnInit {
   addModifier() {
     this.before.emit(new AttackModiferDeckChange(this.deck, 'addCard', 'game.attackModifiers.types.' + this.tgAM.type));
     const attackModifier = Object.assign(new AttackModifier(this.tgAM.type), this.tgAM);
-    attackModifier.revealed = true;
-    if (!this.deck.attackModifiers.find((am) => am.id === attackModifier.id)) {
-      this.deck.attackModifiers.push(attackModifier);
-    }
-    this.deck.cards.splice(this.deck.current + 1, 0, attackModifier);
+    gameManager.attackModifierManager.insertModifier(this.deck, attackModifier, false, true);
     this.after.emit(new AttackModiferDeckChange(this.deck, 'addCard', 'game.attackModifiers.types.' + this.tgAM.type));
     this.update();
   }
@@ -351,14 +302,7 @@ export class AttackModifierDeckDialogComponent implements OnInit {
   addModifierShuffle() {
     this.before.emit(new AttackModiferDeckChange(this.deck, 'addCard', 'game.attackModifiers.types.' + this.tgAM.type));
     const attackModifier = Object.assign(new AttackModifier(this.tgAM.type), this.tgAM);
-    this.deck.cards.splice(
-      this.deck.current + 1 + gameManager.randomManager.next() * (this.deck.cards.length - this.deck.current),
-      0,
-      attackModifier
-    );
-    if (!this.deck.attackModifiers.find((am) => am.id === attackModifier.id)) {
-      this.deck.attackModifiers.push(attackModifier);
-    }
+    gameManager.attackModifierManager.insertModifier(this.deck, attackModifier, true, true);
     this.after.emit(new AttackModiferDeckChange(this.deck, 'addCard', 'game.attackModifiers.types.' + this.tgAM.type));
     this.update();
   }
@@ -375,58 +319,39 @@ export class AttackModifierDeckDialogComponent implements OnInit {
     }).length;
   }
 
-  countUpcomingAttackModifier(type: AttackModifierType, idPrefix: string | undefined = undefined): number {
+  countUpcomingAdditional(type: AttackModifierType, character: Character): number {
+    return gameManager.attackModifierManager.countUpcomingAdditionalModifiers(this.deck, type, character);
+  }
+
+  countUpcomingAttackModifier(type: AttackModifierType): number {
     return this.deck.cards.filter((attackModifier, index) => {
-      return (
-        attackModifier.type === type &&
-        index > this.deck.current &&
-        (!idPrefix || (attackModifier.id && attackModifier.id.startsWith(idPrefix)))
-      );
+      return attackModifier.type === type && index > this.deck.current;
     }).length;
   }
 
-  changeAttackModifier(type: AttackModifierType, value: number) {
-    if (value > 0) {
-      let batch: AttackModifier[] = [];
-      if (type === AttackModifierType.bless) {
-        batch = gameManager.attackModifierManager.getBless(value);
-      } else if (type === AttackModifierType.curse) {
-        batch = gameManager.attackModifierManager.getCurse(!this.character && !this.ally, value);
-      } else if (type === AttackModifierType.minus1extra) {
-        batch = gameManager.attackModifierManager.getExtraMinus1(value);
-      }
+  canChangeAttackModifier(type: AttackModifierType, value: number): boolean {
+    return gameManager.attackModifierManager.canChangeModifierCount(this.deck, type, value, !this.character && !this.ally);
+  }
 
-      gameManager.attackModifierManager.addModifierBatch(this.deck, batch);
-    } else if (value < 0) {
-      const card = this.deck.cards.find((attackModifier, index) => {
-        return attackModifier.type === type && index > this.deck.current;
-      });
-      if (card) {
-        this.deck.cards.splice(this.deck.cards.indexOf(card), 1);
-      }
+  changeAttackModifier(type: AttackModifierType, value: number, label: string) {
+    if (this.canChangeAttackModifier(type, value)) {
+      this.before.emit(new AttackModiferDeckChange(this.deck, (value < 0 ? 'remove' : 'add') + label));
+      gameManager.attackModifierManager.changeModifierCount(this.deck, type, value, !this.character && !this.ally);
+      this.after.emit(new AttackModiferDeckChange(this.deck, (value < 0 ? 'remove' : 'add') + label));
+      this.update();
     }
-    this.update();
   }
 
   changeBless(value: number) {
-    this.before.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeBless' : 'addBless'));
-    this.changeAttackModifier(AttackModifierType.bless, value);
-    this.after.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeBless' : 'addBless'));
-    this.update();
+    this.changeAttackModifier(AttackModifierType.bless, value, 'Bless');
   }
 
   changeCurse(value: number) {
-    this.before.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeCurse' : 'addCurse'));
-    this.changeAttackModifier(AttackModifierType.curse, value);
-    this.after.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeCurse' : 'addCurse'));
-    this.update();
+    this.changeAttackModifier(AttackModifierType.curse, value, 'Curse');
   }
 
   changeMinus1Extra(value: number) {
-    this.before.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeMinus1' : 'addMinus1'));
-    this.changeAttackModifier(AttackModifierType.minus1extra, value);
-    this.after.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeMinus1' : 'addMinus1'));
-    this.update();
+    this.changeAttackModifier(AttackModifierType.minus1extra, value, 'Minus1');
   }
 
   onRevealedChange(attackModifier: AttackModifier, revealed: boolean) {
@@ -482,76 +407,37 @@ export class AttackModifierDeckDialogComponent implements OnInit {
     this.update();
   }
 
+  private countAdditional(character: Character | undefined, type: AttackModifierType, all: boolean): number {
+    if (!character) {
+      return -1;
+    }
+    const available = gameManager.attackModifierManager.additionalAvailable(character, type);
+    return all ? available + gameManager.attackModifierManager.countUpcomingAdditional(character, type) : available;
+  }
+
   countEmpower(index: number, all: boolean = false): number {
-    return this.empowerChars[index]
-      ? this.empowerChars[index].additionalModifier
-          .filter((perk) => perk.attackModifier && perk.attackModifier.type === AttackModifierType.empower)
-          .map((perk) => perk.count)
-          .reduce((a, b) => a + b) -
-          (all ? 0 : gameManager.attackModifierManager.countUpcomingAdditional(this.empowerChars[index], AttackModifierType.empower))
-      : -1;
+    return this.countAdditional(this.empowerChars[index], AttackModifierType.empower, all);
   }
 
   countEnfeeble(index: number, all: boolean = false): number {
-    return this.enfeebleChars[index]
-      ? this.enfeebleChars[index].additionalModifier
-          .filter((perk) => perk.attackModifier && perk.attackModifier.type === AttackModifierType.enfeeble)
-          .map((perk) => perk.count)
-          .reduce((a, b) => a + b) -
-          (all ? 0 : gameManager.attackModifierManager.countUpcomingAdditional(this.enfeebleChars[index], AttackModifierType.enfeeble))
-      : -1;
+    return this.countAdditional(this.enfeebleChars[index], AttackModifierType.enfeeble, all);
+  }
+
+  private changeAdditional(character: Character | undefined, type: AttackModifierType, value: number, label: string) {
+    if (gameManager.attackModifierManager.canChangeAdditionalCount(this.deck, character, type, value, this.character)) {
+      this.before.emit(new AttackModiferDeckChange(this.deck, (value < 0 ? 'remove' : 'add') + label));
+      gameManager.attackModifierManager.changeAdditionalCount(this.deck, character, type, value, this.character);
+      this.after.emit(new AttackModiferDeckChange(this.deck, (value < 0 ? 'remove' : 'add') + label));
+      this.update();
+    }
   }
 
   changeEmpower(index: number, value: number) {
-    if (this.empowerChars[index]) {
-      this.before.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeEmpower' : 'addEmpower'));
-      if (value > 0) {
-        const additional = gameManager.attackModifierManager.getAdditional(this.empowerChars[index], AttackModifierType.empower, value);
-        gameManager.attackModifierManager.addModifierBatch(this.deck, additional);
-      } else {
-        for (let i = 0; i < value * -1; i++) {
-          const empower = this.deck.cards.find(
-            (am, i) =>
-              this.empowerChars[index] &&
-              i > this.deck.current &&
-              am.type === AttackModifierType.empower &&
-              am.id &&
-              am.id.startsWith('additional-' + this.empowerChars[index].name)
-          );
-          if (empower) {
-            this.deck.cards.splice(this.deck.cards.indexOf(empower), 1);
-          }
-        }
-      }
-      this.after.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeEmpower' : 'addEmpower'));
-      this.update();
-    }
+    this.changeAdditional(this.empowerChars[index], AttackModifierType.empower, value, 'Empower');
   }
 
   changeEnfeeble(index: number, value: number) {
-    if (this.enfeebleChars[index]) {
-      this.before.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeEnfeeble' : 'addEnfeeble'));
-      if (value > 0) {
-        const additional = gameManager.attackModifierManager.getAdditional(this.enfeebleChars[index], AttackModifierType.enfeeble, value);
-        gameManager.attackModifierManager.addModifierBatch(this.deck, additional);
-      } else {
-        for (let i = 0; i < value * -1; i++) {
-          const enfeeble = this.deck.cards.find(
-            (am, i) =>
-              this.enfeebleChars[index] &&
-              i > this.deck.current &&
-              am.type === AttackModifierType.enfeeble &&
-              am.id &&
-              am.id.startsWith('additional-' + this.enfeebleChars[index].name)
-          );
-          if (enfeeble) {
-            this.deck.cards.splice(this.deck.cards.indexOf(enfeeble), 1);
-          }
-        }
-      }
-      this.after.emit(new AttackModiferDeckChange(this.deck, value < 0 ? 'removeEnfeeble' : 'addEnfeeble'));
-      this.update();
-    }
+    this.changeAdditional(this.enfeebleChars[index], AttackModifierType.enfeeble, value, 'Enfeeble');
   }
 
   toggleFaction(faction: string) {
@@ -565,19 +451,15 @@ export class AttackModifierDeckDialogComponent implements OnInit {
   }
 
   toggleFactionAm(attackModifier: AttackModifier, force: boolean = false) {
-    if (this.hasFactionModifier(attackModifier)) {
-      this.before.emit(new AttackModiferDeckChange(this.deck, 'removeFactionModifier', attackModifier.id));
-      this.deck.cards = this.deck.cards.filter((am) => am.id !== attackModifier.id);
-      this.after.emit(new AttackModiferDeckChange(this.deck, 'removeFactionModifier', attackModifier.id));
-    } else if (!this.anyHasFactionModifier(attackModifier) || force) {
-      this.before.emit(new AttackModiferDeckChange(this.deck, 'addFactionModifier', attackModifier.id));
-      if (!force) {
-        this.deck.cards = this.deck.cards.filter(
-          (am) => !am.id || gameManager.campaignManager.gh2eFactionUnlocks().every((faction) => !am.id.includes(faction))
-        );
-      }
-      this.deck.cards = [...this.deck.cards, Object.assign(new AttackModifier(attackModifier.type), attackModifier)];
-      this.after.emit(new AttackModiferDeckChange(this.deck, 'addFactionModifier', attackModifier.id));
+    const value = !this.hasFactionModifier(attackModifier);
+    if (
+      this.character &&
+      gameManager.attackModifierManager.canSetFactionModifier(this.deck, this.character, attackModifier, value, force)
+    ) {
+      const type = value ? 'addFactionModifier' : 'removeFactionModifier';
+      this.before.emit(new AttackModiferDeckChange(this.deck, type, attackModifier.id));
+      gameManager.attackModifierManager.setFactionModifier(this.deck, this.character, attackModifier, value, force);
+      this.after.emit(new AttackModiferDeckChange(this.deck, type, attackModifier.id));
     }
   }
 
@@ -586,11 +468,6 @@ export class AttackModifierDeckDialogComponent implements OnInit {
   }
 
   anyHasFactionModifier(attackModifier: AttackModifier): boolean {
-    return gameManager.game.figures.some(
-      (figure) =>
-        figure instanceof Character &&
-        (figure.edition !== this.character.edition || figure.name !== this.character.name) &&
-        figure.attackModifierDeck.cards.some((am) => am.id === attackModifier.id)
-    );
+    return gameManager.attackModifierManager.factionModifierInUse(this.character, attackModifier.id);
   }
 }

@@ -2,6 +2,7 @@
   "index": "134",
   "name": "Tower of Knowledge",
   "flowChartGroup": "other",
+  "forteller": "RbvYcRDNbBIseOVVtfjjPz",
   "coordinates": {
     "x": 333.5,
     "y": 368,
@@ -34,6 +35,16 @@
     "flaming-bladespinner",
     "robotic-boltshooter",
     "ruined-machine"
+  ],
+  "objectives": [
+    {
+      "name": "Crate",
+      "health": 3
+    },
+    {
+      "name": "Barrel",
+      "health": 3
+    }
   ],
   "lootDeckConfig": {
     "money": 10,
@@ -84,6 +95,14 @@
           "player3": "elite",
           "player4": "elite"
         }
+      ],
+      "objectives": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
       ]
     }
   ]

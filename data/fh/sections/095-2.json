@@ -1,6 +1,7 @@
 {
   "index": "95.2",
   "name": "My Private Empire",
+  "forteller": "RbvYcRDNbBIseOVVtfk1cf",
   "edition": "fh",
   "parent": "107",
   "parentSections": [
@@ -11,6 +12,25 @@
   "marker": "b",
   "monsters": [
     "ruined-machine"
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "sections": [
+        "188.1"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "enemies",
+            "name": ".*"
+          },
+          "type": "dead"
+        }
+      ]
+    }
   ],
   "rooms": [
     {

@@ -1,5 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { CampaignCancelCommand, CampaignModeCommand, CampaignStartCommand } from 'src/app/game/commands/campaign/Campaign';
 import { createTestCharacter, createTestEdition, resetTestGame } from 'src/app/game/commands/commandsTestHelpers';
 import { ElementStateCommand } from 'src/app/game/commands/element/ElementState';
@@ -69,10 +68,18 @@ describe('Game commands', () => {
     expect(gameManager.game.keepFavors).toBe(true);
 
     createTestEdition({ favors: [Object.assign(new Favor(), { name: 'wealth', edition: 'test', points: 2 })] });
-    vi.spyOn(gameManager, 'currentEdition').mockReturnValue('test');
+    vi.spyOn(gameManager.editionManager, 'currentEdition').mockReturnValue('test');
     expect(new GameFavorsCommand(1, 'wealth').validParameters(1, 'wealth')).toBe(false);
     new GameFavorsCommand(2, 1, 'wealth').execute();
     expect(gameManager.game.favors.map((favor) => favor.name)).toEqual(['wealth']);
+    expect(gameManager.game.favorPoints).toEqual([2]);
+  });
+
+  it('keeps the -2 card removed when it pays for a 1-point favor', () => {
+    createTestEdition({ favors: [Object.assign(new Favor(), { name: 'knowledge', edition: 'test', points: 1 })] });
+    vi.spyOn(gameManager.editionManager, 'currentEdition').mockReturnValue('test');
+    new GameFavorsCommand(2, 'knowledge').execute();
+    expect(gameManager.game.favors.map((favor) => favor.name)).toEqual(['knowledge']);
     expect(gameManager.game.favorPoints).toEqual([2]);
   });
 
@@ -99,7 +106,7 @@ describe('Game commands', () => {
     it('starts, toggles and cancels a campaign', () => {
       createTestEdition();
       vi.spyOn(settingsManager, 'automaticTheme').mockImplementation(() => {});
-      vi.spyOn(gameManager.eventCardManager, 'buildPartyDeckMigration').mockImplementation(() => {});
+      vi.spyOn(gameManager.eventCardManager, 'buildPartyDecks').mockImplementation(() => {});
       new CampaignStartCommand('test', 1).execute();
       expect(gameManager.game.edition).toBe('test');
       expect(gameManager.game.party.campaignMode).toBe(true);

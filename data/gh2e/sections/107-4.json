@@ -3,8 +3,23 @@
   "name": "Shrine of Strength",
   "edition": "gh2e",
   "parent": "53",
+  "marker": "b",
   "monsters": [
     "stone-construct"
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "disableRules": [
+        {
+          "edition": "gh2e",
+          "scenario": "53",
+          "index": 0,
+          "section": false
+        }
+      ]
+    }
   ],
   "rooms": [
     {

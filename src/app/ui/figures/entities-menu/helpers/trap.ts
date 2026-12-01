@@ -1,7 +1,5 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
-import { Condition } from 'src/app/game/model/data/Condition';
 import { Entity } from 'src/app/game/model/Entity';
 import { Figure } from 'src/app/game/model/Figure';
 import { Summon } from 'src/app/game/model/Summon';
@@ -11,7 +9,7 @@ import {
   TrapApplyTarget,
   trapTargetLabel
 } from 'src/app/ui/figures/entities-menu/trap-apply-dialog/trap-apply-dialog';
-import { ghsDialogClosingHelper, ghsValueSign } from 'src/app/ui/helper/Static';
+import { ghsDialogClosingHelper, ghsRemoveDeadEntities, ghsValueSign } from 'src/app/ui/helper/Static';
 
 export class TrapHelper {
   constructor(private component: EntitiesMenuDialogComponent) {}
@@ -54,39 +52,27 @@ export class TrapHelper {
   }
 
   private applyTrapEffect(summon: Summon, figure: Figure, targetEntity: Entity, targetFigure: Figure) {
+    if (!(figure instanceof Character) || !gameManager.summonManager.canApplyTrap(figure, summon, targetEntity, targetFigure)) {
+      return;
+    }
     const targetName = trapTargetLabel(targetEntity, targetFigure);
 
     this.component.before('applyTrap', targetName);
 
-    const damage = summon.movement + this.component.trapDamage;
-    const heal = summon.attack === 'X' ? 0 : +summon.attack + this.component.trapHeal;
+    gameManager.summonManager.applyTrap(
+      figure,
+      summon,
+      targetEntity,
+      targetFigure,
+      this.component.entityConditions,
+      this.component.trapDamage,
+      this.component.trapHeal
+    );
     this.component.trapDamage = 0;
     this.component.trapHeal = 0;
 
-    if (damage) {
-      gameManager.entityManager.changeHealth(targetEntity, targetFigure, -damage);
-    }
-
-    if (heal) {
-      gameManager.entityManager.changeHealth(targetEntity, targetFigure, heal);
-    }
-
-    this.component.entityConditions.forEach((entityCondition) => {
-      gameManager.entityManager.addCondition(targetEntity, targetFigure, new Condition(entityCondition.name, entityCondition.value));
-    });
-
-    summon.dead = true;
-    gameManager.triggerUiChange(false);
-
-    setTimeout(
-      () => {
-        if (figure instanceof Character) {
-          gameManager.characterManager.removeSummon(figure, summon);
-        }
-        gameManager.stateManager.after();
-      },
-      settingsManager.settings.animations ? 1500 * settingsManager.settings.animationSpeed : 0
-    );
+    ghsRemoveDeadEntities([{ entity: summon, figure }]);
+    gameManager.stateManager.after();
 
     ghsDialogClosingHelper(this.component.dialogRef, true);
   }

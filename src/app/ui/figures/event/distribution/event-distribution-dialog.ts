@@ -1,12 +1,11 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, inject } from '@angular/core';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { EventDistribution } from 'src/app/game/businesslogic/EventCardManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { EventCardEffect, EventCardEffectType } from 'src/app/game/model/data/EventCard';
-import { AdditionalIdentifier } from 'src/app/game/model/data/Identifier';
-import { ItemData, ItemFlags, ItemSlot } from 'src/app/game/model/data/ItemData';
+import { ItemData, ItemSlot } from 'src/app/game/model/data/ItemData';
 import { herbResourceLootTypes, LootType, materialResourceLootTypes, resourceLootTypes } from 'src/app/game/model/data/Loot';
 import { EventCardEffectComponent } from 'src/app/ui/figures/event/effect/event-card-effect';
 import { ItemDialogComponent } from 'src/app/ui/figures/items/dialog/item-dialog';
@@ -27,6 +26,20 @@ export const CollectiveDistributionEffects: EventCardEffectType[] = [
   EventCardEffectType.item,
   EventCardEffectType.itemCollective,
   EventCardEffectType.loseItem,
+  EventCardEffectType.loseCollectiveExperience,
+  EventCardEffectType.loseCollectiveGold,
+  EventCardEffectType.loseCollectiveResource,
+  EventCardEffectType.loseCollectiveResourceAny,
+  EventCardEffectType.loseCollectiveResourceType
+];
+
+// effects with an amount as first value, followed by the category (if any)
+const SummableEffects: EventCardEffectType[] = [
+  EventCardEffectType.collectiveGold,
+  EventCardEffectType.collectiveGoldAdditional,
+  EventCardEffectType.collectiveGoldOther,
+  EventCardEffectType.collectiveResource,
+  EventCardEffectType.collectiveResourceType,
   EventCardEffectType.loseCollectiveExperience,
   EventCardEffectType.loseCollectiveGold,
   EventCardEffectType.loseCollectiveResource,
@@ -62,6 +75,8 @@ export class EventDistributionDialogComponent {
   dialogRef = inject(DialogRef);
   private dialog = inject(Dialog);
   effects: EventCardEffect[] = inject(DIALOG_DATA).effects;
+  // shown on top, amounts of the same effect and category added up
+  summedEffects: EventCardEffect[] = [];
 
   gameManager = gameManager;
 
@@ -77,6 +92,7 @@ export class EventDistributionDialogComponent {
 
   characters: Character[] = [];
   private receiveCharacterValues: Partial<Record<string, number>>[] = [];
+  private receivePartyValues: Partial<Record<string, number>> = {};
   private spendCharacterValues: Partial<Record<string, number>>[] = [];
   private spendPartyValues: Partial<Record<string, number>> = {};
 
@@ -87,12 +103,32 @@ export class EventDistributionDialogComponent {
     this.receiveCharacterValues = this.characters.map(() => ({}));
     this.spendCharacterValues = this.characters.map(() => ({}));
     this.buildEntries();
+    this.sumEffects();
   }
 
   private getResourceTypesForCategory(category: string): LootType[] {
     if (category === 'material_resources' || category === 'material-resource') return materialResourceLootTypes;
     if (category === 'herb_resources' || category === 'herb-resource') return herbResourceLootTypes;
     return resourceLootTypes;
+  }
+
+  private sumEffects(): void {
+    for (const effect of this.effects) {
+      const existing = SummableEffects.includes(effect.type)
+        ? this.summedEffects.find((other) => other.type === effect.type && other.values.slice(1).join() === effect.values.slice(1).join())
+        : undefined;
+      if (existing) {
+        existing.values[0] = +existing.values[0] + +effect.values[0];
+      } else {
+        this.summedEffects.push(Object.assign(new EventCardEffect(effect.type), effect, { values: [...effect.values] }));
+      }
+    }
+    this.summedEffects.sort((a, b) => {
+      if (a.type !== b.type) {
+        return a.type === EventCardEffectType.collectiveResource ? -1 : 1;
+      }
+      return 0;
+    });
   }
 
   private buildEntries(): void {
@@ -108,7 +144,7 @@ export class EventDistributionDialogComponent {
     let loseTypeCategory: string | undefined;
     let loseExperienceTotal = 0;
 
-    const edition = gameManager.game.edition || gameManager.currentEdition();
+    const edition = gameManager.game.edition || gameManager.editionManager.currentEdition();
 
     for (const effect of this.effects) {
       switch (effect.type) {
@@ -205,8 +241,19 @@ export class EventDistributionDialogComponent {
     }
     if (collectiveResourceTypeTotal > 0 && collectiveResourceTypeCategory) {
       const types = this.getResourceTypesForCategory(collectiveResourceTypeCategory);
-      for (const type of types) this.receiveEntries.push({ type, total: collectiveResourceTypeTotal });
-      this.receiveGlobalTotal = collectiveResourceTypeTotal;
+      for (const type of types) {
+        const existing = this.receiveEntries.find((entry) => entry.type === type);
+        if (existing) {
+          existing.total += collectiveResourceTypeTotal;
+        } else {
+          this.receiveEntries.push({ type, total: collectiveResourceTypeTotal });
+        }
+      }
+      // specific resources count to the total amount of resources to receive
+      this.receiveGlobalTotal = Object.values(receiveResourcesByType).reduce(
+        (sum: number, total) => sum + (total || 0),
+        collectiveResourceTypeTotal
+      );
     }
 
     if (spendGold > 0) this.spendEntries.push({ type: 'gold', total: spendGold });
@@ -268,7 +315,9 @@ export class EventDistributionDialogComponent {
   }
 
   onReceiveChange(change: DistributionChange): void {
-    if (change.source !== 'party') {
+    if (change.source === 'party') {
+      (this.receivePartyValues as Record<string, number>)[change.type] = change.value;
+    } else {
       this.receiveCharacterValues[change.source as number] ??= {};
       (this.receiveCharacterValues[change.source as number] as Record<string, number>)[change.type] = change.value;
     }
@@ -284,9 +333,19 @@ export class EventDistributionDialogComponent {
   }
 
   get isDistributionComplete(): boolean {
+    const received = (type: string) =>
+      this.receiveCharacterValues.reduce((sum, cv) => sum + (cv[type] || 0), 0) + (this.receivePartyValues[type] || 0);
+    const globalEntries = this.receiveEntries.filter(
+      (entry) => this.receiveGlobalTotal !== undefined && entry.type !== 'gold' && entry.type !== 'experience'
+    );
     for (const entry of this.receiveEntries) {
-      const distributed = this.receiveCharacterValues.reduce((sum, cv) => sum + (cv[entry.type] || 0), 0);
-      if (distributed < entry.total) return false;
+      if (!globalEntries.includes(entry) && received(entry.type) < entry.total) return false;
+    }
+    if (
+      this.receiveGlobalTotal !== undefined &&
+      globalEntries.reduce((sum, entry) => sum + received(entry.type), 0) < this.receiveGlobalTotal
+    ) {
+      return false;
     }
     for (const entry of this.itemReceiveEntries) {
       if (entry.assignedTo < 0) return false;
@@ -314,76 +373,31 @@ export class EventDistributionDialogComponent {
 
   apply(force: boolean = false): void {
     if (!force && !this.isDistributionComplete) return;
+    const distribution = new EventDistribution();
+    this.characters.forEach((character, index) => {
+      distribution.receive.push({ character, values: this.receiveCharacterValues[index] || {} });
+      distribution.spend.push({ character, values: this.spendCharacterValues[index] || {} });
+    });
+    distribution.receiveParty = this.receivePartyValues;
+    distribution.spendParty = this.spendPartyValues;
+    this.itemReceiveEntries
+      .filter((entry) => entry.assignedTo >= 0 && this.characters[entry.assignedTo])
+      .forEach((entry) => distribution.itemsReceive.push({ item: entry.item, character: this.characters[entry.assignedTo] }));
+    this.itemConsumeEntries.forEach((entry) =>
+      entry.selected.forEach((selected, index) => {
+        const character = this.characters[index];
+        selected
+          .map((itemIndex) => entry.characterItems[index][itemIndex])
+          .filter((item) => !!item && !!character)
+          .forEach((item) => distribution.itemsConsume.push({ item, character }));
+      })
+    );
+    this.itemLoseEntries
+      .filter((entry) => entry.assignedTo >= 0 && this.characters[entry.assignedTo])
+      .forEach((entry) => distribution.itemsLose.push({ item: entry.item, character: this.characters[entry.assignedTo] }));
+
     gameManager.stateManager.before('eventDistribution');
-    this.receiveCharacterValues.forEach((cv, i) => {
-      const char = this.characters[i];
-      if (!char) return;
-      for (const [type, amount] of Object.entries(cv)) {
-        if (!amount) continue;
-        if (type === 'gold') {
-          char.progress.gold += amount;
-        } else if (type === 'experience') {
-          char.progress.experience += amount;
-        } else {
-          char.progress.loot[type as LootType] = (char.progress.loot[type as LootType] || 0) + amount;
-        }
-      }
-    });
-
-    this.spendCharacterValues.forEach((cv, i) => {
-      const char = this.characters[i];
-      if (!char) return;
-      for (const [type, amount] of Object.entries(cv)) {
-        if (!amount) continue;
-        if (type === 'gold') {
-          char.progress.gold = Math.max(0, char.progress.gold - amount);
-        } else if (type === 'experience') {
-          char.progress.experience = Math.max(0, char.progress.experience - amount);
-        } else {
-          char.progress.loot[type as LootType] = Math.max(0, (char.progress.loot[type as LootType] || 0) - amount);
-        }
-      }
-    });
-
-    for (const [type, amount] of Object.entries(this.spendPartyValues)) {
-      if (!amount || type === 'gold' || type === 'experience') continue;
-      gameManager.game.party.loot[type as LootType] = Math.max(0, (gameManager.game.party.loot[type as LootType] || 0) - amount);
-    }
-
-    for (const entry of this.itemReceiveEntries) {
-      if (entry.assignedTo >= 0) {
-        const char = this.characters[entry.assignedTo];
-        if (char) gameManager.itemManager.addItem(entry.item, char);
-      }
-    }
-
-    for (const entry of this.itemConsumeEntries) {
-      entry.selected.forEach((sel, charIndex) => {
-        const char = this.characters[charIndex];
-        if (!char) return;
-        for (const itemIndex of sel) {
-          const item = entry.characterItems[charIndex][itemIndex];
-          if (!item) continue;
-          let equipped = char.progress.equippedItems.find((id) => id.name === '' + item.id && id.edition === item.edition);
-          if (!equipped) {
-            equipped = new AdditionalIdentifier(item.id, item.edition);
-            char.progress.equippedItems.push(equipped);
-          }
-          equipped.tags = equipped.tags || [];
-          if (!equipped.tags.includes(ItemFlags.consumed)) {
-            equipped.tags.push(ItemFlags.consumed);
-          }
-        }
-      });
-    }
-
-    for (const entry of this.itemLoseEntries) {
-      if (entry.assignedTo >= 0) {
-        const char = this.characters[entry.assignedTo];
-        if (char) gameManager.itemManager.removeItem(entry.item, char);
-      }
-    }
-
+    gameManager.eventCardManager.applyDistribution(distribution);
     gameManager.stateManager.after();
     this.dialogRef.close(true);
   }

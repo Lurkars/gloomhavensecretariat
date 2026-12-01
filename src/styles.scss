@@ -1429,6 +1429,11 @@ input[type='radio'] {
       width: auto;
       filter: brightness(0);
     }
+
+    // identity icons keep their own colors (e.g. fast/slow)
+    &.identity img {
+      filter: none;
+    }
   }
 
   .placeholder-element {
@@ -1610,6 +1615,15 @@ input[type='radio'] {
     }
   }
 
+  &.icon-only > .placeholder-custom-action {
+    height: auto;
+    margin: 0.15em 0;
+
+    .icon.ghs-svg {
+      margin-top: 0;
+    }
+  }
+
   .placeholder-item-fh {
     display: inline-flex;
     justify-content: flex-end;
@@ -1756,7 +1770,7 @@ input[type='radio'] {
   }
 
   &.text-white {
-    .placeholder-character-icon {
+    .placeholder-character-icon:not(.identity) {
       img {
         filter: brightness(99);
       }

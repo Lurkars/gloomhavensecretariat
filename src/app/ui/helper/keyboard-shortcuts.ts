@@ -1,15 +1,12 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { DestroyRef, Directive, inject, input, OnInit } from '@angular/core';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
-import { AttackModifierDeck } from 'src/app/game/model/data/AttackModifier';
 import { Entity } from 'src/app/game/model/Entity';
 import { GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
-import { SummonState } from 'src/app/game/model/Summon';
 import { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/entities-menu-dialog';
 import { PartySheetDialogComponent } from 'src/app/ui/figures/party/party-sheet-dialog';
 import { ScenarioChartDialogComponent } from 'src/app/ui/figures/party/scenario-chart/scenario-chart';
@@ -114,7 +111,7 @@ export class KeyboardShortcuts implements OnInit {
 
     this.keydown = (event: KeyboardEvent) => {
       const ctrlOrMeta = event.ctrlKey || event.metaKey;
-      if (settingsManager.settings.keyboardShortcuts && ghsFilterInputFocus()) {
+      if (settingsManager.settings.keyboardShortcuts && ghsFilterInputFocus() && !gameManager.stateManager.missingEditions.length) {
         const lootDeck = this.footer ? this.footer.lootDeck() : undefined;
         const ghsLevel = this.footer ? this.footer.ghsLevel() : undefined;
         const ghsScenario = this.footer ? this.footer.ghsScenario() : undefined;
@@ -125,7 +122,7 @@ export class KeyboardShortcuts implements OnInit {
             gameManager.stateManager.keyboardSelecting = false;
           } else if (event.key === 'Enter') {
             this.applySelect();
-          } else if (event.key in ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9']) {
+          } else if (['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(event.key)) {
             const entities = gameManager.entityManager.getIndexedEntities(gameManager.stateManager.keyboardSelecting === 'w');
             const keyNumber = +event.key;
             if (this.timeout) {
@@ -230,96 +227,22 @@ export class KeyboardShortcuts implements OnInit {
             (settingsManager.settings.amAdvantage && (event.key.toLowerCase() === 'a' || event.key.toLowerCase() === 'd')))
         ) {
           const activeFigure = gameManager.game.figures.find((figure) => figure.active);
-          let deck: AttackModifierDeck | undefined = undefined;
           const state: 'advantage' | 'disadvantage' | undefined =
             settingsManager.settings.amAdvantage && event.key.toLowerCase() === 'a'
               ? 'advantage'
               : settingsManager.settings.amAdvantage && event.key.toLowerCase() === 'd'
                 ? 'disadvantage'
                 : undefined;
-
-          if (
-            !activeFigure ||
-            (activeFigure instanceof Monster &&
-              ((!activeFigure.isAlly && !activeFigure.isAllied) ||
-                (!gameManager.fhRules(true) && !settingsManager.settings.alwaysAllyAttackModifierDeck) ||
-                !settingsManager.settings.allyAttackModifierDeck))
-          ) {
-            gameManager.stateManager.before('updateAttackModifierDeck.draw' + (state ? state : ''), 'monster');
-            deck = gameManager.game.monsterAttackModifierDeck;
-          } else if (activeFigure instanceof Monster) {
-            gameManager.stateManager.before('updateAttackModifierDeck.draw' + (state ? state : ''), 'ally');
-            deck = gameManager.game.allyAttackModifierDeck;
-          } else if (activeFigure instanceof Character) {
-            if (settingsManager.settings.characterAttackModifierDeck) {
-              if (
-                settingsManager.settings.characterAttackModifierDeckActiveBottom &&
-                gameManager.game.figures.find((figure) => figure instanceof Character && figure.attackModifierDeckVisible) !== undefined
-              ) {
-                const character = gameManager.game.figures.find(
-                  (figure) => figure instanceof Character && figure.attackModifierDeckVisible
-                ) as Character;
-                gameManager.stateManager.before(
-                  'updateAttackModifierDeck.draw' + (state ? state : ''),
-                  gameManager.characterManager.characterName(character, true, true)
-                );
-                deck = character.attackModifierDeck;
-              } else if (activeFigure.attackModifierDeckVisible) {
-                gameManager.stateManager.before(
-                  'updateAttackModifierDeck.draw' + (state ? state : ''),
-                  gameManager.characterManager.characterName(activeFigure, true, true)
-                );
-                deck = activeFigure.attackModifierDeck;
-              } else {
-                activeFigure.attackModifierDeckVisible = true;
-              }
-            } else {
-              gameManager.stateManager.before('updateAttackModifierDeck.draw' + (state ? state : ''), 'monster');
-              deck = gameManager.game.monsterAttackModifierDeck;
-            }
-          } else if (activeFigure instanceof ObjectiveContainer) {
-            if (
-              activeFigure.amDeck === 'M' ||
-              (activeFigure.amDeck === 'A' &&
-                ((!gameManager.fhRules(true) && !settingsManager.settings.alwaysAllyAttackModifierDeck) ||
-                  !settingsManager.settings.allyAttackModifierDeck))
-            ) {
-              gameManager.stateManager.before('updateAttackModifierDeck.draw' + (state ? state : ''), 'monster');
-              deck = gameManager.game.monsterAttackModifierDeck;
-            } else if (
-              activeFigure.amDeck === 'A' &&
-              settingsManager.settings.allyAttackModifierDeck &&
-              (gameManager.fhRules(true) || settingsManager.settings.alwaysAllyAttackModifierDeck)
-            ) {
-              gameManager.stateManager.before('updateAttackModifierDeck.draw' + (state ? state : ''), 'ally');
-              deck = gameManager.game.allyAttackModifierDeck;
-            } else if (activeFigure.amDeck) {
-              const character = gameManager.game.figures.find(
-                (figure) => figure instanceof Character && figure.name === activeFigure.amDeck
-              ) as Character;
-              if (character && settingsManager.settings.characterAttackModifierDeck) {
-                if (character.attackModifierDeckVisible) {
-                  gameManager.stateManager.before(
-                    'updateAttackModifierDeck.draw' + (state ? state : ''),
-                    gameManager.characterManager.characterName(character, true, true)
-                  );
-                  deck = character.attackModifierDeck;
-                } else {
-                  character.attackModifierDeckVisible = true;
-                }
-              } else {
-                gameManager.stateManager.before('updateAttackModifierDeck.draw' + (state ? state : ''), 'monster');
-                deck = gameManager.game.monsterAttackModifierDeck;
-              }
-            }
-          }
-
-          if (deck) {
-            deck.active = true;
-            const deckCharacter = gameManager.game.figures.find(
-              (figure) => figure instanceof Character && figure.attackModifierDeck === deck
-            ) as Character | undefined;
-            gameManager.attackModifierManager.drawModifier(deck, state, deckCharacter);
+          const target = gameManager.attackModifierManager.drawDeckFor(activeFigure);
+          if (target) {
+            const name = target.character
+              ? gameManager.characterManager.characterName(target.character, true, true)
+              : target.deck === gameManager.game.allyAttackModifierDeck
+                ? 'ally'
+                : 'monster';
+            const reveal = !!target.character && !target.character.attackModifierDeckVisible;
+            gameManager.stateManager.before('updateAttackModifierDeck.' + (reveal ? 'amDeckShow' : 'draw' + (state ? state : '')), name);
+            gameManager.attackModifierManager.drawForFigure(activeFigure, state);
             gameManager.stateManager.after();
           }
           event.preventDefault();
@@ -414,11 +337,12 @@ export class KeyboardShortcuts implements OnInit {
           !event.altKey &&
           !event.shiftKey &&
           event.key.toLowerCase() === 'p' &&
-          settingsManager.settings.partySheet
+          settingsManager.settings.partySheet &&
+          gameManager.hasCampaignSheet()
         ) {
           this.dialog.open(PartySheetDialogComponent, {
             panelClass: ['dialog-invert'],
-            data: { partySheet: true }
+            data: { partySheet: gameManager.hasPartySheet() }
           });
           event.stopPropagation();
           event.preventDefault();
@@ -430,7 +354,9 @@ export class KeyboardShortcuts implements OnInit {
           event.key.toLowerCase() === 'g' &&
           gameManager.game.edition
         ) {
-          const editionData = gameManager.editionData.find((editionData) => editionData.edition === gameManager.game.edition);
+          const editionData = gameManager.editionManager.editionData.find(
+            (editionData) => editionData.edition === gameManager.game.edition
+          );
           if (editionData) {
             if (editionData.worldMap || editionData.extendWorldMap) {
               if (this.dialogOpen) {
@@ -485,9 +411,9 @@ export class KeyboardShortcuts implements OnInit {
         ) {
           const index: number = +event.key - 1;
           const element = gameManager.game.elementBoard[index];
-          const elementState = gameManager.nextElementState(element, false, true);
+          const elementState = gameManager.elementManager.nextElementState(element, false, true);
           gameManager.stateManager.before('updateElement', 'game.element.' + element.type, 'game.element.state.' + elementState);
-          gameManager.applyElementState(element, elementState);
+          gameManager.elementManager.applyElementState(element, elementState);
           gameManager.stateManager.after();
           event.preventDefault();
         } else if (
@@ -577,14 +503,11 @@ export class KeyboardShortcuts implements OnInit {
           if (character) {
             if (event.altKey) {
               gameManager.entityManager.before(character, character, 'changeXP', ghsValueSign(1));
-              character.experience += 1;
+              gameManager.characterManager.changeExperience(character, 1);
               gameManager.stateManager.after();
             } else if (event.shiftKey) {
               gameManager.entityManager.before(character, character, 'changeXP', ghsValueSign(-1));
-              character.experience -= 1;
-              if (character.experience < 0) {
-                character.experience = 0;
-              }
+              gameManager.characterManager.changeExperience(character, -1);
               gameManager.stateManager.after();
             }
           }
@@ -594,15 +517,12 @@ export class KeyboardShortcuts implements OnInit {
             switch (event.key) {
               case 'l':
                 gameManager.entityManager.before(character, character, 'changeLoot', ghsValueSign(1));
-                character.loot += 1;
+                gameManager.characterManager.changeLoot(character, 1);
                 gameManager.stateManager.after();
                 break;
               case 'L':
                 gameManager.entityManager.before(character, character, 'changeLoot', ghsValueSign(-1));
-                character.loot -= 1;
-                if (character.loot < 0) {
-                  character.loot = 0;
-                }
+                gameManager.characterManager.changeLoot(character, -1);
                 gameManager.stateManager.after();
                 break;
             }
@@ -640,120 +560,15 @@ export class KeyboardShortcuts implements OnInit {
   }
 
   toggleEntity(reverse: boolean) {
-    const figures = gameManager.game.figures.filter((figure) => gameManager.gameplayFigure(figure));
-    let activeFigure = figures.find((figure) => figure.active);
-
-    if (!activeFigure && reverse) {
-      activeFigure = figures[figures.length - 1];
-    } else if (activeFigure && reverse && figures.indexOf(activeFigure) > 0) {
-      if (activeFigure instanceof Character) {
-        const summons = activeFigure.summons.filter(
-          (summon) => gameManager.entityManager.isAlive(summon) && summon.state !== SummonState.new
-        );
-        const activeSummon = summons.find((summon) => summon.active);
-        if (!activeSummon || (activeSummon && summons.indexOf(activeSummon) === 0)) {
-          activeFigure.summons.forEach((summon) => (summon.active = false));
-          activeFigure = figures[figures.indexOf(activeFigure) - 1];
-        }
-      } else {
-        activeFigure = figures[figures.indexOf(activeFigure) - 1];
-      }
-    }
-
-    if (activeFigure) {
-      if (activeFigure instanceof Character) {
-        const activeSummon = activeFigure.summons.find((summon) => summon.active);
-        const summonsAfterTurn = activeFigure.summons.filter((summon) => summon.afterTurn);
-        if (
-          settingsManager.settings.activeSummons &&
-          !activeSummon &&
-          activeFigure.active &&
-          summonsAfterTurn.length &&
-          !summonsAfterTurn.find((summon) => summon.active)
-        ) {
-          gameManager.stateManager.before(
-            'summonInactive',
-            gameManager.characterManager.characterName(activeFigure, true, true),
-            'data.summon.' + summonsAfterTurn[0].name
-          );
-          summonsAfterTurn.forEach((spirit) => (spirit.afterTurnActive = true));
-        } else if (settingsManager.settings.activeSummons && activeFigure.active && activeSummon) {
-          gameManager.stateManager.before(
-            'summonInactive',
-            gameManager.characterManager.characterName(activeFigure, true, true),
-            'data.summon.' + activeSummon.name
-          );
-        } else {
-          gameManager.stateManager.before(
-            activeFigure.active ? 'unsetActive' : 'setActive',
-            gameManager.characterManager.characterName(activeFigure, true, true)
-          );
-        }
-        gameManager.roundManager.toggleFigure(activeFigure);
-        gameManager.stateManager.after();
-      } else if (activeFigure instanceof Monster) {
-        let toggleFigure = true;
-        const entities = activeFigure.entities
-          .filter((entity) => gameManager.entityManager.isAlive(entity) && entity.summon !== SummonState.new)
-          .sort(gameManager.monsterManager.sortEntities);
-        if (settingsManager.settings.activeStandees) {
-          let activeEntity = entities.find((entity) => entity.active);
-          if (!activeEntity && entities.length > 0 && reverse && activeFigure.active) {
-            activeEntity = entities[entities.length - 1];
-            gameManager.stateManager.before(
-              activeEntity ? 'unsetEntityActive' : 'setEntityActive',
-              'data.monster.' + activeFigure.name,
-              'monster.' + activeEntity.type,
-              activeEntity.number
-            );
-            gameManager.monsterManager.toggleActive(activeFigure, activeEntity);
-            activeEntity.active = true;
-            toggleFigure = false;
-            gameManager.stateManager.after();
-          } else if (activeEntity && !reverse) {
-            gameManager.stateManager.before(
-              activeEntity ? 'unsetEntityActive' : 'setEntityActive',
-              'data.monster.' + activeFigure.name,
-              'monster.' + activeEntity.type,
-              activeEntity.number
-            );
-            gameManager.monsterManager.toggleActive(activeFigure, activeEntity);
-            const entityIndex = entities.indexOf(activeEntity);
-            if (entityIndex < entities.length - 1) {
-              let offset = 1;
-              while (entityIndex + offset < entities.length && entities[entityIndex + offset].off) {
-                offset++;
-              }
-              if (entityIndex + offset < entities.length) {
-                entities[entityIndex + offset].active = true;
-              }
-            }
-            toggleFigure = false;
-            gameManager.stateManager.after();
-          }
-        }
-        if (toggleFigure) {
-          gameManager.stateManager.before(activeFigure.active ? 'unsetActive' : 'setActive', 'data.monster.' + activeFigure.name);
-          if (reverse && !activeFigure.active && settingsManager.settings.activeStandees) {
-            activeFigure.entities.forEach((entity) => {
-              if (gameManager.entityManager.isAlive(entity)) {
-                entity.active = true;
-                entity.off = false;
-              }
-            });
-          }
-          gameManager.roundManager.toggleFigure(activeFigure);
-          gameManager.stateManager.after();
-        }
-      } else if (activeFigure instanceof ObjectiveContainer) {
-        gameManager.stateManager.before(activeFigure.active ? 'unsetActive' : 'setActive', activeFigure.title || activeFigure.name);
-        gameManager.roundManager.toggleFigure(activeFigure);
-        gameManager.stateManager.after();
-      }
+    const figure = gameManager.turnManager.nextFigure(reverse);
+    if (figure) {
+      gameManager.stateManager.before(...gameManager.turnManager.nextFigureUndoInfos(figure, reverse));
+      gameManager.turnManager.toggleNextFigure(figure, reverse);
+      gameManager.stateManager.after();
 
       const roundButton = document.querySelector('.round-container');
       if (roundButton) {
-        if (figures.find((figure) => figure.active) === undefined) {
+        if (!gameManager.game.figures.some((other) => gameManager.entityManager.gameplayFigure(other) && other.active)) {
           (roundButton as HTMLElement).focus();
         } else {
           (roundButton as HTMLElement).blur();

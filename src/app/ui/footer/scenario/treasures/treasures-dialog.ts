@@ -1,11 +1,10 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
-import { Identifier } from 'src/app/game/model/data/Identifier';
 import { Scenario } from 'src/app/game/model/Scenario';
 import { TreasureLabelComponent } from 'src/app/ui/footer/scenario/treasures/label/label';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -62,14 +61,14 @@ export class ScenarioTreasuresDialogComponent implements OnInit {
       .map((figure) => figure as Character);
     if (this.scenario && (!this.data || !this.data.treasures)) {
       this.edition = this.scenario.edition;
-      this.treasures = gameManager.scenarioManager.getTreasures(this.scenario, gameManager.game.sections);
+      this.treasures = gameManager.treasureManager.getTreasures(this.scenario, gameManager.game.sections);
     }
     this.looted = [];
     let activeIndex = -1;
     this.treasures.forEach((treasure, index) => {
       if (
         !this.looted.includes(index) &&
-        (this.characters.find((character) => gameManager.lootManager.hasTreasure(character, treasure, index)) ||
+        (this.characters.find((character) => gameManager.treasureManager.hasTreasure(character, treasure, index)) ||
           gameManager.game.party.treasures.find((identifier) => identifier.name === '' + treasure && identifier.edition === this.edition))
       ) {
         this.looted.push(index);
@@ -112,24 +111,23 @@ export class ScenarioTreasuresDialogComponent implements OnInit {
   }
 
   removeTreasure(character: Character, treasure: string | number) {
-    if (typeof treasure === 'number') {
+    if (!gameManager.treasureManager.canRemoveScenarioTreasure(character, treasure)) {
+      return;
+    }
+    const parsed = gameManager.treasureManager.parseScenarioTreasure(treasure);
+    if (parsed.goal) {
+      gameManager.stateManager.before('removeCharTreasure', 'G', this.edition);
+    } else {
       gameManager.stateManager.before(
-        'removeCharTresure',
-        treasure >= 0 ? '' + treasure : '???',
+        'removeCharTreasure',
+        parsed.number >= 0 ? '' + parsed.number : '???',
         this.edition,
         gameManager.characterManager.characterName(character, true, true)
       );
-      this.looted.splice(this.treasures.indexOf(treasure), 1);
-    } else {
-      gameManager.stateManager.before('removeCharTresure', 'G', this.edition);
-      this.looted.splice(+treasure.replace('G-', ''), 1);
     }
-    character.treasures.splice(character.treasures.indexOf(treasure), 1);
-    if (typeof treasure === 'number') {
-      gameManager.game.party.treasures = gameManager.game.party.treasures.filter(
-        (value) => value.edition !== this.edition || value.name !== '' + treasure
-      );
-    }
+    const treasureIndex = parsed.goal ? parsed.goalIndex : this.treasures.indexOf(parsed.number);
+    this.looted = this.looted.filter((value) => value !== treasureIndex);
+    gameManager.treasureManager.removeScenarioTreasure(character, treasure, this.edition);
     gameManager.stateManager.after();
   }
 
@@ -138,7 +136,7 @@ export class ScenarioTreasuresDialogComponent implements OnInit {
       this.init = false;
       this.rewardResults = [];
       const treasure = this.treasures[this.treasureIndex];
-      if (this.character && treasure && !this.character.treasures.includes(treasure === 'G' ? 'G-' + this.treasureIndex : treasure)) {
+      if (this.character && treasure && gameManager.treasureManager.canLootScenarioTreasure(this.character, treasure, this.treasureIndex)) {
         gameManager.stateManager.before(
           'lootCharTreasure',
           ('' + treasure).startsWith('G') || +treasure >= 0 ? treasure : '???',
@@ -146,21 +144,7 @@ export class ScenarioTreasuresDialogComponent implements OnInit {
           gameManager.characterManager.characterName(this.character, true, true)
         );
         this.looted.push(this.treasureIndex);
-        if (treasure !== 'G' && settingsManager.settings.treasuresLoot) {
-          this.rewardResults = gameManager.lootManager.lootTreasure(this.character, treasure - 1, this.edition);
-        }
-        this.character.treasures = this.character.treasures || [];
-        this.character.treasures.push(
-          treasure === 'G'
-            ? 'G-' + this.treasureIndex
-            : this.rewardResults.some((rewardResult) => rewardResult.length > 0)
-              ? treasure + ':' + this.rewardResults.map((reward) => reward.join('+')).join('|')
-              : treasure
-        );
-
-        if (typeof treasure === 'number') {
-          gameManager.game.party.treasures.push(new Identifier(treasure, this.edition));
-        }
+        this.rewardResults = gameManager.treasureManager.lootScenarioTreasure(this.character, treasure, this.treasureIndex, this.edition);
 
         gameManager.stateManager.after();
       }

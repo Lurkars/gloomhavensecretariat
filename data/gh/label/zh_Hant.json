@@ -864,7 +864,8 @@
       "winged-horror": {
         "1": "孵化蛋",
         "2": "%game.action.summon% [C] 蛋"
-      }
+      },
+      "char-am-deck": "使用該角色攻擊修正牌組"
     }
   },
   "deck": {

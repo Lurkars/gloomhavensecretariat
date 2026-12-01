@@ -15,13 +15,31 @@
   "objectives": [
     {
       "name": "Bookshelf",
-      "health": "(4+L)xC"
+      "health": "(4+L)xC",
+      "marker": "a",
+      "escort": true
     }
   ],
   "rules": [
     {
       "round": "true",
-      "start": true,
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Bookshelf"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "true",
+      "once": true,
       "spawns": [
         {
           "monster": {

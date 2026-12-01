@@ -23,7 +23,9 @@
             "type": "monster",
             "edition": "fc",
             "name": "aesther-ashblade",
-            "tag": "the-husk"
+            "tags": [
+              "the-husk"
+            ]
           },
           "type": "loseCondition",
           "value": "wound"
@@ -33,7 +35,9 @@
             "type": "monster",
             "edition": "fc",
             "name": "aesther-ashblade",
-            "tag": "the-husk"
+            "tags": [
+              "the-husk"
+            ]
           },
           "type": "loseCondition",
           "value": "muddle"
@@ -43,7 +47,9 @@
             "type": "monster",
             "edition": "fc",
             "name": "aesther-ashblade",
-            "tag": "the-husk"
+            "tags": [
+              "the-husk"
+            ]
           },
           "type": "loseCondition",
           "value": "poison"
@@ -53,10 +59,12 @@
             "type": "monster",
             "edition": "fc",
             "name": "aesther-ashblade",
-            "tag": "the-husk"
+            "tags": [
+              "the-husk"
+            ]
           },
-          "type": "setHp",
-          "value": "HP/4"
+          "type": "heal",
+          "value": "[Math.ceil(H/4)]"
         }
       ]
     },
@@ -67,13 +75,13 @@
         {
           "edition": "fc",
           "scenario": "111",
-          "index": 2,
+          "index": 1,
           "section": false
         },
         {
           "edition": "fc",
           "scenario": "66",
-          "index": 2,
+          "index": 1,
           "section": true
         }
       ],
@@ -84,7 +92,9 @@
             "type": "monster",
             "edition": "fc",
             "name": "aesther-ashblade",
-            "tag": "the-husk"
+            "tags": [
+              "the-husk"
+            ]
           },
           "statEffect": {
             "name": "the-husk",
@@ -108,6 +118,35 @@
             "absolute": true
           },
           "note": "%data.scenario.rules.fc.111.4%"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "requiredRules": [
+        {
+          "edition": "fc",
+          "scenario": "128",
+          "index": 0,
+          "section": true
+        }
+      ],
+      "sections": [
+        "135"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fc",
+            "name": "aesther-ashblade",
+            "tags": [
+              "the-husk"
+            ]
+          },
+          "type": "dead"
         }
       ]
     }

@@ -1,24 +1,6 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
-
-function unlockId(characterData: CharacterData): string {
-  return characterData.edition + ':' + characterData.name;
-}
-
-function addUnlockEvents(characterData: CharacterData) {
-  if (settingsManager.settings.events && characterData.unlockEvent) {
-    characterData.unlockEvent.split('|').forEach((unlockEvent) => {
-      if (unlockEvent.split(':').length > 1) {
-        gameManager.eventCardManager.addEvent(unlockEvent.split(':')[0], unlockEvent.split(':')[1], true);
-      } else {
-        gameManager.eventCardManager.addEvent('city', unlockEvent, true);
-        gameManager.eventCardManager.addEvent('road', unlockEvent, true);
-      }
-    });
-  }
-}
 
 export class CharacterUnlockCommand extends CommandImpl {
   id: string = 'character.unlock';
@@ -26,7 +8,9 @@ export class CharacterUnlockCommand extends CommandImpl {
 
   characterData(edition: BASE_TYPE, name: BASE_TYPE): CharacterData | undefined {
     return typeof edition === 'string'
-      ? gameManager.charactersData(edition).find((characterData) => characterData.name === name && characterData.edition === edition)
+      ? gameManager.editionManager
+          .charactersData(edition)
+          .find((characterData) => characterData.name === name && characterData.edition === edition)
       : undefined;
   }
 
@@ -37,15 +21,10 @@ export class CharacterUnlockCommand extends CommandImpl {
   executeWithParameters(edition: string, name: string, unlocked: boolean) {
     const characterData = this.characterData(edition, name);
     if (characterData) {
-      const id = unlockId(characterData);
-      if (gameManager.game.unlockedCharacters.includes(id) === unlocked) {
-        return;
-      }
-      if (!unlocked) {
-        gameManager.game.unlockedCharacters.splice(gameManager.game.unlockedCharacters.indexOf(id), 1);
+      if (unlocked) {
+        gameManager.characterManager.unlockCharacter(characterData.edition, characterData.name);
       } else {
-        gameManager.game.unlockedCharacters.push(id);
-        addUnlockEvents(characterData);
+        gameManager.characterManager.lockCharacter(characterData.edition, characterData.name);
       }
     } else {
       this.executionError('character not found');
@@ -59,9 +38,12 @@ export class CharacterUnlockAllCommand extends CommandImpl {
 
   locked(edition: BASE_TYPE): CharacterData[] {
     return typeof edition === 'string'
-      ? gameManager
+      ? gameManager.editionManager
           .charactersData(edition)
-          .filter((characterData) => characterData.spoiler && !gameManager.game.unlockedCharacters.includes(unlockId(characterData)))
+          .filter(
+            (characterData) =>
+              characterData.spoiler && !gameManager.characterManager.characterUnlocked(characterData.edition, characterData.name)
+          )
       : [];
   }
 
@@ -70,10 +52,9 @@ export class CharacterUnlockAllCommand extends CommandImpl {
   }
 
   executeWithParameters(edition: string) {
-    this.locked(edition).forEach((characterData) => {
-      gameManager.game.unlockedCharacters.push(unlockId(characterData));
-      addUnlockEvents(characterData);
-    });
+    this.locked(edition).forEach((characterData) =>
+      gameManager.characterManager.unlockCharacter(characterData.edition, characterData.name)
+    );
   }
 }
 
@@ -86,6 +67,6 @@ export class CharacterUnlockResetCommand extends CommandImpl {
   }
 
   executeWithParameters() {
-    gameManager.game.unlockedCharacters = [];
+    gameManager.characterManager.lockAllCharacters();
   }
 }

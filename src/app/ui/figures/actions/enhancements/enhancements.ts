@@ -1,16 +1,18 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, OnInit, inject, input } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { Action } from 'src/app/game/model/data/Action';
 import { ConditionName } from 'src/app/game/model/data/Condition';
 import { Element } from 'src/app/game/model/data/Element';
 import { EnhancementAction, EnhancementType } from 'src/app/game/model/data/Enhancement';
 import { SummonData } from 'src/app/game/model/data/SummonData';
-import { EnhancementDialogComponent } from 'src/app/ui/figures/character/sheet/abilities/enhancements/enhancement-dialog';
+import { EnhancementDialogComponent } from 'src/app/ui/figures/character/abilities/enhancements/enhancement-dialog';
+import { abilityCardsEditing } from 'src/app/ui/helper/ability-edit';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
@@ -95,7 +97,7 @@ export class ActionEnhancementsComponent implements OnInit {
         this.slots[this.enhancements.length] = EnhancementType.any;
       }
     }
-    this.edit = (this.character && this.character.tags.includes('edit-abilities')) || false;
+    this.edit = abilityCardsEditing(this.character);
   }
 
   enhance(index: number, event: any) {
@@ -135,7 +137,7 @@ export class ActionEnhancementsComponent implements OnInit {
             gameManager.characterManager.characterName(this.character, true, true),
             cardId
           );
-          this.character.progress.enhancements = this.character.progress.enhancements.filter((e) => e !== enhancement);
+          gameManager.enhancementsManager.removeEnhancement(this.character, enhancement);
           gameManager.stateManager.after();
         }
       } else if (this.wipSpecialIndex) {

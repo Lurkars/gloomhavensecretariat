@@ -1,5 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { createTestCharacter, createTestMonster, createTestObjective, resetTestGame } from 'src/app/game/commands/commandsTestHelpers';
 import { FigureActiveCommand } from 'src/app/game/commands/figure/FigureActive';
 import { FigureInitiativeCommand } from 'src/app/game/commands/figure/FigureInitiative';
@@ -30,7 +29,7 @@ describe('Figure commands', () => {
     it('toggles the figure through the round manager', () => {
       const monster = createTestMonster();
       gameManager.game.state = GameState.next;
-      const toggleFigure = vi.spyOn(gameManager.roundManager, 'toggleFigure').mockImplementation(() => {});
+      const toggleFigure = vi.spyOn(gameManager.turnManager, 'toggleFigure').mockImplementation(() => {});
       new FigureActiveCommand('test-testmonster', 1).execute();
       expect(toggleFigure).toHaveBeenCalledWith(monster);
     });

@@ -13,6 +13,12 @@
     "living-corpse",
     "living-spirit"
   ],
+  "objectives": [
+    {
+      "name": "Grave",
+      "health": 1
+    }
+  ],
   "rules": [
     {
       "round": "R == 1",
@@ -26,6 +32,200 @@
           "type": "amAdd",
           "value": "curse:1",
           "scenarioEffect": true
+        }
+      ]
+    },
+    {
+      "round": "2xC > 1",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.81%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Grave"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "round": "2xC > 2",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.81%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Grave"
+          },
+          "type": "killed",
+          "value": "2"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "round": "2xC > 3",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.81%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Grave"
+          },
+          "type": "killed",
+          "value": "3"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "round": "2xC > 4",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.81%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Grave"
+          },
+          "type": "killed",
+          "value": "4"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "round": "2xC > 5",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.81%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Grave"
+          },
+          "type": "killed",
+          "value": "5"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "round": "2xC > 6",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.81%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Grave"
+          },
+          "type": "killed",
+          "value": "6"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "round": "2xC > 7",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.81%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Grave"
+          },
+          "type": "killed",
+          "value": "7"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "sections": [
+        "120.4"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Grave"
+          },
+          "type": "killed",
+          "value": "2xC"
         }
       ]
     }
@@ -58,6 +258,9 @@
           "player3": "normal",
           "player4": "elite"
         }
+      ],
+      "objectives": [
+        "1:[Math.min(C-1,2)]"
       ]
     }
   ]

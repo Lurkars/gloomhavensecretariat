@@ -1,5 +1,5 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { PERSONAL_QUEST_SCENARIO_CONCLUDED, RETIREMENT_DIALOG_DISMISSED_TAG } from 'src/app/game/businesslogic/PersonalQuestManager';
 import { BuildingModel } from 'src/app/game/model/Building';
 import { Character } from 'src/app/game/model/Character';
 import { BuildingData } from 'src/app/game/model/data/BuildingData';
@@ -8,6 +8,8 @@ import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
 import { CampaignData, EditionData } from 'src/app/game/model/data/EditionData';
 import { LootType } from 'src/app/game/model/data/Loot';
 import { PersonalQuest, PersonalQuestAutotrackType, PersonalQuestRequirement } from 'src/app/game/model/data/PersonalQuest';
+import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { GameScenarioModel } from 'src/app/game/model/Scenario';
 
 function buildCharacter(name: string, edition: string = 'gh', overrides: Partial<CharacterData> = {}): Character {
   const data = Object.assign(new CharacterData(), { name, edition, stats: [new CharacterStat(1, 10)], ...overrides });
@@ -20,14 +22,14 @@ describe('PersonalQuestManager', () => {
   beforeEach(() => {
     gameManager.game.figures = [];
     gameManager.game.party.retirements = [];
-    gameManager.editionData = [];
+    gameManager.editionManager.editionData = [];
     settingsManager.settings.editions = [];
   });
 
   describe('personalQuestByCard', () => {
     it('finds a personal quest by cardId within the resolved edition', () => {
       const pq = Object.assign(new PersonalQuest(), { cardId: '101', edition: 'gh' });
-      gameManager.editionData = [Object.assign(new EditionData('gh', [], [], [], [], [], []), { personalQuests: [pq] })];
+      gameManager.editionManager.editionData = [Object.assign(new EditionData('gh', [], [], [], [], [], []), { personalQuests: [pq] })];
       settingsManager.settings.editions = ['gh'];
 
       expect(personalQuestManager.personalQuestByCard('gh', '101')).toBe(pq);
@@ -35,14 +37,14 @@ describe('PersonalQuestManager', () => {
 
     it('also matches by altId', () => {
       const pq = Object.assign(new PersonalQuest(), { cardId: '101', altId: '201', edition: 'gh' });
-      gameManager.editionData = [Object.assign(new EditionData('gh', [], [], [], [], [], []), { personalQuests: [pq] })];
+      gameManager.editionManager.editionData = [Object.assign(new EditionData('gh', [], [], [], [], [], []), { personalQuests: [pq] })];
       settingsManager.settings.editions = ['gh'];
 
       expect(personalQuestManager.personalQuestByCard('gh', '201')).toBe(pq);
     });
 
     it('returns undefined when no personal quest matches', () => {
-      gameManager.editionData = [Object.assign(new EditionData('gh', [], [], [], [], [], []), { personalQuests: [] })];
+      gameManager.editionManager.editionData = [Object.assign(new EditionData('gh', [], [], [], [], [], []), { personalQuests: [] })];
       settingsManager.settings.editions = ['gh'];
 
       expect(personalQuestManager.personalQuestByCard('gh', '999')).toBeUndefined();
@@ -62,7 +64,9 @@ describe('PersonalQuestManager', () => {
     it('treats a card as unlocked unless it is the unlockPQ target of another card', () => {
       const source = pq('01', { unlockPQ: '02' });
       const target = pq('02');
-      gameManager.editionData = [Object.assign(new EditionData('gh2e', [], [], [], [], [], []), { personalQuests: [source, target] })];
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('gh2e', [], [], [], [], [], []), { personalQuests: [source, target] })
+      ];
 
       expect(personalQuestManager.personalQuestUnlocked(source)).toBe(true);
       expect(personalQuestManager.personalQuestUnlocked(target)).toBe(false);
@@ -71,7 +75,9 @@ describe('PersonalQuestManager', () => {
     it('unlockPersonalQuest unlocks the chain target, resolving by cardId or altId', () => {
       const source = pq('01', { unlockPQ: '02' });
       const target = pq('02');
-      gameManager.editionData = [Object.assign(new EditionData('gh2e', [], [], [], [], [], []), { personalQuests: [source, target] })];
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('gh2e', [], [], [], [], [], []), { personalQuests: [source, target] })
+      ];
 
       expect(personalQuestManager.personalQuestUnlocked(target)).toBe(false);
 
@@ -108,7 +114,7 @@ describe('PersonalQuestManager', () => {
       const unlocker = pq('01', { unlockPQ: '02' });
       const picked = pq('03');
       const fulfilled = pq('04');
-      gameManager.editionData = [
+      gameManager.editionManager.editionData = [
         Object.assign(new EditionData('gh2e', [], [], [], [], [], []), {
           personalQuests: [locked, unlocker, picked, fulfilled]
         })
@@ -125,12 +131,33 @@ describe('PersonalQuestManager', () => {
       expect(personalQuestManager.availablePersonalQuests('gh2e')).toEqual([unlocker]);
     });
 
+    it('drawPersonalQuests draws sorted available cards deterministically by seed', () => {
+      const cards = ['01', '02', '03', '04', '05', '06'].map((cardId) => pq(cardId));
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('gh2e', [], [], [], [], [], []), {
+          personalQuests: cards
+        })
+      ];
+      gameManager.game.figures = [];
+      gameManager.game.party.retirements = [];
+
+      gameManager.game.seed = 11;
+      const drawn = personalQuestManager.drawPersonalQuests('gh2e');
+      expect(drawn.length).toBe(2);
+      expect(drawn[0].cardId.localeCompare(drawn[1].cardId)).toBeLessThan(0);
+      expect(drawn.every((card) => cards.includes(card))).toBe(true);
+
+      gameManager.game.seed = 11;
+      expect(personalQuestManager.drawPersonalQuests('gh2e')).toEqual(drawn);
+      expect(personalQuestManager.drawPersonalQuests('gh2e', 10).length).toBe(6);
+    });
+
     it('treats a card with unlockBuilding (by building id) as locked until that building is built, level 0 included', () => {
       const locked = Object.assign(new PersonalQuest(), { cardId: '542', altId: '18', edition: 'fh', unlockBuilding: '81' });
       const campaign = Object.assign(new CampaignData(), {
         buildings: [Object.assign(new BuildingData(), { id: '81', name: 'hall-of-revelry' })]
       });
-      gameManager.editionData = [Object.assign(new EditionData('fh', [], [], [], [], [], []), { campaign })];
+      gameManager.editionManager.editionData = [Object.assign(new EditionData('fh', [], [], [], [], [], []), { campaign })];
       settingsManager.settings.editions = ['fh'];
       gameManager.game.party.buildings = [];
 
@@ -146,7 +173,9 @@ describe('PersonalQuestManager', () => {
       const campaign = Object.assign(new CampaignData(), {
         buildings: [Object.assign(new BuildingData(), { id: '81', name: 'hall-of-revelry' })]
       });
-      gameManager.editionData = [Object.assign(new EditionData('fh', [], [], [], [], [], []), { campaign, personalQuests: [locked] })];
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('fh', [], [], [], [], [], []), { campaign, personalQuests: [locked] })
+      ];
       settingsManager.settings.editions = ['fh'];
       gameManager.game.party.buildings = [];
 
@@ -203,7 +232,7 @@ describe('PersonalQuestManager', () => {
     function withQuest(character: Character, personalQuest: PersonalQuest) {
       character.progress.personalQuest = personalQuest.cardId;
       character.progress.personalQuestAutotrack = true;
-      gameManager.editionData = [
+      gameManager.editionManager.editionData = [
         Object.assign(new EditionData(character.edition, [], [], [], [], [], []), {
           personalQuests: [personalQuest]
         })
@@ -245,6 +274,19 @@ describe('PersonalQuestManager', () => {
       expect(character.progress.personalQuestProgress[0]).toEqual(2);
     });
 
+    it('reverts progress with a negative value, also from a completed counter, without going below 0', () => {
+      const character = buildCharacter('brute', 'gh2e');
+      const personalQuest = pq([{ counter: 1, autotrack: PersonalQuestAutotrackType.loot }]);
+      withQuest(character, personalQuest);
+
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.loot);
+      expect(character.progress.personalQuestProgress[0]).toEqual(1);
+
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.loot, undefined, -1);
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.loot, undefined, -1);
+      expect(character.progress.personalQuestProgress[0]).toEqual(0);
+    });
+
     it('never overwrites or lowers previously-tracked progress, even if held resources later drop', () => {
       const character = buildCharacter('brute', 'gh2e');
       const personalQuest = pq([{ counter: 10, autotrack: PersonalQuestAutotrackType.loot }]);
@@ -278,6 +320,56 @@ describe('PersonalQuestManager', () => {
 
       personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, '64');
       expect(character.progress.personalQuestProgress[0]).toEqual(1);
+    });
+
+    it('"scenario:from|to" counts every scenario of the chain within the range, without ever fulfilling it by count', () => {
+      const character = buildCharacter('brute', 'gh2e');
+      const personalQuest = pq([{ counter: 1, autotrack: 'scenario:71|77' as PersonalQuestAutotrackType }]);
+      withQuest(character, personalQuest);
+
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, '70');
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, '78');
+      expect(character.progress.personalQuestProgress[0] || 0).toEqual(0);
+
+      ['71', '72', '73', '74A', '76', '77'].forEach((index) =>
+        personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, index)
+      );
+      expect(personalQuestManager.personalQuestRequirementCount(character, personalQuest, 0)).toEqual(6);
+      expect(personalQuestManager.personalQuestRequirementFulfilled(character, personalQuest, 0)).toBe(false);
+
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, '77', -1);
+      expect(personalQuestManager.personalQuestRequirementCount(character, personalQuest, 0)).toEqual(5);
+    });
+
+    it('keeps counting a concluded scenario chain (rewards may conclude first) and keeps the conclusion when reverting', () => {
+      const character = buildCharacter('brute', 'gh2e');
+      const personalQuest = pq([{ counter: 1, autotrack: 'scenario:65|68' as PersonalQuestAutotrackType }]);
+      withQuest(character, personalQuest);
+      character.progress.personalQuestProgress = [2 | PERSONAL_QUEST_SCENARIO_CONCLUDED];
+
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, '68');
+      expect(personalQuestManager.personalQuestRequirementCount(character, personalQuest, 0)).toEqual(3);
+
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, '68', -1);
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, '67', -1);
+      expect(personalQuestManager.personalQuestRequirementCount(character, personalQuest, 0)).toEqual(1);
+      expect(personalQuestManager.personalQuestRequirementFulfilled(character, personalQuest, 0)).toBe(true);
+    });
+
+    it('"scenario:ID" requires an exact match and is concluded by completing that scenario', () => {
+      const character = buildCharacter('brute', 'gh2e');
+      const personalQuest = pq([{ counter: 1, autotrack: 'scenario:AA1' as PersonalQuestAutotrackType }]);
+      withQuest(character, personalQuest);
+
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, 'AA2');
+      expect(character.progress.personalQuestProgress[0] || 0).toEqual(0);
+
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, 'AA1');
+      expect(personalQuestManager.personalQuestRequirementCount(character, personalQuest, 0)).toEqual(1);
+      expect(personalQuestManager.personalQuestRequirementFulfilled(character, personalQuest, 0)).toBe(true);
+
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.scenario, 'AA1', -1);
+      expect(character.progress.personalQuestProgress[0]).toEqual(0);
     });
 
     it('leaves an unrelated requirement kind untouched', () => {
@@ -358,6 +450,184 @@ describe('PersonalQuestManager', () => {
     });
   });
 
+  describe('unlockPersonalQuestScenarios', () => {
+    const initial = Object.assign(new ScenarioData(), { edition: 'fh', index: '1', initial: true });
+    const chainStart = Object.assign(new ScenarioData(), { edition: 'fh', index: '71' });
+    const gatedStart = Object.assign(new ScenarioData(), { edition: 'fh', index: '69' });
+
+    function withQuest(requirements: Partial<PersonalQuestRequirement>[]): Character {
+      const personalQuest = Object.assign(new PersonalQuest(), {
+        cardId: '509',
+        edition: 'fh',
+        requirements: requirements.map((requirement) => Object.assign(new PersonalQuestRequirement(), requirement))
+      });
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('fh', [], [], [], [initial, chainStart, gatedStart], [], []), { personalQuests: [personalQuest] })
+      ];
+      const character = buildCharacter('blinkblade', 'fh');
+      character.progress.personalQuest = '509';
+      character.progress.personalQuestProgress = [];
+      return character;
+    }
+
+    beforeEach(() => {
+      settingsManager.settings.editions = ['fh'];
+      settingsManager.settings.automaticUnlocking = true;
+      gameManager.game.party.campaignMode = true;
+      gameManager.game.party.scenarios = [];
+      gameManager.game.party.conclusions = [];
+      gameManager.game.party.manualScenarios = [];
+    });
+
+    afterEach(() => {
+      settingsManager.settings.automaticUnlocking = true;
+      gameManager.game.party.campaignMode = false;
+      gameManager.game.party.manualScenarios = [];
+    });
+
+    it('unlocks the first scenario of a "scenario" requirement without requires right away, only once', () => {
+      const character = withQuest([{ counter: 6, autotrack: 'scenario:71|77' as PersonalQuestAutotrackType }]);
+
+      expect(personalQuestManager.unlockPersonalQuestScenarios(character)).toBe(true);
+      expect(gameManager.game.party.manualScenarios).toEqual([new GameScenarioModel('71', 'fh', undefined)]);
+      expect(gameManager.scenarioManager.scenarioData('fh')).toContain(chainStart);
+
+      expect(personalQuestManager.unlockPersonalQuestScenarios(character)).toBe(false);
+      expect(gameManager.game.party.manualScenarios.length).toBe(1);
+    });
+
+    it('unlocks the scenario of a requirement with requires once the required requirements are fulfilled', () => {
+      const character = withQuest([
+        { counter: 8, autotrack: 'looted:lumber' as PersonalQuestAutotrackType },
+        { counter: 2, autotrack: 'scenario:69|70' as PersonalQuestAutotrackType, requires: [1] }
+      ]);
+      character.progress.personalQuestAutotrack = true;
+
+      expect(personalQuestManager.unlockPersonalQuestScenarios(character)).toBe(false);
+
+      character.progress.personalQuestProgress = [7];
+      personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.looted, 'lumber');
+
+      expect(character.progress.personalQuestProgress[0]).toEqual(8);
+      expect(gameManager.game.party.manualScenarios).toEqual([new GameScenarioModel('69', 'fh', undefined)]);
+    });
+
+    it('does nothing outside campaign mode, without automatic unlocking or for unknown scenarios', () => {
+      const character = withQuest([{ counter: 1, autotrack: 'scenario:999' as PersonalQuestAutotrackType }]);
+      expect(personalQuestManager.unlockPersonalQuestScenarios(character)).toBe(false);
+
+      const chainCharacter = withQuest([{ counter: 6, autotrack: 'scenario:71|77' as PersonalQuestAutotrackType }]);
+      settingsManager.settings.automaticUnlocking = false;
+      expect(personalQuestManager.unlockPersonalQuestScenarios(chainCharacter)).toBe(false);
+
+      settingsManager.settings.automaticUnlocking = true;
+      gameManager.game.party.campaignMode = false;
+      expect(personalQuestManager.unlockPersonalQuestScenarios(chainCharacter)).toBe(false);
+      expect(gameManager.game.party.manualScenarios.length).toBe(0);
+    });
+  });
+
+  describe('trackMoneyTokens', () => {
+    function withMoneyQuest(): Character {
+      const personalQuest = Object.assign(new PersonalQuest(), {
+        cardId: '02',
+        edition: 'gh2e',
+        requirements: [Object.assign(new PersonalQuestRequirement(), { counter: 60, autotrack: 'looted:money' })]
+      });
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('gh2e', [], [], [], [], [], []), { personalQuests: [personalQuest] })
+      ];
+      settingsManager.settings.editions = ['gh2e'];
+      const character = buildCharacter('brute', 'gh2e');
+      character.progress.personalQuest = '02';
+      character.progress.personalQuestAutotrack = true;
+      return character;
+    }
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('tracks money token changes as looted money, including reverts', () => {
+      const character = withMoneyQuest();
+      vi.spyOn(gameManager, 'fhRules').mockReturnValue(false);
+
+      personalQuestManager.trackMoneyTokens(character, 3);
+      expect(character.progress.personalQuestProgress[0]).toEqual(3);
+
+      personalQuestManager.trackMoneyTokens(character, -1);
+      expect(character.progress.personalQuestProgress[0]).toEqual(2);
+    });
+
+    it('ignores money changes under FH rules', () => {
+      const character = withMoneyQuest();
+      vi.spyOn(gameManager, 'fhRules').mockReturnValue(true);
+
+      personalQuestManager.trackMoneyTokens(character, 3);
+      expect(character.progress.personalQuestProgress[0] || 0).toEqual(0);
+    });
+  });
+
+  describe('personalQuestCompleted', () => {
+    it('is true once every requirement is fulfilled, including concluded scenario chains', () => {
+      const personalQuest = Object.assign(new PersonalQuest(), {
+        cardId: '582',
+        edition: 'fh',
+        requirements: [
+          Object.assign(new PersonalQuestRequirement(), { counter: 8, autotrack: 'looted:lumber' }),
+          Object.assign(new PersonalQuestRequirement(), { counter: 1, autotrack: 'scenario:69|70', requires: [1] })
+        ]
+      });
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('fh', [], [], [], [], [], []), { personalQuests: [personalQuest] })
+      ];
+      settingsManager.settings.editions = ['fh'];
+      const character = buildCharacter('blinkblade', 'fh');
+      expect(personalQuestManager.personalQuestCompleted(character)).toBe(false);
+
+      character.progress.personalQuest = '582';
+      character.progress.personalQuestProgress = [8, 2];
+      expect(personalQuestManager.personalQuestCompleted(character)).toBe(false);
+
+      character.progress.personalQuestProgress = [8, 2 | PERSONAL_QUEST_SCENARIO_CONCLUDED];
+      expect(personalQuestManager.personalQuestCompleted(character)).toBe(true);
+    });
+  });
+
+  describe('completePersonalQuestScenarios', () => {
+    it('concludes the matching scenario requirement of characters holding the quest with autotrack enabled', () => {
+      const personalQuest = Object.assign(new PersonalQuest(), {
+        cardId: '509',
+        altId: '12',
+        edition: 'fh',
+        requirements: [
+          Object.assign(new PersonalQuestRequirement(), { counter: 1, autotrack: 'scenario:71|77' }),
+          Object.assign(new PersonalQuestRequirement(), { counter: 1, autotrack: 'scenario:80' })
+        ]
+      });
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('fh', [], [], [], [], [], []), { personalQuests: [personalQuest] })
+      ];
+      settingsManager.settings.editions = ['fh'];
+
+      const tracked = buildCharacter('blinkblade', 'fh');
+      tracked.progress.personalQuest = '509';
+      tracked.progress.personalQuestAutotrack = true;
+      tracked.progress.personalQuestProgress = [5];
+      const untracked = buildCharacter('drifter', 'fh');
+      untracked.progress.personalQuest = '509';
+      untracked.progress.personalQuestProgress = [5];
+      gameManager.game.figures = [tracked, untracked];
+
+      personalQuestManager.completePersonalQuestScenarios('12', '76');
+
+      expect(personalQuestManager.personalQuestRequirementFulfilled(tracked, personalQuest, 0)).toBe(true);
+      expect(personalQuestManager.personalQuestRequirementCount(tracked, personalQuest, 0)).toEqual(5);
+      expect(personalQuestManager.personalQuestRequirementFulfilled(tracked, personalQuest, 1)).toBe(false);
+      expect(personalQuestManager.personalQuestRequirementFulfilled(untracked, personalQuest, 0)).toBe(false);
+    });
+  });
+
   describe('trackPersonalQuestProgressForParty', () => {
     it('bumps the matching requirement for every character figure', () => {
       const a = buildCharacter('brute', 'gh2e');
@@ -374,7 +644,9 @@ describe('PersonalQuestManager', () => {
         character.progress.personalQuestAutotrack = true;
       });
       gameManager.game.figures = [a, b];
-      gameManager.editionData = [Object.assign(new EditionData('gh2e', [], [], [], [], [], []), { personalQuests: [personalQuest] })];
+      gameManager.editionManager.editionData = [
+        Object.assign(new EditionData('gh2e', [], [], [], [], [], []), { personalQuests: [personalQuest] })
+      ];
       settingsManager.settings.editions = ['gh2e'];
 
       personalQuestManager.trackPersonalQuestProgressForParty(PersonalQuestAutotrackType.scenariosCompleted);
@@ -382,5 +654,43 @@ describe('PersonalQuestManager', () => {
       expect(a.progress.personalQuestProgress[0]).toEqual(1);
       expect(b.progress.personalQuestProgress[0]).toEqual(1);
     });
+  });
+});
+
+describe('PersonalQuestManager setPersonalQuest', () => {
+  it('resets progress, autotrack and the retirement dismissed tag', () => {
+    const character = new Character(
+      Object.assign(new CharacterData(), { name: 'brute', edition: 'gh', stats: [new CharacterStat(1, 10)] }),
+      1
+    );
+    character.progress.personalQuestProgress = [2];
+    character.progress.personalQuestAutotrack = true;
+    character.tags = [RETIREMENT_DIALOG_DISMISSED_TAG];
+    gameManager.personalQuestManager.setPersonalQuest(character, '999');
+    expect(character.progress.personalQuest).toBe('999');
+    expect(character.progress.personalQuestProgress).toEqual([]);
+    expect(character.progress.personalQuestAutotrack).toBe(false);
+    expect(character.tags).toEqual([]);
+  });
+});
+
+describe('PersonalQuestManager dismissRetirement', () => {
+  it('marks the retirement dialog as dismissed once for active characters', () => {
+    const character = new Character(
+      Object.assign(new CharacterData(), { name: 'brute', edition: 'gh', stats: [new CharacterStat(1, 10)] }),
+      1
+    );
+    expect(gameManager.personalQuestManager.retirementDismissed(character)).toBe(false);
+    expect(gameManager.personalQuestManager.dismissRetirement(character)).toBe(true);
+    expect(gameManager.personalQuestManager.retirementDismissed(character)).toBe(true);
+    expect(gameManager.personalQuestManager.dismissRetirement(character)).toBe(false);
+    expect(character.tags).toEqual([RETIREMENT_DIALOG_DISMISSED_TAG]);
+
+    const retired = new Character(
+      Object.assign(new CharacterData(), { name: 'spellweaver', edition: 'gh', stats: [new CharacterStat(1, 6)] }),
+      1
+    );
+    retired.progress.retired = true;
+    expect(gameManager.personalQuestManager.canDismissRetirement(retired)).toBe(false);
   });
 });

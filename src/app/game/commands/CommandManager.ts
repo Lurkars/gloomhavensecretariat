@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { AttackModifierDeckDrawCommand } from 'src/app/game/commands/attackModifierDeck/AttackModifierDeckDraw';
 import {
   AttackModifierDeckActiveCommand,
@@ -20,6 +20,7 @@ import {
   BuildingDowngradeCommand,
   BuildingRepairCommand,
   BuildingStateCommand,
+  BuildingTradeCommand,
   BuildingUpgradeCommand,
   GardenAutomationCommand,
   GardenFlipCommand,
@@ -31,6 +32,20 @@ import {
   PetLostCommand,
   PetNameCommand
 } from 'src/app/game/commands/building/Building';
+import {
+  OutpostAttackCommand,
+  OutpostCancelCommand,
+  OutpostDrawCommand,
+  OutpostFinishCommand,
+  OutpostManualCommand,
+  OutpostOrderCommand,
+  OutpostRandomizeCommand,
+  OutpostResourceCommand,
+  OutpostResultCommand,
+  OutpostSoldiersCommand,
+  OutpostStartCommand,
+  OutpostTargetCommand
+} from 'src/app/game/commands/building/OutpostAttack';
 import {
   CampaignCancelCommand,
   CampaignModeCommand,
@@ -95,6 +110,8 @@ import { CharacterRemoveCommand } from 'src/app/game/commands/character/Characte
 import { CharacterRemoveAllCommand } from 'src/app/game/commands/character/CharacterRemoveAll';
 import { CharacterReplayCommand } from 'src/app/game/commands/character/CharacterReplay';
 import { CharacterRetireCommand } from 'src/app/game/commands/character/CharacterRetire';
+import { CharacterRetirementDismissCommand } from 'src/app/game/commands/character/CharacterRetirementDismiss';
+import { CharacterRpgCommand } from 'src/app/game/commands/character/CharacterRpg';
 import { CharacterSetAsideCommand } from 'src/app/game/commands/character/CharacterSetAside';
 import { CharacterSpecialActionSlotCommand } from 'src/app/game/commands/character/CharacterSpecialActionSlot';
 import { CharacterTokenCommand } from 'src/app/game/commands/character/CharacterToken';
@@ -207,6 +224,7 @@ import { MonsterCatchCommand } from 'src/app/game/commands/monster/MonsterCatch'
 import { MonsterEntityAddCommand } from 'src/app/game/commands/monster/MonsterEntityAdd';
 import { MonsterLevelCommand } from 'src/app/game/commands/monster/MonsterLevel';
 import { MonsterRemoveAllCommand, MonsterRemoveCommand } from 'src/app/game/commands/monster/MonsterRemove';
+import { MonsterRpgActionCommand, MonsterRpgSpeedCommand } from 'src/app/game/commands/monster/MonsterRpg';
 import { MonsterAlliedCommand, MonsterAllyCommand, MonsterDormantCommand } from 'src/app/game/commands/monster/MonsterToggle';
 import { ObjectiveActionsCommand, ObjectiveActionsRestoreCommand } from 'src/app/game/commands/objectives/ObjectiveActions';
 import { ObjectiveAddCommand } from 'src/app/game/commands/objectives/ObjectiveAdd';
@@ -291,6 +309,7 @@ import {
   ScenarioRuleRemoveCommand
 } from 'src/app/game/commands/scenario/ScenarioRule';
 import { ScenarioTreasureLootCommand, ScenarioTreasureRemoveCommand } from 'src/app/game/commands/scenario/ScenarioTreasure';
+import { SoundboardCommand } from 'src/app/game/commands/soundboard/Soundboard';
 import { SummonAddCommand } from 'src/app/game/commands/summons/SummonAdd';
 import { SummonAddCustomCommand } from 'src/app/game/commands/summons/SummonAddCustom';
 import { SummonInitCommand } from 'src/app/game/commands/summons/SummonInit';
@@ -325,6 +344,7 @@ export class CommandManager {
     BuildingDowngradeCommand,
     BuildingRepairCommand,
     BuildingStateCommand,
+    BuildingTradeCommand,
     BuildingUpgradeCommand,
     CampaignCancelCommand,
     CampaignModeCommand,
@@ -385,6 +405,8 @@ export class CommandManager {
     CharacterRemoveAllCommand,
     CharacterReplayCommand,
     CharacterRetireCommand,
+    CharacterRetirementDismissCommand,
+    CharacterRpgCommand,
     CharacterSetAsideCommand,
     CharacterSpecialActionSlotCommand,
     CharacterTokenCommand,
@@ -486,6 +508,8 @@ export class CommandManager {
     MonsterLevelCommand,
     MonsterRemoveCommand,
     MonsterRemoveAllCommand,
+    MonsterRpgActionCommand,
+    MonsterRpgSpeedCommand,
     ObjectiveActionsCommand,
     ObjectiveActionsRestoreCommand,
     ObjectiveAddCommand,
@@ -493,7 +517,19 @@ export class CommandManager {
     ObjectiveEntityAddCommand,
     ObjectiveRemoveCommand,
     ObjectiveRemoveAllCommand,
+    OutpostAttackCommand,
     OutpostBuildingAttackedCommand,
+    OutpostCancelCommand,
+    OutpostDrawCommand,
+    OutpostFinishCommand,
+    OutpostManualCommand,
+    OutpostOrderCommand,
+    OutpostRandomizeCommand,
+    OutpostResourceCommand,
+    OutpostResultCommand,
+    OutpostSoldiersCommand,
+    OutpostStartCommand,
+    OutpostTargetCommand,
     PartyAchievementCommand,
     PartyAddCommand,
     PartyBattleGoalEditionCommand,
@@ -565,6 +601,7 @@ export class CommandManager {
     ScenarioSetCommand,
     ScenarioTreasureLootCommand,
     ScenarioTreasureRemoveCommand,
+    SoundboardCommand,
     SummonAddCommand,
     SummonAddCustomCommand,
     SummonInitCommand,
@@ -600,6 +637,16 @@ export class CommandManager {
       }
 
       command.server = server;
+
+      if (command.stateless) {
+        try {
+          command.execute();
+        } catch (e) {
+          this.handleError(id, e);
+        }
+        return;
+      }
+
       gameManager.stateManager.before(...command.before());
       try {
         command.execute();
@@ -607,15 +654,7 @@ export class CommandManager {
         gameManager.stateManager.after();
       } catch (e) {
         gameManager.stateManager.revertLastUndo();
-        if (e instanceof CommandExecutionError) {
-          console.error(e, e.id, e.parameters, e.message);
-        } else if (e instanceof CommandMissingParameterError) {
-          console.error('Missing Parameter', id, e.parameter);
-        } else if (e instanceof CommandInvalidParametersError) {
-          console.error('Invalid Parameters', id, e.parameters);
-        } else {
-          throw e;
-        }
+        this.handleError(id, e);
       }
     } catch (e) {
       if (e instanceof CommandUnknownError) {
@@ -625,7 +664,16 @@ export class CommandManager {
       }
     }
   }
-}
 
-export const commandManager: CommandManager = new CommandManager();
-window.commandManager = commandManager;
+  private handleError(id: string, e: unknown) {
+    if (e instanceof CommandExecutionError) {
+      console.error(e, e.id, e.parameters, e.message);
+    } else if (e instanceof CommandMissingParameterError) {
+      console.error('Missing Parameter', id, e.parameter);
+    } else if (e instanceof CommandInvalidParametersError) {
+      console.error('Invalid Parameters', id, e.parameters);
+    } else {
+      throw e;
+    }
+  }
+}

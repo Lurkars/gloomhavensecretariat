@@ -2,6 +2,7 @@
   "index": "94",
   "name": "A Grand View",
   "flowChartGroup": "job-postings",
+  "forteller": "RbvYcRDNbBIseOVVtfjh9L",
   "coordinates": {
     "x": 2057.5,
     "y": 910.5,
@@ -98,6 +99,38 @@
           }
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "vermling-scout-scenario-94"
+          },
+          "type": "killed",
+          "value": "C+1"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

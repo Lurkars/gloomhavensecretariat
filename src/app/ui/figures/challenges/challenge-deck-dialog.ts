@@ -1,10 +1,11 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
-import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList, moveItemInArray } from '@angular/cdk/drag-drop';
+import { CdkDrag, CdkDragDrop, CdkDragHandle, CdkDropList } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
 import { Component, EventEmitter, inject, OnInit } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { ChallengeCard, ChallengeDeck } from 'src/app/game/model/data/Challenges';
 import { GameState } from 'src/app/game/model/Game';
 import { ChallengeCardComponent } from 'src/app/ui/figures/challenges/challenge-card';
@@ -77,17 +78,10 @@ export class ChallengeDeckDialogComponent implements OnInit {
     this.discardedCards = this.deck.cards.filter((card, index) => index <= this.deck.current && index > this.deck.finished).reverse();
     this.finishedCards = this.deck.cards.filter((card, index) => index <= this.deck.finished).reverse();
 
-    this.removedCards = gameManager
-      .challengesData(gameManager.game.edition)
-      .filter((challengeCard) => this.deck.cards.find((other) => other.cardId === challengeCard.cardId) === undefined);
+    this.removedCards = gameManager.challengesManager.removedCards(this.deck);
 
-    const building = gameManager.game.party.buildings.find(
-      (buildingModel) => buildingModel.name === 'town-hall' && buildingModel.level && buildingModel.state !== 'wrecked'
-    );
-    if (building) {
-      this.drawAvailable = building.level;
-      this.keepAvailable = Math.ceil(building.level / 2);
-    }
+    this.drawAvailable = gameManager.challengesManager.drawAvailable();
+    this.keepAvailable = gameManager.challengesManager.keepAvailable();
 
     this.disabled =
       !gameManager.roundManager.firstRound ||
@@ -116,128 +110,70 @@ export class ChallengeDeckDialogComponent implements OnInit {
   }
 
   drawCard() {
-    if (!this.disabled && this.deck.cards.length > 0) {
+    if (gameManager.challengesManager.canDrawCard(this.deck)) {
       this.before.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.draw'));
       gameManager.challengesManager.drawCard(this.deck);
       this.after.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.draw'));
     }
   }
 
-  dropUpcoming(event: CdkDragDrop<ChallengeCard[]>) {
-    this.before.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.reorder'));
-    let offset = 0;
-    let prev = 0;
-    let cur = 0;
+  private dropList(event: CdkDragDrop<ChallengeCard[]>, list: string): string {
     if (event.container === event.previousContainer) {
-      offset = this.deck.current + 1;
-      prev = event.previousIndex + offset;
-      cur = event.currentIndex + offset;
-      moveItemInArray(this.deck.cards, prev, cur);
+      return list;
     } else if (event.previousContainer.id === 'listFinished') {
-      offset = this.deck.finished;
-      prev = offset - event.previousIndex;
-      cur = event.currentIndex + this.deck.current;
-      this.deck.finished = this.deck.finished - 1;
-      this.deck.current = this.deck.current - 1;
-      moveItemInArray(this.deck.cards, prev, cur);
-    } else {
-      offset = this.deck.current;
-      prev = offset - event.previousIndex;
-      cur = event.currentIndex + offset;
-      this.deck.current = this.deck.current - 1;
-      moveItemInArray(this.deck.cards, prev, cur);
+      return 'finished';
+    } else if (event.previousContainer.id === 'listDiscarded') {
+      return 'discarded';
     }
+    return 'upcoming';
+  }
 
-    this.after.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.reorder'));
-    this.update();
+  private drop(event: CdkDragDrop<ChallengeCard[]>, list: string) {
+    const fromList = this.dropList(event, list);
+    if (gameManager.challengesManager.canMoveCard(this.deck, fromList, event.previousIndex, list, event.currentIndex)) {
+      this.before.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.reorder'));
+      gameManager.challengesManager.moveCard(this.deck, fromList, event.previousIndex, list, event.currentIndex);
+      this.after.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.reorder'));
+      this.update();
+    }
+  }
+
+  dropUpcoming(event: CdkDragDrop<ChallengeCard[]>) {
+    this.drop(event, 'upcoming');
   }
 
   dropDiscarded(event: CdkDragDrop<ChallengeCard[]>) {
-    this.before.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.reorder'));
-    let offset = 0;
-    let prev = 0;
-    let cur = 0;
-    if (event.container === event.previousContainer) {
-      offset = this.deck.current;
-      prev = offset - event.previousIndex;
-      cur = offset - event.currentIndex;
-      moveItemInArray(this.deck.cards, prev, cur);
-    } else if (event.previousContainer.id === 'listFinished') {
-      offset = this.deck.finished;
-      prev = offset - event.previousIndex;
-      this.deck.finished = this.deck.finished - 1;
-      cur = this.deck.current - event.currentIndex;
-      moveItemInArray(this.deck.cards, prev, cur);
-    } else {
-      this.deck.current = this.deck.current + 1;
-      offset = this.deck.current;
-      prev = offset + event.previousIndex;
-      cur = offset - event.currentIndex;
-      moveItemInArray(this.deck.cards, prev, cur);
-    }
-
-    this.after.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.reorder'));
-    this.update();
+    this.drop(event, 'discarded');
   }
 
   dropFinished(event: CdkDragDrop<ChallengeCard[]>) {
-    this.before.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.reorder'));
-    let offset = 0;
-    let prev = 0;
-    let cur = 0;
-    if (event.container === event.previousContainer) {
-      offset = this.deck.finished;
-      prev = offset - event.previousIndex;
-      cur = offset - event.currentIndex;
-      moveItemInArray(this.deck.cards, prev, cur);
-    } else if (event.previousContainer.id === 'listDiscarded') {
-      this.deck.finished = this.deck.finished + 1;
-      offset = this.deck.finished;
-      prev = this.deck.current - event.previousIndex;
-      cur = offset - event.currentIndex;
-      moveItemInArray(this.deck.cards, prev, cur);
-    } else {
-      this.deck.finished = this.deck.finished + 1;
-      this.deck.current = this.deck.current + 1;
-      offset = this.deck.finished;
-      prev = this.deck.current + event.previousIndex;
-      cur = offset - event.currentIndex;
-      moveItemInArray(this.deck.cards, prev, cur);
-    }
-
-    this.after.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.reorder'));
-    this.update();
+    this.drop(event, 'finished');
   }
 
   toggleKeep(index: number, force: boolean = false) {
-    if (
-      index <= this.deck.current &&
-      (force ||
-        (!this.edit && gameManager.game.scenario && gameManager.roundManager.firstRound && gameManager.game.state === GameState.draw))
-    ) {
+    if ((!this.edit || force) && gameManager.challengesManager.canToggleKeep(this.deck, index, force)) {
       this.before.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.toggle', index));
-      gameManager.challengesManager.toggleKeep(this.deck, index, this.keepAvailable);
+      gameManager.challengesManager.toggleKeep(this.deck, index, force);
       this.after.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.toggle', index));
     }
   }
 
   remove(index: number) {
-    this.before.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.removeCard', index));
-    if (index <= this.deck.current) {
-      this.deck.current--;
-      this.current = this.deck.current;
+    if (!gameManager.challengesManager.canRemoveCard(this.deck, index)) {
+      return;
     }
-    this.deck.cards.splice(index, 1);
+    this.before.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.removeCard', index));
+    gameManager.challengesManager.removeCard(this.deck, index);
+    this.current = this.deck.current;
     this.after.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.removeCard', index));
     this.update();
   }
 
   restoreCard(index: number) {
     const card = this.removedCards[index];
-    if (card) {
+    if (card && gameManager.challengesManager.canRestoreCard(this.deck, card)) {
       this.before.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.restoreCard', card.cardId));
-      index = gameManager.randomManager.int(this.deck.cards.length - this.deck.current) + this.deck.current + 1;
-      this.deck.cards.splice(index, 0, card);
+      gameManager.challengesManager.restoreCard(this.deck, card);
       this.after.emit(new ChallengeDeckChange(this.deck, 'challengeDeck.restoreCard'));
       this.update();
     }

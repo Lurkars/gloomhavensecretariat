@@ -3,7 +3,7 @@
   "edition": "gh2e",
   "parent": "56",
   "monsters": [
-    "candlekeeper-trice-56",
+    "candlekeeper-trice-scenario-56",
     "city-guard"
   ],
   "rooms": [
@@ -12,7 +12,7 @@
       "initial": true,
       "monster": [
         {
-          "name": "candlekeeper-trice-56",
+          "name": "candlekeeper-trice-scenario-56",
           "type": "boss"
         },
         {

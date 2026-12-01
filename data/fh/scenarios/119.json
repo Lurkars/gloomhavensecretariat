@@ -2,6 +2,7 @@
   "index": "119",
   "name": "Radiant Dust",
   "flowChartGroup": "other",
+  "forteller": "RbvYcRDNbBIseOVVtfjiZF",
   "coordinates": {
     "x": 428.5,
     "y": 365.5,
@@ -83,6 +84,24 @@
           ]
         }
       ]
+    }
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Infuser"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

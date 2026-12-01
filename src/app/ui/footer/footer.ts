@@ -2,23 +2,23 @@ import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { ConnectionPositionPair, Overlay } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, viewChild } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager, soundboardManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { GameState } from 'src/app/game/model/Game';
-import { Monster } from 'src/app/game/model/Monster';
-import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
+import { AttackModifierDeck } from 'src/app/game/model/data/AttackModifier';
 import { AttackModiferDeckChange, AttackModifierDeckComponent } from 'src/app/ui/figures/attackmodifier/attackmodifierdeck';
 import { ChallengeDeckChange, ChallengeDeckComponent } from 'src/app/ui/figures/challenges/challenge-deck';
 import { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/entities-menu-dialog';
 import { LootDeckChange, LootDeckComponent } from 'src/app/ui/figures/loot/loot-deck';
+import { openPendingWeekSections } from 'src/app/ui/figures/party/week-sections/week-sections';
 import { HintDialogComponent } from 'src/app/ui/footer/hint-dialog/hint-dialog';
 import { LevelComponent } from 'src/app/ui/footer/level/level';
 import { ScenarioRulesComponent } from 'src/app/ui/footer/scenario-rules/scenario-rules';
 import { ScenarioComponent } from 'src/app/ui/footer/scenario/scenario';
-import { ScenarioConclusionComponent } from 'src/app/ui/footer/scenario/scenario-conclusion/scenario-conclusion';
-import { ScenarioSummaryComponent } from 'src/app/ui/footer/scenario/summary/scenario-summary';
+import { openScenarioFinish } from 'src/app/ui/footer/scenario/summary/scenario-finish';
 import { ConfirmDialogComponent } from 'src/app/ui/helper/confirm/confirm';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
@@ -81,23 +81,13 @@ export class FooterComponent implements OnInit {
   constructor() {
     this.ghsManager.uiChangeEffect(() => {
       this.update();
+      // open dialogs for calendar sections of passed weeks
+      openPendingWeekSections(this.dialog);
     });
   }
 
   ngOnInit(): void {
-    this.hasAllyAttackModifierDeck =
-      (settingsManager.settings.allyAttackModifierDeck &&
-        (settingsManager.settings.alwaysAllyAttackModifierDeck ||
-          (gameManager.fhRules(true) &&
-            gameManager.game.figures.some(
-              (figure) =>
-                (figure instanceof Monster && (figure.isAlly || figure.isAllied)) ||
-                (figure instanceof ObjectiveContainer &&
-                  ((figure.objectiveId && gameManager.objectiveManager.objectiveDataByObjectiveIdentifier(figure.objectiveId)?.allyDeck) ||
-                    figure.amDeck === 'A'))
-            )) ||
-          (gameManager.game.scenario && gameManager.game.scenario.allyDeck))) ||
-      false;
+    this.hasAllyAttackModifierDeck = gameManager.attackModifierManager.allyDeckVisible();
 
     this.lootDeckEnabeld = settingsManager.settings.lootDeck && Object.keys(gameManager.game.lootDeck.cards).length > 0;
 
@@ -136,7 +126,7 @@ export class FooterComponent implements OnInit {
           waitingSteps.includes(gameManager.game.playSeconds) ||
           (gameManager.game.playSeconds > waitingSteps[waitingSteps.length - 1] && gameManager.game.playSeconds % 60 === 0)
         ) {
-          new Audio('assets/media/waiting.ogg').play();
+          soundboardManager.play('waiting');
         }
       }
 
@@ -156,19 +146,7 @@ export class FooterComponent implements OnInit {
   }
 
   update() {
-    this.hasAllyAttackModifierDeck =
-      (settingsManager.settings.allyAttackModifierDeck &&
-        (settingsManager.settings.alwaysAllyAttackModifierDeck ||
-          (gameManager.fhRules(true) &&
-            gameManager.game.figures.some(
-              (figure) =>
-                (figure instanceof Monster && (figure.isAlly || figure.isAllied)) ||
-                (figure instanceof ObjectiveContainer &&
-                  ((figure.objectiveId && gameManager.objectiveManager.objectiveDataByObjectiveIdentifier(figure.objectiveId)?.allyDeck) ||
-                    figure.amDeck === 'A'))
-            )) ||
-          (gameManager.game.scenario && gameManager.game.scenario.allyDeck))) ||
-      false;
+    this.hasAllyAttackModifierDeck = gameManager.attackModifierManager.allyDeckVisible();
     this.lootDeckEnabeld = settingsManager.settings.lootDeck && Object.keys(gameManager.game.lootDeck.cards).length > 0;
     const activeCharacter = settingsManager.settings.characterAttackModifierDeckActiveBottom
       ? (gameManager.game.figures.find(
@@ -255,7 +233,7 @@ export class FooterComponent implements OnInit {
   }
 
   next(force: boolean = false): void {
-    if (!force && this.disabled()) {
+    if (!force && !gameManager.roundManager.canNextRound()) {
       this.nextHint = true;
       const dialogRef = this.dialog.open(HintDialogComponent, {
         panelClass: ['dialog'],
@@ -272,32 +250,23 @@ export class FooterComponent implements OnInit {
           this.nextHint = false;
           this.initiativeSetDialog = 'discard';
           if (result) {
-            this.nextState();
+            this.nextState(true);
           }
         }
       });
     } else {
-      this.nextState();
+      this.nextState(force);
     }
   }
 
-  async nextState() {
-    gameManager.stateManager.before(gameManager.game.state === GameState.next ? 'nextRound' : 'draw');
-    if (gameManager.game.state === GameState.next) {
-      if (settingsManager.settings.turnConfirmation) {
-        const activeFigure = gameManager.game.figures.find((figure) => figure.active && !figure.off);
-        if (!this.activeHint() && activeFigure) {
-          gameManager.roundManager.afterTurn(activeFigure);
-        }
-      } else {
-        let lastActive = gameManager.game.figures.find((figure) => gameManager.gameplayFigure(figure) && !figure.off);
-        while (lastActive) {
-          gameManager.roundManager.toggleFigure(lastActive, true);
-          lastActive = gameManager.game.figures.find((figure) => gameManager.gameplayFigure(figure) && !figure.off);
-        }
-      }
+  async nextState(force: boolean = false) {
+    if (!gameManager.roundManager.canNextRound(force)) {
+      return;
     }
-    gameManager.roundManager.nextGameState();
+    gameManager.stateManager.before(
+      ...(gameManager.game.state === GameState.next ? ['roundNext', gameManager.game.round] : ['roundDraw', gameManager.game.round + 1])
+    );
+    gameManager.roundManager.nextRound(force);
     gameManager.stateManager.after(1000);
   }
 
@@ -351,61 +320,14 @@ export class FooterComponent implements OnInit {
   }
 
   confirmTurns() {
-    gameManager.game.figures.forEach((figure) => gameManager.roundManager.afterTurn(figure));
+    gameManager.roundManager.endAllTurns();
     this.next(true);
   }
 
   finishScenario(success: boolean) {
     if (gameManager.game.scenario) {
-      const conclusions = gameManager.sectionData(gameManager.game.scenario.edition).filter((sectionData) => {
-        if (gameManager.game.scenario) {
-          return (
-            sectionData.edition === gameManager.game.scenario.edition &&
-            sectionData.parent === gameManager.game.scenario.index &&
-            sectionData.group === gameManager.game.scenario.group &&
-            sectionData.conclusion &&
-            gameManager.scenarioManager.getRequirements(sectionData).length === 0
-          );
-        }
-        return false;
-      });
-
-      if (conclusions.length === 0 || !success) {
-        this.dialog.open(ScenarioSummaryComponent, {
-          panelClass: ['dialog'],
-          data: {
-            scenario: gameManager.game.scenario,
-            success: success
-          }
-        });
-      } else {
-        this.dialog
-          .open(ScenarioConclusionComponent, {
-            panelClass: ['dialog'],
-            data: { conclusions: conclusions, parent: gameManager.game.scenario }
-          })
-          .closed.subscribe({
-            next: (conclusion) => {
-              if (conclusion) {
-                this.dialog.open(ScenarioSummaryComponent, {
-                  panelClass: ['dialog'],
-                  data: {
-                    scenario: gameManager.game.scenario,
-                    conclusion: conclusion,
-                    success: success
-                  }
-                });
-              }
-            }
-          });
-      }
+      openScenarioFinish(this.dialog, gameManager.game.scenario, success);
     }
-  }
-
-  resetScenario() {
-    gameManager.stateManager.before('resetScenario', ...gameManager.scenarioManager.scenarioUndoArgs());
-    gameManager.roundManager.resetScenario();
-    gameManager.stateManager.after(1000);
   }
 
   empty(): boolean {
@@ -432,51 +354,23 @@ export class FooterComponent implements OnInit {
   }
 
   missingInitiative(): boolean {
-    return gameManager.game.figures.some(
-      (figure) =>
-        settingsManager.settings.initiativeRequired &&
-        ((figure instanceof Character && gameManager.entityManager.isAlive(figure) && !figure.absent) ||
-          figure instanceof ObjectiveContainer) &&
-        figure.getInitiative() <= 0
-    );
+    return gameManager.roundManager.missingInitiative();
   }
 
   active(): boolean {
-    return (
-      gameManager.game.figures.find((figure) => figure.active && !figure.off && (!(figure instanceof Character) || !figure.absent)) !=
-      undefined
-    );
+    return gameManager.roundManager.hasActiveFigure();
   }
 
   battleGoals(): boolean {
-    return (
-      !this.missingInitiative() &&
-      settingsManager.settings.battleGoals &&
-      settingsManager.settings.battleGoalsReminder &&
-      gameManager.game.scenario !== undefined &&
-      gameManager.roundManager.firstRound &&
-      !gameManager.game.figures.every((figure) => !(figure instanceof Character) || figure.battleGoal || figure.absent) &&
-      !gameManager.bbRules()
-    );
+    return gameManager.roundManager.battleGoalsPending();
   }
 
   eventDraw(): boolean {
-    return (
-      !this.missingInitiative() &&
-      !settingsManager.settings.eventsDraw &&
-      settingsManager.settings.eventsDrawReminder &&
-      gameManager.game.scenario !== undefined &&
-      gameManager.roundManager.firstRound &&
-      gameManager.game.eventDraw !== undefined
-    );
+    return gameManager.roundManager.eventDrawPending();
   }
 
   activeHint(): boolean {
-    return (
-      this.active() &&
-      settingsManager.settings.turnConfirmation &&
-      (settingsManager.settings.expireConditions || settingsManager.settings.applyConditions)
-    );
+    return gameManager.roundManager.turnConfirmationPending();
   }
 
   finish(): boolean {
@@ -484,106 +378,45 @@ export class FooterComponent implements OnInit {
   }
 
   failed(): boolean {
-    return (
-      !this.active() &&
-      !this.empty() &&
-      gameManager.game.figures.some((figure) => figure instanceof Character) &&
-      gameManager.game.figures.every(
-        (figure) =>
-          !(figure instanceof Character) || (figure instanceof Character && (figure.exhausted || figure.health <= 0 || figure.absent))
-      )
-    );
+    return gameManager.roundManager.scenarioFailed();
   }
 
   disabled(): boolean {
-    return (
-      (gameManager.game.state === GameState.draw && this.drawDisabled()) ||
-      (gameManager.game.state === GameState.next && this.nextDisabled())
-    );
+    return !gameManager.roundManager.canNextRound();
   }
 
   drawDisabled(): boolean {
-    return this.empty() || this.missingInitiative() || this.battleGoals() || this.finish() || this.failed() || this.eventDraw();
+    return gameManager.roundManager.drawBlocked();
   }
 
   nextDisabled(): boolean {
-    return this.activeHint() || this.finish() || this.failed();
+    return gameManager.roundManager.nextBlocked();
   }
 
   toggleActiveCharacterAttackModifierDeck() {
     if (this.activeCharacter) {
-      this.beforeCharacterAttackModifierDeck(
-        this.activeCharacter,
-        new AttackModiferDeckChange(
-          this.activeCharacter.attackModifierDeck,
-          this.activeCharacter.attackModifierDeck.active && (!this.compact || !gameManager.game.lootDeck.active)
-            ? 'amDeckHide'
-            : 'amDeckShow'
-        )
-      );
-
-      if (this.compact && (gameManager.game.lootDeck.active || gameManager.game.challengeDeck.active)) {
-        gameManager.game.lootDeck.active = false;
-        gameManager.game.challengeDeck.active = false;
-        this.activeCharacter.attackModifierDeck.active = true;
-      } else {
-        this.activeCharacter.attackModifierDeck.active = !this.activeCharacter.attackModifierDeck.active;
-      }
-      this.afterCharacterAttackModifierDeck(
-        this.activeCharacter,
-        new AttackModiferDeckChange(
-          this.activeCharacter.attackModifierDeck,
-          !this.activeCharacter.attackModifierDeck.active ? 'amDeckHide' : 'amDeckShow'
-        )
+      this.toggleAttackModifierDeck(
+        this.activeCharacter.attackModifierDeck,
+        gameManager.characterManager.characterName(this.activeCharacter, true, true)
       );
     }
   }
 
   toggleActiveAllyAttackModifierDeck() {
-    this.beforeAllyAttackModifierDeck(
-      new AttackModiferDeckChange(
-        gameManager.game.allyAttackModifierDeck,
-        gameManager.game.allyAttackModifierDeck.active && (!this.compact || !gameManager.game.lootDeck.active) ? 'amDeckHide' : 'amDeckShow'
-      )
-    );
-    if (this.compact && (gameManager.game.lootDeck.active || gameManager.game.challengeDeck.active)) {
-      gameManager.game.lootDeck.active = false;
-      gameManager.game.challengeDeck.active = false;
-      gameManager.game.allyAttackModifierDeck.active = true;
-    } else {
-      gameManager.game.allyAttackModifierDeck.active = !gameManager.game.allyAttackModifierDeck.active;
-    }
-    this.afterAllyAttackModifierDeck(
-      new AttackModiferDeckChange(
-        gameManager.game.allyAttackModifierDeck,
-        !gameManager.game.allyAttackModifierDeck.active ? 'amDeckHide' : 'amDeckShow'
-      )
-    );
+    this.toggleAttackModifierDeck(gameManager.game.allyAttackModifierDeck, 'ally');
   }
 
   toggleActiveMonsterAttackModifierDeck() {
-    this.beforeMonsterAttackModifierDeck(
-      new AttackModiferDeckChange(
-        gameManager.game.monsterAttackModifierDeck,
-        gameManager.game.monsterAttackModifierDeck.active && (!this.compact || !gameManager.game.lootDeck.active)
-          ? 'amDeckHide'
-          : 'amDeckShow'
-      )
-    );
+    this.toggleAttackModifierDeck(gameManager.game.monsterAttackModifierDeck, 'monster');
+  }
 
-    if (this.compact && (gameManager.game.lootDeck.active || gameManager.game.challengeDeck.active)) {
-      gameManager.game.lootDeck.active = false;
-      gameManager.game.challengeDeck.active = false;
-      gameManager.game.monsterAttackModifierDeck.active = true;
-    } else {
-      gameManager.game.monsterAttackModifierDeck.active = !gameManager.game.monsterAttackModifierDeck.active;
-    }
-    this.afterMonsterAttackModifierDeck(
-      new AttackModiferDeckChange(
-        gameManager.game.monsterAttackModifierDeck,
-        !gameManager.game.monsterAttackModifierDeck.active ? 'amDeckHide' : 'amDeckShow'
-      )
+  private toggleAttackModifierDeck(deck: AttackModifierDeck, name: string) {
+    gameManager.stateManager.before(
+      'updateAttackModifierDeck.' + (deck.active && (!this.compact || !gameManager.game.lootDeck.active) ? 'amDeckHide' : 'amDeckShow'),
+      name
     );
+    gameManager.attackModifierManager.toggleDeckActive(deck, this.compact);
+    gameManager.stateManager.after();
   }
 
   toggleLootDeck() {

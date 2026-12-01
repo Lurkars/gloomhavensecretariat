@@ -10,7 +10,7 @@
     "items": [
       "114"
     ],
-    "custom": "%data.scenario.rewards.solo.rm6%"
+    "custom": "%data.scenario.rewards.cs.soloRM6%"
   },
   "monsters": [
     "gnashing-drake",
@@ -49,7 +49,7 @@
         {
           "identifier": {
             "type": "objective",
-            "edition": "objective",
+            "edition": "escort",
             "name": "The Chosen"
           },
           "type": "remove"
@@ -63,6 +63,37 @@
           "type": "remove"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "The Chosen"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

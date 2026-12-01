@@ -1,6 +1,7 @@
 {
   "index": "51.1",
   "name": "Realm of Endless Frost",
+  "forteller": "RbvYcRDNbBIseOVVtfjtVr",
   "edition": "fh",
   "parent": "21",
   "marker": "1",
@@ -50,6 +51,22 @@
             "player4": "elite"
           },
           "marker": "b"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.fh.door-2%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Glowing Orb"
+          },
+          "type": "dead"
         }
       ]
     }

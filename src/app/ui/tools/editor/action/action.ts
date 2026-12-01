@@ -2,9 +2,9 @@ import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { Component, forwardRef, inject, input, OnInit, output } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, labelManager } from 'src/app/game/businesslogic/Managers';
 import { ActionHex, ActionHexFromString, ActionHexToString, ActionHexType } from 'src/app/game/model/ActionHex';
 import { Character } from 'src/app/game/model/Character';
 import { Action, ActionCardType, ActionSpecialTarget, ActionType, ActionValueType } from 'src/app/game/model/data/Action';
@@ -61,7 +61,12 @@ export class EditorActionComponent implements OnInit {
   readonly cardId = input<number>();
   readonly actionChange = output<Action>();
   readonly subActionRemoved = output<number>();
-  conditionNames: ConditionName[] = Object.values(ConditionName);
+  conditionNames: ConditionName[] = Object.values(ConditionName).filter(
+    (condition) =>
+      !new Condition(condition).types.includes(ConditionType.helper) &&
+      !new Condition(condition).types.includes(ConditionType.immunityOnly) &&
+      condition != ConditionName.invalid
+  );
   ActionType = ActionType;
   ActionSpecialTarget: ActionSpecialTarget[] = Object.values(ActionSpecialTarget);
   Elements: Element[] = Object.values(Element);
@@ -82,7 +87,7 @@ export class EditorActionComponent implements OnInit {
   gameManager: GameManager = gameManager;
 
   ngOnInit(): void {
-    this.monsters = gameManager.monstersData().map((monsterData) => monsterData.name);
+    this.monsters = gameManager.editionManager.monstersData().map((monsterData) => monsterData.name);
     if (this.action && this.action.type === ActionType.area) {
       this.hexAction.value = this.action.value ? '' + this.action.value : '(0,0,invisible)';
       const hexes: ActionHex[] = [];
@@ -321,7 +326,7 @@ export class EditorActionComponent implements OnInit {
   }
 
   changeSpecialTarget(value: string, subValue: string) {
-    if (settingsManager.getLabel('game.specialTarget.' + !value).includes('{0}')) {
+    if (labelManager.getLabel('game.specialTarget.' + !value).includes('{0}')) {
       subValue = '';
     } else if (!subValue) {
       subValue = '1';

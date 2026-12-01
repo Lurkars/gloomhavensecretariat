@@ -2711,10 +2711,6 @@
       "": "시나리오 보상 적용",
       "hint": "보물을 통해 획득한 보상을 자동으로 적용합니다: 금화, 경험치, 등"
     },
-    "scenarioRewardsItems": {
-      "": "시나리오 보상으로 무작위 아이템 뽑기",
-      "hint": "자동으로 무작위 아이템 카드 뽑기."
-    },
     "scenarioRooms": {
       "": "방 별 잠금 해제",
       "hint": "시나리오에서 별도로 방을 잠금 해제합니다. 비활성화 시, 자동 몬스터 말 추가 기능 또한 비활성화합니다."
@@ -3083,7 +3079,7 @@
       "removeAllObjectives": "모든 목표물 제거",
       "removeCampaignSticker": "캠페인 스티커 {0} 제거",
       "removeChar": "{0} 캐릭터 제거",
-      "removeCharTreasure": "{2}에게서 보물 {1} 제거",
+      "removeCharTreasure": "{2}에게서 보물 {0} 제거",
       "removeCharacterRetaliate": "{0}에게서 %game.action.retaliate% 제거",
       "removeCharacterRetaliatePersistent": "{0}에게서 %game.card.persistent% %game.action.retaliate% 제거",
       "removeCharacterShield": "{0}에게서 %game.action.shield% 제거",

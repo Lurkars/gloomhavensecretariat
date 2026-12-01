@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { Character } from 'src/app/game/model/Character';
 
@@ -22,10 +22,7 @@ export class CharacterLootCommand extends CommandImpl {
   executeWithParameters(number: number, loot: number) {
     const character = gameManager.game.figures.find((figure) => figure instanceof Character && figure.number === number) as Character;
     if (character) {
-      character.loot += loot;
-      if (character.loot < 0) {
-        character.loot = 0;
-      }
+      gameManager.characterManager.changeLoot(character, loot);
     } else {
       this.executionError('character not found or invalid');
     }

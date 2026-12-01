@@ -2,6 +2,7 @@
   "index": "3",
   "name": "Algox Offensive",
   "flowChartGroup": "intro",
+  "forteller": "RbvYcRDNbBIseOVVtfjbzN",
   "coordinates": {
     "x": 1049.5,
     "y": 989.5,
@@ -60,6 +61,23 @@
     "arrowvine": 2,
     "random_item": 1
   },
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 1,

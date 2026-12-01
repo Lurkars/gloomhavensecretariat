@@ -1,8 +1,8 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { GardenModel } from 'src/app/game/model/Building';
 import { Character } from 'src/app/game/model/Character';
 import { Action, ActionType } from 'src/app/game/model/data/Action';
@@ -121,62 +121,43 @@ export class GardenComponent implements OnInit {
   }
 
   plantHerb(slot: number, force: boolean = false) {
-    if (
-      this.activeHerb &&
-      ((!this.disabled &&
-        (this.level > 2 || !this.garden.flipped) &&
-        this.currentSource !== -1 &&
-        this.currentResources[this.currentSource]) ||
-        force) &&
-      slot >= 0 &&
-      slot < this.slots &&
-      this.herbs.includes(this.activeHerb) &&
-      this.garden.plots[slot] !== this.activeHerb
-    ) {
+    const source = force
+      ? undefined
+      : this.currentSource === this.characters.length
+        ? 'party'
+        : this.currentSource !== -1
+          ? this.characters[this.currentSource]
+          : undefined;
+    if (this.activeHerb && gameManager.buildingsManager.canPlantGardenHerb(this.activeHerb, slot, source, force)) {
       gameManager.stateManager.before('buildings.garden.plant', this.activeHerb, slot);
-      this.garden.plots = this.garden.plots || [];
-      this.garden.plots[slot] = this.activeHerb;
-
-      if (!force) {
-        if (this.currentSource === this.characters.length) {
-          gameManager.game.party.loot[this.activeHerb] = (gameManager.game.party.loot[this.activeHerb] || 1) - 1;
-        } else {
-          const char = this.characters[this.currentSource];
-          if (char) {
-            char.progress.loot[this.activeHerb] = (char.progress.loot[this.activeHerb] || 1) - 1;
-          }
-        }
-      }
-      gameManager.game.party.garden = Object.assign(new GardenModel(), this.garden);
+      gameManager.buildingsManager.plantGardenHerb(this.activeHerb, slot, source, force);
       gameManager.stateManager.after();
     }
   }
 
   flipGarden(force: boolean = false) {
-    if ((!this.disabled || force) && this.level && this.level < 3) {
+    if (gameManager.buildingsManager.canFlipGarden(force)) {
       gameManager.stateManager.before('buildings.garden.' + (this.garden.flipped ? 'flipPlant' : 'flipHarvest'));
-      this.garden.flipped = !this.garden.flipped;
-      gameManager.game.party.garden = Object.assign(new GardenModel(), this.garden);
+      gameManager.buildingsManager.setGardenFlipped(!this.garden.flipped, force);
       gameManager.stateManager.after();
     }
   }
 
   toggleAutomation() {
-    if (settingsManager.settings.automaticPassTime) {
+    if (gameManager.buildingsManager.canSetGardenAutomated()) {
       gameManager.stateManager.before('buildings.garden.' + (this.garden.automated ? 'automationOff' : 'automationOn'));
-      this.garden.automated = !this.garden.automated;
-      gameManager.game.party.garden = Object.assign(new GardenModel(), this.garden);
+      gameManager.buildingsManager.setGardenAutomated(!this.garden.automated);
       gameManager.stateManager.after();
     }
   }
 
   harvest() {
-    gameManager.stateManager.before('buildings.garden.harvest');
-    this.garden.plots.forEach((herb) => {
-      gameManager.game.party.loot[herb] = (gameManager.game.party.loot[herb] || 0) + 1;
-    });
-    this.harvested = true;
-    this.update();
-    gameManager.stateManager.after();
+    if (gameManager.buildingsManager.canHarvestGarden()) {
+      gameManager.stateManager.before('buildings.garden.harvest');
+      gameManager.buildingsManager.harvestGarden();
+      this.harvested = true;
+      this.update();
+      gameManager.stateManager.after();
+    }
   }
 }

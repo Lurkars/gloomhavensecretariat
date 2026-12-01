@@ -1,21 +1,17 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { LOOT_RANDOM_ITEM_MARKER } from 'src/app/game/businesslogic/LootManager';
+import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { ScenarioStats } from 'src/app/game/model/CharacterProgress';
-import { AttackModifier, AttackModifierDeck, AttackModifierType } from 'src/app/game/model/data/AttackModifier';
-import { Condition, ConditionName, ConditionType, EntityCondition, EntityConditionState } from 'src/app/game/model/data/Condition';
-import { Element, ElementState } from 'src/app/game/model/data/Element';
-import { ItemFlags } from 'src/app/game/model/data/ItemData';
+import { ConditionName, EntityCondition } from 'src/app/game/model/data/Condition';
+import { ElementState } from 'src/app/game/model/data/Element';
 import { LootDeck } from 'src/app/game/model/data/Loot';
+import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
-import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Figure } from 'src/app/game/model/Figure';
 import { Game, GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
-import { MonsterEntity } from 'src/app/game/model/MonsterEntity';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 import { Scenario } from 'src/app/game/model/Scenario';
-import { Summon, SummonState } from 'src/app/game/model/Summon';
 
 export class RoundManager {
   game: Game;
@@ -40,6 +36,183 @@ export class RoundManager {
     );
   }
 
+  validInitiative(initiative: number): boolean {
+    return (
+      initiative >= 0 &&
+      initiative <= 99 &&
+      (initiative > 0 || this.game.state === GameState.draw || !settingsManager.settings.initiativeRequired)
+    );
+  }
+
+  clampInitiative(initiative: number): number {
+    const value = Math.min(99, Math.max(0, initiative));
+    return value === 0 && this.game.state === GameState.next && settingsManager.settings.initiativeRequired ? 1 : value;
+  }
+
+  // characters with ability cards need two discarded cards to declare a long rest
+  canSetLongRest(character: Character, longRest: boolean): boolean {
+    return !longRest || character.longRest || !character.abilityCards || character.abilityCards.discard.length >= 2;
+  }
+
+  // initiative 99 declares a long rest, characters with ability cards declare it explicitly
+  private declaresLongRest(figure: Character | ObjectiveContainer, initiative: number): boolean {
+    return figure instanceof Character && initiative === 99 && !figure.abilityCards;
+  }
+
+  canSetInitiative(figure: Character | ObjectiveContainer, initiative: number): boolean {
+    return (
+      this.validInitiative(initiative) &&
+      (!(figure instanceof Character) || !this.declaresLongRest(figure, initiative) || this.canSetLongRest(figure, true))
+    );
+  }
+
+  setInitiative(figure: Character | ObjectiveContainer, initiative: number): boolean {
+    if (!this.canSetInitiative(figure, initiative)) {
+      return false;
+    }
+    figure.initiative = initiative;
+    if (figure instanceof Character) {
+      figure.initiativeVisible = true;
+      if (this.declaresLongRest(figure, initiative)) {
+        figure.longRest = true;
+      } else if (!initiative || !gameManager.specialActionsManager.keepInitiativeOnLongRest(figure)) {
+        figure.longRest = false;
+      }
+    }
+    if (this.game.state === GameState.next) {
+      gameManager.roundManager.sortFigures(figure);
+    }
+    return true;
+  }
+
+  setLongRest(character: Character, longRest: boolean): boolean {
+    if (character.longRest === longRest || !this.canSetLongRest(character, longRest)) {
+      return false;
+    }
+    if (longRest) {
+      gameManager.characterAbilityManager.clearSelection(character);
+    }
+    if (longRest && character.initiative !== 99 && !gameManager.specialActionsManager.keepInitiativeOnLongRest(character)) {
+      character.initiative = 99;
+      character.initiativeVisible = true;
+    }
+    character.longRest = longRest;
+    if (this.game.state === GameState.next) {
+      gameManager.roundManager.sortFigures(character);
+    }
+    return true;
+  }
+
+  missingInitiative(): boolean {
+    return (
+      settingsManager.settings.initiativeRequired &&
+      this.game.figures.some(
+        (figure) =>
+          ((figure instanceof Character && gameManager.entityManager.isAlive(figure) && !figure.absent && !figure.abilityCards) ||
+            figure instanceof ObjectiveContainer) &&
+          figure.getInitiative() <= 0
+      )
+    );
+  }
+
+  hasActiveFigure(): boolean {
+    return this.game.figures.some((figure) => figure.active && !figure.off && (!(figure instanceof Character) || !figure.absent));
+  }
+
+  turnConfirmationPending(): boolean {
+    return (
+      this.hasActiveFigure() &&
+      settingsManager.settings.turnConfirmation &&
+      (settingsManager.settings.expireConditions || settingsManager.settings.applyConditions)
+    );
+  }
+
+  battleGoalsPending(): boolean {
+    return (
+      !this.missingInitiative() &&
+      settingsManager.settings.battleGoals &&
+      settingsManager.settings.battleGoalsReminder &&
+      this.game.scenario !== undefined &&
+      this.firstRound &&
+      !this.game.figures.every((figure) => !(figure instanceof Character) || figure.battleGoal || figure.absent) &&
+      !gameManager.bbRules()
+    );
+  }
+
+  challengesPending(): boolean {
+    return (
+      !this.missingInitiative() &&
+      settingsManager.settings.fhChallengesReminder &&
+      gameManager.challengesManager.enabled &&
+      gameManager.challengesManager.canDrawCard(this.game.challengeDeck)
+    );
+  }
+
+  eventDrawPending(): boolean {
+    return (
+      !this.missingInitiative() &&
+      !settingsManager.settings.eventsDraw &&
+      settingsManager.settings.eventsDrawReminder &&
+      this.game.scenario !== undefined &&
+      this.firstRound &&
+      this.game.eventDraw !== undefined
+    );
+  }
+
+  scenarioFailed(): boolean {
+    return (
+      !this.hasActiveFigure() &&
+      this.game.figures.some((figure) => figure instanceof Character) &&
+      this.game.figures.every((figure) => !(figure instanceof Character) || !gameManager.entityManager.isAlive(figure) || figure.absent)
+    );
+  }
+
+  drawBlocked(): boolean {
+    return (
+      this.game.figures.length === 0 ||
+      this.missingInitiative() ||
+      gameManager.characterAbilityManager.selectionPending() ||
+      this.battleGoalsPending() ||
+      this.challengesPending() ||
+      this.scenarioFailed() ||
+      this.eventDrawPending()
+    );
+  }
+
+  nextBlocked(): boolean {
+    return this.turnConfirmationPending() || this.scenarioFailed();
+  }
+
+  endAllTurns() {
+    this.game.figures.forEach((figure) => gameManager.turnManager.afterTurn(figure));
+  }
+
+  canNextRound(force: boolean = false): boolean {
+    return force || (this.game.state === GameState.draw ? !this.drawBlocked() : !this.nextBlocked());
+  }
+
+  nextRound(force: boolean = false): boolean {
+    if (!this.canNextRound(force)) {
+      return false;
+    }
+    if (this.game.state === GameState.next) {
+      if (settingsManager.settings.turnConfirmation) {
+        const activeFigure = this.game.figures.find((figure) => figure.active && !figure.off);
+        if (!this.turnConfirmationPending() && activeFigure) {
+          gameManager.turnManager.afterTurn(activeFigure);
+        }
+      } else {
+        let lastActive = this.game.figures.find((figure) => gameManager.entityManager.gameplayFigure(figure) && !figure.off);
+        while (lastActive) {
+          gameManager.turnManager.toggleFigure(lastActive, true);
+          lastActive = this.game.figures.find((figure) => gameManager.entityManager.gameplayFigure(figure) && !figure.off);
+        }
+      }
+    }
+    this.nextGameState();
+    return true;
+  }
+
   nextGameState(force: boolean = false) {
     this.working = true;
     this.game.totalSeconds += this.game.playSeconds;
@@ -50,114 +223,9 @@ export class RoundManager {
     }
 
     if (this.game.state === GameState.next) {
-      this.game.state = GameState.draw;
-      gameManager.entityManager.next();
-      gameManager.characterManager.next();
-      gameManager.monsterManager.next();
-      gameManager.objectiveManager.next();
-      gameManager.attackModifierManager.next();
-
-      if (settingsManager.settings.moveElements) {
-        this.game.elementBoard.forEach((element) => {
-          if (element.state !== ElementState.always) {
-            if (gameManager.bbRules()) {
-              element.state = ElementState.inert;
-            } else {
-              if (element.state === ElementState.strong || element.state === ElementState.new) {
-                // GH2E Triangles Perk 12
-                if (
-                  ![Element.fire, Element.ice, Element.air, Element.earth].includes(element.type) ||
-                  !this.game.figures.find(
-                    (figure) =>
-                      figure instanceof Character && !figure.absent && figure.name === 'triangles' && figure.tags.includes('element_waning')
-                  )
-                ) {
-                  element.state = ElementState.waning;
-                }
-              } else if (element.state === ElementState.waning) {
-                element.state = ElementState.inert;
-              }
-            }
-          }
-        });
-      }
-
-      gameManager.sortFigures();
-
-      this.game.figures.forEach((figure) => {
-        figure.active = false;
-        if (
-          settingsManager.settings.characterAttackModifierDeckActiveBottom &&
-          settingsManager.settings.characterAttackModifierDeckPermanentActive
-        ) {
-          if (figure instanceof Character) {
-            figure.attackModifierDeckVisible = false;
-          }
-        }
-      });
+      this.endRound();
     } else if (this.drawAvailable() || force) {
-      if (this.firstRound) {
-        gameManager.attackModifierManager.firstRound();
-        gameManager.lootManager.firstRound();
-        if (gameManager.challengesManager.enabled) {
-          gameManager.challengesManager.clearDrawn(this.game.challengeDeck, true);
-          gameManager.challengesManager.applyCardsStart();
-        }
-        if (gameManager.trialsManager.favorsEnabled && gameManager.trialsManager.apply) {
-          gameManager.trialsManager.applyFavorPoints();
-        }
-        this.game.challengeDeck.active = false;
-        let scenario = new Scenario(new ScenarioData(), [], [], true);
-        if (this.game.scenario) {
-          scenario = this.game.scenario;
-        } else {
-          this.game.scenario = scenario;
-        }
-
-        this.game.figures.forEach((figure) => {
-          if (figure instanceof Character) {
-            if (gameManager.game.scenario && settingsManager.settings.characterItemsApply) {
-              gameManager.itemManager.applyEquippedItemEffects(figure);
-            }
-            if (settingsManager.settings.scenarioStats) {
-              figure.scenarioStats = new ScenarioStats();
-            }
-          }
-        });
-      }
-      this.game.state = GameState.next;
-      this.game.round++;
-      gameManager.characterManager.draw();
-      gameManager.monsterManager.draw();
-      gameManager.objectiveManager.draw();
-
-      if (settingsManager.settings.moveElements) {
-        this.game.elementBoard.forEach((element) => {
-          if (element.state === ElementState.new) {
-            element.state = ElementState.strong;
-          }
-        });
-      }
-
-      gameManager.sortFigures();
-      gameManager.scenarioRulesManager.cleanActiveScenarioRules();
-
-      // apply Challenge #1526
-      if (gameManager.challengesManager.apply && gameManager.challengesManager.isActive(1526, 'fh')) {
-        gameManager.challengesManager.applyCardsTrigger(1526);
-      }
-
-      if (this.game.figures.length > 0 && (settingsManager.settings.initiativeRequired || settingsManager.settings.automaticFirstFigure)) {
-        let i = 0;
-        let firstFigure = this.game.figures.find((figure, index) => index === i && gameManager.gameplayFigure(figure));
-        while (!firstFigure && i < this.game.figures.length - 1) {
-          i++;
-          firstFigure = this.game.figures.find((figure, index) => index === i && gameManager.gameplayFigure(figure));
-        }
-        if (firstFigure) {
-          this.toggleFigure(firstFigure, true);
-        }
-      }
+      this.startRound();
     }
 
     if (settingsManager.settings.removeUnusedMonster) {
@@ -174,578 +242,122 @@ export class RoundManager {
     setTimeout(() => (this.working = false), 1);
   }
 
-  toggleFigure(toggleFigure: Figure, initial: boolean = false) {
-    const figures: Figure[] = this.game.figures;
-    let index = figures.indexOf(toggleFigure);
+  private endRound() {
+    this.game.state = GameState.draw;
+    gameManager.entityManager.next();
+    gameManager.characterManager.next();
+    gameManager.monsterManager.next();
+    gameManager.objectiveManager.next();
+    gameManager.attackModifierManager.next();
 
-    let lastActive = figures.find((other) => other.active);
-    let lastIndex = lastActive ? figures.indexOf(lastActive) : -1;
-
-    if (!lastActive && figures.every((figure) => figure.off)) {
-      lastIndex = figures.length - 1;
-      lastActive = figures[lastIndex];
-      while (lastActive && !gameManager.gameplayFigure(lastActive)) {
-        lastIndex--;
-        if (lastIndex === -1) {
-          lastActive = undefined;
-        } else {
-          lastActive = figures[lastIndex];
-        }
-      }
-    }
-
-    const skipObjectives = toggleFigure.active || !gameManager.objectiveManager.skipObjective(toggleFigure) || initial;
-
-    if (index === -1) {
-      console.error('Invalid figure');
-      return;
-    }
-
-    let figure: Figure | undefined = toggleFigure;
-
-    let nextFigure = toggleFigure.active;
-
-    if (settingsManager.settings.activeSummons && toggleFigure instanceof Character && !toggleFigure.absent) {
-      const activeSummon = toggleFigure.summons.find((summon) => summon.active || summon.afterTurnActive);
-      const summonsAfterTurn = toggleFigure.summons.filter((summon) => summon.afterTurn);
-      const activeSummonsAfterTurn = summonsAfterTurn.filter((summon) => gameManager.entityManager.isAlive(summon, true));
-      if (
-        activeSummon &&
-        (!summonsAfterTurn.includes(activeSummon) ||
-          !activeSummon.active ||
-          activeSummonsAfterTurn.indexOf(activeSummon) < activeSummonsAfterTurn.length - 1)
-      ) {
-        nextFigure = false;
-      }
-    }
-
-    if (nextFigure) {
-      this.afterTurn(toggleFigure);
-      figure = figures.find((other, otherIndex) => gameManager.gameplayFigure(other) && !other.off && otherIndex !== index);
-
-      if (!toggleFigure.off && toggleFigure instanceof Monster && toggleFigure.bb && toggleFigure.tags.includes('bb-elite')) {
-        if (!figure || figure.getInitiative() > toggleFigure.getInitiative()) {
-          figure = toggleFigure;
-        }
-        gameManager.sortFigures();
-      }
-    }
-
-    if (skipObjectives) {
-      while (figure && gameManager.objectiveManager.skipObjective(figure)) {
-        index = figures.indexOf(figure);
-        this.turn(figure);
-        this.afterTurn(figure);
-        figure = figures.find((other, otherIndex) => gameManager.gameplayFigure(other) && !other.off && otherIndex !== index);
-      }
-    }
-
-    if (figure) {
-      index = figures.indexOf(figure);
-      for (let i = 0; i < figures.length; i++) {
-        const other = figures[i];
-        if (gameManager.gameplayFigure(other)) {
-          if (i < index && i >= lastIndex && !other.off) {
-            if (i > lastIndex) {
-              this.beforeTurn(other);
-              this.turn(other, true);
-            }
-            this.afterTurn(other);
-          } else if (i === index) {
-            if (!other.active) {
-              this.beforeTurn(other);
-            }
-            this.turn(other);
-          } else if (!nextFigure && i > index && i <= lastIndex) {
-            this.beforeTurn(other);
-          }
-        }
-      }
-    }
-
-    if (
-      !initial &&
-      this.game.state === GameState.next &&
-      !figure &&
-      settingsManager.settings.automaticEndRound &&
-      this.game.figures.every((figure) => figure.off || (figure instanceof Character && (figure.exhausted || figure.absent)))
-    ) {
-      this.nextGameState();
-    }
-  }
-
-  beforeTurn(figure: Figure) {
-    if (figure.off || figure.active) {
-      figure.off = false;
-
-      if (figure instanceof Monster) {
-        figure.entities.forEach((monsterEntity) => {
-          monsterEntity.active = figure.active && !monsterEntity.off;
-        });
-      }
-
-      gameManager.entityManager.entitiesAll(figure, false).forEach((entity) => {
-        if (settingsManager.settings.applyConditions) {
-          const killReset = (entity instanceof MonsterEntity || entity instanceof Summon) && entity.dead;
-          gameManager.entityManager.unapplyConditionsTurn(entity, figure);
-          gameManager.entityManager.unapplyConditionsAfter(entity, figure);
-          if (killReset && !entity.dead) {
-            const identifier = gameManager.additionalIdentifier(figure, entity);
-            const counter = gameManager.entityCounter(identifier);
-            if (counter) {
-              counter.killed--;
-            }
-          }
-        }
-      });
-
-      gameManager.entityManager.entitiesAll(figure).forEach((entity) => {
-        if (settingsManager.settings.expireConditions) {
-          gameManager.entityManager.restoreConditions(entity);
-        }
-
-        gameManager.specialActionsManager.beforeTurn(entity);
-      });
-
-      if (figure instanceof Character && !figure.absent) {
-        if (figure.name === 'music-note' && figure.tags.includes('song_active')) {
-          figure.experience -= 1;
-        }
-
-        if (!figure.active && figure.name === 'skull' && figure.tags.includes('spirits')) {
-          figure.summons
-            .filter((summon) => summon.afterTurn)
-            .forEach((summon) => {
-              if (summon.maxHealth) {
-                summon.health += 1;
-                gameManager.entityManager.checkHealth(summon, figure);
+    if (settingsManager.settings.moveElements) {
+      this.game.elementBoard.forEach((element) => {
+        if (element.state !== ElementState.always) {
+          if (gameManager.bbRules()) {
+            element.state = ElementState.inert;
+          } else {
+            if (element.state === ElementState.strong || element.state === ElementState.new) {
+              if (!gameManager.specialActionsManager.preventElementWaning(element.type)) {
+                element.state = ElementState.waning;
               }
-            });
-        }
-      }
-    } else if (figure instanceof Monster && !figure.entities.find((entity) => entity.active)) {
-      figure.entities.forEach((monsterEntity) => {
-        monsterEntity.active = figure.active;
-        monsterEntity.off = false;
-      });
-    }
-
-    if (figure instanceof Character && settingsManager.settings.activeSummons) {
-      figure.summons.forEach((summon) => {
-        if (summon.active) {
-          summon.active = false;
-        }
-      });
-    }
-
-    if (figure instanceof Character && figure.longRest && settingsManager.settings.applyLongRest) {
-      const healCondition = figure.entityConditions.find(
-        (condition) => condition.name === ConditionName.heal && condition.value && condition.expired
-      );
-      if (healCondition) {
-        figure.entityConditions = figure.entityConditions.filter((condition) => condition !== healCondition);
-      }
-
-      if (settingsManager.settings.characterItems) {
-        figure.progress.equippedItems.forEach((identifier) => {
-          if (identifier.tags) {
-            const item = gameManager.itemManager.getItem(identifier.name, identifier.edition, true);
-            identifier.tags = identifier.tags.filter((tag) => tag !== ItemFlags.spent);
-            if (item && item.spent) {
-              identifier.tags = identifier.tags.filter((tag) => tag !== ItemFlags.slot && tag !== ItemFlags.slotBack);
+            } else if (element.state === ElementState.waning) {
+              element.state = ElementState.inert;
             }
           }
-        });
-      }
-    }
-
-    if (figure.off && gameManager.entityManager.entities(figure).length > 0) {
-      figure.off = false;
-    }
-    figure.active = false;
-  }
-
-  turn(figure: Figure, skipSummons: boolean = false) {
-    figure.active = true;
-
-    gameManager.scenarioRulesManager.addActiveFigureRule(figure);
-
-    if (figure instanceof Monster && !figure.entities.find((entity) => entity.active)) {
-      figure.entities.forEach((monsterEntity) => {
-        if (!figure.off && monsterEntity.summon !== SummonState.new && gameManager.entityManager.isAlive(monsterEntity)) {
-          monsterEntity.active = true;
-          gameManager.specialActionsManager.turn(monsterEntity, figure);
         }
       });
     }
 
-    if (
-      settingsManager.settings.characterAttackModifierDeckActiveBottom &&
-      settingsManager.settings.characterAttackModifierDeckPermanentActive
-    ) {
-      gameManager.game.figures.forEach((c) => {
-        if (c instanceof Character) {
-          c.attackModifierDeckVisible = false;
-        }
-      });
-    }
+    gameManager.roundManager.sortFigures();
 
-    if (figure instanceof Character && gameManager.entityManager.isAlive(figure)) {
+    this.game.figures.forEach((figure) => {
+      figure.active = false;
       if (
         settingsManager.settings.characterAttackModifierDeckActiveBottom &&
         settingsManager.settings.characterAttackModifierDeckPermanentActive
       ) {
-        figure.attackModifierDeckVisible = true;
-        figure.attackModifierDeck.active = true;
-      }
-      if (!skipSummons && settingsManager.settings.activeSummons) {
-        const activeSummon = figure.summons.find((summon) => gameManager.entityManager.isAlive(summon, true) && summon.active);
-
-        if (activeSummon) {
-          gameManager.specialActionsManager.afterTurn(activeSummon);
+        if (figure instanceof Character) {
+          figure.attackModifierDeckVisible = false;
         }
-
-        const nextSummon = figure.summons.find(
-          (summon, index, self) =>
-            (!activeSummon || index > self.indexOf(activeSummon)) &&
-            gameManager.entityManager.isAlive(summon, true) &&
-            !summon.tags.includes('prism_mode') &&
-            (((!activeSummon || !activeSummon.afterTurn) && !summon.afterTurn) || summon.afterTurnActive)
-        );
-        figure.summons
-          .slice(
-            activeSummon ? figure.summons.indexOf(activeSummon) : 0,
-            nextSummon ? figure.summons.indexOf(nextSummon) : figure.summons.length
-          )
-          .forEach((prevSummon, index) => {
-            prevSummon.active = false;
-            prevSummon.afterTurnActive = false;
-            if (settingsManager.settings.expireConditions) {
-              gameManager.entityManager.expireConditions(prevSummon, figure);
-            }
-            if (settingsManager.settings.scenarioRules) {
-              gameManager.scenarioRulesManager.applyScenarioRulesTurn(prevSummon, true);
-            }
-            if (settingsManager.settings.applyConditions && (!activeSummon || index > 0)) {
-              gameManager.entityManager.applyConditionsTurn(prevSummon, figure);
-              gameManager.entityManager.applyConditionsAfter(prevSummon, figure);
-            }
-          });
-
-        if (nextSummon) {
-          nextSummon.active = true;
-          if (settingsManager.settings.applyConditions) {
-            gameManager.entityManager.applyConditionsTurn(nextSummon, figure);
-          }
-          if (settingsManager.settings.scenarioRules) {
-            gameManager.scenarioRulesManager.applyScenarioRulesTurn(nextSummon);
-          }
-
-          gameManager.specialActionsManager.turn(nextSummon, figure);
-
-          if (nextSummon.dead) {
-            this.turn(figure);
-          }
-        } else {
-          this.game.elementBoard.forEach((element) => {
-            if (element.state === ElementState.new) {
-              element.state = ElementState.strong;
-            }
-          });
-          figure.summons.forEach((summon) => {
-            if (summon.active) {
-              summon.active = false;
-            }
-            gameManager.specialActionsManager.afterTurn(summon);
-          });
-
-          if (figure.name === 'lightning' && figure.tags.includes('blood-pact')) {
-            if (figure.edition !== 'gh2e' || figure.health > 1) {
-              gameManager.entityManager.changeHealth(figure, figure, -1, true);
-            }
-          }
-        }
-      } else {
-        figure.summons.forEach((summon) => {
-          summon.active = false;
-          if (settingsManager.settings.applyConditions) {
-            gameManager.entityManager.applyConditionsTurn(summon, figure);
-          }
-          if (settingsManager.settings.scenarioRules) {
-            gameManager.scenarioRulesManager.applyScenarioRulesTurn(summon);
-          }
-
-          gameManager.specialActionsManager.afterTurn(summon);
-        });
-
-        if (figure.name === 'lightning' && figure.tags.includes('blood-pact')) {
-          if (figure.edition !== 'gh2e' || figure.health > 1) {
-            gameManager.entityManager.changeHealth(figure, figure, -1, true);
-          }
-        }
-      }
-    }
-
-    this.game.elementBoard.forEach((element) => {
-      if (element.state === ElementState.new) {
-        element.state = ElementState.strong;
       }
     });
+  }
 
-    if (!(figure instanceof Character) || skipSummons) {
-      gameManager.entityManager.entitiesAll(figure).forEach((entity) => {
-        if (settingsManager.settings.applyConditions) {
-          gameManager.entityManager.applyConditionsTurn(entity, figure);
-        }
-
-        if (settingsManager.settings.scenarioRules) {
-          gameManager.scenarioRulesManager.applyScenarioRulesTurn(entity);
-        }
-      });
-    } else if (!skipSummons && !figure.summons.some((summon) => summon.active)) {
-      if (settingsManager.settings.applyConditions) {
-        gameManager.entityManager.applyConditionsTurn(figure, figure);
+  private startRound() {
+    if (this.firstRound) {
+      gameManager.attackModifierManager.firstRound();
+      gameManager.lootManager.firstRound();
+      if (gameManager.challengesManager.enabled) {
+        gameManager.challengesManager.clearDrawn(this.game.challengeDeck, true);
+        gameManager.challengesManager.applyCardsStart();
       }
-      if (settingsManager.settings.scenarioRules) {
-        gameManager.scenarioRulesManager.applyScenarioRulesTurn(figure);
+      if (gameManager.trialsManager.favorsEnabled && gameManager.trialsManager.apply) {
+        gameManager.trialsManager.applyFavorPoints();
       }
-    }
-
-    if (figure instanceof Character && !figure.absent && (skipSummons || !figure.summons.some((summon) => summon.active))) {
-      if (figure.name === 'music-note' && figure.tags.includes('song_active')) {
-        figure.experience += 1;
+      this.game.challengeDeck.active = false;
+      let scenario = new Scenario(new ScenarioData(), [], [], true);
+      if (this.game.scenario) {
+        scenario = this.game.scenario;
+      } else {
+        this.game.scenario = scenario;
       }
 
-      if (figure.name === 'prism') {
-        if (figure.tags.includes('repair_mode') && !figure.tags.includes('roundAction-repair_mode')) {
-          figure.health += 2;
-          const heal = new EntityCondition(ConditionName.heal, 2);
-          gameManager.entityManager.addCondition(figure, figure, heal);
-          gameManager.entityManager.applyCondition(figure, figure, heal, true);
-          figure.tags.push('roundAction-repair_mode');
-        }
-        if (figure.tags.includes('spider_mode') && !figure.tags.includes('roundAction-spider_mode')) {
-          gameManager.entityManager.addCondition(figure, figure, new Condition(ConditionName.ward));
-          figure.tags.push('roundAction-spider_mode');
-        }
-      }
-
-      gameManager.specialActionsManager.turn(figure, figure);
-    }
-
-    if (
-      settingsManager.settings.applyLongRest &&
-      figure instanceof Character &&
-      !figure.absent &&
-      figure.longRest &&
-      (skipSummons || !figure.summons.some((summon) => summon.active))
-    ) {
-      if (
-        figure.health < figure.maxHealth ||
-        figure.entityConditions.find(
-          (entityCondition) =>
-            !entityCondition.expired && entityCondition.types.includes(ConditionType.clearHeal) && !entityCondition.permanent
-        )
-      ) {
-        let heal = 2;
-
-        if (figure.name === 'lightning' && figure.edition === 'fh-crossover' && figure.tags.includes('rapid_recovery')) {
-          heal += 1;
-        } else if (figure.name === 'lightning' && figure.edition === 'gh2e' && figure.tags.includes('long_rest_heal')) {
-          heal += 1;
-        }
-
-        figure.health += heal;
-        const healCondition = new EntityCondition(ConditionName.heal, heal);
-        gameManager.entityManager.addCondition(figure, figure, healCondition);
-        gameManager.entityManager.applyCondition(figure, figure, healCondition, true);
-      }
-
-      if (
-        figure.name === 'three-spears' &&
-        figure.tags.includes('supply_tokens_perk') &&
-        figure.primaryToken === 0 &&
-        figure.tokenValues[0] < 5 &&
-        figure.progress.perks[10] >= 2
-      ) {
-        figure.tokenValues[0] += 1;
-      }
-
-      if (settingsManager.settings.characterItemsApply) {
-        figure.progress.equippedItems.forEach((identifier) => {
-          if (identifier.tags) {
-            const item = gameManager.itemManager.getItem(identifier.name, identifier.edition, true);
-            if (item && item.id == 120 && item.edition === 'gh2e') {
-              gameManager.entityManager.addCondition(figure, figure, new Condition(ConditionName.strengthen));
-            }
+      this.game.figures.forEach((figure) => {
+        if (figure instanceof Character) {
+          if (this.game.scenario && settingsManager.settings.characterItemsApply) {
+            gameManager.itemManager.applyEquippedItemEffects(figure);
           }
-        });
-      }
-    }
-
-    if (figure instanceof ObjectiveContainer) {
-      if (
-        figure.amDeck &&
-        settingsManager.settings.characterAttackModifierDeckActiveBottom &&
-        settingsManager.settings.characterAttackModifierDeckPermanentActive
-      ) {
-        const char = this.game.figures.find((other) => other instanceof Character && other.name === figure.amDeck) as Character;
-        if (!!char) {
-          char.attackModifierDeckVisible = true;
+          if (settingsManager.settings.scenarioStats) {
+            figure.scenarioStats = new ScenarioStats();
+          }
         }
-      }
+      });
+    }
+    this.game.state = GameState.next;
+    this.game.round++;
+    gameManager.characterManager.draw();
+    gameManager.monsterManager.draw();
+    gameManager.objectiveManager.draw();
 
-      figure.entities.forEach((objectiveEntity) => {
-        if (!figure.off && gameManager.entityManager.isAlive(objectiveEntity)) {
-          gameManager.specialActionsManager.turn(objectiveEntity, figure);
+    if (settingsManager.settings.moveElements) {
+      this.game.elementBoard.forEach((element) => {
+        if (element.state === ElementState.new) {
+          element.state = ElementState.strong;
         }
       });
     }
 
-    if (
-      (figure instanceof Character && !gameManager.entityManager.isAlive(figure)) ||
-      (figure instanceof Monster && figure.entities.every((entity) => !gameManager.entityManager.isAlive(entity))) ||
-      (figure instanceof ObjectiveContainer && figure.entities.every((entity) => !gameManager.entityManager.isAlive(entity)))
-    ) {
-      this.toggleFigure(figure);
+    gameManager.roundManager.sortFigures();
+    gameManager.scenarioRulesManager.cleanActiveScenarioRules();
+
+    // apply Challenge #1526
+    if (gameManager.challengesManager.apply && gameManager.challengesManager.isActive(1526, 'fh')) {
+      gameManager.challengesManager.applyCardsTrigger(1526);
+    }
+
+    if (this.game.figures.length > 0 && (settingsManager.settings.initiativeRequired || settingsManager.settings.automaticFirstFigure)) {
+      let i = 0;
+      let firstFigure = this.game.figures.find((figure, index) => index === i && gameManager.entityManager.gameplayFigure(figure));
+      while (!firstFigure && i < this.game.figures.length - 1) {
+        i++;
+        firstFigure = this.game.figures.find((figure, index) => index === i && gameManager.entityManager.gameplayFigure(figure));
+      }
+      if (firstFigure) {
+        gameManager.turnManager.toggleFigure(firstFigure, true);
+      }
     }
   }
 
-  afterTurn(figure: Figure) {
-    if (!figure.off) {
-      gameManager.scenarioRulesManager.addActiveFigureRule(figure, true);
-
-      if (figure instanceof Monster) {
-        figure.entities.forEach((monsterEntity) => {
-          monsterEntity.active = false;
-          monsterEntity.off = true;
-          gameManager.specialActionsManager.afterTurn(monsterEntity);
-        });
+  setRoundReset(value: number) {
+    const hidden = this.game.roundResetsHidden;
+    if (hidden.length === 0) {
+      if (value !== 0) {
+        hidden.push(value);
       }
-
-      if (settingsManager.settings.activeSummons && figure instanceof Character) {
-        let activeSummon = figure.summons.find((summon) => gameManager.entityManager.isAlive(summon, true) && summon.active);
-        while (activeSummon) {
-          this.turn(figure);
-          activeSummon = figure.summons.find((summon) => gameManager.entityManager.isAlive(summon, true) && summon.active);
-        }
-      }
-
-      if (figure instanceof Character) {
-        gameManager.specialActionsManager.afterTurn(figure);
-
-        figure.summons.forEach((summon) => {
-          if (!settingsManager.settings.activeSummons) {
-            summon.active = false;
-            if (gameManager.entityManager.isAlive(summon)) {
-              if (settingsManager.settings.expireConditions) {
-                gameManager.entityManager.expireConditions(summon, figure);
-              }
-              if (settingsManager.settings.applyConditions) {
-                gameManager.entityManager.applyConditionsAfter(summon, figure);
-              }
-
-              if (settingsManager.settings.scenarioRules) {
-                gameManager.scenarioRulesManager.applyScenarioRulesTurn(summon, true);
-              }
-            }
-          }
-
-          gameManager.specialActionsManager.afterTurn(summon);
-        });
-
-        if (figure.name === 'skull' && !figure.absent && figure.tags.includes('spirits')) {
-          figure.summons
-            .filter((summon) => summon.afterTurn)
-            .forEach((summon) => {
-              if (summon.maxHealth) {
-                summon.health -= 1;
-                gameManager.entityManager.checkHealth(summon, figure);
-              }
-            });
-        }
-      }
-
-      if (
-        figure instanceof Character &&
-        !figure.absent &&
-        figure.name === 'fist' &&
-        figure.tags.includes('gift-of-the-mountain') &&
-        (figure.health < EntityValueFunction(figure.maxHealth, figure.level) ||
-          figure.entityConditions.find(
-            (condition) => condition.types.includes(ConditionType.clearHeal) && !condition.permanent && !condition.expired
-          ))
-      ) {
-        let heal = figure.entityConditions.find((entityCondition) => entityCondition.name === ConditionName.heal);
-        if (!heal) {
-          heal = new EntityCondition(ConditionName.heal, 2);
-          figure.entityConditions.push(heal);
-        }
-        heal.value = 2;
-        heal.expired = false;
-        heal.state = EntityConditionState.normal;
-        figure.health += 2;
-        gameManager.entityManager.applyCondition(figure, figure, heal, true);
-      }
-
-      if (
-        figure instanceof Character &&
-        !figure.absent &&
-        figure.name === 'shards' &&
-        figure.tags.includes('resonance_tokens') &&
-        figure.tokenValues[0] < 5
-      ) {
-        figure.tokenValues[0] += 1;
-      }
-
-      if (figure instanceof Character) {
-        if (settingsManager.settings.expireConditions) {
-          gameManager.entityManager.expireConditions(figure, figure);
-        }
-
-        if (settingsManager.settings.applyConditions) {
-          gameManager.entityManager.applyConditionsAfter(figure, figure);
-        }
-
-        if (settingsManager.settings.scenarioRules) {
-          gameManager.scenarioRulesManager.applyScenarioRulesTurn(figure, true);
-        }
-      } else {
-        gameManager.entityManager.entitiesAll(figure).forEach((entity) => {
-          if (settingsManager.settings.expireConditions) {
-            gameManager.entityManager.expireConditions(entity, figure);
-          }
-
-          if (settingsManager.settings.applyConditions) {
-            gameManager.entityManager.applyConditionsAfter(entity, figure);
-          }
-
-          if (settingsManager.settings.scenarioRules) {
-            gameManager.scenarioRulesManager.applyScenarioRulesTurn(entity, true);
-          }
-        });
-      }
-    }
-
-    this.game.elementBoard.forEach((element) => {
-      if (element.state === ElementState.new) {
-        element.state = ElementState.strong;
-      }
-      if (element.state === ElementState.consumed || element.state === ElementState.partlyConsumed) {
-        element.state = ElementState.inert;
-      }
-    });
-
-    figure.off = true;
-    figure.active = false;
-
-    if (figure instanceof Monster && figure.bb && figure.tags.includes('bb-elite') && !figure.tags.includes('roundAction-bb-elite')) {
-      figure.tags.push('roundAction-bb-elite');
-      figure.ability += 1;
-      if (figure.ability >= figure.abilities.length) {
-        figure.ability = 0;
-      }
-      figure.off = false;
+    } else if (value === 0) {
+      hidden.splice(hidden.length - 1, 1);
+    } else {
+      hidden[hidden.length - 1] = value;
     }
   }
 
@@ -766,21 +378,8 @@ export class RoundManager {
     this.game.state = GameState.draw;
     this.game.elementBoard.forEach((element) => (element.state = ElementState.inert));
 
-    gameManager.game.monsterAttackModifierDeck = gameManager.attackModifierManager.buildMonsterAttackModifierDeck();
-    gameManager.game.allyAttackModifierDeck = gameManager.attackModifierManager.buildMonsterAttackModifierDeck(true);
-
-    if (gameManager.bbRules()) {
-      const editionData = gameManager.editionData.find(
-        (editionData) => editionData.edition === 'bb' && editionData.monsterAmTables && editionData.monsterAmTables.length
-      );
-      if (editionData) {
-        const monsterDifficulty = gameManager.levelManager.bbMonsterDifficutly();
-        this.game.monsterAttackModifierDeck = new AttackModifierDeck(
-          editionData.monsterAmTables[monsterDifficulty].map((value) => new AttackModifier(value as AttackModifierType)),
-          settingsManager.settings.bbAm
-        );
-      }
-    }
+    this.game.monsterAttackModifierDeck = gameManager.attackModifierBuildManager.defaultMonsterAttackModifierDeck();
+    this.game.allyAttackModifierDeck = gameManager.attackModifierBuildManager.buildMonsterAttackModifierDeck(true);
 
     this.game.figures = this.game.figures.filter(
       (figure) => figure instanceof Character || (this.game.scenario && this.game.scenario.custom)
@@ -797,117 +396,13 @@ export class RoundManager {
       this.game.favorPoints = [];
     }
 
-    this.game.figures.forEach((figure) => {
-      figure.active = false;
-      figure.off = false;
-      if (figure instanceof Character) {
-        if (figure.name === 'demolitionist' && !figure.absent && figure.tags.includes('mech')) {
-          const stat = figure.stats.find((stat) => stat.level === figure.level);
-          if (stat) {
-            figure.maxHealth = stat.health;
-          }
-        }
+    this.resetScenarioFigures();
 
-        if (figure.name === 'astral' && !figure.absent && figure.tags.includes('veil-of-protection')) {
-          const stat = figure.stats.find((stat) => stat.level === figure.level);
-          if (stat) {
-            figure.maxHealth = stat.health;
-          }
-        }
-
-        figure.health = figure.maxHealth;
-        figure.loot = 0;
-        figure.lootCards = [];
-        figure.treasures = [];
-        figure.experience = 0;
-        figure.entityConditions = [];
-        figure.immunities = [];
-        figure.summons = [];
-        figure.initiative = 0;
-        figure.exhausted = false;
-        figure.longRest = false;
-        figure.token = 0;
-        figure.tokenValues[figure.primaryToken] = 0;
-        figure.battleGoal = false;
-        figure.battleGoals = [];
-        figure.extraActions = [];
-        figure.extraActionsPersistent = [];
-        figure.scenarioStats = new ScenarioStats();
-        figure.primaryToken = 0;
-        figure.tokenValues = [];
-
-        if (gameManager.fhRules() && figure.tags.includes('new-character')) {
-          figure.progress.gold = 0;
-        }
-
-        figure.tags = figure.tags.filter(
-          (tag) =>
-            tag !== 'new-character' && !figure.specialActions.find((specialAction) => specialAction.name === tag && specialAction.expire)
-        );
-
-        if (figure.defaultIdentity !== undefined) {
-          figure.identity = figure.defaultIdentity;
-        }
-
-        if (!figure.absent) {
-          if (figure.name === 'blinkblade' && figure.tags.includes('time_tokens')) {
-            figure.tokenValues[0] = 1;
-          }
-
-          if (figure.name === 'kelp' && figure.tags.includes('trophy_tokens')) {
-            figure.tokenValues[0] = 2;
-          }
-
-          if (figure.name === 'shards' && figure.tags.includes('resonance_tokens')) {
-            figure.tokenValues[0] = 1;
-          }
-
-          if (figure.name === 'shards' && figure.tags.includes('extra_resonance_tokens')) {
-            figure.tokenValues[0] = (figure.tokenValues[0] || 0) + 2;
-            gameManager.entityManager.addCondition(figure, figure, new Condition(ConditionName.brittle));
-          }
-
-          if (figure.name === 'three-spears' && figure.tags.includes('supply_tokens_scenario')) {
-            figure.tokenValues[0] = 1;
-          }
-
-          if (figure.name === 'swarmshift' && figure.tags.includes('hive_tokens')) {
-            figure.tokenValues[0] = 1;
-          }
-
-          if (figure.name === 'eclipse' && figure.edition === 'gh2e') {
-            const eclipseInvisible = new EntityCondition(ConditionName.invisible);
-            eclipseInvisible.permanent = true;
-            figure.entityConditions.push(eclipseInvisible);
-          }
-        }
-
-        figure.availableSummons
-          .filter((summonData) => summonData.special)
-          .forEach((summonData) => gameManager.characterManager.createSpecialSummon(figure, summonData));
-
-        figure.attackModifierDeck = gameManager.attackModifierManager.buildCharacterAttackModifierDeck(figure);
-        figure.lootCardsVisible = false;
-
-        figure.progress.equippedItems = figure.progress.equippedItems.filter((value) => value.marker !== 'loot-random-item');
-
-        figure.progress.equippedItems.forEach((identifier) => (identifier.tags = []));
-        gameManager.characterManager.applyDonations(figure);
-      } else if (figure instanceof Monster) {
-        figure.entities = [];
-        figure.ability = -1;
-        figure.abilities = [];
-        gameManager.monsterManager.resetMonsterAbilities(figure);
-      } else if (figure instanceof ObjectiveContainer) {
-        figure.entities = [];
-      }
-    });
-
-    gameManager.sortFigures();
+    gameManager.roundManager.sortFigures();
 
     const campaignData = gameManager.campaignManager.campaignData();
     if (this.game.party.townGuardDeck && campaignData.townGuardPerks) {
-      const townGuardDeck = gameManager.attackModifierManager.buildTownGuardAttackModifierDeck(this.game.party, campaignData);
+      const townGuardDeck = gameManager.attackModifierBuildManager.buildTownGuardAttackModifierDeck(this.game.party, campaignData);
       gameManager.attackModifierManager.shuffleModifiers(townGuardDeck);
       townGuardDeck.active = false;
       this.game.party.townGuardDeck = townGuardDeck.toModel();
@@ -923,5 +418,178 @@ export class RoundManager {
 
     gameManager.stateManager.standeeDialogCanceled = false;
     gameManager.triggerUiChange(false);
+  }
+
+  private resetScenarioFigures() {
+    this.game.figures.forEach((figure) => {
+      figure.active = false;
+      figure.off = false;
+      if (figure instanceof Character) {
+        figure.specialActions
+          .filter((specialAction) => specialAction.expire && figure.tags.includes(specialAction.name))
+          .forEach((specialAction) => gameManager.specialActionsManager.removeSpecialAction(figure, figure, specialAction.name));
+
+        figure.health = figure.maxHealth;
+        figure.loot = 0;
+        figure.lootCards = [];
+        figure.treasures = [];
+        figure.experience = 0;
+        figure.entityConditions = [];
+        figure.immunities = [];
+        figure.summons = [];
+        figure.initiative = 0;
+        figure.exhausted = false;
+        figure.longRest = false;
+        figure.token = 0;
+        figure.battleGoal = false;
+        figure.battleGoals = [];
+        figure.extraActions = [];
+        figure.extraActionsPersistent = [];
+        gameManager.characterAbilityManager.resetAbilityCards(figure);
+        figure.scenarioStats = new ScenarioStats();
+        figure.tokenValues = figure.tokens.map(() => 0);
+
+        if (gameManager.fhRules() && figure.tags.includes('new-character')) {
+          figure.progress.gold = 0;
+        }
+
+        figure.tags = figure.tags.filter((tag) => tag !== 'new-character');
+
+        if (figure.defaultIdentity !== undefined) {
+          figure.identity = figure.defaultIdentity;
+        }
+
+        gameManager.specialActionsManager.startScenario(figure);
+
+        if (!figure.absent) {
+          if (figure.name === 'eclipse' && figure.edition === 'gh2e') {
+            const eclipseInvisible = new EntityCondition(ConditionName.invisible);
+            eclipseInvisible.permanent = true;
+            figure.entityConditions.push(eclipseInvisible);
+          }
+        }
+
+        figure.availableSummons
+          .filter((summonData) => summonData.special)
+          .forEach((summonData) => gameManager.summonManager.createSpecialSummon(figure, summonData));
+
+        figure.attackModifierDeck = gameManager.attackModifierBuildManager.buildCharacterAttackModifierDeck(figure);
+        figure.lootCardsVisible = false;
+
+        figure.progress.equippedItems = figure.progress.equippedItems.filter((value) => value.marker !== LOOT_RANDOM_ITEM_MARKER);
+
+        figure.progress.equippedItems.forEach((identifier) => (identifier.tags = []));
+        gameManager.characterManager.applyDonations(figure);
+      } else if (figure instanceof Monster) {
+        figure.entities = [];
+        figure.ability = -1;
+        figure.abilities = [];
+        gameManager.monsterAbilityManager.resetMonsterAbilities(figure);
+      } else if (figure instanceof ObjectiveContainer) {
+        figure.entities = [];
+      }
+    });
+  }
+
+  sortFigures(figure: Figure | undefined = undefined) {
+    this.game.figures.sort((a, b) => {
+      if (!settingsManager.settings.sortFigures) {
+        return 0;
+      }
+
+      if (this.game.state === GameState.draw) {
+        return this.sortFiguresByTypeAndName(a, b);
+      } else if (figure && figure !== a && figure !== b) {
+        return 0;
+      } else if (settingsManager.settings.initiativeRequired || a.getInitiative() > 0 || b.getInitiative() > 0) {
+        if (a.getInitiative() <= 0 && b.getInitiative() <= 0) {
+          return 0;
+        }
+
+        const reverse =
+          this.game.activeScenarioRules.some((identifier) => {
+            const rule = gameManager.scenarioRulesManager.getScenarioRule(identifier);
+            return rule?.reverseInitiative;
+          }) ||
+          (gameManager.challengesManager.apply && gameManager.challengesManager.isActive(1491, 'fh')); // apply Challenge #1491
+
+        if (a.getInitiative() === b.getInitiative()) {
+          return this.sortFiguresByTypeAndName(a, b, reverse);
+        }
+        if (reverse) {
+          return b.getInitiative() - a.getInitiative();
+        }
+
+        return a.getInitiative() - b.getInitiative();
+      }
+
+      return 0;
+    });
+  }
+
+  sortFiguresByTypeAndName(a: Figure, b: Figure, reverse: boolean = false): number {
+    if (a instanceof Monster && b instanceof Monster && (a.standeeShare === b.name || a.name === b.standeeShare)) {
+      const aE = a.entities.filter((e) => gameManager.entityManager.isAlive(e))[0];
+      const bE = b.entities.filter((e) => gameManager.entityManager.isAlive(e))[0];
+      if (aE && bE) {
+        if (aE.type === bE.type) {
+          return reverse ? bE.number - aE.number : aE.number - bE.number;
+        }
+        return aE.type === MonsterType.elite ? (reverse ? 1 : -1) : reverse ? -1 : 1;
+      }
+    } else if (a.off && !b.off) {
+      return reverse ? -1 : 1;
+    } else if (!a.off && b.off) {
+      return reverse ? 1 : -1;
+    }
+
+    let aName = a.name.toLowerCase();
+    if (a instanceof Character) {
+      aName = gameManager.characterManager.characterName(a).toLowerCase();
+    } else if (a instanceof Monster) {
+      aName = labelManager.getLabel('data.monster.' + a.name).toLowerCase();
+    } else if (a instanceof ObjectiveContainer) {
+      aName = a.title
+        ? a.title
+        : labelManager.getLabel(a.name ? 'data.objective.' + a.name : a.escort ? 'escort' : 'objective').toLowerCase();
+    }
+
+    let bName = b.name.toLowerCase();
+    if (b instanceof Character) {
+      bName = gameManager.characterManager.characterName(b).toLowerCase();
+    } else if (b instanceof Monster) {
+      bName = labelManager.getLabel('data.monster.' + b.name).toLowerCase();
+    } else if (b instanceof ObjectiveContainer) {
+      bName = b.title
+        ? b.title
+        : labelManager.getLabel(b.name ? 'data.objective.' + b.name : b.escort ? 'escort' : 'objective').toLowerCase();
+    }
+    if (a instanceof Character && b instanceof Monster) {
+      return reverse ? 1 : -1;
+    } else if (a instanceof Monster && b instanceof Character) {
+      return reverse ? -1 : 1;
+    } else if (a instanceof Character && b instanceof ObjectiveContainer) {
+      return reverse ? 1 : -1;
+    } else if (a instanceof ObjectiveContainer && b instanceof Character) {
+      return reverse ? -1 : 1;
+    } else if (a instanceof Monster && b instanceof ObjectiveContainer) {
+      return reverse ? 1 : -1;
+    } else if (a instanceof ObjectiveContainer && b instanceof Monster) {
+      return reverse ? -1 : 1;
+    } else if (a instanceof ObjectiveContainer && b instanceof ObjectiveContainer && aName === bName) {
+      if (a.marker && b.marker) {
+        return a.marker < b.marker ? (reverse ? 1 : -1) : reverse ? -1 : 1;
+      } else if (a.marker) {
+        return reverse ? -1 : 1;
+      } else if (b.marker) {
+        return reverse ? 1 : -1;
+      }
+    }
+
+    if (a instanceof Character && b instanceof Character && settingsManager.settings.characterSortIndex) {
+      return reverse ? b.number - a.number : a.number - b.number;
+    }
+
+    return aName < bName ? (reverse ? 1 : -1) : reverse ? -1 : 1;
   }
 }

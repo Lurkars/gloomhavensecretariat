@@ -1,6 +1,7 @@
 {
   "index": "117.3",
   "name": "Scrap Pit",
+  "forteller": "RbvYcRDNbBIseOVVtfk5zP",
   "edition": "fh",
   "parent": "35",
   "parentSections": [
@@ -31,6 +32,26 @@
           },
           "count": "2",
           "marker": "f"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "start": true,
+      "once": true,
+      "sections": [
+        "126.3"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Debris",
+            "hp": "HP >= 3",
+            "marker": "d"
+          },
+          "type": "present"
         }
       ]
     }

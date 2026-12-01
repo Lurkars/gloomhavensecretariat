@@ -1,9 +1,10 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, OnInit, inject, input } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
 import { GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
@@ -46,28 +47,28 @@ export class MonsterAbilityCardComponent implements OnInit {
   }
 
   get minInitiative(): number {
-    let abilityCards = gameManager
+    let abilityCards = gameManager.editionManager
       .abilityCards(this.monster)
       .filter((abilityCard, i) => this.monster.abilities.indexOf(i) > this.monster.ability);
     if (!abilityCards.length) {
-      abilityCards = gameManager.abilityCards(this.monster);
+      abilityCards = gameManager.editionManager.abilityCards(this.monster);
     }
     return abilityCards.length ? Math.min(...abilityCards.map((abilityCard) => abilityCard.initiative)) : 0;
   }
 
   get maxInitiative(): number {
-    let abilityCards = gameManager
+    let abilityCards = gameManager.editionManager
       .abilityCards(this.monster)
       .filter((abilityCard, i) => this.monster.abilities.indexOf(i) > this.monster.ability);
     if (!abilityCards.length) {
-      abilityCards = gameManager.abilityCards(this.monster);
+      abilityCards = gameManager.editionManager.abilityCards(this.monster);
     }
     return abilityCards.length ? Math.max(...abilityCards.map((abilityCard) => abilityCard.initiative)) : 0;
   }
 
   update() {
-    this.hasBottomActions = gameManager.monsterManager.hasBottomActions(this.monster);
-    this.drawnAbilities = gameManager.monsterManager.drawnAbilities(this.monster);
+    this.hasBottomActions = gameManager.monsterAbilityManager.hasBottomActions(this.monster);
+    this.drawnAbilities = gameManager.monsterAbilityManager.drawnAbilities(this.monster);
     this.flipped = this.calcFlipped();
   }
 
@@ -78,23 +79,25 @@ export class MonsterAbilityCardComponent implements OnInit {
 
     const indexValue = this.index();
     if (indexValue === -1) {
-      this.abilityCard = gameManager.monsterManager.getAbilityCard(this.monster);
+      this.abilityCard = gameManager.monsterAbilityManager.getAbilityCard(this.monster);
     } else {
-      this.abilityCard = gameManager.abilityCards(this.monster)[indexValue];
+      this.abilityCard = gameManager.editionManager.abilityCards(this.monster)[indexValue];
     }
 
     if (!this.abilityCard) {
       return false;
     }
 
-    if (gameManager.hasBottomAbility(this.abilityCard)) {
+    if (gameManager.editionManager.hasBottomAbility(this.abilityCard)) {
       // Manifestation of Corruption mechanic?!
-      this.abilityCard = gameManager.monsterManager.getAbilityCard(this.monster, true);
-      this.secondAbilityCard = gameManager.monsterManager.getAbilityCard(this.monster);
+      this.abilityCard = gameManager.monsterAbilityManager.getAbilityCard(this.monster, true);
+      this.secondAbilityCard = gameManager.monsterAbilityManager.getAbilityCard(this.monster);
     }
 
     let flipped =
-      !gameManager.roundManager.working && gameManager.game.state === GameState.next && gameManager.gameplayFigure(this.monster);
+      !gameManager.roundManager.working &&
+      gameManager.game.state === GameState.next &&
+      gameManager.entityManager.gameplayFigure(this.monster);
 
     const reveal =
       settingsManager.settings.abilityReveal ||

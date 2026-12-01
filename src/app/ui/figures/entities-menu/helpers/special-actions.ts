@@ -1,7 +1,6 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterSpecialAction } from 'src/app/game/model/data/CharacterStat';
-import { ConditionName, ConditionType, EntityConditionState } from 'src/app/game/model/data/Condition';
 import { Summon } from 'src/app/game/model/Summon';
 import type { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/entities-menu-dialog';
 
@@ -13,28 +12,24 @@ export class SpecialActionsHelper {
 
     if (this.component.figure instanceof Character && this.component.figure.specialActions) {
       const character = this.component.figure as Character;
-      this.component.specialActions = character.specialActions.filter(
-        (specialAction) =>
-          (!specialAction.level || specialAction.level <= character.level) &&
-          ((this.component.entity instanceof Character && !specialAction.summon) ||
-            (this.component.entity instanceof Summon && specialAction.summon))
-      );
 
       character.specialActions.forEach((specialAction) => {
+        const entity = this.component.entity;
         if (
-          this.component.entity instanceof Character &&
-          !specialAction.summon &&
-          this.component.entity.tags.includes(specialAction.name)
-        ) {
-          this.component.specialTags.push(specialAction.name);
-        } else if (
-          this.component.entity instanceof Summon &&
-          specialAction.summon &&
-          this.component.entity.tags.includes(specialAction.name)
+          ((entity instanceof Character && !specialAction.summon) || (entity instanceof Summon && specialAction.summon)) &&
+          entity.tags.includes(specialAction.name) &&
+          !this.component.specialTags.includes(specialAction.name)
         ) {
           this.component.specialTags.push(specialAction.name);
         }
       });
+
+      this.component.specialActions = character.specialActions.filter(
+        (specialAction) =>
+          (!!this.component.entity &&
+            gameManager.specialActionsManager.specialActionAvailable(character, this.component.entity, specialAction)) ||
+          this.component.specialTags.includes(specialAction.name)
+      );
     }
   }
 
@@ -72,17 +67,11 @@ export class SpecialActionsHelper {
         );
 
         specialTagsToRemove.forEach((specialTagToRemove) => {
-          gameManager.specialActionsManager.removeSpecialAction(entity, character, specialTagToRemove);
+          gameManager.specialActionsManager.setSpecialAction(character, entity, specialTagToRemove, false);
         });
 
         if (entity instanceof Character) {
-          if (entity.name === 'lightning' && specialTagsToRemove.includes('careless-charge')) {
-            this.component.entityImmunities = entity.immunities;
-          }
-
-          if (entity.name === 'shackles' && specialTagsToRemove.includes('delayed_malady')) {
-            this.component.entityImmunities = entity.immunities;
-          }
+          this.component.entityImmunities = entity.immunities;
         }
 
         gameManager.stateManager.after();
@@ -99,40 +88,11 @@ export class SpecialActionsHelper {
         );
 
         specialTagsToAdd.forEach((specialTagToAdd) => {
-          gameManager.specialActionsManager.addSpecialAction(entity, character, specialTagToAdd);
+          gameManager.specialActionsManager.setSpecialAction(character, entity, specialTagToAdd, true);
         });
 
         if (entity instanceof Character) {
-          if (entity.name === 'lightning' && specialTagsToAdd.includes('careless-charge')) {
-            entity.immunities = gameManager.conditionsForTypes('character', 'negative').map((condition) => condition.name);
-            entity.immunities.push(ConditionName.curse);
-            this.component.entityImmunities = character.immunities;
-          }
-
-          if (entity.name === 'shackles' && specialTagsToAdd.includes('delayed_malady')) {
-            entity.entityConditions.forEach((condition) => {
-              if (
-                condition.types.includes(ConditionType.negative) &&
-                !condition.types.includes(ConditionType.amDeck) &&
-                !condition.expired &&
-                condition.state !== EntityConditionState.removed &&
-                !this.component.entityConditions.find(
-                  (removed) => removed.state === EntityConditionState.removed && removed.name === condition.name
-                ) &&
-                !entity.immunities.includes(condition.name)
-              ) {
-                entity.immunities.push(condition.name);
-              }
-            });
-
-            this.component.entityConditions.forEach((condition) => {
-              if (condition.state === EntityConditionState.new) {
-                entity.immunities.push(condition.name);
-              }
-            });
-
-            this.component.entityImmunities = character.immunities;
-          }
+          this.component.entityImmunities = entity.immunities;
         }
 
         gameManager.stateManager.after();

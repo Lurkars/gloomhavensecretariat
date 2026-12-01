@@ -4,12 +4,21 @@
     "forceUpdate": "Forcer la mise à jour",
     "ip": "Gloomhaven et toutes les propriétés, images et textes associés sont la propriété de {0}.",
     "license": "Sous licence {0}.",
-    "sourceCode": "Code Source",
-    "support": "Soutenir les développeurs",
+    "sourceCode": {
+      "": "Code source",
+      "author": "Code source original"
+    },
+    "support": {
+      "": "Aidez le développeur",
+      "author": "Soutenir le développeur originel"
+    },
     "version": {
       "latest": "Dernière version",
       "unknown": "Impossible de récupérer la dernière version",
-      "update": "Dernière version <a target=\"_blank\" href=\"{1}\">{0}</a>"
+      "update": {
+        "": "Dernière version <a target=\"_blank\" href=\"{1}\">{0}</a>",
+        "apk": "Télécharger le fichier APK pour Android <a target=\"_blank\" href=\"{0}\">{1}</a>"
+      }
     }
   },
   "and": "et",
@@ -80,6 +89,39 @@
   "character": {
     "": "Personnage",
     "abilities": {
+      "cards": {
+        "active": "Active",
+        "apply": "Appliquer",
+        "continue": "Continuer",
+        "declareLongRest": "Repos long",
+        "disable": {
+          "": "Désactiver",
+          "hint": "Double-cliquer pour désactiver les Cartes Capacité pour ce personnage"
+        },
+        "discard": "Défausser ({0})",
+        "editDeck": "Modifier le Deck",
+        "half": {
+          "bottom": "Partie inférieure",
+          "defaultBottom": "Déplacement 2",
+          "defaultTop": "Attaque 2",
+          "top": "Partie Supérieure"
+        },
+        "lost": "Perdue ({0})",
+        "prompt": {
+          "cardsSelected": "Initiative {0} - Appliquer pour confirmer votre choix de carte",
+          "chooseHand": "Choisissez votre main : {0}/{1} cartes",
+          "longRest": "Repos long : perdez une carte de votre choix, et appliquez",
+          "longRestDeclared": "Repos long déclaré",
+          "mustRest": "Si vous avez moins de 2 cartes en main - prenez un repos court ou un repos long",
+          "playCards": "Sur chaque carte, cliquez sur la moitié que vous jouez, cliquez à nouveau pour utiliser l'action par défaut, puis appliquez",
+          "selectCards": "Choisissez 2 cartes de votre main pour ce round : {0}/2",
+          "selectCardsOrRest": "Choisissez 2 cartes de votre main pour ce round ou déclarez un repos long : {0}/2"
+        },
+        "removeActive": "Retirez",
+        "rerollShortRest": "Gardez {0} et perdez une autre carte (1 Dégât)",
+        "shortRest": "Repos court",
+        "shortRestLost": "Perdue par un repos court"
+      },
       "currentDeck": "Deck actuel",
       "deckWarning": "Aucune sélection correcte des cartes n'est possible car il y a trop de cartes dans le paquet !",
       "enhancements": {
@@ -2458,10 +2500,6 @@
       "": "Appliquer les récompenses du scénario",
       "hint": "Appliquer automatiquement les récompenses des trésors : donner de l'or, de l'XP, etc. aux personnages"
     },
-    "scenarioRewardsItems": {
-      "": "Tirage au sort des récompenses du scénario de l'objet",
-      "hint": "Tirer automatiquement une carte objet aléatoire."
-    },
     "scenarioRooms": {
       "": "Salles de scénario",
       "hint": "Déverrouillage de portes séparées dans un scénario. Si cette option n'est pas activée, elle désactive également l'ajout automatique de silhouettes."
@@ -2822,7 +2860,7 @@
       "removeAllObjectives": "Retrait de tous les objectifs",
       "removeCampaignSticker": "Supprimer l'autocollant de campagne {0}",
       "removeChar": "Retrait du personnage {0}",
-      "removeCharTreasure": "Retirer le trésor {1} pour {2}",
+      "removeCharTreasure": "Retirer le trésor {0} pour {2}",
       "removeCharacterRetaliate": "Retirer %game.action.retaliate% pour {0}",
       "removeCharacterRetaliatePersistent": "Retirer %game.card.persistent% %game.action.retaliate% pour {0}",
       "removeCharacterShield": "Retirer %game.action.shield% pour {0}",

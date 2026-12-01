@@ -1,13 +1,13 @@
 import { Component, input, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { Condition } from 'src/app/game/model/data/Condition';
 import { RoomData } from 'src/app/game/model/data/RoomData';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import {
-  HiddenScenarioFigureRuleTypes,
   ScenarioFigureRule,
   ScenarioFigureRuleIdentifier,
   ScenarioRule,
@@ -20,6 +20,22 @@ import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 import { ElementIconComponent } from 'src/app/ui/header/element/element-icon';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
+
+function randomDungeonCardLabels(cardIds: string[] | undefined, group: string): string[] {
+  const scenario = gameManager.game.scenario;
+  return (cardIds || [])
+    .filter((cardId) => !scenario || !scenario.additionalSections || !scenario.additionalSections.includes(cardId))
+    .map((cardId) => {
+      const section = scenario
+        ? gameManager.editionManager
+            .sectionData(scenario.edition, true)
+            .find((sectionData) => sectionData.index === cardId && sectionData.group === group)
+        : undefined;
+      return section
+        ? '&nbsp%' + gameManager.scenarioManager.scenarioTitle(section, true) + '% (#' + section.index + ')'
+        : '&nbsp' + cardId;
+    });
+}
 
 @Component({
   imports: [FormsModule, GhsLabelDirective, TrackUUIDPipe, ElementIconComponent],
@@ -53,55 +69,11 @@ export class ScenarioRuleComponent implements OnInit {
   }
 
   randomDungeonsMonsterLabel(rule: ScenarioRule): string[] {
-    if (!rule.randomDungeon || !rule.randomDungeon.monsterCards || !rule.randomDungeon.monsterCards.length) {
-      return [];
-    }
-
-    return rule.randomDungeon.monsterCards
-      .filter(
-        (cardId) =>
-          !gameManager.game.scenario ||
-          !gameManager.game.scenario.additionalSections ||
-          !gameManager.game.scenario.additionalSections.includes(cardId)
-      )
-      .map((cardId) => {
-        if (gameManager.game.scenario) {
-          const section = gameManager
-            .sectionData(gameManager.game.scenario.edition, true)
-            .find((sectionData) => sectionData.index === cardId && sectionData.group === 'randomMonsterCard');
-          if (section) {
-            return '&nbsp%' + gameManager.scenarioManager.scenarioTitle(section, true) + '% (#' + section.index + ')';
-          }
-        }
-
-        return '&nbsp' + cardId;
-      });
+    return randomDungeonCardLabels(rule.randomDungeon?.monsterCards, 'randomMonsterCard');
   }
 
   randomDungeonsDungeonLabel(): string[] {
-    if (!this.rule.randomDungeon || !this.rule.randomDungeon.dungeonCards || !this.rule.randomDungeon.dungeonCards.length) {
-      return [];
-    }
-
-    return this.rule.randomDungeon.dungeonCards
-      .filter(
-        (cardId) =>
-          !gameManager.game.scenario ||
-          !gameManager.game.scenario.additionalSections ||
-          !gameManager.game.scenario.additionalSections.includes(cardId)
-      )
-      .map((cardId) => {
-        if (gameManager.game.scenario) {
-          const section = gameManager
-            .sectionData(gameManager.game.scenario.edition, true)
-            .find((sectionData) => sectionData.index === cardId && sectionData.group === 'randomDungeonCard');
-          if (section) {
-            return '&nbsp%' + gameManager.scenarioManager.scenarioTitle(section, true) + '% (#' + section.index + ')';
-          }
-        }
-
-        return '&nbsp' + cardId;
-      });
+    return randomDungeonCardLabels(this.rule.randomDungeon?.dungeonCards, 'randomDungeonCard');
   }
 
   prevent(event: any) {
@@ -110,126 +82,48 @@ export class ScenarioRuleComponent implements OnInit {
   }
 
   sections(): ScenarioData[] {
-    const scenario = gameManager.scenarioRulesManager.getScenarioForRule(this.identifier).scenario;
-    if (scenario && this.rule.sections) {
-      return gameManager
-        .sectionData(scenario.edition)
-        .filter(
-          (sectionData) =>
-            !gameManager.game.sections.find(
-              (active) => active.edition === sectionData.edition && active.group === scenario.group && active.index === sectionData.index
-            ) &&
-            sectionData.group === scenario.group &&
-            this.rule.sections.includes(sectionData.index)
-        );
-    }
-    return [];
+    return gameManager.scenarioRulesManager.ruleSections(this.rule, this.identifier);
   }
 
   rooms(): RoomData[] {
-    const rooms: RoomData[] = [];
-    if (this.rule.rooms) {
-      const scenario = gameManager.scenarioRulesManager.getScenarioForRule(this.identifier).scenario;
-      this.rule.rooms.forEach((roomNumber) => {
-        if (scenario) {
-          const roomData = scenario.rooms.find((roomData) => roomData.roomNumber === roomNumber);
-          if (roomData && gameManager.game.scenario && !gameManager.game.scenario.revealedRooms.includes(roomNumber)) {
-            rooms.push(roomData);
-          }
-        }
-      });
-    }
-    return rooms;
+    return gameManager.scenarioRulesManager.ruleRooms(this.rule, this.identifier);
   }
 
   figureRules(): ScenarioFigureRule[] {
-    return (
-      (this.rule.figures &&
-        this.rule.figures.filter((figureRule) => {
-          if (HiddenScenarioFigureRuleTypes.includes(figureRule.type)) {
-            return false;
-          }
-
-          const figures = gameManager.scenarioRulesManager.figuresByFigureRule(figureRule, this.rule);
-          if (figures.length === 0) {
-            return false;
-          }
-
-          if (
-            figureRule.type === 'gainCondition' ||
-            figureRule.type === 'permanentCondition' ||
-            figureRule.type === 'loseCondition' ||
-            figureRule.type === 'losePermanentCondition'
-          ) {
-            return figures.some((figure) => {
-              if (figureRule.type === 'gainCondition') {
-                const entities: Entity[] = gameManager.entityManager.entities(figure);
-                const gainCondition = new Condition(figureRule.value);
-                if (entities.every((entity) => gameManager.entityManager.hasCondition(entity, gainCondition))) {
-                  return false;
-                }
-              } else if (figureRule.type === 'permanentCondition') {
-                const entities: Entity[] = gameManager.entityManager.entities(figure);
-                const gainCondition = new Condition(figureRule.value);
-                if (entities.every((entity) => gameManager.entityManager.hasCondition(entity, gainCondition, true))) {
-                  return false;
-                }
-              } else if (figureRule.type === 'loseCondition') {
-                const entities: Entity[] = gameManager.entityManager.entities(figure);
-                const loseCondition = new Condition(figureRule.value);
-                if (entities.every((entity) => !gameManager.entityManager.hasCondition(entity, loseCondition))) {
-                  return false;
-                }
-              } else if (figureRule.type === 'losePermanentCondition') {
-                const entities: Entity[] = gameManager.entityManager.entities(figure);
-                const losePermanentCondition = new Condition(figureRule.value);
-                if (entities.every((entity) => !gameManager.entityManager.hasCondition(entity, losePermanentCondition, true))) {
-                  return false;
-                }
-              }
-              return true;
-            });
-          } else if (figureRule.type === 'toggleOn' || figureRule.type === 'toggleOff') {
-            return figures.some((figure) => figure.off === (figureRule.type === 'toggleOn'));
-          }
-
-          return true;
-        })) ||
-      []
-    );
+    return gameManager.scenarioRulesManager.pendingFigureRules(this.rule);
   }
 
   figureNames(figureRule: ScenarioFigureRule): string {
     let names = '';
     if (figureRule.identifier) {
       if (figureRule.identifier.type === 'all') {
-        names = settingsManager.getLabel('scenario.rules.figures.all');
+        names = labelManager.getLabel('scenario.rules.figures.all');
       } else {
         names = gameManager.scenarioRulesManager
           .figuresByFigureRule(figureRule, this.rule)
           .filter((figure) => {
             if (figureRule.type === 'gainCondition') {
               const entities: Entity[] = gameManager.entityManager.entities(figure);
-              const gainCondition = new Condition(figureRule.value);
-              if (entities.every((entity) => gameManager.entityManager.hasCondition(entity, gainCondition))) {
+              const gainCondition = new Condition(('' + figureRule.value).split(':')[0]);
+              if (entities.every((entity) => gameManager.conditionManager.hasCondition(entity, gainCondition))) {
                 return false;
               }
             } else if (figureRule.type === 'permanentCondition') {
               const entities: Entity[] = gameManager.entityManager.entities(figure);
-              const gainCondition = new Condition(figureRule.value);
-              if (entities.every((entity) => gameManager.entityManager.hasCondition(entity, gainCondition, true))) {
+              const gainCondition = new Condition(('' + figureRule.value).split(':')[0]);
+              if (entities.every((entity) => gameManager.conditionManager.hasCondition(entity, gainCondition, true))) {
                 return false;
               }
             } else if (figureRule.type === 'loseCondition') {
               const entities: Entity[] = gameManager.entityManager.entities(figure);
-              const loseCondition = new Condition(figureRule.value);
-              if (entities.every((entity) => !gameManager.entityManager.hasCondition(entity, loseCondition))) {
+              const loseCondition = new Condition(('' + figureRule.value).split(':')[0]);
+              if (entities.every((entity) => !gameManager.conditionManager.hasCondition(entity, loseCondition))) {
                 return false;
               }
             } else if (figureRule.type === 'losePermanentCondition') {
               const entities: Entity[] = gameManager.entityManager.entities(figure);
-              const losePermanentCondition = new Condition(figureRule.value);
-              if (entities.every((entity) => !gameManager.entityManager.hasCondition(entity, losePermanentCondition, true))) {
+              const losePermanentCondition = new Condition(('' + figureRule.value).split(':')[0]);
+              if (entities.every((entity) => !gameManager.conditionManager.hasCondition(entity, losePermanentCondition, true))) {
                 return false;
               }
             } else if (figureRule.type === 'toggleOn' || figureRule.type === 'toggleOff') {
@@ -241,13 +135,13 @@ export class ScenarioRuleComponent implements OnInit {
           .map((figure) => {
             if (figure instanceof Character) {
               return (
-                settingsManager.getLabel('%game.characterIconColored.' + figure.name + '%') +
+                labelManager.getLabel('%game.characterIconColored.' + figure.name + '%') +
                 gameManager.characterManager.characterName(figure)
               );
             }
             if (figure instanceof ObjectiveContainer) {
               return (
-                (figure.title || settingsManager.getLabel('data.objective.' + figure.name)) +
+                (figure.title || labelManager.getLabel('data.objective.' + figure.name)) +
                 (figure.marker ? ' %game.mapMarker.' + figure.marker + '%' : '') +
                 (figureRule.identifier && figureRule.identifier.marker ? ' %game.mapMarker.' + figureRule.identifier.marker + '%' : '')
               );
@@ -256,7 +150,7 @@ export class ScenarioRuleComponent implements OnInit {
               const name = figure.statEffect && figure.statEffect.name ? figure.statEffect.name : figure.name;
               if (figureRule.type === 'removeEntity') {
                 return (
-                  settingsManager.getLabel('data.monster.' + name) +
+                  labelManager.getLabel('data.monster.' + name) +
                   ' [' +
                   gameManager.scenarioRulesManager
                     .entitiesByFigureRule(figureRule, this.rule)
@@ -266,7 +160,7 @@ export class ScenarioRuleComponent implements OnInit {
                   ']'
                 );
               }
-              return settingsManager.getLabel('data.monster.' + name);
+              return labelManager.getLabel('data.monster.' + name);
             }
 
             return figure.name;
@@ -279,24 +173,24 @@ export class ScenarioRuleComponent implements OnInit {
   }
 
   figureNamesByIdenfifier(identifier: ScenarioFigureRuleIdentifier): string {
-    return gameManager
+    return gameManager.entityManager
       .figuresByIdentifier(identifier)
       .map((figure) => {
         if (figure instanceof Character) {
           return (
-            settingsManager.getLabel('%game.characterIconColored.' + figure.name + '%') + gameManager.characterManager.characterName(figure)
+            labelManager.getLabel('%game.characterIconColored.' + figure.name + '%') + gameManager.characterManager.characterName(figure)
           );
         }
         if (figure instanceof ObjectiveContainer) {
           return (
-            (figure.title || settingsManager.getLabel('data.objective.' + figure.name)) +
+            (figure.title || labelManager.getLabel('data.objective.' + figure.name)) +
             (figure.marker ? ' %game.mapMarker.' + figure.marker + '%' : '') +
             (identifier.marker ? ' %game.mapMarker.' + identifier.marker + '%' : '')
           );
         }
         if (figure instanceof Monster) {
           const name = figure.statEffect && figure.statEffect.name ? figure.statEffect.name : figure.name;
-          return settingsManager.getLabel('data.monster.' + name);
+          return labelManager.getLabel('data.monster.' + name);
         }
 
         return figure.name;

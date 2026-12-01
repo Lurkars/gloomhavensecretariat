@@ -1,13 +1,10 @@
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { Component, HostListener, inject } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { Character } from 'src/app/game/model/Character';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { GameState } from 'src/app/game/model/Game';
-import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
-import { ScenarioConclusionComponent } from 'src/app/ui/footer/scenario/scenario-conclusion/scenario-conclusion';
-import { ScenarioSummaryComponent } from 'src/app/ui/footer/scenario/summary/scenario-summary';
+import { openScenarioFinish } from 'src/app/ui/footer/scenario/summary/scenario-finish';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { ghsDialogClosingHelper } from 'src/app/ui/helper/Static';
 
@@ -27,8 +24,10 @@ export class HintDialogComponent {
 
   isEmpty: boolean = false;
   isMissingInitiative: boolean = false;
+  isAbilityCards: boolean = false;
   isActive: boolean = false;
   isBattleGoals: boolean = false;
+  isChallenges: boolean = false;
   isEventDraw: boolean = false;
   isFinish: boolean = false;
   isFailed: boolean = false;
@@ -37,8 +36,10 @@ export class HintDialogComponent {
     this.ghsManager.uiChangeEffect(() => {
       this.isEmpty = this.empty();
       this.isMissingInitiative = this.missingInitiative();
+      this.isAbilityCards = gameManager.characterAbilityManager.selectionPending();
       this.isActive = this.active();
       this.isBattleGoals = this.battleGoals();
+      this.isChallenges = gameManager.roundManager.challengesPending();
       this.isEventDraw = this.eventDraw();
       this.isFinish = this.finish();
       this.isFailed = this.failed();
@@ -49,7 +50,7 @@ export class HintDialogComponent {
     const active = gameManager.game.figures.find((figure) => figure.active);
     if (active) {
       gameManager.stateManager.before('endAllTurns');
-      gameManager.game.figures.forEach((figure) => gameManager.roundManager.afterTurn(figure));
+      gameManager.roundManager.endAllTurns();
       gameManager.stateManager.after();
     }
     this.next();
@@ -61,56 +62,14 @@ export class HintDialogComponent {
 
   finishScenario(success: boolean) {
     if (gameManager.game.scenario) {
-      const conclusions = gameManager.sectionData(gameManager.game.scenario.edition).filter((sectionData) => {
-        if (gameManager.game.scenario) {
-          return (
-            sectionData.edition === gameManager.game.scenario.edition &&
-            sectionData.parent === gameManager.game.scenario.index &&
-            sectionData.group === gameManager.game.scenario.group &&
-            sectionData.conclusion &&
-            gameManager.scenarioManager.getRequirements(sectionData).length === 0
-          );
-        }
-        return false;
-      });
-
-      if (conclusions.length === 0 || !success) {
-        this.dialog.open(ScenarioSummaryComponent, {
-          panelClass: ['dialog'],
-          data: {
-            scenario: gameManager.game.scenario,
-            success: success
-          }
-        });
-      } else {
-        this.dialog
-          .open(ScenarioConclusionComponent, {
-            panelClass: ['dialog'],
-            data: { conclusions: conclusions, parent: gameManager.game.scenario }
-          })
-          .closed.subscribe({
-            next: (conclusion) => {
-              if (conclusion) {
-                this.dialog.open(ScenarioSummaryComponent, {
-                  panelClass: ['dialog'],
-                  data: {
-                    scenario: gameManager.game.scenario,
-                    conclusion: conclusion,
-                    success: success
-                  }
-                });
-              }
-            }
-          });
-      }
+      openScenarioFinish(this.dialog, gameManager.game.scenario, success);
       ghsDialogClosingHelper(this.dialogRef, false);
     }
   }
 
   resetScenario() {
     gameManager.stateManager.before('resetScenario', ...gameManager.scenarioManager.scenarioUndoArgs());
-    gameManager.roundManager.resetScenario();
-    gameManager.scenarioManager.setScenario(gameManager.game.scenario);
+    gameManager.scenarioManager.resetScenario();
     gameManager.stateManager.after();
     ghsDialogClosingHelper(this.dialogRef);
   }
@@ -120,40 +79,19 @@ export class HintDialogComponent {
   }
 
   missingInitiative(): boolean {
-    return gameManager.game.figures.some(
-      (figure) =>
-        settingsManager.settings.initiativeRequired &&
-        ((figure instanceof Character && gameManager.entityManager.isAlive(figure) && !figure.absent) ||
-          figure instanceof ObjectiveContainer) &&
-        figure.getInitiative() <= 0
-    );
+    return gameManager.roundManager.missingInitiative();
   }
 
   active(): boolean {
-    return gameManager.game.figures.find((figure) => figure.active && !figure.off) !== undefined;
+    return gameManager.roundManager.hasActiveFigure();
   }
 
   battleGoals(): boolean {
-    return (
-      !this.missingInitiative() &&
-      settingsManager.settings.battleGoals &&
-      settingsManager.settings.battleGoalsReminder &&
-      gameManager.game.scenario !== undefined &&
-      gameManager.roundManager.firstRound &&
-      !gameManager.game.figures.every((figure) => !(figure instanceof Character) || figure.battleGoal || figure.absent) &&
-      !gameManager.bbRules()
-    );
+    return gameManager.roundManager.battleGoalsPending();
   }
 
   eventDraw(): boolean {
-    return (
-      !this.missingInitiative() &&
-      !settingsManager.settings.eventsDraw &&
-      settingsManager.settings.eventsDrawReminder &&
-      gameManager.game.scenario !== undefined &&
-      gameManager.roundManager.firstRound &&
-      gameManager.game.eventDraw !== undefined
-    );
+    return gameManager.roundManager.eventDrawPending();
   }
 
   finish(): boolean {
@@ -161,15 +99,7 @@ export class HintDialogComponent {
   }
 
   failed(): boolean {
-    return (
-      !this.active() &&
-      !this.empty() &&
-      gameManager.game.figures.some((figure) => figure instanceof Character) &&
-      gameManager.game.figures.every(
-        (figure) =>
-          !(figure instanceof Character) || (figure instanceof Character && (!gameManager.entityManager.isAlive(figure) || figure.absent))
-      )
-    );
+    return gameManager.roundManager.scenarioFailed();
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -182,6 +112,8 @@ export class HintDialogComponent {
       } else if (this.isFailed) {
         this.finishScenario(false);
       } else if (this.isBattleGoals) {
+        this.confirm();
+      } else if (this.isChallenges) {
         this.confirm();
       } else if (this.isEventDraw) {
         this.confirm();

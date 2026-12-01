@@ -1,15 +1,14 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
 import { SwUpdate } from '@angular/service-worker';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
-import { EditionData } from 'src/app/game/model/data/EditionData';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { MonsterStat } from 'src/app/game/model/data/MonsterStat';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
+import { LogEntry } from 'src/app/game/model/LogEntry';
 import { Monster } from 'src/app/game/model/Monster';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 import { MainMenuComponent } from 'src/app/ui/header/menu/menu';
@@ -62,11 +61,11 @@ describe('MainMenuComponent', () => {
   beforeEach(() => {
     gameManager.game.figures = [];
     gameManager.game.edition = 'gh';
-    gameManager.editionData = [];
+    gameManager.editionManager.editionData = [];
     settingsManager.settings.editions = ['gh'];
     gameManager.stateManager.undos = [];
     gameManager.stateManager.redos = [];
-    gameManager.stateManager.undoInfos = [];
+    gameManager.historyManager.log = [];
   });
 
   it('constructs and applies the requested subMenu/standalone from DIALOG_DATA', () => {
@@ -100,19 +99,6 @@ describe('MainMenuComponent', () => {
       const component = createComponent();
       component.setActive(SubMenu.settings);
       expect(component.active).toEqual(SubMenu.settings);
-    });
-  });
-
-  describe('hasSections', () => {
-    it('is true when the current edition declares sections', () => {
-      gameManager.editionData = [Object.assign(new EditionData('gh', [], [], [], [], [Object.assign({}, { index: 's1' }) as any], []))];
-      const component = createComponent();
-      expect(component.hasSections()).toBe(true);
-    });
-
-    it('is false without any sections', () => {
-      const component = createComponent();
-      expect(component.hasSections()).toBe(false);
     });
   });
 
@@ -225,7 +211,7 @@ describe('MainMenuComponent', () => {
 
     it('resolves the latest non-serverSync undo entry', () => {
       gameManager.stateManager.undos = [{ revision: 1, revisionOffset: 0 } as any];
-      gameManager.stateManager.undoInfos = [['setInitiative', 'brute', '5']];
+      gameManager.historyManager.log = [new LogEntry('update', 1, ['setInitiative', 'brute', '5'])];
       gameManager.game.revision = 1;
       const component = createComponent();
       component.update();

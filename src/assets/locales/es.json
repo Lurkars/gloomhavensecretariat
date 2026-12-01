@@ -2208,7 +2208,7 @@
       "resources": {
         "": "Recursos",
         "loot": {
-          "hint": "Numero de %game.resource{0}% saqueados"
+          "hint": "Numero de %game.resource.{0}% saqueados"
         }
       },
       "scenarios": "Escenarios",
@@ -2997,10 +2997,6 @@
       "": "Aplicar las Recompensas del Escenario",
       "hint": "Aplica automáticamente recompensas de tesoros: da oro, Exp., etc. a los personajes"
     },
-    "scenarioRewardsItems": {
-      "": "Robar objeto aleatorio como recompensa de escenario",
-      "hint": "Robar automáticamente una carta de objeto aleatorio."
-    },
     "scenarioRooms": {
       "": "Salas de los Escenarios",
       "hint": "Permite el desbloqueo de las diferentes salas de un escenario. Si no se activa, se desactiva la opción de añadir automáticamente peanas."
@@ -3419,7 +3415,7 @@
       "removeBuilding": "Eliminar edificio '%data.buildings.{1}%' ({0})",
       "removeCampaignSticker": "Eliminar pegatina de campaña {0}",
       "removeChar": "Eliminar personaje {0}",
-      "removeCharTreasure": "Eliminar tesoro {1} de {2}",
+      "removeCharTreasure": "Eliminar tesoro {0} de {2}",
       "removeCharacterRetaliate": "Eliminar %game.action.retaliate% de {0}",
       "removeCharacterRetaliatePersistent": "Eliminar %game.card.persistent% %game.action.retaliate% de {0}",
       "removeCharacterShield": "Eliminar %game.action.shield% de {0}",

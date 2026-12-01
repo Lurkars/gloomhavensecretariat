@@ -1,8 +1,8 @@
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Action } from 'src/app/game/model/data/Action';
 import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/app/game/model/data/Condition';
 import { SummonData } from 'src/app/game/model/data/SummonData';
 import { Entity, EntityValueFunction } from 'src/app/game/model/Entity';
-import { v4 as uuidv4 } from 'uuid';
 
 export enum SummonState {
   new = 'new',
@@ -39,6 +39,7 @@ export class Summon implements Entity {
   init: boolean = true;
   action: Action | undefined;
   additionalAction: Action | undefined;
+  specialAction: Action | undefined;
   thumbnail: string | undefined;
   thumbnailUrl: string | undefined;
   noThumbnail: boolean = false;
@@ -59,10 +60,6 @@ export class Summon implements Entity {
   immunities: ConditionName[] = [];
   markers: string[] = [];
   tags: string[] = [];
-  shield: Action | undefined;
-  shieldPersistent: Action | undefined;
-  retaliate: Action[] = [];
-  retaliatePersistent: Action[] = [];
   extraActions: Action[] = [];
   extraActionsPersistent: Action[] = [];
 
@@ -75,7 +72,7 @@ export class Summon implements Entity {
     color: SummonColor,
     summonData: SummonData | undefined = undefined
   ) {
-    this.uuid = uuid || uuidv4();
+    this.uuid = uuid || gameManager.randomManager.uuid();
     this.name = name;
     this.title = '';
     this.cardId = cardId;
@@ -91,6 +88,7 @@ export class Summon implements Entity {
       this.flying = summonData.flying;
       this.action = summonData.action ? JSON.parse(JSON.stringify(summonData.action)) : undefined;
       this.additionalAction = summonData.additionalAction ? JSON.parse(JSON.stringify(summonData.additionalAction)) : undefined;
+      this.specialAction = summonData.specialAction ? JSON.parse(JSON.stringify(summonData.specialAction)) : undefined;
       if (summonData.thumbnail) {
         this.thumbnail = summonData.edition + '-' + summonData.name;
       }
@@ -109,7 +107,7 @@ export class Summon implements Entity {
 
   toModel(): GameSummonModel {
     return new GameSummonModel(
-      this.uuid || uuidv4(),
+      this.uuid || gameManager.randomManager.uuid(),
       this.name,
       this.title,
       this.cardId,
@@ -124,7 +122,7 @@ export class Summon implements Entity {
       this.level,
       this.health,
       this.maxHealth,
-      this.entityConditions.map((condition) => condition.toModel()),
+      this.entityConditions.filter((condition) => !condition.temporary).map((condition) => condition.toModel()),
       this.immunities,
       this.markers,
       this.tags || [],
@@ -139,17 +137,14 @@ export class Summon implements Entity {
       this.thumbnail,
       this.thumbnailUrl,
       this.noThumbnail,
-      this.shield,
-      this.shieldPersistent,
-      this.retaliate,
-      this.retaliatePersistent,
       this.extraActions,
-      this.extraActionsPersistent
+      this.extraActionsPersistent,
+      this.specialAction ? JSON.stringify(this.specialAction) : undefined
     );
   }
 
   fromModel(model: GameSummonModel) {
-    this.uuid = model.uuid || uuidv4();
+    this.uuid = model.uuid || gameManager.randomManager.uuid();
     this.name = model.name || '';
     this.title = model.title || '';
     this.cardId = model.cardId || '';
@@ -181,6 +176,10 @@ export class Summon implements Entity {
       this.additionalAction = JSON.parse(model.additionalAction);
     }
 
+    if (model.specialAction) {
+      this.specialAction = JSON.parse(model.specialAction);
+    }
+
     this.active = model.active;
     this.dormant = model.dormant;
     this.passive = model.passive;
@@ -195,32 +194,8 @@ export class Summon implements Entity {
     this.tags = model.tags || this.tags;
     this.init = false;
 
-    this.shield = model.shield ? JSON.parse(model.shield) : undefined;
-    this.shieldPersistent = model.shieldPersistent ? JSON.parse(model.shieldPersistent) : undefined;
-    this.retaliate = (model.retaliate || []).map((value) => JSON.parse(value));
-    this.retaliatePersistent = (model.retaliatePersistent || []).map((value) => JSON.parse(value));
     this.extraActions = (model.extraActions || []).map((value) => JSON.parse(value) as Action);
     this.extraActionsPersistent = (model.extraActionsPersistent || []).map((value) => JSON.parse(value) as Action);
-
-    if (this.shield) {
-      this.extraActions.push(this.shield);
-      this.shield = undefined;
-    }
-
-    if (this.retaliate.length) {
-      this.extraActions.push(...this.retaliate);
-      this.retaliate = [];
-    }
-
-    if (this.shieldPersistent) {
-      this.extraActionsPersistent.push(this.shieldPersistent);
-      this.shieldPersistent = undefined;
-    }
-
-    if (this.retaliatePersistent.length) {
-      this.extraActionsPersistent.push(...this.retaliatePersistent);
-      this.retaliatePersistent = [];
-    }
   }
 }
 
@@ -246,6 +221,7 @@ export class GameSummonModel {
   tags: string[];
   action: string | undefined;
   additionalAction: string | undefined;
+  specialAction: string | undefined;
   active: boolean = false;
   dormant: boolean;
   passive: boolean;
@@ -255,10 +231,6 @@ export class GameSummonModel {
   thumbnail: string | undefined;
   thumbnailUrl: string | undefined;
   noThumbnail: boolean;
-  shield: string;
-  shieldPersistent: string;
-  retaliate: string[];
-  retaliatePersistent: string[];
   extraActions: string[];
   extraActionsPersistent: string[];
 
@@ -293,12 +265,9 @@ export class GameSummonModel {
     thumbnail: string | undefined,
     thumbnailUrl: string | undefined,
     noThumbnail: boolean,
-    shield: Action | undefined,
-    shieldPersistent: Action | undefined,
-    retaliate: Action[],
-    retaliatePersistent: Action[],
     extraActions: Action[],
-    extraActionsPersistent: Action[]
+    extraActionsPersistent: Action[],
+    specialAction: string | undefined = undefined
   ) {
     this.uuid = uuid;
     this.name = name;
@@ -330,11 +299,8 @@ export class GameSummonModel {
     this.thumbnail = thumbnail;
     this.thumbnailUrl = thumbnailUrl;
     this.noThumbnail = noThumbnail;
-    this.shield = shield ? JSON.stringify(shield) : '';
-    this.shieldPersistent = shieldPersistent ? JSON.stringify(shieldPersistent) : '';
-    this.retaliate = retaliate.map((action) => JSON.stringify(action));
-    this.retaliatePersistent = retaliatePersistent.map((action) => JSON.stringify(action));
     this.extraActions = extraActions.map((action) => JSON.stringify(action));
     this.extraActionsPersistent = extraActionsPersistent.map((action) => JSON.stringify(action));
+    this.specialAction = specialAction;
   }
 }

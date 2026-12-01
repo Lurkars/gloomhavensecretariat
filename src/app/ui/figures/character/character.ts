@@ -2,16 +2,18 @@ import { Dialog } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, EventEmitter, OnInit, inject, input, viewChild } from '@angular/core';
+import { Router } from '@angular/router';
 import { CharacterManager } from 'src/app/game/businesslogic/CharacterManager';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
+import { RpgAttribute } from 'src/app/game/model/CharacterProgress';
 import { Action, ActionType } from 'src/app/game/model/data/Action';
 import { AttackModifierType } from 'src/app/game/model/data/AttackModifier';
 import { CharacterSpecialAction } from 'src/app/game/model/data/CharacterStat';
 import { ConditionType, EntityCondition, EntityConditionState } from 'src/app/game/model/data/Condition';
-import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { GameState } from 'src/app/game/model/Game';
 import { Summon, SummonState } from 'src/app/game/model/Summon';
 import { ActionComponent } from 'src/app/ui/figures/actions/action';
@@ -19,6 +21,7 @@ import { AttackModifierDrawComponent } from 'src/app/ui/figures/attackmodifier/a
 import { AttackModiferDeckChange, AttackModifierDeckComponent } from 'src/app/ui/figures/attackmodifier/attackmodifierdeck';
 import { AttackModifierDeckFullscreenComponent } from 'src/app/ui/figures/attackmodifier/attackmodifierdeck-fullscreen';
 import { CharacterBattleGoalsDialog } from 'src/app/ui/figures/battlegoal/dialog/battlegoal-dialog';
+import { AbilityCardsDialogComponent } from 'src/app/ui/figures/character/abilities/ability-cards-dialog';
 import { CharacterImageComponent } from 'src/app/ui/figures/character/cards/image';
 import { CharacterInitiativeComponent } from 'src/app/ui/figures/character/cards/initiative';
 import { CharacterInitiativeDialogComponent } from 'src/app/ui/figures/character/cards/initiative-dialog';
@@ -26,11 +29,9 @@ import { CharacterSheetDialog } from 'src/app/ui/figures/character/dialogs/chara
 import { CharacterLootCardsDialog } from 'src/app/ui/figures/character/dialogs/loot-cards';
 import { CharacterSummonDialog } from 'src/app/ui/figures/character/dialogs/summondialog';
 import { CharacterItemListComponent } from 'src/app/ui/figures/character/item-list/item-list';
-import { AbilityCardsDialogComponent } from 'src/app/ui/figures/character/sheet/abilities/ability-cards-dialog';
 import { HighlightConditionsComponent } from 'src/app/ui/figures/conditions/highlight';
 import { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/entities-menu-dialog';
 import { FigureErrorsComponent } from 'src/app/ui/figures/errors/errors';
-import { ItemsCharacterDialogComponent } from 'src/app/ui/figures/items/character/items-character-dialog';
 import { ItemsDialogComponent } from 'src/app/ui/figures/items/dialog/items-dialog';
 import { LootComponent } from 'src/app/ui/figures/loot/loot-card';
 import { EntityIndexKeyComponent } from 'src/app/ui/figures/standee/entity-index-key/entity-index-key';
@@ -39,10 +40,11 @@ import { EntityAnimationDirective } from 'src/app/ui/helper/EntityAnimation';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsMinZeroPipe, GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
-import { ghsDefaultDialogPositions, ghsValueSign } from 'src/app/ui/helper/Static';
+import { ghsCompactPortrait, ghsDefaultDialogPositions, ghsValueSign } from 'src/app/ui/helper/Static';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 import { ValueSignDirective } from 'src/app/ui/helper/ValueSign';
+import { ghsCharacterRouteId } from 'src/app/ui/tools/standalone/standalone-character';
 
 @Component({
   imports: [
@@ -74,6 +76,7 @@ import { ValueSignDirective } from 'src/app/ui/helper/ValueSign';
 export class CharacterComponent implements OnInit {
   private dialog = inject(Dialog);
   private overlay = inject(Overlay);
+  private router = inject(Router);
   protected ghsManager = inject(GhsManager);
   protected cdr = inject(ChangeDetectorRef);
 
@@ -121,8 +124,11 @@ export class CharacterComponent implements OnInit {
   off: boolean = false;
   battleGoalSelected: boolean = false;
   identityIcon: string = '';
+  rpgAttributes: { attribute: RpgAttribute; value: number }[] = [];
 
   bb: boolean = false;
+  // TODO: items not implemented for RPG yet
+  rpg: boolean = false;
 
   constructor() {
     this.ghsManager.uiChangeEffect(() => this.update());
@@ -140,7 +146,7 @@ export class CharacterComponent implements OnInit {
     this.summonsAfterTurn = this.character.summons.filter((summon) => summon.afterTurn);
     this.summonCount = this.summons.filter((summon) => gameManager.entityManager.isAlive(summon)).length;
     this.summonsAfterTurnCount = this.summonsAfterTurn.filter((summon) => gameManager.entityManager.isAlive(summon)).length;
-    this.activeConditions = gameManager.entityManager.activeConditions(this.character);
+    this.activeConditions = gameManager.conditionManager.activeConditions(this.character);
     this.character.immunities.forEach((immunity) => {
       if (!this.activeConditions.find((entityCondition) => entityCondition.name === immunity)) {
         this.activeConditions.push(new EntityCondition(immunity));
@@ -160,7 +166,8 @@ export class CharacterComponent implements OnInit {
     this.compact = settingsManager.settings.characterCompact && settingsManager.settings.theme !== 'modern';
     this.short = (!settingsManager.settings.abilities || !settingsManager.settings.stats) && settingsManager.settings.theme !== 'modern';
     this.shortMenu = false;
-    this.bb = gameManager.bbRules() || this.character.bb;
+    this.bb = gameManager.bbRules() || this.character.editionRules === 'bb';
+    this.rpg = gameManager.characterRpgManager.isRpgCharacter(this.character);
     this.specialActions = this.character.specialActions.filter((specialAction) => this.character.tags.includes(specialAction.name));
     this.off = this.character.off || this.character.exhausted || this.character.health <= 0;
     this.battleGoalSelected = this.character.battleGoal && this.character.battleGoals.length > 0;
@@ -170,6 +177,12 @@ export class CharacterComponent implements OnInit {
         : '';
     this.extraActions = [...this.character.extraActions.filter((action) => action.type !== ActionType.extra)];
     this.extraActionsPersistent = [...this.character.extraActionsPersistent.filter((action) => action.type !== ActionType.extra)];
+    const attributes = this.character.progress.rpg?.attributes || {};
+    this.rpgAttributes = gameManager.characterRpgManager.isRpgCharacter(this.character)
+      ? Object.values(RpgAttribute)
+          .map((attribute) => ({ attribute, value: attributes[attribute] || 0 }))
+          .filter((rpgAttribute) => rpgAttribute.value > 0)
+      : [];
   }
 
   beforeAttackModifierDeck(change: AttackModiferDeckChange) {
@@ -186,85 +199,31 @@ export class CharacterComponent implements OnInit {
   }
 
   dragInitiativeMove(value: number) {
-    if (value > 99) {
-      value = 99;
-    } else if (value < 0) {
-      value = 0;
-    }
-
-    if (gameManager.game.state === GameState.next && value === 0 && settingsManager.settings.initiativeRequired) {
-      value = 1;
-    }
+    value = gameManager.roundManager.clampInitiative(value);
 
     this.initiative = value;
     this.cdr.markForCheck();
   }
 
   dragInitiativeEnd(value: number) {
-    if (value > 99) {
-      value = 99;
-    } else if (value < 0) {
-      value = 0;
-    }
+    value = gameManager.roundManager.clampInitiative(value);
 
-    if (gameManager.game.state === GameState.next && value === 0 && settingsManager.settings.initiativeRequired) {
-      value = 1;
-    }
-
-    if (this.character.initiative !== this.initiative) {
-      this.character.initiative = this.initiative;
+    if (this.character.initiative !== value && gameManager.roundManager.canSetInitiative(this.character, value)) {
       gameManager.entityManager.before(this.character, this.character, 'setInitiative', value);
-      this.character.initiative = value;
-      if (value === 99) {
-        this.character.longRest = true;
-      } else if (!value || this.character.name !== 'prism' || !this.character.tags.includes('long_rest')) {
-        this.character.longRest = false;
-      }
-      this.initiative = -1;
-      this.character.initiativeVisible = true;
-      if (gameManager.game.state === GameState.next) {
-        gameManager.sortFigures(this.character);
-      }
+      gameManager.roundManager.setInitiative(this.character, value);
       gameManager.stateManager.after();
     }
+    this.initiative = -1;
   }
 
   toggleFigure(event: any): void {
     if (!this.character.absent) {
-      if (
-        gameManager.game.state === GameState.next &&
-        !this.character.exhausted &&
-        (!settingsManager.settings.initiativeRequired || this.character.initiative > 0)
-      ) {
-        const activeSummon = this.character.summons.find((summon) => summon.active);
-        const summonsAfterTurn = this.character.summons.filter((summon) => summon.afterTurn);
-        if (
-          settingsManager.settings.activeSummons &&
-          !activeSummon &&
-          this.character.active &&
-          summonsAfterTurn.length &&
-          !summonsAfterTurn.find((summon) => summon.active)
-        ) {
-          gameManager.stateManager.before(
-            'summonInactive',
-            gameManager.characterManager.characterName(this.character, true, true),
-            'data.summon.' + summonsAfterTurn[0].name
-          );
-          summonsAfterTurn.forEach((spirit) => (spirit.afterTurnActive = true));
-        } else if (settingsManager.settings.activeSummons && this.character.active && activeSummon) {
-          gameManager.stateManager.before(
-            'summonInactive',
-            gameManager.characterManager.characterName(this.character, true, true),
-            'data.summon.' + activeSummon.name
-          );
-        } else {
-          gameManager.stateManager.before(
-            this.character.active ? 'unsetActive' : 'setActive',
-            gameManager.characterManager.characterName(this.character, true, true)
-          );
-        }
-        gameManager.roundManager.toggleFigure(this.character);
+      if (gameManager.characterManager.canToggleActive(this.character)) {
+        gameManager.stateManager.before(...gameManager.characterManager.toggleActiveUndoInfos(this.character));
+        gameManager.characterManager.toggleActive(this.character);
         gameManager.stateManager.after();
+      } else if (this.character.abilityCards && gameManager.game.state === GameState.draw) {
+        this.openAbilityCards();
       } else if (
         (settingsManager.settings.initiativeRequired && this.character.initiative <= 0) ||
         gameManager.game.state === GameState.draw
@@ -276,20 +235,9 @@ export class CharacterComponent implements OnInit {
 
   nextIdentity(event: any): void {
     if (settingsManager.settings.characterIdentities && this.character.identities && this.character.identities.length > 1) {
-      const timeTokens =
-        this.character.name === 'blinkblade' && this.character.tags.includes('time_tokens') && this.character.primaryToken === 0;
-
-      if (
-        (gameManager.game.state === GameState.next ||
-          (gameManager.game.state === GameState.draw && this.character.identity === 1 && this.character.tokenValues[0] === 0)) &&
-        timeTokens
-      ) {
+      const next = gameManager.characterManager.nextIdentity(this.character);
+      if (!gameManager.characterManager.canSetIdentity(this.character, next)) {
         return;
-      }
-
-      let next = this.character.identity + 1;
-      if (next >= this.character.identities.length) {
-        next = 0;
       }
 
       gameManager.entityManager.before(
@@ -301,7 +249,7 @@ export class CharacterComponent implements OnInit {
         next,
         this.character.identities[next]
       );
-      this.character.identity = next;
+      gameManager.characterManager.setIdentity(this.character, next);
       gameManager.stateManager.after();
       event.preventDefault();
     } else {
@@ -332,10 +280,7 @@ export class CharacterComponent implements OnInit {
 
   dragHpMove(value: number) {
     this.health = value;
-    let maxHealth = EntityValueFunction(this.character.maxHealth);
-    if (this.character.name === 'lightning' && this.character.tags.find((tag) => tag === 'unbridled-power')) {
-      maxHealth = Math.max(maxHealth, 26);
-    }
+    const maxHealth = gameManager.specialActionsManager.maxHealth(this.character);
 
     if (this.character.health + this.health > maxHealth) {
       this.health = maxHealth - this.character.health;
@@ -361,7 +306,7 @@ export class CharacterComponent implements OnInit {
   dragXpEnd() {
     if (this.experience !== 0) {
       gameManager.entityManager.before(this.character, this.character, 'changeXP', ghsValueSign(this.experience));
-      this.character.experience += this.experience;
+      gameManager.characterManager.changeExperience(this.character, this.experience);
       this.experience = 0;
       gameManager.stateManager.after();
     }
@@ -371,7 +316,7 @@ export class CharacterComponent implements OnInit {
     this.experience = value;
     if (this.character.experience + this.experience >= 0) {
       gameManager.entityManager.before(this.character, this.character, 'changeXP', ghsValueSign(this.experience));
-      this.character.experience += this.experience;
+      gameManager.characterManager.changeExperience(this.character, this.experience);
       gameManager.stateManager.after();
     }
     this.experience = 0;
@@ -383,13 +328,11 @@ export class CharacterComponent implements OnInit {
       this.token = -this.character.token;
     } else if (this.character.primaryToken >= 0 && this.character.tokenValues[this.character.primaryToken] + this.token < 0) {
       this.token = -this.character.tokenValues[this.character.primaryToken];
-    } else if (
-      this.character.name === 'blinkblade' &&
-      this.character.tags.find((tag) => ['time_tokens', 'resonance_token'].indexOf(tag) >= 0) &&
-      this.character.primaryToken === 0 &&
-      this.character.tokenValues[0] + this.token > 5
-    ) {
-      this.token = 5 - this.character.tokenValues[this.character.primaryToken];
+    } else if (this.character.primaryToken >= 0) {
+      const maxTokenValue = gameManager.specialActionsManager.maxTokenValue(this.character, this.character.primaryToken);
+      if (maxTokenValue !== undefined && this.character.tokenValues[this.character.primaryToken] + this.token > maxTokenValue) {
+        this.token = maxTokenValue - this.character.tokenValues[this.character.primaryToken];
+      }
     }
   }
 
@@ -401,9 +344,9 @@ export class CharacterComponent implements OnInit {
           this.character,
           'characterToken',
           this.character.name,
-          this.character.token + this.token
+          gameManager.characterManager.tokenAfter(this.character, this.token)
         );
-        this.character.token += this.token;
+        gameManager.characterManager.changeToken(this.character, this.token);
         this.token = 0;
         gameManager.stateManager.after();
       } else {
@@ -413,18 +356,9 @@ export class CharacterComponent implements OnInit {
           'characterTokenValue',
           this.character.name,
           this.character.tokens[this.character.primaryToken],
-          this.character.tokenValues[this.character.primaryToken] + this.token
+          gameManager.characterManager.tokenValueAfter(this.character, this.character.primaryToken, this.token)
         );
-        this.character.tokenValues[this.character.primaryToken] += this.token;
-
-        if (
-          this.character.name === 'blinkblade' &&
-          this.character.tags.find((tag) => ['time_tokens', 'resonance_token'].indexOf(tag) >= 0) &&
-          this.character.primaryToken === 0 &&
-          this.character.tokenValues[0] > 5
-        ) {
-          this.character.tokenValues[0] = 5;
-        }
+        gameManager.characterManager.changeTokenValue(this.character, this.character.primaryToken, this.token);
 
         this.token = 0;
         gameManager.stateManager.after();
@@ -442,7 +376,7 @@ export class CharacterComponent implements OnInit {
   dragLootEnd() {
     if (this.loot !== 0) {
       gameManager.entityManager.before(this.character, this.character, 'changeLoot', ghsValueSign(this.loot));
-      this.character.loot += this.loot;
+      gameManager.characterManager.changeLoot(this.character, this.loot);
       this.loot = 0;
       gameManager.stateManager.after();
     }
@@ -452,7 +386,7 @@ export class CharacterComponent implements OnInit {
     this.loot = value;
     if (this.character.loot + this.loot >= 0) {
       gameManager.entityManager.before(this.character, this.character, 'changeLoot', ghsValueSign(this.loot));
-      this.character.loot += this.loot;
+      gameManager.characterManager.changeLoot(this.character, this.loot);
       gameManager.stateManager.after();
     }
     this.loot = 0;
@@ -511,16 +445,13 @@ export class CharacterComponent implements OnInit {
   }
 
   removeCondition(entityCondition: EntityCondition) {
-    gameManager.entityManager.before(this.character, this.character, 'removeCondition', entityCondition.name);
-    const immunityIndex = this.character.immunities.indexOf(entityCondition.name);
-    if (immunityIndex !== -1) {
-      this.character.immunities.splice(immunityIndex, 1);
-    }
-    if (entityCondition.types.indexOf(ConditionType.stackable) && entityCondition.value > 1) {
-      entityCondition.value--;
-    } else {
-      gameManager.entityManager.removeCondition(this.character, this.character, entityCondition, entityCondition.permanent);
-    }
+    gameManager.entityManager.before(
+      this.character,
+      this.character,
+      gameManager.conditionManager.isImmunityPlaceholder(this.character, entityCondition) ? 'removeImmunity' : 'removeCondition',
+      entityCondition.name
+    );
+    gameManager.conditionManager.reduceCondition(this.character, this.character, entityCondition);
     gameManager.stateManager.after();
   }
 
@@ -528,7 +459,7 @@ export class CharacterComponent implements OnInit {
     const edition = marker.split('-')[0];
     const name = marker.split('-').slice(1).join('-');
     gameManager.entityManager.before(this.character, this.character, 'removeCharacterMarker', marker, edition + '.' + name);
-    this.character.markers = this.character.markers.filter((value) => value !== marker);
+    gameManager.entityManager.setMarker([this.character], marker, false);
     gameManager.stateManager.after();
   }
 
@@ -541,32 +472,23 @@ export class CharacterComponent implements OnInit {
 
   openItems(force: boolean = false): void {
     if (settingsManager.settings.characterItemsPermanent && !force) {
-      this.character.itemsVisible = !this.character.itemsVisible;
-      gameManager.stateManager.saveLocal();
-      this.ghsManager.triggerUiChange();
-    } else if ((this.character.progress.items.length === 0 || force) && !this.bb) {
+      gameManager.stateManager.before(
+        this.character.itemsVisible ? 'characterItemsHide' : 'characterItemsShow',
+        gameManager.characterManager.characterName(this.character, true, true)
+      );
+      gameManager.characterManager.toggleItemsVisible(this.character);
+      gameManager.stateManager.after();
+    } else {
       this.dialog.open(ItemsDialogComponent, {
         panelClass: ['dialog'],
-        data: { edition: gameManager.game.edition, select: this.character, affordable: true }
-      });
-    } else {
-      this.dialog.open(ItemsCharacterDialogComponent, {
-        panelClass: ['dialog'],
-        data: this.character
+        data: { edition: gameManager.game.edition, select: this.character, affordable: true, owned: force && !this.bb ? false : undefined }
       });
     }
   }
 
   characterFullView() {
     if (settingsManager.settings.characterFullView) {
-      gameManager.game.figures.forEach((figure) => {
-        if (figure instanceof Character) {
-          figure.fullview = false;
-        }
-      });
-      this.character.fullview = true;
-      gameManager.stateManager.saveLocal();
-      this.ghsManager.triggerUiChange();
+      this.router.navigate(['/fullview', ghsCharacterRouteId(this.character)]);
     } else if (settingsManager.settings.characterSheet) {
       this.openCharacterSheet();
     } else {
@@ -575,42 +497,16 @@ export class CharacterComponent implements OnInit {
   }
 
   toggleAttackModifierDeckVisible() {
-    if (settingsManager.settings.characterAttackModifierDeckActiveBottom) {
-      if (!this.character.attackModifierDeckVisible) {
-        gameManager.game.figures.forEach((figure) => {
-          if (figure instanceof Character) {
-            figure.attackModifierDeckVisible = false;
-          }
-        });
-        this.character.attackModifierDeckVisible = true;
-      } else {
-        this.character.attackModifierDeckVisible = false;
-        if (settingsManager.settings.characterAttackModifierDeckPermanentActive && !this.character.active) {
-          gameManager.game.figures.forEach((figure) => {
-            if (figure instanceof Character && figure.active) {
-              figure.attackModifierDeckVisible = true;
-            }
-          });
-        }
+    const hides = gameManager.characterManager.attackModifierDeckToggleHides(this.character);
+    if (
+      ghsCompactPortrait() &&
+      !hides &&
+      !settingsManager.settings.characterAttackModifierDeckActiveBottom &&
+      !settingsManager.settings.characterAttackModifierDeckPermanent
+    ) {
+      if (this.character.lootCardsVisible) {
+        this.toggleLootCardsVisible();
       }
-    } else if (
-      this.character.attackModifierDeckVisible &&
-      (!settingsManager.settings.characterAttackModifierDeckPermanent ||
-        !settingsManager.settings.characterAttackModifierDeckPermanentActive ||
-        !this.character.active)
-    ) {
-      this.character.attackModifierDeck.active = false;
-      this.character.attackModifierDeckVisible = false;
-    } else if (settingsManager.settings.characterAttackModifierDeckPermanent) {
-      this.character.attackModifierDeck.active = true;
-      this.character.attackModifierDeckVisible = true;
-      this.character.lootCardsVisible = false;
-    } else if (
-      settingsManager.settings.automaticAttackModifierFullscreen &&
-      settingsManager.settings.portraitMode &&
-      (window.innerWidth < 800 || window.innerHeight < 400)
-    ) {
-      this.character.lootCardsVisible = false;
 
       const before = new EventEmitter<AttackModiferDeckChange>();
       const after = new EventEmitter<AttackModiferDeckChange>();
@@ -638,30 +534,26 @@ export class CharacterComponent implements OnInit {
         }
       });
     } else {
-      this.character.attackModifierDeck.active = true;
-      this.character.attackModifierDeckVisible = true;
-      this.character.lootCardsVisible = false;
+      gameManager.stateManager.before(
+        'updateAttackModifierDeck.' + (hides ? 'amDeckHide' : 'amDeckShow'),
+        gameManager.characterManager.characterName(this.character, true, true)
+      );
+      gameManager.characterManager.toggleAttackModifierDeckVisible(this.character);
+      gameManager.stateManager.after();
     }
-    gameManager.stateManager.saveLocal();
-    this.ghsManager.triggerUiChange();
   }
 
   toggleLootCardsVisible() {
-    if (this.character.lootCardsVisible) {
-      this.character.lootCardsVisible = false;
-    } else if (
-      settingsManager.settings.automaticAttackModifierFullscreen &&
-      settingsManager.settings.portraitMode &&
-      (window.innerWidth < 800 || window.innerHeight < 400)
-    ) {
-      this.character.lootCardsVisible = false;
+    if (!this.character.lootCardsVisible && ghsCompactPortrait()) {
       this.openLootDeckDialog();
     } else {
-      this.character.lootCardsVisible = true;
-      this.character.attackModifierDeck.active = false;
-      this.character.attackModifierDeckVisible = false;
+      gameManager.stateManager.before(
+        this.character.lootCardsVisible ? 'characterLootCardsHide' : 'characterLootCardsShow',
+        gameManager.characterManager.characterName(this.character, true, true)
+      );
+      gameManager.characterManager.toggleLootCardsVisible(this.character);
+      gameManager.stateManager.after();
     }
-    gameManager.stateManager.saveLocal();
   }
 
   openLootDeckDialog() {
@@ -672,9 +564,11 @@ export class CharacterComponent implements OnInit {
   }
 
   removeExtraAction(action: Action, persistent: boolean = false) {
-    const actions = persistent
-      ? this.character.extraActionsPersistent.filter((other) => other != action)
-      : this.character.extraActions.filter((other) => other != action);
+    const index = gameManager.actionsManager.extraActions(this.character, persistent).indexOf(action);
+    if (!gameManager.actionsManager.canRemoveExtraAction(this.character, index, persistent)) {
+      return;
+    }
+    const actions = gameManager.actionsManager.extraActionsWithout(this.character, index, persistent);
 
     gameManager.entityManager.before(
       this.character,
@@ -685,57 +579,48 @@ export class CharacterComponent implements OnInit {
         : gameManager.actionsManager.extraActionLabel(action)
     );
 
-    if (persistent) {
-      this.character.extraActionsPersistent = actions;
-    } else {
-      this.character.extraActions = actions;
-    }
-
+    gameManager.actionsManager.removeExtraAction(this.character, index, persistent);
     gameManager.stateManager.after();
   }
 
   removeSpecialAction(specialAction: string) {
+    if (!gameManager.specialActionsManager.canSetSpecialAction(this.character, this.character, specialAction, false)) {
+      return;
+    }
     gameManager.entityManager.before(
       this.character,
       this.character,
       'removeSpecialTags',
       '%data.character.' + this.character.edition + '.' + this.character.name + '.' + specialAction + '%'
     );
-    this.character.tags = this.character.tags.filter((specialTag) => specialTag !== specialAction);
-
-    gameManager.specialActionsManager.removeSpecialAction(this.character, this.character, specialAction);
-
+    gameManager.specialActionsManager.setSpecialAction(this.character, this.character, specialAction, false);
     gameManager.stateManager.after();
   }
 
   triggerSpecialActionSlot(specialAction: CharacterSpecialAction, index: number, force: boolean = false) {
-    if (!!specialAction.slots) {
-      const current = specialAction.slots.length - this.character.tags.filter((tag) => tag === specialAction.name).length;
-      const revert = index < current;
-      if (((current != index || index === specialAction.slots.length) && specialAction.slotTrigger === 'manual') || force) {
-        gameManager.entityManager.before(
-          this.character,
-          this.character,
-          'triggerSpecialTagSlot' + (revert ? '.revert' : ''),
-          '%data.character.' + this.character.edition + '.' + this.character.name + '.' + specialAction + '%'
-        );
+    if (gameManager.specialActionsManager.slotChangeable(this.character, specialAction, index, force)) {
+      const revert = index < gameManager.specialActionsManager.slotIndex(this.character, specialAction);
+      gameManager.entityManager.before(
+        this.character,
+        this.character,
+        'triggerSpecialTagSlot' + (revert ? '.revert' : ''),
+        '%data.character.' + this.character.edition + '.' + this.character.name + '.' + specialAction.name + '%'
+      );
+      gameManager.specialActionsManager.setSlot(this.character, specialAction, index, force);
+      gameManager.stateManager.after();
+    }
+  }
 
-        for (let i = 0; i < Math.max(1, Math.abs(index - current)); i++) {
-          gameManager.specialActionsManager.triggerSlot(
-            this.character,
-            force ? specialAction.slotTrigger : 'manual',
-            specialAction.name,
-            revert,
-            force
-          );
-        }
-        gameManager.stateManager.after();
-      }
+  handSizeClick(entityMenu: boolean = true) {
+    if (settingsManager.settings.characterAbilityCards) {
+      this.openAbilityCards();
+    } else if (entityMenu) {
+      this.openEntityMenu();
     }
   }
 
   openAbilityCards() {
-    if (gameManager.deckData(this.character, true).abilities.length > 0) {
+    if (gameManager.editionManager.deckData(this.character, true).abilities.length > 0) {
       this.dialog.open(AbilityCardsDialogComponent, {
         panelClass: ['dialog'],
         data: { character: this.character }

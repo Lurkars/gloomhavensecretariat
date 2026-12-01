@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { Action, ActionHint, ActionType } from 'src/app/game/model/data/Action';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
@@ -50,6 +49,7 @@ describe('StandeeComponent', () => {
     await TestBed.configureTestingModule({ imports: [StandeeComponent] }).compileComponents();
 
     gameManager.game.figures = [];
+    gameManager.game.state = GameState.next;
     settingsManager.settings.standeeStats = false;
     settingsManager.settings.activeStandees = true;
     settingsManager.settings.activeSummons = true;
@@ -130,22 +130,6 @@ describe('StandeeComponent', () => {
       component.dragHpCancel();
       expect(component.health).toEqual(0);
       expect(entity.health).toEqual(5);
-    });
-  });
-
-  describe('normalizedRetaliateRange', () => {
-    it('defaults to 1 with no range sub-action', () => {
-      const { monster, entity } = buildMonster();
-      const component = createComponent(monster, entity);
-      const action = new Action(ActionType.retaliate, 1);
-      expect(component.normalizedRetaliateRange(action)).toEqual(1);
-    });
-
-    it('reads the range sub-action value when >1', () => {
-      const { monster, entity } = buildMonster();
-      const component = createComponent(monster, entity);
-      const action = new Action(ActionType.retaliate, 1, undefined, [new Action(ActionType.range, 3)]);
-      expect(component.normalizedRetaliateRange(action)).toEqual(3);
     });
   });
 
@@ -242,6 +226,18 @@ describe('StandeeComponent', () => {
       const component = createComponent(monster, entity);
       component.doubleClick();
       expect(entity.active).toBe(true);
+    });
+
+    it('toggles the summon sheet locally outside of a round', () => {
+      const { character, summon } = buildCharacterWithSummon();
+      gameManager.game.state = GameState.draw;
+      gameManager.game.figures = [character];
+      const component = createComponent(character, summon);
+      component.doubleClick();
+      expect(component.sheet()).toBe(true);
+      expect(summon.active).toBe(false);
+      component.doubleClick();
+      expect(component.sheet()).toBe(false);
     });
   });
 

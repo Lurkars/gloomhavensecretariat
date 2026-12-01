@@ -1,15 +1,16 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, OnInit, inject, output } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { Condition, ConditionName, ConditionType } from 'src/app/game/model/data/Condition';
 import { GameState } from 'src/app/game/model/Game';
 import { Party } from 'src/app/game/model/Party';
 import { BattleGoalSetupDialog } from 'src/app/ui/figures/battlegoal/setup/battlegoal-setup';
+import { EnhancementDialogComponent } from 'src/app/ui/figures/character/abilities/enhancements/enhancement-dialog';
 import { CharacterSheetDialog } from 'src/app/ui/figures/character/dialogs/character-sheet-dialog';
-import { EnhancementDialogComponent } from 'src/app/ui/figures/character/sheet/abilities/enhancements/enhancement-dialog';
 import { EventCardDeckComponent } from 'src/app/ui/figures/event/deck/event-card-deck';
 import { ItemsDialogComponent } from 'src/app/ui/figures/items/dialog/items-dialog';
 import { PartySheetDialogComponent } from 'src/app/ui/figures/party/party-sheet-dialog';
@@ -70,9 +71,9 @@ export class CampaignMenuComponent implements OnInit {
     this.amConditions = Object.values(ConditionName)
       .map((name) => new Condition(name))
       .filter((condition) => condition.types.includes(ConditionType.amDeck));
-    this.editionConditions = gameManager.conditions(gameManager.game.edition, true).map((condition) => condition.name);
+    this.editionConditions = gameManager.conditionManager.conditions(gameManager.game.edition, true).map((condition) => condition.name);
     this.worldMap = false;
-    const editionData = gameManager.editionData.find((editionData) => editionData.edition === gameManager.game.edition);
+    const editionData = gameManager.editionManager.editionData.find((editionData) => editionData.edition === gameManager.game.edition);
     if (editionData) {
       if (editionData.worldMap || editionData.extendWorldMap) {
         this.worldMap = true;
@@ -82,32 +83,22 @@ export class CampaignMenuComponent implements OnInit {
 
   setEdition(edition: string | undefined = undefined) {
     gameManager.stateManager.before(edition ? 'setEdition' : 'setEditionAll', edition ? 'data.edition.' + edition : '');
-    if (!!edition) {
-      settingsManager.automaticTheme(edition, gameManager.game.edition);
-    }
-    gameManager.game.edition = edition;
-    gameManager.game.party.edition = edition;
+    gameManager.setEdition(edition);
     this.update();
     gameManager.stateManager.after();
   }
 
   toggleCampaignMode() {
     gameManager.stateManager.before(gameManager.game.party.campaignMode ? 'disablePartyCampaignMode' : 'enablePartyCampaignMode');
-    gameManager.game.party.campaignMode = !gameManager.game.party.campaignMode;
+    gameManager.campaignManager.setCampaignMode(!gameManager.game.party.campaignMode);
     gameManager.stateManager.after();
   }
 
   toggleCondition(condition: ConditionName) {
     if (!this.editionConditions.includes(condition)) {
-      gameManager.stateManager.before(
-        !gameManager.game.conditions.includes(condition) ? 'addGameCondition' : 'removeGameCondition',
-        condition
-      );
-      if (!gameManager.game.conditions.includes(condition)) {
-        gameManager.game.conditions.push(condition);
-      } else {
-        gameManager.game.conditions = gameManager.game.conditions.filter((conditionName) => condition !== conditionName);
-      }
+      const add = !gameManager.game.conditions.includes(condition);
+      gameManager.stateManager.before(add ? 'addGameCondition' : 'removeGameCondition', condition);
+      gameManager.conditionManager.setGameCondition(condition, add);
       gameManager.stateManager.after();
     }
   }
@@ -197,22 +188,15 @@ export class CampaignMenuComponent implements OnInit {
   }
 
   addParty() {
-    const party = new Party();
-    let id = 0;
-    while (gameManager.game.parties.some((party) => party.id === id)) {
-      id++;
-    }
-    party.id = id;
-    gameManager.stateManager.before('addParty', party.name || '%party% ' + party.id);
-    gameManager.game.parties.push(party);
-    gameManager.changeParty(party);
+    gameManager.stateManager.before('addParty', '%party% ' + gameManager.campaignManager.nextPartyId());
+    gameManager.campaignManager.addParty();
     this.update();
     gameManager.stateManager.after();
   }
 
   changeParty(party: Party) {
     gameManager.stateManager.before('changeParty', party.name || '%party% ' + party.id);
-    gameManager.changeParty(party);
+    gameManager.campaignManager.changeParty(party);
     this.update();
     gameManager.stateManager.after();
   }
@@ -223,10 +207,7 @@ export class CampaignMenuComponent implements OnInit {
         this.confirmPartyDelete = party.id;
       } else {
         gameManager.stateManager.before('removeParty', party.name || '%party% ' + party.id);
-        gameManager.game.parties.splice(gameManager.game.parties.indexOf(party), 1);
-        if (gameManager.game.party.id === party.id) {
-          gameManager.changeParty(gameManager.game.parties[0]);
-        }
+        gameManager.campaignManager.removeParty(party);
         this.update();
         gameManager.stateManager.after();
         this.cancelRemoveParty();
@@ -239,9 +220,9 @@ export class CampaignMenuComponent implements OnInit {
   }
 
   setName(event: any) {
-    if (gameManager.game.party.name !== event.target.value) {
+    if (gameManager.game.party.name !== event.target.value && gameManager.campaignManager.canSetPartyValue('name', event.target.value)) {
       gameManager.stateManager.before('setPartyName', event.target.value);
-      gameManager.game.party.name = event.target.value;
+      gameManager.campaignManager.setPartyValue('name', event.target.value);
       gameManager.stateManager.after();
     }
   }

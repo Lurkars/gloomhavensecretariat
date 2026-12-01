@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter } from 'src/app/game/commands/CommandHelper';
 
@@ -8,7 +8,7 @@ export class CharacterProgressExperienceCommand extends CommandImpl {
 
   validParameters(number: number, value: number): boolean {
     const character = findCharacter(number);
-    return !!character && typeof value === 'number' && value !== 0 && character.progress.experience + value >= 0;
+    return !!character && typeof value === 'number' && gameManager.characterManager.canAddXP(character, value);
   }
 
   executeWithParameters(number: number, value: number) {

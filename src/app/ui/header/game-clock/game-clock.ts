@@ -1,7 +1,8 @@
 import { DatePipe, NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, inject, OnInit } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { GameClockTimestamp } from 'src/app/game/model/Game';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsDurationLabelPipe } from 'src/app/ui/helper/Pipes';
@@ -59,10 +60,9 @@ export class GameClockDialogComponent implements OnInit {
   }
 
   merge(index: number) {
-    if (index > 0) {
+    if (gameManager.gameClockManager.canMergeGameClock(index)) {
       gameManager.stateManager.before('gameClock.merge');
-      gameManager.game.gameClock[index - 1].clockIn = gameManager.game.gameClock[index].clockIn;
-      gameManager.game.gameClock.splice(index, 1);
+      gameManager.gameClockManager.mergeGameClock(index);
       this.gameClock = gameManager.game.gameClock.slice(0, this.gameClock.length - 1);
       this.update();
       gameManager.stateManager.after();
@@ -71,7 +71,7 @@ export class GameClockDialogComponent implements OnInit {
 
   toggleGameClock() {
     gameManager.stateManager.before('gameClock.' + (this.current ? 'clockOut' : 'clockIn'));
-    gameManager.toggleGameClock();
+    gameManager.gameClockManager.toggleGameClock();
     this.gameClock = gameManager.game.gameClock.slice(0, this.gameClock.length + (this.current ? 1 : 0));
     this.update();
     gameManager.stateManager.after();

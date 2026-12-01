@@ -2,7 +2,7 @@
   <div class="title"><span [ghs-label]="'game.loot.treasures'"></span></div>
 
   <div class="treasures">
-    @for (treasure of treasures; track treasure; let i = $index) {
+    @for (treasure of treasures; track $index; let i = $index) {
       <div class="treasure" [ngClass]="{ looted: looted.includes(i), highlight: i === treasureIndex }" (click)="toggleTreasure(i)">
         @if (('' + treasure).startsWith('G') || +treasure >= 0) {
           <span>
@@ -37,7 +37,7 @@
               <div class="treasure hint-trigger" ghs-pointer-input (doubleClick)="removeTreasure(char, treasure)">
                 @if (('' + treasure).startsWith('G') || +('' + treasure).split(':')[0] >= 0) {
                   <span>
-                    @if (!('' + treasure).startsWith('G') && +treasure < 10 && +treasure >= 0) {
+                    @if (!('' + treasure).startsWith('G') && +('' + treasure).split(':')[0] < 10 && +('' + treasure).split(':')[0] >= 0) {
                       <span>0</span>
                     }
                     {{ ('' + treasure).startsWith('G-') ? 'G' : ('' + treasure).split(':')[0] }}
@@ -53,7 +53,7 @@
                     class="text placeholder text-white"
                     [edition]="edition"
                     [index]="+('' + treasure).split(':')[0] - 1"
-                    [rewardResults]="gameManager.scenarioManager.treasureRewardsFromString('' + treasure)"
+                    [rewardResults]="gameManager.treasureManager.treasureRewardsFromString('' + treasure)"
                   ></ghs-treasure-label>
                 }
               </span>
@@ -65,7 +65,9 @@
   </div>
 
   <div class="loot">
-    @if (!!character && treasureIndex !== -1 && !gameManager.lootManager.hasTreasure(character, treasures[treasureIndex], treasureIndex)) {
+    @if (
+      !!character && treasureIndex !== -1 && !gameManager.treasureManager.hasTreasure(character, treasures[treasureIndex], treasureIndex)
+    ) {
       <p>
         <span
           [ghs-label]="'game.loot.lootTreasure'"
@@ -102,7 +104,9 @@
       </p>
     }
 
-    @if (!!character && treasureIndex !== -1 && gameManager.lootManager.hasTreasure(character, treasures[treasureIndex], treasureIndex)) {
+    @if (
+      !!character && treasureIndex !== -1 && gameManager.treasureManager.hasTreasure(character, treasures[treasureIndex], treasureIndex)
+    ) {
       <p>
         <span
           [ghs-label]="'game.loot.lootTreasure.looted'"

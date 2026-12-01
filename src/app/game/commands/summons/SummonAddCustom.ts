@@ -1,7 +1,7 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter, validSeed } from 'src/app/game/commands/CommandHelper';
-import { Summon, SummonColor, SummonState } from 'src/app/game/model/Summon';
+import { SummonColor } from 'src/app/game/model/Summon';
 
 export class SummonAddCustomCommand extends CommandImpl {
   id: string = 'summon.addCustom';
@@ -14,14 +14,8 @@ export class SummonAddCustomCommand extends CommandImpl {
     const character = findCharacter(number);
     return (
       !!character &&
-      typeof name === 'string' &&
       typeof summonNumber === 'number' &&
-      summonNumber > 0 &&
-      Object.values(SummonColor).includes(color as SummonColor) &&
-      !character.summons.some(
-        (summon) =>
-          gameManager.entityManager.isAlive(summon) && summon.name === name && summon.number === summonNumber && summon.color === color
-      )
+      gameManager.summonManager.canAddCustomSummon(character, name, summonNumber, color as SummonColor)
     );
   }
 
@@ -29,9 +23,7 @@ export class SummonAddCustomCommand extends CommandImpl {
     gameManager.game.seed = seed;
     const character = findCharacter(number);
     if (character) {
-      const summon: Summon = new Summon(gameManager.randomManager.uuid(), name, '', character.level, summonNumber, color);
-      summon.state = SummonState.new;
-      gameManager.characterManager.addSummon(character, summon);
+      gameManager.summonManager.addCustomSummon(character, name, summonNumber, color);
     } else {
       this.executionError('character not found');
     }

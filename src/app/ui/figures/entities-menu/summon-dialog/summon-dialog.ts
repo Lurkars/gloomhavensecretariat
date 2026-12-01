@@ -2,8 +2,9 @@ import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
 import { AfterViewInit, Component, ElementRef, inject, viewChild } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Summon, SummonColor } from 'src/app/game/model/Summon';
@@ -114,28 +115,14 @@ export class SummonDialogComponent implements AfterViewInit {
   }
 
   private closeInit() {
-    gameManager.characterManager.removeSummon(this.character, this.summon);
     gameManager.stateManager.before('addSummon', gameManager.characterManager.characterName(this.character, true, true), this.summon.name);
-    this.summon.init = false;
-    if (this.health !== 0) {
-      gameManager.entityManager.changeHealth(this.summon, this.character, this.health);
-    }
-    if (this.attack !== 0 && typeof this.summon.attack === 'number') {
-      this.summon.attack += this.attack;
-    }
-    if (this.movement !== 0) {
-      this.summon.movement += this.movement;
-    }
-    if (this.range !== 0) {
-      this.summon.range += this.range;
-    }
-    if (this.maxHp) {
-      if (this.summon.maxHealth + this.maxHp < this.summon.maxHealth || this.summon.health === this.summon.maxHealth) {
-        this.summon.health = this.summon.maxHealth + this.maxHp;
-      }
-      this.summon.maxHealth += this.maxHp;
-    }
-    gameManager.characterManager.addSummon(this.character, this.summon);
+    gameManager.summonManager.initSummon(this.character, this.summon, {
+      health: this.health,
+      maxHp: this.maxHp,
+      attack: this.attack,
+      movement: this.movement,
+      range: this.range
+    });
     gameManager.stateManager.after();
   }
 
@@ -145,12 +132,12 @@ export class SummonDialogComponent implements AfterViewInit {
       if (summonTitleInput.nativeElement.value && summonTitleInput.nativeElement.value !== this.summon.title) {
         if (this.summon.title !== summonTitleInput.nativeElement.value) {
           gameManager.entityManager.before(this.summon, this.character, 'setTitle', summonTitleInput.nativeElement.value);
-          this.summon.title = summonTitleInput.nativeElement.value;
+          gameManager.entityManager.setTitle(this.summon, summonTitleInput.nativeElement.value);
           gameManager.stateManager.after();
         }
       } else if (this.summon.title !== '') {
         gameManager.entityManager.before(this.summon, this.character, 'unsetTitle', this.summon.title);
-        this.summon.title = '';
+        gameManager.entityManager.setTitle(this.summon, '');
         gameManager.stateManager.after();
       }
     }
@@ -162,7 +149,7 @@ export class SummonDialogComponent implements AfterViewInit {
         this.summon.title ? this.summon.title : 'data.summon.' + this.summon.name,
         ghsValueSign(this.maxHp)
       );
-      this.summon.maxHealth += this.maxHp;
+      gameManager.summonManager.changeSummonStat(this.summon, 'maxHp', this.maxHp);
       gameManager.stateManager.after();
     }
     if (this.attack !== 0 && typeof this.summon.attack === 'number') {
@@ -172,7 +159,7 @@ export class SummonDialogComponent implements AfterViewInit {
         this.summon.title ? this.summon.title : 'data.summon.' + this.summon.name,
         ghsValueSign(this.attack)
       );
-      this.summon.attack += this.attack;
+      gameManager.summonManager.changeSummonStat(this.summon, 'attack', this.attack);
       gameManager.stateManager.after();
     }
     if (this.movement !== 0) {
@@ -182,7 +169,7 @@ export class SummonDialogComponent implements AfterViewInit {
         this.summon.title ? this.summon.title : 'data.summon.' + this.summon.name,
         ghsValueSign(this.movement)
       );
-      this.summon.movement += this.movement;
+      gameManager.summonManager.changeSummonStat(this.summon, 'movement', this.movement);
       gameManager.stateManager.after();
     }
     if (this.range !== 0) {
@@ -192,7 +179,7 @@ export class SummonDialogComponent implements AfterViewInit {
         this.summon.title ? this.summon.title : 'data.summon.' + this.summon.name,
         ghsValueSign(this.range)
       );
-      this.summon.range += this.range;
+      gameManager.summonManager.changeSummonStat(this.summon, 'range', this.range);
       gameManager.stateManager.after();
     }
   }

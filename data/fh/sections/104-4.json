@@ -1,12 +1,33 @@
 {
   "index": "104.4",
   "name": "Scrap Pit",
+  "forteller": "RbvYcRDNbBIseOVVtfk3Uh",
   "edition": "fh",
   "parent": "35",
   "marker": "1",
   "monsters": [
     "living-bones",
     "ruined-machine"
+  ],
+  "objectives": [
+    {
+      "name": "Debris",
+      "health": 0,
+      "trackDamage": true,
+      "marker": "c"
+    },
+    {
+      "name": "Debris",
+      "health": 0,
+      "trackDamage": true,
+      "marker": "d"
+    },
+    {
+      "name": "Debris",
+      "health": 0,
+      "trackDamage": true,
+      "marker": "e"
+    }
   ],
   "rooms": [
     {
@@ -65,6 +86,11 @@
           "name": "ruined-machine",
           "player4": "normal"
         }
+      ],
+      "objectives": [
+        1,
+        2,
+        3
       ]
     }
   ]

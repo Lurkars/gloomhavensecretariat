@@ -2,6 +2,7 @@
   "index": "6",
   "name": "Avalanche",
   "flowChartGroup": "algox-2",
+  "forteller": "RbvYcRDNbBIseOVVtfjc9v",
   "coordinates": {
     "x": 989,
     "y": 1142.875,
@@ -81,6 +82,21 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

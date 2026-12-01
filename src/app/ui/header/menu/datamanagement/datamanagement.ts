@@ -1,10 +1,11 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, input, OnInit } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { RouterLink } from '@angular/router';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { storageManager } from 'src/app/game/businesslogic/StorageManager';
+import { gameManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { EditionData } from 'src/app/game/model/data/EditionData';
 import { GameModel } from 'src/app/game/model/Game';
 import { Settings } from 'src/app/game/model/Settings';
@@ -15,7 +16,7 @@ import { TabClickDirective } from 'src/app/ui/helper/tabclick';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
-  imports: [NgClass, DragDropModule, GhsLabelDirective, TabClickDirective, TrackUUIDPipe, SettingMenuComponent],
+  imports: [NgClass, DragDropModule, RouterLink, GhsLabelDirective, TabClickDirective, TrackUUIDPipe, SettingMenuComponent],
   selector: 'ghs-datamanagement-menu',
   templateUrl: 'datamanagement.html',
   styleUrls: ['../menu.scss', 'datamanagement.scss']
@@ -51,7 +52,7 @@ export class DatamanagementMenuComponent implements OnInit {
     if (target.value) {
       target.classList.remove('error');
       target.disabled = true;
-      const success = await settingsManager.addEditionDataUrl(target.value);
+      const success = await gameManager.editionManager.addEditionDataUrl(target.value);
 
       if (success) {
         target.value = '';
@@ -68,7 +69,7 @@ export class DatamanagementMenuComponent implements OnInit {
 
   removeEditionDataUrl(editionDataUrl: string): void {
     if (editionDataUrl) {
-      settingsManager.removeEditionDataUrl(editionDataUrl);
+      gameManager.editionManager.removeEditionDataUrl(editionDataUrl);
     }
   }
 
@@ -77,19 +78,19 @@ export class DatamanagementMenuComponent implements OnInit {
       this.settingsManager.removeEdition(editionData.edition);
     } else {
       this.settingsManager.addEdition(editionData.edition);
-      await this.settingsManager.loadEditionData(editionData.url, true);
+      await gameManager.editionManager.loadEditionData(editionData.url, true);
       this.ghsManager.triggerUiChange();
     }
   }
 
   drop(event: CdkDragDrop<number>) {
     moveItemInArray(settingsManager.settings.editionDataUrls, event.previousIndex, event.currentIndex);
-    moveItemInArray(gameManager.editionData, event.previousIndex, event.currentIndex);
+    moveItemInArray(gameManager.editionManager.editionData, event.previousIndex, event.currentIndex);
     settingsManager.storeSettings();
   }
 
   hasDefaultEditionData(): boolean {
-    return this.settingsManager.defaultEditionDataUrls.every((editionDataUrl) =>
+    return gameManager.editionManager.defaultEditionDataUrls.every((editionDataUrl) =>
       settingsManager.settings.editionDataUrls.includes(editionDataUrl)
     );
   }
@@ -117,25 +118,16 @@ export class DatamanagementMenuComponent implements OnInit {
       }
       target.classList.remove('error');
       target.disabled = true;
-      let characterData = gameManager.getCharacterData(characterName, edition || gameManager.currentEdition());
+      let characterData = gameManager.editionManager.getCharacterData(
+        characterName,
+        edition || gameManager.editionManager.currentEdition()
+      );
       if (!characterData) {
-        characterData = gameManager.getCharacterData(characterName);
+        characterData = gameManager.editionManager.getCharacterData(characterName);
       }
       if (characterData && !gameManager.game.unlockedCharacters.includes(characterData.edition + ':' + characterData.name)) {
         gameManager.stateManager.before('unlockChar', 'data.character.' + characterData.edition + '.' + characterData.name);
-        gameManager.game.unlockedCharacters.push(characterData.edition + ':' + characterData.name);
-        if (settingsManager.settings.events) {
-          if (characterData.unlockEvent) {
-            characterData.unlockEvent.split('|').forEach((unlockEvent) => {
-              if (unlockEvent.split(':').length > 1) {
-                gameManager.eventCardManager.addEvent(unlockEvent.split(':')[0], unlockEvent.split(':')[1], true);
-              } else {
-                gameManager.eventCardManager.addEvent('city', unlockEvent, true);
-                gameManager.eventCardManager.addEvent('road', unlockEvent, true);
-              }
-            });
-          }
-        }
+        gameManager.characterManager.unlockCharacter(characterData.edition, characterData.name);
         gameManager.stateManager.after();
         target.value = '';
         target.disabled = false;
@@ -150,10 +142,10 @@ export class DatamanagementMenuComponent implements OnInit {
 
   removeUnlock(characterName: string): void {
     if (characterName.split(':').length > 1) {
-      const characterData = gameManager.getCharacterData(characterName.split(':')[1], characterName.split(':')[0]);
+      const characterData = gameManager.editionManager.getCharacterData(characterName.split(':')[1], characterName.split(':')[0]);
       if (characterName && gameManager.game.unlockedCharacters.includes(characterName) && characterData) {
         gameManager.stateManager.before('unlockChar', 'data.character.' + characterData.edition + '.' + characterData.name);
-        gameManager.game.unlockedCharacters.splice(gameManager.game.unlockedCharacters.indexOf(characterName), 1);
+        gameManager.characterManager.lockCharacter(characterName.split(':')[0], characterName.split(':')[1]);
         gameManager.stateManager.after();
       }
     }
@@ -161,7 +153,7 @@ export class DatamanagementMenuComponent implements OnInit {
 
   removeAllUnlocks() {
     gameManager.stateManager.before('removeAllUnlocks');
-    gameManager.game.unlockedCharacters = [];
+    gameManager.characterManager.lockAllCharacters();
     gameManager.stateManager.after();
   }
 
@@ -233,7 +225,7 @@ export class DatamanagementMenuComponent implements OnInit {
     const reader = new FileReader();
     try {
       reader.addEventListener('load', async (event: any) => {
-        const data = JSON.parse(event.target.result);
+        const data = await this.migrate(JSON.parse(event.target.result));
         if (typeof data.revision === 'number') {
           this.importGame(Object.assign(new GameModel(), data));
         } else if (typeof data.zoom === 'number') {
@@ -257,17 +249,15 @@ export class DatamanagementMenuComponent implements OnInit {
     }
   }
 
+  // data of older versions gets migrated, the migration is loaded only if needed
+  async migrate(data: any): Promise<any> {
+    const { migrate } = await import('src/app/game/migration/Migration');
+    return migrate(data, gameManager.editionManager.editionData, { events: settingsManager.settings.events }).data;
+  }
+
   importGame(gameModel: GameModel) {
     gameManager.stateManager.before('loadGameFromFile');
-    if (gameModel.revision < gameManager.game.revision) {
-      storageManager.addBackup(gameManager.game.toModel());
-      gameModel.revision = gameManager.game.revision;
-      gameModel.revisionOffset = gameManager.game.revisionOffset;
-    }
-    if (!!gameModel.edition) {
-      settingsManager.automaticTheme(gameModel.edition, gameManager.game.edition);
-    }
-    gameManager.game.fromModel(gameModel, false, true);
+    gameManager.importGame(gameModel);
     gameManager.stateManager.after();
   }
 
@@ -318,6 +308,10 @@ export class DatamanagementMenuComponent implements OnInit {
     gameManager.stateManager.errorLog = data.errorLog || [];
     const keys = Object.keys(data);
     let success = false;
+    // the log describes the current undo history, so it must not be kept for imported undo snapshots
+    if (!keys.some((key) => key === 'log' || key === 'ghs-log')) {
+      await storageManager.clear('log');
+    }
     for (let i = 0; i < keys.length; i++) {
       const origKey = keys[i];
       const key = origKey.startsWith('ghs-') ? origKey.replace('ghs-', '') : origKey;
@@ -325,13 +319,13 @@ export class DatamanagementMenuComponent implements OnInit {
         await storageManager.write('game', 'default', data[origKey]);
         success = true;
       } else if (key === 'settings') {
-        await storageManager.write('settings', 'default', Object.assign(new Settings(), data[origKey]));
+        await storageManager.write('settings', 'default', data[origKey]);
       } else if (key === 'undo') {
         await storageManager.writeArray('undo', data[origKey]);
       } else if (key === 'redo') {
         await storageManager.writeArray('redo', data[origKey]);
-      } else if (key === 'undo-infos') {
-        await storageManager.writeArray('undo-infos', data[origKey]);
+      } else if (key === 'log') {
+        await storageManager.writeArray('log', data[origKey]);
       } else if (key === 'game-backup') {
         await storageManager.writeArray('game-backup', data[origKey]);
       }
@@ -347,11 +341,12 @@ export class DatamanagementMenuComponent implements OnInit {
     } else {
       try {
         console.warn('clear storage');
-        await storageManager.clear();
         gameManager.stateManager.storageBlocked = true;
+        await storageManager.clear();
         console.info('Reload...');
         window.location.reload();
       } catch {
+        gameManager.stateManager.storageBlocked = false;
         console.error('Could clear storage');
       }
     }

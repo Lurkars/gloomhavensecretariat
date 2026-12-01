@@ -33,6 +33,58 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "R % 6 == 2",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.76%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Tree.*"
+          },
+          "type": "present"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "ooze",
+            "player2": "normal",
+            "player3": "normal",
+            "player4": "elite"
+          },
+          "count": "F"
+        }
+      ]
+    },
+    {
+      "round": "R % 6 == 5",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.76%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Tree.*"
+          },
+          "type": "present"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "ooze",
+            "player2": "normal",
+            "player3": "elite",
+            "player4": "elite"
+          },
+          "count": "F"
+        }
+      ]
     }
   ],
   "rooms": [

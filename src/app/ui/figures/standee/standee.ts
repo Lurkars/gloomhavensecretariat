@@ -1,10 +1,11 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
-import { Component, ElementRef, OnInit, inject, input, viewChild } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { Component, ElementRef, OnInit, inject, input, signal, viewChild } from '@angular/core';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { Action, ActionHint, ActionType } from 'src/app/game/model/data/Action';
 import { AttackModifierType } from 'src/app/game/model/data/AttackModifier';
@@ -23,12 +24,13 @@ import { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/en
 import { HealthbarComponent } from 'src/app/ui/figures/healthbar/healthbar';
 import { MonsterNumberPickerDialog } from 'src/app/ui/figures/monster/dialogs/numberpicker-dialog';
 import { EntityIndexKeyComponent } from 'src/app/ui/figures/standee/entity-index-key/entity-index-key';
+import { RpgSummonSheetComponent } from 'src/app/ui/figures/standee/sheet/rpg-summon-sheet';
 import { SummonSheetComponent } from 'src/app/ui/figures/standee/sheet/summon-sheet';
 import { EntityAnimationDirective } from 'src/app/ui/helper/EntityAnimation';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsMinZeroPipe, GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
-import { ghsDefaultDialogPositions, ghsValueSign } from 'src/app/ui/helper/Static';
+import { ghsDefaultDialogPositions, ghsRemoveDeadEntities, ghsValueSign } from 'src/app/ui/helper/Static';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 import { ValueSignDirective } from 'src/app/ui/helper/ValueSign';
 
@@ -46,6 +48,7 @@ import { ValueSignDirective } from 'src/app/ui/helper/ValueSign';
     HealthbarComponent,
     HighlightConditionsComponent,
     SummonSheetComponent,
+    RpgSummonSheetComponent,
     ActionComponent
   ],
   selector: 'ghs-standee',
@@ -104,6 +107,7 @@ export class StandeeComponent implements OnInit {
   healthClasses: Record<string, boolean> = {};
   conditionCenterBase: boolean = false;
   monsterSummonClasses: Record<string, boolean> = {};
+  sheet = signal(false);
 
   EntityValueFunction = EntityValueFunction;
   EntityConditionState = EntityConditionState;
@@ -125,7 +129,10 @@ export class StandeeComponent implements OnInit {
   }
 
   update(): void {
-    this.activeConditions = gameManager.entityManager.activeConditions(this.entity, true, this.isTrapSummon);
+    if (this.entity.active && this.sheet()) {
+      this.sheet.set(false);
+    }
+    this.activeConditions = gameManager.conditionManager.activeConditions(this.entity, true, this.isTrapSummon);
     this.entity.immunities.forEach((immunity) => {
       if (!this.activeConditions.find((entityCondition) => entityCondition.name === immunity)) {
         this.activeConditions.push(new EntityCondition(immunity));
@@ -208,6 +215,7 @@ export class StandeeComponent implements OnInit {
           (isSummon && this.entity.active && settingsManager.settings.activeSummons)),
       'active-focus': !this.entity.dormant && this.entity.active && settingsManager.settings.activeStandees && !this.figure.active,
       'active-turn': this.activeTurn,
+      sheet: isSummon && (this.entity.active || this.sheet()),
       monster: isMonsterEntity,
       objective: isObjectiveEntity,
       summon: isSummon,
@@ -234,15 +242,16 @@ export class StandeeComponent implements OnInit {
       'monster-standee': isMonsterEntity,
       'objective-standee': isObjectiveEntity,
       'summon-standee': isSummon,
+      'rpg-summon': isSummon && gameManager.rpgRules(),
       'bb-elite':
         isMonster &&
-        gameManager.toMonster(this.figure).bb &&
+        gameManager.toMonster(this.figure).editionRules === 'bb' &&
         isMonsterEntity &&
         gameManager.toMonsterEntity(this.entity).type === MonsterType.elite
     };
 
     this.numberClasses =
-      (isMonster && gameManager.toMonster(this.figure).bb ? 'bb-' + this.entity.number : '') +
+      (isMonster && gameManager.toMonster(this.figure).editionRules === 'bb' ? 'bb-' + this.entity.number : '') +
       (this.entity.number < 1 && settingsManager.settings.animations ? ' highlight' : '');
     this.numberDisplay = this.entity.number < 0 ? '?' : this.entity.number;
 
@@ -254,15 +263,6 @@ export class StandeeComponent implements OnInit {
         center: summon.entityConditions.length % 2 === 0,
         fh: summon.color === SummonColor.fh
       };
-      if (summon.trap) {
-        this.entity.extraActions = [];
-        if (summon.movement) {
-          this.entity.extraActions.push(new Action(ActionType.damage, summon.movement));
-        }
-        if (summon.attack) {
-          this.entity.extraActions.push(new Action(ActionType.heal, summon.attack));
-        }
-      }
     }
 
     this.healthClasses = {
@@ -280,11 +280,14 @@ export class StandeeComponent implements OnInit {
       };
     }
 
-    this.extraActions = [
-      ...this.entity.extraActions.filter(
-        (action) => action.type !== ActionType.extra && action.type !== ActionType.shield && action.type !== ActionType.retaliate
-      )
-    ];
+    const trapActions = isSummon ? gameManager.actionsManager.trapActions(gameManager.toSummon(this.entity)) : [];
+    this.extraActions = trapActions.length
+      ? trapActions
+      : [
+          ...this.entity.extraActions.filter(
+            (action) => action.type !== ActionType.extra && action.type !== ActionType.shield && action.type !== ActionType.retaliate
+          )
+        ];
     this.extraActionsPersistent = [
       ...this.entity.extraActionsPersistent.filter(
         (action) => action.type !== ActionType.extra && action.type !== ActionType.shield && action.type !== ActionType.retaliate
@@ -324,44 +327,16 @@ export class StandeeComponent implements OnInit {
       gameManager.entityManager.before(this.entity, this.figure, 'changeHP', ghsValueSign(this.health));
       gameManager.entityManager.changeHealth(this.entity, this.figure, this.health);
 
-      if (this.figure instanceof Monster && this.figure.entities.every((monsterEntity) => monsterEntity.dead)) {
-        if (this.figure.active) {
-          gameManager.roundManager.toggleFigure(this.figure);
-        }
-      }
+      gameManager.entityManager.deactivateDeadFigure(this.figure);
 
-      if (this.entity.dead) {
-        gameManager.triggerUiChange(false);
-        setTimeout(
-          () => {
-            if (this.entity.dead) {
-              if (this.figure instanceof Monster && this.entity instanceof MonsterEntity) {
-                gameManager.monsterManager.removeMonsterEntity(this.figure, this.entity);
-              } else if (this.figure instanceof Character && this.entity instanceof Summon) {
-                gameManager.characterManager.removeSummon(this.figure, this.entity);
-              } else if (this.figure instanceof ObjectiveContainer && this.entity instanceof ObjectiveEntity) {
-                gameManager.objectiveManager.removeObjectiveEntity(this.figure, this.entity);
-              }
-            }
-            gameManager.stateManager.after();
-          },
-          settingsManager.settings.animations ? 1500 * settingsManager.settings.animationSpeed : 0
-        );
-      } else {
-        gameManager.stateManager.after();
-      }
+      ghsRemoveDeadEntities([{ entity: this.entity, figure: this.figure }]);
+      gameManager.stateManager.after();
     }
     this.health = 0;
   }
 
   dragHpCancel() {
     this.health = 0;
-  }
-
-  normalizedRetaliateRange(action: Action): number {
-    const rangeSubAction = action.subActions.find((subAction) => subAction.type === ActionType.range);
-    const range = rangeSubAction ? EntityValueFunction(rangeSubAction.value) : 1;
-    return range <= 1 ? 1 : range;
   }
 
   actionHintLabel(actionHint: ActionHint): string {
@@ -371,43 +346,23 @@ export class StandeeComponent implements OnInit {
   }
 
   removeActionHint(actionHint: ActionHint) {
-    const actions = this.entity.extraActions.filter((action) => {
-      if (action.type !== actionHint.type) {
-        return true;
-      }
-
-      if (actionHint.type === ActionType.retaliate) {
-        return this.normalizedRetaliateRange(action) !== (actionHint.range > 1 ? actionHint.range : 1);
-      }
-
-      return false;
-    });
-
-    const persistentActions = this.entity.extraActionsPersistent.filter((action) => {
-      if (action.type !== actionHint.type) {
-        return true;
-      }
-
-      if (actionHint.type === ActionType.retaliate) {
-        return this.normalizedRetaliateRange(action) !== (actionHint.range > 1 ? actionHint.range : 1);
-      }
-
-      return false;
-    });
-
+    if (!gameManager.actionsManager.canRemoveActionHint(this.entity, actionHint)) {
+      return;
+    }
     gameManager.stateManager.before(
       ...gameManager.entityManager.undoInfos(this.entity, this.figure, 'changeEntityExtraActions'),
       this.actionHintLabel(actionHint)
     );
-    this.entity.extraActions = actions;
-    this.entity.extraActionsPersistent = persistentActions;
+    gameManager.actionsManager.removeActionHint(this.entity, actionHint);
     gameManager.stateManager.after();
   }
 
   removeExtraAction(action: Action, persistent: boolean = false) {
-    const actions = persistent
-      ? this.entity.extraActionsPersistent.filter((other) => other != action)
-      : this.entity.extraActions.filter((other) => other != action);
+    const index = gameManager.actionsManager.extraActions(this.entity, persistent).indexOf(action);
+    if (!gameManager.actionsManager.canRemoveExtraAction(this.entity, index, persistent)) {
+      return;
+    }
+    const actions = gameManager.actionsManager.extraActionsWithout(this.entity, index, persistent);
 
     gameManager.entityManager.before(
       this.entity,
@@ -418,22 +373,18 @@ export class StandeeComponent implements OnInit {
         : gameManager.actionsManager.extraActionLabel(action)
     );
 
-    if (persistent) {
-      this.entity.extraActionsPersistent = actions;
-    } else {
-      this.entity.extraActions = actions;
-    }
-
+    gameManager.actionsManager.removeExtraAction(this.entity, index, persistent);
     gameManager.stateManager.after();
   }
 
   removeCondition(entityCondition: EntityCondition) {
-    gameManager.entityManager.before(this.entity, this.figure, 'removeCondition', entityCondition.name);
-    if (entityCondition.types.indexOf(ConditionType.stackable) && entityCondition.value > 1) {
-      entityCondition.value--;
-    } else {
-      gameManager.entityManager.removeCondition(this.entity, this.figure, entityCondition, entityCondition.permanent);
-    }
+    gameManager.entityManager.before(
+      this.entity,
+      this.figure,
+      gameManager.conditionManager.isImmunityPlaceholder(this.entity, entityCondition) ? 'removeImmunity' : 'removeCondition',
+      entityCondition.name
+    );
+    gameManager.conditionManager.reduceCondition(this.entity, this.figure, entityCondition);
     gameManager.stateManager.after();
   }
 
@@ -449,7 +400,7 @@ export class StandeeComponent implements OnInit {
     const edition = marker.split('-')[0];
     const name = marker.split('-').slice(1).join('-');
     gameManager.entityManager.before(this.entity, this.figure, 'removeCharacterMarker', marker, edition + '.' + name);
-    this.entity.markers = this.entity.markers.filter((value) => value !== marker);
+    gameManager.entityManager.setMarker([this.entity], marker, false);
     gameManager.stateManager.after();
   }
 
@@ -457,55 +408,42 @@ export class StandeeComponent implements OnInit {
     if (this.entity.revealed) {
       this.entity.revealed = false;
     } else if (settingsManager.settings.activeStandees && this.entity instanceof MonsterEntity) {
-      gameManager.stateManager.before(
-        this.figure.type + (this.entity.active ? 'UnsetEntityActive' : 'SetEntityActive'),
-        this.figure.name,
-        this.entity.number,
-        this.additionalType()
-      );
-      gameManager.entityManager.toggleActive(this.figure, this.entity);
-      gameManager.stateManager.after();
-    } else if (settingsManager.settings.activeSummons && this.entity instanceof Summon) {
-      this.toggleActive();
+      if (gameManager.entityManager.canSetEntityActive(this.figure, this.entity, !this.entity.active)) {
+        gameManager.stateManager.before(
+          this.figure.type + (this.entity.active ? 'UnsetEntityActive' : 'SetEntityActive'),
+          this.figure.name,
+          this.entity.number,
+          this.additionalType()
+        );
+        gameManager.entityManager.setEntityActive(this.figure, this.entity, !this.entity.active);
+        gameManager.stateManager.after();
+      }
+    } else if (this.entity instanceof Summon) {
+      if (
+        settingsManager.settings.activeSummons &&
+        gameManager.entityManager.canSetEntityActive(this.figure, this.entity, !this.entity.active)
+      ) {
+        this.toggleActive();
+      } else {
+        this.sheet.set(!this.sheet());
+        this.update();
+      }
     }
   }
 
   toggleActive() {
-    if (this.entity instanceof Summon && this.figure instanceof Character) {
-      if (this.entity.active) {
-        gameManager.stateManager.before(
-          'summonInactive',
-          gameManager.characterManager.characterName(this.figure, true, true),
-          'data.summon.' + this.entity.name
-        );
-        if (settingsManager.settings.activeSummons && this.figure.active) {
-          gameManager.roundManager.toggleFigure(this.figure);
-        } else {
-          this.entity.active = false;
-        }
-        gameManager.stateManager.after();
-      } else {
-        gameManager.stateManager.before(
-          'summonActive',
-          gameManager.characterManager.characterName(this.figure, true, true),
-          'data.summon.' + this.entity.name
-        );
-        const activeSummon = this.figure.summons.find((summon) => summon.active);
-        if (
-          settingsManager.settings.activeSummons &&
-          this.figure.active &&
-          gameManager.entityManager.isAlive(this.entity, true) &&
-          (!activeSummon || this.figure.summons.indexOf(activeSummon) < this.figure.summons.indexOf(this.entity))
-        ) {
-          while (!this.entity.active) {
-            gameManager.roundManager.toggleFigure(this.figure);
-          }
-        } else {
-          this.figure.summons.forEach((summon) => (summon.active = false));
-          this.entity.active = true;
-        }
-        gameManager.stateManager.after();
-      }
+    if (
+      this.entity instanceof Summon &&
+      this.figure instanceof Character &&
+      gameManager.entityManager.canSetEntityActive(this.figure, this.entity, !this.entity.active)
+    ) {
+      gameManager.stateManager.before(
+        this.entity.active ? 'summonInactive' : 'summonActive',
+        gameManager.characterManager.characterName(this.figure, true, true),
+        'data.summon.' + this.entity.name
+      );
+      gameManager.entityManager.setEntityActive(this.figure, this.entity, !this.entity.active);
+      gameManager.stateManager.after();
     }
   }
 
@@ -514,7 +452,7 @@ export class StandeeComponent implements OnInit {
       if (settingsManager.settings.randomStandees) {
         const number = gameManager.monsterManager.monsterRandomStandee(this.figure);
         gameManager.stateManager.before('addRandomStandee', 'data.monster.' + this.figure.name, 'monster.' + this.entity.type, number);
-        this.entity.number = number;
+        gameManager.monsterManager.renumberStandee(this.figure, this.entity, number);
         gameManager.stateManager.after();
       } else {
         this.dialog.open(MonsterNumberPickerDialog, {

@@ -3,6 +3,11 @@
   "name": "Bandit's Wood",
   "edition": "gh2e",
   "parent": "60",
+  "parentSections": [
+    [
+      "85.1"
+    ]
+  ],
   "marker": "2",
   "monsters": [
     "bandit-archer",
@@ -27,6 +32,24 @@
       "escort": true,
       "health": "4+(2xL)",
       "initiative": 50
+    }
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Captive Orchid.*"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

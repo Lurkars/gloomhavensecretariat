@@ -2,6 +2,7 @@
   "index": "27",
   "name": "Ruinous Rift",
   "flowChartGroup": "demon-and-rift",
+  "forteller": "724c5aac-7a75-4d8c-9673-c934cc81c54b",
   "coordinates": {
     "x": 879.5,
     "y": 643,
@@ -228,6 +229,22 @@
     {
       "round": "R == 10",
       "finish": "won"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Hail"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

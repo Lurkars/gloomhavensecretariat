@@ -1,0 +1,97 @@
+<div
+  class="rpg-actions"
+  ghs-pointer-input
+  (doubleClick)="openPopup()"
+  [ngClass]="{
+    round: round,
+    turn: !!current,
+    denied: gameManager.stateManager.permissions && !gameManager.stateManager.monsterPermissions[monster.name + '|' + monster.edition]
+  }"
+>
+  <div class="speeds">
+    @for (abilityCard of speeds; track $index; let index = $index) {
+      @if (!round || speed === index || speed === -1) {
+        <a
+          class="speed"
+          [ngClass]="{ active: speed === index }"
+          ghs-pointer-input
+          (singleClick)="setSpeed(index)"
+          (doubleClick)="openPopup()"
+        >
+          <span class="speed-label" [ghs-label]="'data.ability.' + abilityCard.name"></span>
+          <span class="initiative">{{ abilityCard.initiative }}</span>
+        </a>
+      }
+    }
+  </div>
+
+  @if (!round && (groups.length > 1 || entities.length > 1)) {
+    <div class="standees">
+      @for (group of groups; track group.key) {
+        <a
+          class="standee"
+          [ngClass]="{
+            elite: group.type === MonsterType.elite,
+            selected: isSelected(group),
+            assigned: isAssigned(group),
+            type: !group.number
+          }"
+          ghs-pointer-input
+          (singleClick)="toggleSelect(group)"
+          (doubleClick)="openPopup()"
+        >
+          @if (group.number) {
+            {{ group.number }}
+          } @else {
+            <span [ghs-label]="'monster.' + group.type"></span>
+          }
+        </a>
+      }
+    </div>
+  }
+
+  <div class="actions">
+    @for (view of actions; track view.index) {
+      <a
+        class="rpg-action"
+        [ngClass]="{
+          active: view.groups.length > 0,
+          current: !!current && current.rpgAction === view.index,
+          elite: view.action.elite,
+          unavailable: !view.available
+        }"
+        ghs-pointer-input
+        (singleClick)="setAction(view)"
+        (doubleClick)="openPopup()"
+      >
+        <span class="action-label">
+          <span [ghs-label]="view.action.label"></span>
+          @if (view.action.elite) {
+            <span class="elite-label" [ghs-label]="'monster.elite'"></span>
+          }
+          <span class="action-standees">
+            @for (group of view.groups; track group.key) {
+              <span
+                class="standee small"
+                [ngClass]="{ elite: group.type === MonsterType.elite, 'current-standee': isCurrent(group), type: !group.number }"
+              >
+                @if (group.number) {
+                  {{ group.number }}
+                } @else {
+                  <span [ghs-label]="'monster.' + group.type"></span>
+                }
+              </span>
+            }
+          </span>
+        </span>
+        <ghs-actions
+          class="action-content"
+          [actions]="view.action.actions"
+          [monster]="monster"
+          [monsterType]="current ? current.type : view.action.elite ? MonsterType.elite : undefined"
+          [inline]="true"
+        ></ghs-actions>
+      </a>
+    }
+  </div>
+</div>

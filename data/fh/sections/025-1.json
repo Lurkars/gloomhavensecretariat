@@ -1,6 +1,7 @@
 {
   "index": "25.1",
   "name": "Collection's Capstone",
+  "forteller": "RbvYcRDNbBIseOVVtfjntl",
   "edition": "fh",
   "parent": "88",
   "parentSections": [
@@ -25,7 +26,7 @@
           "monster": {
             "name": "savvas-lavaflow",
             "player2": "normal",
-            "player3": "normal",
+            "player3": "elite",
             "player4": "elite"
           },
           "marker": "a"
@@ -40,7 +41,7 @@
           "monster": {
             "name": "savvas-lavaflow",
             "player2": "normal",
-            "player3": "elite",
+            "player3": "normal",
             "player4": "elite"
           },
           "marker": "a"

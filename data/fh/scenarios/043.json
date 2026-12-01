@@ -2,6 +2,7 @@
   "index": "43",
   "name": "Overrun Barricade",
   "flowChartGroup": "unfettered",
+  "forteller": "RbvYcRDNbBIseOVVtfjeG1",
   "coordinates": {
     "x": 1918,
     "y": 1238.5,
@@ -40,6 +41,23 @@
     "arrowvine": 2,
     "random_item": 1
   },
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 1,

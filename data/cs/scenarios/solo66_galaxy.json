@@ -32,6 +32,22 @@
       "sections": [
         "74F"
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "city-guard|city-archer"
+          },
+          "type": "killed",
+          "value": "3"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

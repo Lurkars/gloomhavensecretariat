@@ -393,7 +393,7 @@
           }
         </div>
       }
-      @if (settingsManager.settings.characterItems) {
+      @if (settingsManager.settings.characterItems && !rpg) {
         <div
           class="items-button"
           ghs-pointer-input
@@ -498,7 +498,7 @@
         class="character-sheet-button"
         [ghs-label]="'character.progress'"
         [ghs-label-attribute]="'title'"
-        [ngClass]="{ 'hand-size-margin': settingsManager.settings.characterHandSize }"
+        [ngClass]="{ 'hand-size-margin': settingsManager.settings.characterHandSize || settingsManager.settings.characterAbilityCards }"
         ghs-pointer-input
         (singleClick)="settingsManager.settings.characterSheet ? openCharacterSheet() : openEntityMenu()"
         (doubleClick)="characterFullView()"
@@ -507,13 +507,17 @@
       </a>
     }
 
-    @if (!character.bb && settingsManager.settings.characterHandSize && !character.absent) {
-      <div class="hand-size" ghs-pointer-input (singleClick)="openEntityMenu()" (doubleClick)="openAbilityCards()">
+    @if (
+      character.editionRules !== 'bb' &&
+      (settingsManager.settings.characterHandSize || settingsManager.settings.characterAbilityCards) &&
+      !character.absent
+    ) {
+      <div class="hand-size" ghs-pointer-input (singleClick)="handSizeClick()" (doubleClick)="openAbilityCards()">
         {{ character.handSize }}
       </div>
     }
 
-    @if (character.bb && settingsManager.settings.characterHandSize && !character.absent) {
+    @if (character.editionRules === 'bb' && settingsManager.settings.characterHandSize && !character.absent) {
       <div class="hand-size">{{ character.level - 1 }}|4</div>
     }
 
@@ -523,7 +527,7 @@
       </div>
     }
 
-    @if (!character.bb && settingsManager.settings.playerNumber) {
+    @if (character.editionRules !== 'bb' && settingsManager.settings.playerNumber) {
       <div class="player-number">#{{ character.number }}</div>
     }
 
@@ -540,6 +544,23 @@
           }
           @if (i === character.traits.length - 1) {
             <span class="divider"></span>
+          }
+        }
+      </div>
+    } @else if (settingsManager.settings.characterTraits && !character.absent && rpgAttributes.length > 0) {
+      <div
+        class="character-traits rpg-attributes"
+        ghs-pointer-input
+        (singleClick)="openEntityMenu()"
+        (doubleClick)="compact && openCharacterSheet()"
+      >
+        @for (rpgAttribute of rpgAttributes; track rpgAttribute.attribute; let i = $index) {
+          <span class="trait" [ghs-label]="'character.progress.rpg.attributes.' + rpgAttribute.attribute" [ghs-label-attribute]="'title'">
+            <span [ghs-label]="'character.progress.rpg.attributes.short.' + rpgAttribute.attribute"></span>
+            {{ rpgAttribute.value }}
+          </span>
+          @if (i < rpgAttributes.length - 1) {
+            <span class="divider">|</span>
           }
         }
       </div>

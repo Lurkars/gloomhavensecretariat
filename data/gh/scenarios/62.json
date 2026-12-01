@@ -2,6 +2,7 @@
   "index": "62",
   "name": "Pit of Souls",
   "flowChartGroup": "personal-quests",
+  "forteller": "11439c4e-531d-42b7-8baa-61979bd7940e",
   "coordinates": {
     "x": 1678,
     "y": 2137,
@@ -13,7 +14,7 @@
   "eventType": "road",
   "rewards": {
     "experience": 10,
-    "custom": "%data.scenario.rewards.gh.62%",
+    "characterRetirement": "529",
     "unlockCharacter": "eclipse"
   },
   "monsters": [

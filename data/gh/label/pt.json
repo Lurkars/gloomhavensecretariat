@@ -605,9 +605,6 @@
     }
   },
   "custom": {
-    "city-guard-saw-solo": {
-      "1": "Sofra %game.damage:1% no final da rodada até estar totalmente curado"
-    },
     "gh": {
       "ancient-artillery": {
         "1": "Todos os inimigos adjacentes sofrem %game.damage:2%."
@@ -1134,10 +1131,13 @@
       "winged-horror": {
         "1": "Chocar ovos",
         "2": "%game.action.summon% [C] ovos"
+      },
+      "city-guard-saw-solo": {
+        "1": "Sofra %game.damage:1% no final da rodada até estar totalmente curado"
+      },
+      "ghost-wolf": {
+        "1": "No início de cada rodada:"
       }
-    },
-    "ghost-wolf": {
-      "1": "No início de cada rodada:"
     }
   },
   "deck": {

@@ -1,11 +1,31 @@
 {
   "index": "168.4",
   "name": "My Private Empire",
+  "forteller": "2cb9b793-ff97-4413-9260-d54453243cdf",
   "edition": "fh",
   "parent": "107",
   "marker": "a",
   "monsters": [
     "living-bones"
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "sections": [
+        "150.3"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "enemies",
+            "name": ".*"
+          },
+          "type": "dead"
+        }
+      ]
+    }
   ],
   "rooms": [
     {

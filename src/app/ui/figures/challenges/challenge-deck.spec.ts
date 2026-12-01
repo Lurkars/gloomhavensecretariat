@@ -1,6 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
-import { settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { ChallengeCard, ChallengeDeck } from 'src/app/game/model/data/Challenges';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { GameState } from 'src/app/game/model/Game';
@@ -116,11 +115,13 @@ describe('ChallengeDeckComponent', () => {
       const component = createComponent(deck);
       component.disabled = false;
       component.current = 1;
-      component.keepAvailable = 2;
+      vi.spyOn(gameManager.challengesManager, 'keepAvailable').mockReturnValue(2);
+      vi.spyOn(gameManager.challengesManager, 'drawPhase').mockReturnValue(true);
       component.clickCard(0, {});
       expect(deck.keep).toEqual([0]);
       component.clickCard(0, {});
       expect(deck.keep).toEqual([]);
+      vi.restoreAllMocks();
     });
 
     it('opens instead of toggling when disabled', () => {
@@ -160,6 +161,28 @@ describe('ChallengeDeckComponent', () => {
       const opened = vi.spyOn(component, 'open').mockImplementation(() => {});
       component.doubleClickCard(1, {});
       expect(opened).not.toHaveBeenCalled();
+    });
+  });
+});
+
+describe('ChallengeDeckComponent window listeners', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({ imports: [ChallengeDeckComponent] }).compileComponents();
+  });
+
+  it('removes its window listeners once destroyed', () => {
+    const added = vi.spyOn(window, 'addEventListener');
+    const removed = vi.spyOn(window, 'removeEventListener');
+    const count = (spy: { mock: { calls: any[][] } }, type: string) => spy.mock.calls.filter((call) => call[0] === type).length;
+
+    const fixture = TestBed.createComponent(ChallengeDeckComponent);
+    fixture.componentRef.setInput('deck', buildDeck(3));
+    fixture.componentInstance.ngOnInit();
+    fixture.destroy();
+
+    ['resize', 'fullscreenchange'].forEach((type) => {
+      expect(count(added, type)).toBeGreaterThan(0);
+      expect(count(removed, type)).toBe(count(added, type));
     });
   });
 });

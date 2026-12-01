@@ -2,6 +2,7 @@
   "index": "67",
   "name": "Core Attunement",
   "flowChartGroup": "personal-quests",
+  "forteller": "RbvYcRDNbBIseOVVtfjfcP",
   "coordinates": {
     "x": 1046,
     "y": 676,
@@ -117,6 +118,23 @@
           "marker": "f"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Elemental Core"
+          },
+          "type": "dead",
+          "value": "3"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

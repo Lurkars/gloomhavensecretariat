@@ -1,7 +1,8 @@
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, inject, OnInit } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterProgress } from 'src/app/game/model/CharacterProgress';
 import { LootType } from 'src/app/game/model/data/Loot';
@@ -60,10 +61,7 @@ export class CharacterMoveResourcesDialog implements OnInit {
   moveLoot() {
     Object.keys(this.loot).forEach((key) => {
       const lootType = key as LootType;
-      let value = this.loot[lootType] || 0;
-      if ((this.character.progress.loot[lootType] || 0) < value) {
-        value = this.character.progress.loot[lootType] || 0;
-      }
+      const value = Math.min(this.loot[lootType] || 0, this.character.progress.loot[lootType] || 0);
 
       if (value > 0) {
         gameManager.stateManager.before(
@@ -72,8 +70,7 @@ export class CharacterMoveResourcesDialog implements OnInit {
           'game.loot.' + lootType,
           value
         );
-        gameManager.game.party.loot[lootType] = (gameManager.game.party.loot[lootType] || 0) + value;
-        this.character.progress.loot[lootType] = (this.character.progress.loot[lootType] || 0) - value;
+        gameManager.characterManager.moveResourceToSupply(this.character, lootType, value);
         gameManager.stateManager.after();
       }
     });

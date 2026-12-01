@@ -16,5 +16,23 @@
     "valrath-commander",
     "valrath-savage",
     "valrath-tracker"
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fc",
+            "name": "valrath-commander"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
+    }
   ]
 }

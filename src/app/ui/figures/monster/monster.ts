@@ -2,9 +2,10 @@ import { Dialog } from '@angular/cdk/dialog';
 import { Overlay } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
 import { Component, OnInit, inject, input } from '@angular/core';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { Monster } from 'src/app/game/model/Monster';
 import { MonsterEntity } from 'src/app/game/model/MonsterEntity';
@@ -12,6 +13,7 @@ import { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/en
 import { FigureErrorsComponent } from 'src/app/ui/figures/errors/errors';
 import { MonsterAbilityCardComponent } from 'src/app/ui/figures/monster/cards/ability-card';
 import { MonsterImageComponent } from 'src/app/ui/figures/monster/cards/image';
+import { MonsterRpgActionsComponent } from 'src/app/ui/figures/monster/cards/rpg-actions';
 import { MonsterNumberPicker } from 'src/app/ui/figures/monster/dialogs/numberpicker';
 import { MonsterStatsComponent } from 'src/app/ui/figures/monster/stats/stats';
 import { StandeeComponent } from 'src/app/ui/figures/standee/standee';
@@ -25,6 +27,7 @@ import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
     GhsLabelDirective,
     TrackUUIDPipe,
     MonsterAbilityCardComponent,
+    MonsterRpgActionsComponent,
     MonsterImageComponent,
     MonsterNumberPicker,
     MonsterStatsComponent,
@@ -86,7 +89,7 @@ export class MonsterComponent implements OnInit {
   }
 
   getEdition(): string {
-    return gameManager.getEdition(this.monster);
+    return gameManager.editionManager.getEdition(this.monster);
   }
 
   hasEntities(type: MonsterType): boolean {

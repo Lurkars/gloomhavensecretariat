@@ -2272,7 +2272,7 @@
         "": "资源",
         "loot": {
           "": "%game.resource.{0}%: {1}",
-          "hint": "拾取的%game.resource{0}%数量"
+          "hint": "拾取的%game.resource.{0}%数量"
         }
       },
       "scenarios": "场景",
@@ -3075,10 +3075,6 @@
       "": "应用剧本奖励",
       "hint": "自动应用剧本奖励:给予角色金币,经验值等"
     },
-    "scenarioRewardsItems": {
-      "": "抽取剧本随机物品奖励",
-      "hint": "自动抽取1张随机物品卡牌."
-    },
     "scenarioRooms": {
       "": "剧本房间",
       "hint": "在场景中解锁单独的房间.如果未设置,自动添加立牌也会禁用."
@@ -3550,7 +3546,7 @@
       "removeBuilding": "移除建筑物 '%data.buildings.{1}%' ({0})",
       "removeCampaignSticker": "移除战役贴纸 {0}",
       "removeChar": "移除角色 {0}",
-      "removeCharTreasure": "为 {2} 移除财宝 {1}",
+      "removeCharTreasure": "为 {2} 移除财宝 {0}",
       "removeCharacterRetaliate": "为 {0} 移除%game.action.retaliate%",
       "removeCharacterRetaliatePersistent": "为 {0} 移除 %game.card.persistent% %game.action.retaliate%",
       "removeCharacterShield": "为 {0} 移除 %game.action.shield%",

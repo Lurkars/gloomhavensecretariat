@@ -24,15 +24,20 @@
       @if (
         settingsManager.settings.scenarioRooms &&
         settingsManager.settings.treasures &&
-        gameManager.scenarioManager.getTreasures(scenario, gameManager.game.sections).length > 0
+        gameManager.treasureManager.getTreasures(scenario, gameManager.game.sections).length > 0
       ) {
         <span tabclick class="treasures" (click)="openTreasures()">
           <img class="ghs-svg" src="./assets/images/scenario/treasure.svg" />
         </span>
       }
+      @if (gameManager.editionManager.fortellerLink(scenario.edition, scenario.forteller); as fortellerLink) {
+        <a class="forteller" [href]="fortellerLink" target="_blank" [ghs-label]="'settings.forteller.open'" [ghs-label-attribute]="'title'">
+          <img class="ghs-svg" src="./assets/images/forteller.svg" />
+        </a>
+      }
     </div>
 
-    @if (setup || gameManager.game.round < 1) {
+    @if (settingsManager.settings.scenarioDialogSetup || gameManager.game.round < 1) {
       <ghs-scenario-setup #setupComponent [scenario]="scenario"> </ghs-scenario-setup>
     }
 
@@ -65,6 +70,17 @@
           }
           @if (section.marker) {
             <span class="marker" [ghs-label]="'%game.mapMarker.' + section.marker + '%'"></span>
+          }
+          @if (gameManager.editionManager.fortellerLink(section.edition, section.forteller); as fortellerLink) {
+            <a
+              class="forteller"
+              [href]="fortellerLink"
+              target="_blank"
+              [ghs-label]="'settings.forteller.open'"
+              [ghs-label-attribute]="'title'"
+            >
+              <img class="ghs-svg" src="./assets/images/forteller.svg" />
+            </a>
           }
         </span>
       }
@@ -104,9 +120,11 @@
     @if (gameManager.game.round > 0) {
       @let setupComponentInstance = setupComponent();
       <label class="setup-checkbox">
-        <input type="checkbox" [(ngModel)]="setup" (change)="!!setupComponentInstance && setupComponentInstance.updateMonster()" /><span
-          [ghs-label]="'scenario.setup'"
-        ></span>
+        <input
+          type="checkbox"
+          [checked]="settingsManager.settings.scenarioDialogSetup"
+          (change)="toggleSetup(); !!setupComponentInstance && setupComponentInstance.updateMonster()"
+        /><span [ghs-label]="'scenario.setup'"></span>
       </label>
 
       <div class="round-menu" tabclick (click)="openRoundMenu()">

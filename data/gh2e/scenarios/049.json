@@ -37,7 +37,15 @@
             }
           ]
         }
-      ]
+      ],
+      "marker": "c"
+    },
+    {
+      "name": "Captive Orchid",
+      "escort": true,
+      "health": "4+(2xL)",
+      "initiative": 99,
+      "marker": "a"
     }
   ],
   "rules": [
@@ -55,6 +63,39 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Redthorn"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Captive Orchid"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [
@@ -105,7 +146,11 @@
         }
       ],
       "objectives": [
-        1
+        1,
+        2,
+        2,
+        2,
+        2
       ]
     }
   ]

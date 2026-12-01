@@ -2,8 +2,9 @@ import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { NgClass } from '@angular/common';
 import { Component, HostListener, inject } from '@angular/core';
 import { CharacterManager } from 'src/app/game/businesslogic/CharacterManager';
-import { GameManager, gameManager } from 'src/app/game/businesslogic/GameManager';
-import { SettingsManager, settingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { GameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { GameState } from 'src/app/game/model/Game';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
@@ -67,56 +68,27 @@ export class CharacterInitiativeDialogComponent {
   }
 
   updateInitiative(initiative: number) {
-    if (this.figure.initiative !== initiative) {
-      gameManager.entityManager.before(this.character, this.figure, 'setInitiative', initiative > 0 && initiative < 100 ? initiative : 0);
-      if (initiative > 0 && initiative < 100) {
-        this.setInitiative(initiative);
-        if (this.character && initiative !== 99 && (this.character.name !== 'prism' || !this.character.tags.includes('long_rest'))) {
-          this.character.longRest = false;
-        }
-      } else if (gameManager.game.state === GameState.draw) {
-        this.figure.initiative = 0;
-      }
-      if (gameManager.game.state === GameState.next) {
-        gameManager.sortFigures(this.character);
-      }
+    const value = initiative > 0 && initiative < 100 ? initiative : 0;
+    if (this.figure.initiative !== value && gameManager.roundManager.canSetInitiative(this.figure, value)) {
+      gameManager.entityManager.before(this.character, this.figure, 'setInitiative', value);
+      gameManager.roundManager.setInitiative(this.figure, value);
       gameManager.stateManager.after();
     }
   }
 
-  setInitiative(initiative: number) {
-    if (
-      (((gameManager.game.state === GameState.draw || !settingsManager.settings.initiativeRequired) && initiative >= 0) ||
-        initiative > 0) &&
-      initiative < 100 &&
-      initiative !== this.figure.initiative
-    ) {
-      this.figure.initiative = initiative;
-      if (this.character) {
-        this.character.initiativeVisible = true;
-      }
-    }
+  canLongRest(): boolean {
+    return !!this.character && gameManager.roundManager.canSetLongRest(this.character, !this.character.longRest);
   }
 
   longRest() {
-    if (this.character) {
+    if (this.character && this.canLongRest()) {
       if (this.character.longRest) {
         gameManager.entityManager.before(this.character, this.character, 'setInitiative', this.character.initiative);
-        this.character.longRest = false;
-        gameManager.stateManager.after();
       } else {
         gameManager.stateManager.before('characterLongRest', gameManager.characterManager.characterName(this.character, true, true));
-        if (this.character.initiative === 99 || (this.character.name === 'prism' && this.character.tags.includes('long_rest'))) {
-          this.character.longRest = true;
-        } else {
-          this.setInitiative(99);
-          this.character.longRest = true;
-          if (gameManager.game.state === GameState.next) {
-            gameManager.sortFigures(this.character);
-          }
-        }
-        gameManager.stateManager.after();
       }
+      gameManager.roundManager.setLongRest(this.character, !this.character.longRest);
+      gameManager.stateManager.after();
       ghsDialogClosingHelper(this.dialogRef);
     }
   }

@@ -604,9 +604,6 @@
     }
   },
   "custom": {
-    "city-guard-saw-solo": {
-      "1": "매 라운드 종료 시, 완전히 치료되지 않은 모든 도시 경비병이%game.damage:1%점을 입습니다"
-    },
     "gh": {
       "ancient-artillery": {
         "1": "인접한 모든 적이 피해 %game.damage:2%점을 입는다."
@@ -736,10 +733,14 @@
       "winged-horror": {
         "1": "알 부화",
         "2": "알 %game.action.summon% [C]"
-      }
-    },
-    "ghost-wolf": {
-      "1": "매번 라운드 시작에:"
+      },
+      "city-guard-saw-solo": {
+        "1": "매 라운드 종료 시, 완전히 치료되지 않은 모든 도시 경비병이%game.damage:1%점을 입습니다"
+      },
+      "ghost-wolf": {
+        "1": "매번 라운드 시작에:"
+      },
+      "char-am-deck": "캐릭터 공격 보정 덱 사용"
     }
   },
   "deck": {
@@ -967,7 +968,8 @@
   "scenario": {
     "group": {
       "randomDungeon": "%scenario.random%",
-      "randomMonsterCard": "무작위 몬스터 카드"
+      "randomMonsterCard": "무작위 몬스터 카드",
+      "solo": "1인용 시나리오"
     },
     "title": {
       "gh": {

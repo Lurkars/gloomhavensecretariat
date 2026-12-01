@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/GameManager';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter } from 'src/app/game/commands/CommandHelper';
 import { Character } from 'src/app/game/model/Character';
@@ -28,27 +28,7 @@ export class SummonInitCommand extends CommandImpl {
     const character = findCharacter(number);
     const summon = this.summon(character, uuid);
     if (character && summon) {
-      gameManager.characterManager.removeSummon(character, summon);
-      summon.init = false;
-      if (health !== 0) {
-        gameManager.entityManager.changeHealth(summon, character, health);
-      }
-      if (attack !== 0 && typeof summon.attack === 'number') {
-        summon.attack += attack;
-      }
-      if (movement !== 0) {
-        summon.movement += movement;
-      }
-      if (range !== 0) {
-        summon.range += range;
-      }
-      if (maxHp) {
-        if (summon.maxHealth + maxHp < summon.maxHealth || summon.health === summon.maxHealth) {
-          summon.health = summon.maxHealth + maxHp;
-        }
-        summon.maxHealth += maxHp;
-      }
-      gameManager.characterManager.addSummon(character, summon);
+      gameManager.summonManager.initSummon(character, summon, { health, maxHp, attack, movement, range });
     } else {
       this.executionError('summon not found');
     }

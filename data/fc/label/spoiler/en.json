@@ -49,7 +49,8 @@
       "1": "When you perform a long or short rest, gain %game.condition.strengthen%."
     },
     "fc-164": {
-      "": "Basin of Prophecy"
+      "": "Basin of Prophecy",
+      "1": "When you reveal cards from any deck, reveal one additional card."
     },
     "fc-165": {
       "": "Living Armor",
