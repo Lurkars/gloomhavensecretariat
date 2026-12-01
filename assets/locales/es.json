@@ -2997,10 +2997,6 @@
       "": "Aplicar las Recompensas del Escenario",
       "hint": "Aplica automáticamente recompensas de tesoros: da oro, Exp., etc. a los personajes"
     },
-    "scenarioRewardsItems": {
-      "": "Robar objeto aleatorio como recompensa de escenario",
-      "hint": "Robar automáticamente una carta de objeto aleatorio."
-    },
     "scenarioRooms": {
       "": "Salas de los Escenarios",
       "hint": "Permite el desbloqueo de las diferentes salas de un escenario. Si no se activa, se desactiva la opción de añadir automáticamente peanas."

@@ -3164,10 +3164,6 @@
       "": "Applica i premi dello scenario",
       "hint": "Applica automaticamente i premi dello scenario: dai oro, Esp ecc. ai personaggi"
     },
-    "scenarioRewardsItems": {
-      "": "Pesca oggetti casuali come ricompense di scenario",
-      "hint": "Pesca automaticamente una carta oggetto casuale."
-    },
     "scenarioRooms": {
       "": "Stanze dello scenario",
       "hint": "Sblocco di stanze separate in uno scenario. Se non impostato, disabilita anche l'aggiunta automatica di pedine."
