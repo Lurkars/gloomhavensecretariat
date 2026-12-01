@@ -7,6 +7,12 @@
   "unlocks": [
     "45"
   ],
+  "requires": [
+    [
+      "40",
+      "43"
+    ]
+  ],
   "rewards": {
     "globalAchievements": [
       "elements-mastered"
