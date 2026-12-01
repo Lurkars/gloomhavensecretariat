@@ -211,8 +211,6 @@ export class SettingsMenuComponent {
     settingsManager.settings.characterAbilityCards = false;
     settingsManager.settings.characterHandSize = false;
     settingsManager.settings.characterSheet = false;
-    settingsManager.settings.disabledTurnConfirmation = true;
-    settingsManager.settings.disableStandees = false;
     settingsManager.settings.dragValuesHp = true;
     settingsManager.settings.dragValuesInitiative = true;
     settingsManager.settings.dragValuesLoot = true;
@@ -261,8 +259,6 @@ export class SettingsMenuComponent {
     settingsManager.settings.characterAbilityCards = false;
     settingsManager.settings.characterHandSize = false;
     settingsManager.settings.characterSheet = false;
-    settingsManager.settings.disabledTurnConfirmation = true;
-    settingsManager.settings.disableStandees = false;
     settingsManager.settings.dragValuesHp = true;
     settingsManager.settings.dragValuesInitiative = true;
     settingsManager.settings.dragValuesLoot = true;
@@ -356,7 +352,6 @@ export class SettingsMenuComponent {
     settingsManager.settings.columns = true;
     settingsManager.settings.columnsForce = true;
     settingsManager.settings.combineInteractiveAbilities = false;
-    settingsManager.settings.combineSummonAction = true;
     settingsManager.settings.dragFigures = true;
     settingsManager.settings.dragValuesHp = true;
     settingsManager.settings.dragValuesInitiative = true;

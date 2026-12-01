@@ -67,6 +67,22 @@
           "marker": "c"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Gloomhaven Gate"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

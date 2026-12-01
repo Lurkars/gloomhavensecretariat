@@ -1,6 +1,6 @@
 {
   "name": "gloomhavensecretariat",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "license": "AGPL-3.0-or-later",
   "description": "Gloomhaven Secretariat is a Gloomhaven/Frosthaven Companion app.",
   "homepage": "https://gloomhaven-secretariat.de",
@@ -126,7 +126,7 @@
     "jsdom": "^31.0.1",
     "leaflet": "^1.9.4",
     "lint-staged": "^17.6.3",
-    "mermaid": "^12.4.0",
+    "mermaid": "^12.4.1",
     "nodemon": "^3.1.14",
     "prettier": "^3.10.1",
     "prettier-plugin-organize-imports": "^4.3.0",

@@ -1,4 +1,3 @@
-import { HistoryManager } from 'src/app/game/businesslogic/HistoryManager';
 import { commandManager, gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
@@ -44,11 +43,6 @@ describe('StateManager', () => {
     stateManager.updateBlocked = false;
     stateManager.lastAction = 'update';
     document.body.className = '';
-
-    // Game.fromModel() triggers Party.migrate(), which reads label data that is only
-    // populated once game data is loaded in the running app; provide a minimal stub so
-    // undo/redo (which round-trip through fromModel) don't throw in this unit test.
-    labelManager.label = { data: { partyAchievements: {}, globalAchievements: {} } };
   });
 
   afterEach(() => {
@@ -541,69 +535,6 @@ describe('StateManager', () => {
       expect(message.type).toBe('game');
       expect(message.undoinfo).toBeUndefined();
       expect(message.payload.revision).toBe(2);
-    });
-  });
-
-  describe('migration of undo infos', () => {
-    const snapshot = (revision: number, revisionOffset: number = 0) => ({ revision, revisionOffset }) as any;
-
-    it('binds undo infos to the revisions of the undo/redo snapshots', () => {
-      const undos = [snapshot(1), snapshot(4, 2)];
-      const redos = [snapshot(5), snapshot(4)];
-      const log = HistoryManager.undoInfosToLog([['a'], ['b'], ['c'], ['d']], undos, redos, { revision: 3, revisionOffset: 0 });
-      expect(log.map((entry) => [entry.revision, entry.info[0]])).toEqual([
-        [1, 'a'],
-        [2, 'b'],
-        [3, 'c'],
-        [4, 'd']
-      ]);
-      expect(log.every((entry) => entry.type === 'update' && !entry.timestamp)).toBe(true);
-
-      gameManager.game.revision = 3;
-      stateManager.undos = undos;
-      stateManager.redos = redos;
-      gameManager.historyManager.log = log;
-      expect(gameManager.historyManager.undoInfo(0)[0]).toBe('a');
-      expect(gameManager.historyManager.undoInfo(1)[0]).toBe('b');
-      expect(gameManager.historyManager.redoInfo(0)[0]).toBe('c');
-      expect(gameManager.historyManager.redoInfo(1)[0]).toBe('d');
-    });
-
-    it('handles padded (missing) and surplus infos and marks server infos', () => {
-      const undos = [snapshot(1), snapshot(2)];
-      expect(
-        HistoryManager.undoInfosToLog([['b']], undos, [], { revision: 3, revisionOffset: 0 }).map((e) => [e.revision, e.info])
-      ).toEqual([
-        [1, []],
-        [2, ['b']]
-      ]);
-      const log = HistoryManager.undoInfosToLog([['x'], [], ['serverSync', 'c']], undos, [], { revision: 3, revisionOffset: 0 });
-      expect(log.length).toBe(2);
-      expect(log[0]).toMatchObject({ revision: 1, info: [] });
-      expect(log[1]).toMatchObject({ revision: 2, server: true, info: ['serverSync', 'c'] });
-    });
-
-    it('migrates stored undo infos once into the log and clears them', async () => {
-      stateManager.undos = [snapshot(1)];
-      vi.spyOn(storageManager, 'readAll').mockImplementation(async (store: string) => (store === 'undo-infos' ? [['a']] : []) as any);
-      const clear = vi.spyOn(storageManager, 'clear').mockResolvedValue(undefined);
-
-      await gameManager.historyManager.migrateUndoInfos();
-
-      expect(gameManager.historyManager.log.map((entry) => entry.info)).toEqual([['a']]);
-      expect(storageManager.writeArray).toHaveBeenCalledWith('log', gameManager.historyManager.log);
-      expect(clear).toHaveBeenCalledWith('undo-infos');
-    });
-
-    it('keeps an existing log and only drops the undo infos', async () => {
-      gameManager.historyManager.log = [new LogEntry('update', 0, ['existing'])];
-      vi.spyOn(storageManager, 'readAll').mockResolvedValue([['a']] as any);
-      const clear = vi.spyOn(storageManager, 'clear').mockResolvedValue(undefined);
-
-      await gameManager.historyManager.migrateUndoInfos();
-
-      expect(gameManager.historyManager.log.map((entry) => entry.info)).toEqual([['existing']]);
-      expect(clear).toHaveBeenCalledWith('undo-infos');
     });
   });
 

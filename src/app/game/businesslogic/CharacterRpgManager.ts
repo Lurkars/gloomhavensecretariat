@@ -1,6 +1,5 @@
 import { Character } from 'src/app/game/model/Character';
 import {
-  RPG_ACTIVE_TALENT_ROWS,
   RPG_ANCESTRY_SKILL_ROWS,
   RPG_CLASS_SKILL_ROWS,
   RPG_FACTION_BENEFITS,
@@ -20,23 +19,10 @@ export type RpgValue = string | number | boolean | undefined;
 const RPG_TEXT_FIELDS = ['pronouns', 'playerName', 'ancestry', 'backgrounds', 'personalGoal'];
 const RPG_POWER_LISTS = ['talents', 'ancestrySkills', 'classSkills'];
 const RPG_FACTION_TIERS = [-1, 1, 2, 3, 4, 5];
-// talents were stored as 2 active + 2 passive rows before
-const LEGACY_ACTIVE_TALENT_ROWS = 2;
 
 function rpgRows<T>(values: T[] | undefined, count: number, create: () => T): T[] {
   const list = values || [];
   return Array.from({ length: Math.max(count, list.length) }, (v, index) => Object.assign(create() as object, list[index] || {}) as T);
-}
-
-function migrateRpgTalents(talents: RpgPower[] | undefined): RpgPower[] | undefined {
-  if (talents && talents.length > LEGACY_ACTIVE_TALENT_ROWS && talents.length < RPG_TALENT_ROWS) {
-    talents.splice(
-      LEGACY_ACTIVE_TALENT_ROWS,
-      0,
-      ...Array.from({ length: RPG_ACTIVE_TALENT_ROWS - LEGACY_ACTIVE_TALENT_ROWS }, () => new RpgPower())
-    );
-  }
-  return talents;
 }
 
 function rpgIndex(value: string, length: number): boolean {
@@ -89,7 +75,7 @@ export class CharacterRpgManager {
     rpg.attributes = rpg.attributes || {};
     rpg.items = rpgRows(rpg.items, RPG_ITEM_ROWS, () => new RpgItem());
     rpg.factions = rpgRows(rpg.factions, RPG_FACTIONS, () => new RpgFaction());
-    rpg.talents = rpgRows(migrateRpgTalents(rpg.talents), RPG_TALENT_ROWS, () => new RpgPower());
+    rpg.talents = rpgRows(rpg.talents, RPG_TALENT_ROWS, () => new RpgPower());
     rpg.ancestrySkills = rpgRows(rpg.ancestrySkills, RPG_ANCESTRY_SKILL_ROWS, () => new RpgPower());
     rpg.classSkills = rpgRows(rpg.classSkills, RPG_CLASS_SKILL_ROWS, () => new RpgPower());
     return rpg;

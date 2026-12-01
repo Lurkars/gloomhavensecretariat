@@ -36,6 +36,16 @@
     "robotic-boltshooter",
     "ruined-machine"
   ],
+  "objectives": [
+    {
+      "name": "Crate",
+      "health": 3
+    },
+    {
+      "name": "Barrel",
+      "health": 3
+    }
+  ],
   "lootDeckConfig": {
     "money": 10,
     "lumber": 2,
@@ -85,6 +95,14 @@
           "player3": "elite",
           "player4": "elite"
         }
+      ],
+      "objectives": [
+        1,
+        1,
+        1,
+        1,
+        2,
+        2
       ]
     }
   ]

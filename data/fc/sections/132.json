@@ -29,7 +29,9 @@
             "type": "monster",
             "edition": "fc",
             "name": "aesther-ashblade",
-            "tag": "the-husk"
+            "tags": [
+              "the-husk"
+            ]
           },
           "type": "drawAbility"
         }
@@ -53,7 +55,9 @@
             "type": "monster",
             "edition": "fc",
             "name": "aesther-ashblade",
-            "tag": "the-husk"
+            "tags": [
+              "the-husk"
+            ]
           },
           "type": "discardAbilityToBottom"
         }

@@ -12,6 +12,39 @@
   "allies": [
     "algox-guard"
   ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "disableRules": [
+        {
+          "edition": "fh",
+          "scenario": "39",
+          "index": 0,
+          "section": false
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "algox-guard",
+            "tags": [
+              "door-1"
+            ]
+          },
+          "type": "setHp",
+          "value": "[Math.min(HP, (L+3-R)x2)]"
+        }
+      ]
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 5,
@@ -19,7 +52,10 @@
       "monster": [
         {
           "name": "algox-guard",
-          "type": "normal"
+          "type": "normal",
+          "tags": [
+            "door-1"
+          ]
         },
         {
           "name": "deep-terror",

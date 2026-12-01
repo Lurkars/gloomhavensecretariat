@@ -34,6 +34,23 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "cs",
+            "name": "archaic-golem"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

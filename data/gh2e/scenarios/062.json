@@ -33,6 +33,12 @@
       ]
     }
   ],
+  "rules": [
+    {
+      "round": "R == 12",
+      "finish": "lost"
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 1,

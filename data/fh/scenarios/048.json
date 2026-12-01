@@ -68,6 +68,11 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "true",
+      "start": true,
+      "note": "%data.scenario.rules.fh.48-wind%"
     }
   ],
   "rooms": [

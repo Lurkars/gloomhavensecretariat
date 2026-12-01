@@ -12,7 +12,12 @@
   "monsters": [
     "city-archer",
     "city-guard",
-    "living-bones"
+    "living-bones",
+    "living-corpse"
+  ],
+  "allies": [
+    "living-bones",
+    "living-corpse"
   ],
   "rooms": [
     {

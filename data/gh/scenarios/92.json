@@ -64,6 +64,22 @@
           }
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "city-guard|city-archer"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

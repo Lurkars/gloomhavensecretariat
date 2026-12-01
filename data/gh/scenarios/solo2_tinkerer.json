@@ -31,6 +31,22 @@
           "marker": "a"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "city-guard-tinkerer-solo"
+          },
+          "type": "killed",
+          "value": "4"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

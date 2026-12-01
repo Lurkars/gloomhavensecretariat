@@ -2514,8 +2514,18 @@
         "129": "All City Guards use Archer monster ability cards instead of their own.",
         "131": "Lurker Wavethrowers add %game.action.attack.valueSign:1% to all their attacks and do not summon Lightning Eels. Instead, whenever Aid from Below is performed, all Lurker Wavethrowers perform: \" %game.action.attack:+1%, %game.action.range:4%; %game.action.teleport% to the leftmost empty hex if it is an odd round or rightmost if it is even. If there are several valid hexes to teleport to, choose the hex furthest away from any character.\"",
         "134": "The Steel Automaton has HxC/2 hit points (rounded up).",
+        "20-trap": "All characters, character summons, and Ruined Machines occupying or adjacent to any hex with a power conduit or metal cabinet suffer trap damage.",
         "27": "When destroyed, the destroying character may return all their taken cards to their hand",
+        "28-icespeaker": "Each %game.mapMarker.c% and %game.mapMarker.e% is now an escape hex.",
+        "28-snowspeaker": "Each %game.mapMarker.b% and %game.mapMarker.d% is now an escape hex.",
+        "39-door": {
+          "1": "The last damage token was removed from door %game.mapMarker.1%.",
+          "2": "The last damage token was removed from door %game.mapMarker.2%.",
+          "3": "The last damage token was removed from door %game.mapMarker.3%.",
+          "4": "The last damage token was removed from door %game.mapMarker.4%."
+        },
         "44": "When destroyed, all monsters within %game.action.range:2% suffer trap damage",
+        "48-wind": "Reveal one Wind Demon monster ability card, even if no Wind Demons are on the map. Then all characters, in initiative order, are forced to move one hex in the direction corresponding to its initiative: 2: top left, 9: top right, 21: right, 29: bottom right, 37: bottom left, 43: left.",
         "54": "When destroyed, reveal one numbered token and spawn the indicated monster",
         "60": "All six Lurkers on tiles 13-B and 13-D are Fractured Lieutenants and add %game.action.attack.valueSign:1% to all their attacks.",
         "65": "All monsters add %game.action.push:1% to all their attacks. If the scenario level is 4 or higher, increase this to %game.action.push:2%.",
@@ -2532,8 +2542,13 @@
           "5": "%game.action.attack:+0%, %game.action.target% focus (if adjacent) and all enemies in or adjacent to hexes entered during the movement",
           "6": "Change The Relic's Special 2 to:"
         },
+        "84": "The Elder Ooze has %game.action.shield% C, but this is reduced by 1 for each normal or elite Ooze on the map.",
         "86": "When suffering damage but not destroyed:",
-        "97": "To add monster abilities to a character's hand, open the Ability Cards menu and remove the cards from the deck. To play that card, simply add it back in the Edit menu."
+        "97": "To add monster abilities to a character's hand, open the Ability Cards menu and remove the cards from the deck. To play that card, simply add it back in the Edit menu.",
+        "door-1": "Door %game.mapMarker.1% is now unlocked.",
+        "door-2": "Door %game.mapMarker.2% is now unlocked.",
+        "door-5": "Door %game.mapMarker.5% is now unlocked.",
+        "doors-all": "All doors are now unlocked."
       }
     },
     "title": {

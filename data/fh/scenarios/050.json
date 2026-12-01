@@ -371,6 +371,21 @@
     {
       "round": "R == 12",
       "finish": "won"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

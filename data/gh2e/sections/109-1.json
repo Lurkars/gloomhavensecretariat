@@ -15,6 +15,130 @@
     "cultist-scenario-54",
     "harrower-infester"
   ],
+  "allies": [
+    "city-archer",
+    "city-guard",
+    "frost-demon",
+    "living-bones",
+    "living-corpse",
+    "night-demon",
+    "vermling-scout"
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "vermling-scout",
+            "type": "elite"
+          },
+          "marker": "e"
+        },
+        {
+          "monster": {
+            "name": "vermling-scout",
+            "type": "elite"
+          },
+          "marker": "f"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "an-uneasy-peace"
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "night-demon",
+            "type": "normal"
+          },
+          "marker": "e"
+        },
+        {
+          "monster": {
+            "name": "frost-demon",
+            "type": "normal"
+          },
+          "marker": "f"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-demons"
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-bones",
+            "type": "normal"
+          },
+          "marker": "e"
+        },
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          },
+          "marker": "f"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-merchants"
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "city-archer",
+            "type": "normal"
+          },
+          "marker": "e"
+        },
+        {
+          "monster": {
+            "name": "city-guard",
+            "type": "normal"
+          },
+          "marker": "f"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-military"
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "sections": [
+        "112.3"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "enemies",
+            "name": ".*"
+          },
+          "type": "dead"
+        }
+      ]
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 3,

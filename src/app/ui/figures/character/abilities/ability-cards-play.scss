@@ -89,7 +89,8 @@
       cursor: pointer;
     }
 
-    &.selectable:hover {
+    // on the card itself, so hovering the move icons on top does not highlight it
+    &.selectable ghs-ability-card:hover {
       outline: calc(var(--ghs-unit) * 0.4) solid var(--ghs-color-yellow);
       border-radius: calc(var(--ghs-unit) * 1.5);
     }
@@ -113,42 +114,64 @@
       border-radius: calc(var(--ghs-unit) * 1.5);
     }
 
-    &.lost {
+    &.lost ghs-ability-card {
       filter: grayscale(0.7);
     }
 
-    &.play {
-      display: flex;
-      flex-direction: column;
-      height: auto;
+    &.movable {
+      margin-bottom: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
 
-      .card {
-        position: relative;
-        width: 100%;
-        aspect-ratio: 32 / 43.2;
+      &.small {
+        margin-bottom: calc(var(--ghs-unit) * 1.6 * var(--ghs-text-factor));
       }
+    }
 
-      .halves {
+    .move {
+      container-type: inline-size;
+      position: absolute;
+      z-index: 2;
+      bottom: -3%;
+      left: 4%;
+      right: 4%;
+      display: flex;
+
+      .side {
+        flex: 1;
         display: flex;
         justify-content: center;
-        flex-wrap: wrap;
+        gap: 3cqw;
 
-        .half {
-          cursor: pointer;
-          font-family: var(--ghs-font-title);
-          font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
-          color: var(--ghs-color-gray);
-          text-shadow: var(--ghs-outline);
-          margin: 0 calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
+        &:first-child {
+          justify-content: flex-start;
+        }
 
-          &:hover {
-            color: var(--ghs-color-white);
-          }
+        &:last-child {
+          justify-content: flex-end;
+        }
+      }
 
-          &.disabled {
-            color: var(--ghs-color-darkgray);
-            pointer-events: none;
-          }
+      a {
+        cursor: pointer;
+        position: relative;
+        display: flex;
+        width: 10cqw;
+        height: 10cqw;
+
+        img {
+          position: absolute;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          object-fit: contain;
+        }
+
+        .icon {
+          filter: var(--ghs-filter-white) var(--ghs-filter-shadow);
+        }
+
+        &:hover {
+          filter: brightness(0.6);
         }
       }
     }

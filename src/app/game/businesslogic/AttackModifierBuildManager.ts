@@ -456,37 +456,12 @@ export class AttackModifierBuildManager {
     attackModifierDeck.current = model.current;
     attackModifierDeck.lastVisible = model.lastVisible;
 
-    // migration
-    model.cards = model.cards.map((id) => {
-      if (id === 'success') {
-        id = 'tg-success';
-      } else if (id === 'wreck') {
-        id = 'tg-wreck';
-      } else if (id === 'scenario-reward-55-0') {
-        id = 'fh-tg-add-plus50-algox';
-      } else if (id === 'scenario-reward-56-0') {
-        id = 'fh-tg-add-plus50';
-      } else if (id === 'scenario-reward-57-0') {
-        id = 'fh-tg-add-plus50';
-      } else if (id === 'scenario-reward-58-0') {
-        id = 'fh-tg-add-plus50-unfettered';
-      } else if (id === 'scenario-reward-59-0') {
-        id = 'fh-tg-add-plus50-unfettered';
-      } else if (id === 'scenario-reward-60-0') {
-        id = 'fh-tg-add-plus50-lurkers';
-      } else if (id === 'conclusion-reward-50.2-0') {
-        id = 'fh-tg-add-plus20';
-      }
-
-      return id;
-    });
-
     attackModifierDeck.cards = model.cards.map(
       (id) =>
         gameManager.attackModifierManager.cardById(attackModifierDeck, id) ||
         new AttackModifier(AttackModifierType.invalid, 0, AttackModifierValueType.default, id)
     );
-    attackModifierDeck.discarded = model.discarded || model.disgarded || [];
+    attackModifierDeck.discarded = model.discarded || [];
 
     if (!!model.revealed) {
       model.revealed.forEach((value, i) => {

@@ -4,7 +4,7 @@ import { ConditionName, ConditionType, EntityConditionState } from 'src/app/game
 import { AdditionalIdentifier } from 'src/app/game/model/data/Identifier';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
-import { Entity, EntityValueFunction } from 'src/app/game/model/Entity';
+import { Entity, EntityValueFunction, SHARED_HP_TAG } from 'src/app/game/model/Entity';
 import { Figure } from 'src/app/game/model/Figure';
 import { Game, GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
@@ -15,6 +15,7 @@ import { Summon, SummonState } from 'src/app/game/model/Summon';
 
 export class EntityManager {
   game: Game;
+  private syncingSharedHealth: boolean = false;
 
   constructor(game: Game) {
     this.game = game;
@@ -210,6 +211,47 @@ export class EntityManager {
       if (!!objectiveData && objectiveData.trackDamage && entity.health <= 0) {
         entity.health = 0;
       }
+    }
+
+    this.syncSharedHealth(entity);
+  }
+
+  sharedHealthGroup(entity: Entity): string | undefined {
+    return (entity.tags || []).find((tag) => tag.startsWith(SHARED_HP_TAG));
+  }
+
+  sharedHealthEntities(entity: Entity): { entity: Entity; figure: Figure }[] {
+    const group = this.sharedHealthGroup(entity);
+    if (!group) {
+      return [];
+    }
+    return this.game.figures
+      .map((figure) =>
+        this.entitiesAll(figure, false)
+          .filter((other) => other !== entity && (other.tags || []).includes(group))
+          .map((other) => ({ entity: other, figure: figure }))
+      )
+      .flat();
+  }
+
+  syncSharedHealth(entity: Entity) {
+    if (this.syncingSharedHealth) {
+      return;
+    }
+    const others = this.sharedHealthEntities(entity);
+    if (others.length === 0) {
+      return;
+    }
+    this.syncingSharedHealth = true;
+    try {
+      others.forEach((other) => {
+        if (other.entity.health !== entity.health) {
+          other.entity.health = entity.health;
+          this.checkHealth(other.entity, other.figure);
+        }
+      });
+    } finally {
+      this.syncingSharedHealth = false;
     }
   }
 

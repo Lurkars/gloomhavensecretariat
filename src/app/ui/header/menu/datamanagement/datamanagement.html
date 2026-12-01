@@ -51,6 +51,9 @@
           <a tabclick (click)="exportDataDump()"><span [ghs-label]="'datamanagement.exportDataDump'"></span></a>
         </div>
         <div class="line">
+          <a tabclick [routerLink]="'/tools/migration'"><span [ghs-label]="'tools.migration'"></span></a>
+        </div>
+        <div class="line">
           <a tabclick (click)="clearAllData()" [ngClass]="{ 'confirm-delete': confirm === 'clearAllData' }" (mouseleave)="cancelConfirm()"
             >&lt;<span [ghs-label]="'datamanagement.clearAll'"></span>(!)&gt;</a
           >

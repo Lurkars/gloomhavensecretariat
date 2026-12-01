@@ -26,6 +26,14 @@
     "living-bones",
     "stone-golem"
   ],
+  "rules": [
+    {
+      "round": "R == 14",
+      "sections": [
+        "69"
+      ]
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 1,

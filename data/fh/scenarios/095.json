@@ -39,6 +39,21 @@
       "sections": [
         "43.1"
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

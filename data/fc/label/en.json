@@ -346,7 +346,7 @@
           "4": "at %game.mapMarker.d% if altar %game.mapMarker.b% has no damage tokens."
         },
         "98": {
-          "1": "Whenever the Ancient Artillery would perform an Attack action, place 1 damage token next to ship %game.mapMarker.a% instead. If that ship has 2 or more damage tokens next to it, place 1 damage token next to ship %game.mapMarker.b% instead.",
+          "1": "Whenever the Ancient Artillery would perform an Attack action, place 1 damage token next to ship %game.mapMarker.a% instead. If that ship has 12 or more damage tokens next to it, place 1 damage token next to ship %game.mapMarker.b% instead.",
           "2": "Place 1 damage token next to ship %game.mapMarker.a%/%game.mapMarker.b%."
         },
         "99": {

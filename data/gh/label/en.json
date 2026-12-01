@@ -1483,6 +1483,7 @@
         "86": {
           "1": "towards the end of the docks %game.mapMarker.b%"
         },
+        "88": "All characters and character summons deduct -1 %game.action.move% from all of their Move abilities as a scenario effect.",
         "89": {
           "1": "All Cultists summon elite Giant Vipers instead of normal Living Bones."
         }

@@ -20,7 +20,7 @@
     {
       "name": "Temporal Matrix",
       "escort": true,
-      "health": "3+C+2xL"
+      "health": "4+C+2xL"
     }
   ],
   "rules": [
@@ -37,6 +37,55 @@
           "value": "muddle",
           "scenarioEffect": true
         }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Temporal Matrix"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "R % 2 == 0",
+      "start": true,
+      "reverseInitiative": true
+    },
+    {
+      "round": "R == 4",
+      "start": true,
+      "sections": [
+        "86.3"
+      ]
+    },
+    {
+      "round": "R == 7",
+      "start": true,
+      "sections": [
+        "134.3"
+      ]
+    },
+    {
+      "round": "R == 10",
+      "start": true,
+      "sections": [
+        "103.1"
+      ]
+    },
+    {
+      "round": "R == 13",
+      "start": true,
+      "sections": [
+        "101.3"
       ]
     }
   ],

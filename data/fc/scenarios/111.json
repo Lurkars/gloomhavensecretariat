@@ -28,7 +28,9 @@
             "type": "monster",
             "edition": "fc",
             "name": "aesther-ashblade",
-            "tag": "the-husk"
+            "tags": [
+              "the-husk"
+            ]
           },
           "type": "gainCondition",
           "value": "invisible"
@@ -45,7 +47,9 @@
             "type": "monster",
             "edition": "fc",
             "name": "aesther-ashblade",
-            "tag": "the-husk"
+            "tags": [
+              "the-husk"
+            ]
           },
           "statEffect": {
             "name": "the-husk",
@@ -64,6 +68,28 @@
             "absolute": true
           },
           "note": "%data.scenario.rules.fc.111.1%"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "sections": [
+        "66"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fc",
+            "name": "aesther-ashblade",
+            "tags": [
+              "the-husk"
+            ],
+            "hp": "HP <= 1"
+          },
+          "type": "present"
         }
       ]
     }

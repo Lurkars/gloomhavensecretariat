@@ -40,10 +40,19 @@
         {
           "identifier": {
             "type": "monster",
+            "edition": "fh",
+            "name": "harbinger-of-shadow-1|harbinger-of-shadow-2"
+          },
+          "type": "unshareHp",
+          "value": "harbinger"
+        },
+        {
+          "identifier": {
+            "type": "monster",
             "name": "harbinger-of-shadow-2"
           },
           "type": "setHp",
-          "value": "[Math.floor(10x(C-1)/2)]"
+          "value": "[Math.floor(HPx(C-1)/2)]"
         }
       ]
     }

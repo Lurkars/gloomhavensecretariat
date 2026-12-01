@@ -243,7 +243,6 @@ export class ScenarioFinish {
   chooseUnlockCharacter: string | undefined;
   challenges: number = 0;
   calendarSectionConditional: boolean[] = [];
-  calenderSectionManual: number[] = []; // migration
   calendarSectionManual: number[] = [];
   randomItem: Identifier | undefined = undefined;
   randomItemIndex: number = -1;

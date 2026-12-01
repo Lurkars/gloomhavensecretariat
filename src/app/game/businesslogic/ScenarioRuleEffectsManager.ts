@@ -1,6 +1,7 @@
 import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
+import { Action, ActionType } from 'src/app/game/model/data/Action';
 import { AttackModifierType } from 'src/app/game/model/data/AttackModifier';
 import { Condition, ConditionName, EntityCondition } from 'src/app/game/model/data/Condition';
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
@@ -10,7 +11,7 @@ import { ObjectiveData, ScenarioObjectiveIdentifier } from 'src/app/game/model/d
 import { MonsterStandeeData } from 'src/app/game/model/data/RoomData';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { MonsterSpawnData, ScenarioRule, ScenarioRuleIdentifier } from 'src/app/game/model/data/ScenarioRule';
-import { Entity, EntityValueFunction } from 'src/app/game/model/Entity';
+import { Entity, EntityValueFunction, SHARED_HP_TAG } from 'src/app/game/model/Entity';
 import { Figure } from 'src/app/game/model/Figure';
 import { Game, GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
@@ -39,6 +40,8 @@ export class ScenarioRuleEffectsManager {
       this.applyRuleElements(rule);
 
       if (rule.figures) {
+        this.applyRuleSharedHealth(rule);
+
         this.applyRuleFigureEffects(rule, identifier, entityFilter);
 
         this.applyRuleKillLowest(rule, entityFilter);
@@ -247,6 +250,7 @@ export class ScenarioRuleEffectsManager {
                 }
 
                 entity.health = hp;
+                gameManager.entityManager.syncSharedHealth(entity);
                 break;
               case 'dormant':
                 if (entity instanceof MonsterEntity) {
@@ -283,6 +287,41 @@ export class ScenarioRuleEffectsManager {
           });
         });
       });
+  }
+
+  private applyRuleSharedHealth(rule: ScenarioRule) {
+    rule.figures
+      .filter((figureRule) => figureRule.type === 'unshareHp')
+      .forEach((figureRule) => {
+        const group = SHARED_HP_TAG + (figureRule.value || '');
+        gameManager.scenarioRulesManager.entitiesByFigureRule(figureRule, rule).forEach((entity) => {
+          entity.tags = entity.tags.filter((tag) => (figureRule.value ? tag !== group : !tag.startsWith(SHARED_HP_TAG)));
+        });
+      });
+
+    const groups: Record<string, Entity[]> = {};
+    rule.figures
+      .filter((figureRule) => figureRule.type === 'shareHp')
+      .forEach((figureRule) => {
+        const group = SHARED_HP_TAG + (figureRule.value || 'default');
+        groups[group] = groups[group] || [];
+        gameManager.scenarioRulesManager.entitiesByFigureRule(figureRule, rule).forEach((entity) => {
+          if (!groups[group].includes(entity)) {
+            groups[group].push(entity);
+          }
+        });
+      });
+
+    Object.entries(groups).forEach(([group, entities]) => {
+      if (entities.length === 0) {
+        return;
+      }
+      entities.forEach((entity) => {
+        entity.tags = [...entity.tags.filter((tag) => !tag.startsWith(SHARED_HP_TAG)), group];
+      });
+      const lowest = entities.reduce((a, b) => (b.health < a.health ? b : a));
+      gameManager.entityManager.syncSharedHealth(lowest);
+    });
   }
 
   private applyRuleKillLowest(rule: ScenarioRule, entityFilter: Entity[] | undefined) {
@@ -580,7 +619,10 @@ export class ScenarioRuleEffectsManager {
 
             statEffect.initiative = statEffectRule.statEffect.initiative;
             statEffect.flying = statEffectRule.statEffect.flying;
-            statEffect.actions = statEffectRule.statEffect.actions;
+            statEffect.actions =
+              statEffectRule.reference && statEffectRule.statEffect.actions
+                ? this.referenceActions(statEffectRule.statEffect.actions, referenceValue)
+                : statEffectRule.statEffect.actions;
             statEffect.special = statEffectRule.statEffect.special;
             statEffect.immunities = statEffectRule.statEffect.immunities;
             statEffect.deck = statEffectRule.statEffect.deck;
@@ -617,6 +659,18 @@ export class ScenarioRuleEffectsManager {
         });
       });
     }
+  }
+
+  private referenceActions(actions: Action[], referenceValue: number): Action[] {
+    return actions.map((action) =>
+      Object.assign(new Action(action.type), action, {
+        value:
+          typeof action.value === 'string' && action.type !== ActionType.custom
+            ? action.value.replaceAll('X', '' + referenceValue)
+            : action.value,
+        subActions: action.subActions ? this.referenceActions(action.subActions, referenceValue) : action.subActions
+      })
+    );
   }
 
   private applyRuleRandomDungeon(rule: ScenarioRule) {

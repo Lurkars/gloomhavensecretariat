@@ -109,6 +109,13 @@
         },
         "hand": "Hand ({0})",
         "lost": "Verloren ({0})",
+        "move": {
+          "activeBottom": "Aktiv (unten)",
+          "activeTop": "Aktiv (oben)",
+          "discard": "Ablage",
+          "hand": "Hand",
+          "lost": "Verloren"
+        },
         "prompt": {
           "cardsSelected": "Initiative {0} - übernehmen, um die Karten zu bestätigen",
           "chooseHand": "Handkarten wählen: {0}/{1} Karten",
@@ -120,7 +127,6 @@
           "selectCards": "2 Handkarten für diese Runde wählen: {0}/2",
           "selectCardsOrRest": "2 Handkarten für diese Runde wählen oder eine lange Rast ankündigen: {0}/2"
         },
-        "removeActive": "Entfernen",
         "rerollShortRest": "'{0}' behalten und andere Karte verlieren (1 Schaden)",
         "selected": "Ausgewählt",
         "shortRest": "Kurze Rast",
@@ -2231,12 +2237,14 @@
         "scenarioEffect": "als Szenarioeffekt",
         "setAbility": "Aktive Fertigkeitskarte von {0} auf '{1}' festlegen",
         "setHp": "{0} TP auf {2}",
+        "shareHp": "{0} teilen sich ihre Trefferpunkte",
         "shuffleAbilities": "Mische Fertigkeitendeck für {0}",
         "toggleAfterTurnSummon": "Beschwörungen agieren erst nach Charakter umschalten für {0}",
         "toggleOff": "{0} inaktiv setzen",
         "toggleOn": "{0} aktiv setzen",
         "transfer": "{0} wird zu %data.monster.{1}% {4}",
-        "transferEntities": "{0} wird zu %data.monster.{1}% {4}"
+        "transferEntities": "{0} wird zu %data.monster.{1}% {4}",
+        "unshareHp": "{0} teilen sich nicht mehr ihre Trefferpunkte"
       },
       "finish": {
         "lost": "Szenario verloren!",
@@ -3220,10 +3228,6 @@
       "": "Belohnungen von Szenario anwenden",
       "hint": "Automatische Belohnungen für Szenario anwenden: Gold, XP etc. an die entsprechenden Charaktere"
     },
-    "scenarioRewardsItems": {
-      "": "Zufälligen Gegenstand für Szenario ziehen",
-      "hint": "Automatisch einen zufälligen Gegenstand für Szenario Belohnung ziehen."
-    },
     "scenarioRooms": {
       "": "Szenario Räume",
       "hint": "Freischalten einzelner Räume in einem Szenario. Wenn nicht ausgewählt, ist auch das automatische Hinzufügen von Aufstellern deaktiviert."
@@ -3557,8 +3561,8 @@
         "cardFromDeck": "Karte '{1}' aus den Fertigkeitskarten von {0} entfernen",
         "cardToDeck": "Karte '{1}' zu den Fertigkeitskarten von {0} hinzufügen",
         "longRestCard": "Lange Rast von {0}, Karte '{1}' verlieren",
+        "moveCard": "Karte '{1}' von {0} nach {2} verschieben",
         "playCards": "{0} spielt {1}",
-        "removeActiveCard": "Aktive Karte '{1}' von {0} entfernen",
         "rerollShortRest": "Kurze Rast von {0} neu ziehen",
         "resetDeck": "Fertigkeitskarten von {0} zurücksetzen",
         "selectCards": "Karten {1} für {0} auswählen",
@@ -4534,6 +4538,64 @@
       "zoomIn": "Reinzoomen",
       "zoomOut": "Rauszoomen",
       "zoomReset": "Zoom zurücksetzen"
+    },
+    "migration": {
+      "": "Datenmigration",
+      "change": {
+        "achievementsList": "Gruppe '{0}': Erfolge in eine Liste umgewandelt",
+        "attackModifierId": "Angriffsmodifikator-Karte '{0}' umbenannt in '{1}'",
+        "blinkblade": "{0}: Identitäten der Blinkblade getauscht",
+        "calendarSectionManual": "Manuelle Kalenderabschnitte der Szenariozusammenfassung umbenannt",
+        "campaignSticker": "Kampagnenaufkleber '{0}' ersetzt durch '{1}'",
+        "discardedAttackModifiers": "Abgelegte Angriffsmodifikatoren umbenannt",
+        "discardedScenarioRules": "Verworfene Szenarioregeln umbenannt",
+        "eventDecks": "Gruppe '{0}': Ereignisstapel aus dem Kampagnenfortschritt erstellt",
+        "globalAchievements": "Globaler Erfolg '{0}' ersetzt durch '{1}'",
+        "globalAchievementsList": "Gruppe '{0}': globale Erfolge in eine Liste umgewandelt",
+        "log": "Rückgängig-Infos in {0} Protokolleinträge umgewandelt",
+        "lootCardId": "Kartennummer {1} der Beutekarte '{0}' zugewiesen",
+        "lootCardIdMetal": "Kartennummer der Metall-Beutekarte von {0} auf {1} korrigiert",
+        "lootCardIdUnknown": "Keine Kartennummer für Beutekarte '{0}' gefunden",
+        "lootValue": "Wert '{1}' der Beutekarte '{0}' umgewandelt",
+        "lootValueUnknown": "Unbekannter Beutewert '{0}'",
+        "monsterName": "Monster '{0}' umbenannt in '{1}'",
+        "objective": "Ziel '{0}' in Zielcontainer umgewandelt",
+        "partyAchievements": "Gruppenerfolg '{0}' ersetzt durch '{1}'",
+        "personalQuestScenarioChain": "{0}: Szenariofortschritt der persönlichen Aufgabe {1} umgewandelt",
+        "randomScenario": "Zufälliges Szenario {0} als Abschluss von Abschnitt {1} gespeichert",
+        "rpgTalents": "{0}: RPG-Talentzeilen umgewandelt",
+        "setting": "Einstellung '{0}' migriert nach '{1}'",
+        "specialItems": "{0}: Spezialgegenstände '{1}' an die Gruppe übergeben",
+        "summonUuid": "{0}: Kennung für Beschwörung '{1}' vergeben",
+        "unlockedCharacter": "Freigeschalteter Charakter '{0}' ersetzt durch '{1}'",
+        "unlockedCharacterUnknown": "Freigeschalteter Charakter '{0}' nicht gefunden"
+      },
+      "events": "Fehlende Ereignisstapel für Kampagnen erstellen",
+      "files": {
+        "": "Dateien migrieren",
+        "current": "Bereits aktuell, nichts zu migrieren.",
+        "download": "Migrierte Datei herunterladen",
+        "error": "Ungültige Datei",
+        "hint": "Exportierte Spiele, Einstellungen, Charaktere oder Datensicherungen (auch sehr alter Versionen) auswählen, um eine migrierte Datei zu erhalten, die in die aktuelle Version importiert werden kann.",
+        "select": "Dateien auswählen",
+        "version": "Datenversion aktualisiert, keine weiteren Änderungen."
+      },
+      "hint": "Daten älterer Versionen werden beim Öffnen oder Importieren automatisch migriert. Mit diesem Werkzeug können alte Dateien manuell geprüft oder migriert werden.",
+      "storage": {
+        "": "Browserspeicher",
+        "current": "Die gespeicherten Daten sind aktuell.",
+        "download": "Datensicherung herunterladen",
+        "failed": "Migration der gespeicherten Daten fehlgeschlagen, weitere Details in der Browserkonsole.",
+        "migrate": "Gespeicherte Daten migrieren",
+        "migrated": "Die gespeicherten Daten wurden migriert, das ursprüngliche Spiel wurde zu den Spielsicherungen hinzugefügt."
+      },
+      "type": {
+        "character": "Charakter",
+        "dump": "Datensicherung",
+        "game": "Spiel",
+        "settings": "Einstellungen",
+        "unknown": "Unbekannte Datei"
+      }
     },
     "validateEditionData": "Verifiziere Editionsdaten"
   },

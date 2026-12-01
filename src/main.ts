@@ -40,6 +40,10 @@ const routes: Routes = [
   { path: 'tools/items', loadComponent: () => import('src/app/ui/tools/items/items-cards-tool').then((m) => m.ItemsCardsToolComponent) },
   { path: 'tools/label', loadComponent: () => import('src/app/ui/tools/label/label-tool').then((m) => m.LabelToolComponent) },
   {
+    path: 'tools/migration',
+    loadComponent: () => import('src/app/ui/tools/migration/migration-tool').then((m) => m.MigrationToolComponent)
+  },
+  {
     path: 'tools/treasures',
     loadComponent: () => import('src/app/ui/tools/treasures/treasures-tool').then((m) => m.TreasuresToolComponent)
   },

@@ -277,9 +277,7 @@ export class ServerSyncManager {
           settings[setting] = settingsManager.settings[setting];
         });
 
-        // migration
-        settings.serverCode = settingsManager.settings.serverCode || settingsManager.settings.serverPassword;
-        settings.serverPassword = undefined;
+        settings.serverCode = settingsManager.settings.serverCode;
 
         settingsManager.setSettings(Object.assign(new Settings(), settings));
         storageManager.write('settings', 'default', settingsManager.settings);
@@ -292,11 +290,6 @@ export class ServerSyncManager {
   }
 
   onErrorMessage(message: any, ev: any) {
-    // migration
-    if (message.message === 'No enum constant de.champonthis.ghs.server.socket.model.MessageType.PING') {
-      console.debug('Received ping answer...');
-      return;
-    }
     console.warn('[GHS] Error: ', message);
     if (message.message.startsWith('Permission(s) missing') || message.message.startsWith('invalid revision')) {
       if (gameManager.stateManager.lastAction === 'redo' || gameManager.stateManager.lastAction === 'update') {
@@ -305,7 +298,7 @@ export class ServerSyncManager {
         gameManager.stateManager.redo(false);
       }
     }
-    if (message.message && (message.message.startsWith('Invalid password') || message.message.startsWith('Invalid game code'))) {
+    if (message.message && message.message.startsWith('Invalid game code')) {
       console.warn('Disconnect...');
       ev.target?.close();
     }
@@ -323,7 +316,6 @@ export class ServerSyncManager {
       gameManager.stateManager.permissions = this.permissionBackup;
       const message = {
         code: settingsManager.settings.serverCode,
-        password: settingsManager.settings.serverCode, // migration
         type: 'request-game',
         payload: this.game.toModel()
       };
@@ -333,7 +325,6 @@ export class ServerSyncManager {
       if (settingsManager.settings.serverSettings) {
         const message = {
           code: settingsManager.settings.serverCode,
-          password: settingsManager.settings.serverCode, // migration
           type: 'request-settings',
           'allow-empty': true
         };
@@ -375,7 +366,6 @@ export class ServerSyncManager {
     ) {
       const message = {
         code: settingsManager.settings.serverCode,
-        password: settingsManager.settings.serverCode, // migration
         type: 'request-settings',
         'allow-empty': true
       };

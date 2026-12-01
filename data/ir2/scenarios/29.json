@@ -275,6 +275,53 @@
       "round": "R > 12",
       "start": true,
       "finish": "lost"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Nalia"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Belchor"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "R == 12",
+      "figures": [
+        {
+          "identifier": {
+            "type": "enemies",
+            "name": ".*"
+          },
+          "type": "present"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

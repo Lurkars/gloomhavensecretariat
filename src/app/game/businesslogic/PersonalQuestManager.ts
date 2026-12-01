@@ -9,7 +9,6 @@ import { GameScenarioModel } from 'src/app/game/model/Scenario';
 // Scenario chain requirements (`scenario` autotrack) store the number of completed chain scenarios in the progress value,
 // the conclusion of the chain is stored as additional flag bit.
 export const PERSONAL_QUEST_SCENARIO_CONCLUDED = 1 << 10;
-const SCENARIO_CHAIN_MIGRATION_TAG = 'pq-scenario-chain-migration';
 
 export const RETIREMENT_DIALOG_DISMISSED_TAG = 'retirement-dialog-dismissed';
 
@@ -316,28 +315,7 @@ export class PersonalQuestManager {
 
   // call after a personal quest got assigned to a character
   personalQuestAssigned(character: Character) {
-    if (!character.tags.includes(SCENARIO_CHAIN_MIGRATION_TAG)) {
-      character.tags.push(SCENARIO_CHAIN_MIGRATION_TAG);
-    }
     this.unlockPersonalQuestScenarios(character);
-  }
-
-  // migrates progress of scenario requirements from counter semantics (all were counter 1) to chain semantics
-  migrateScenarioChainProgress(character: Character) {
-    if (!character.progress.personalQuest || character.tags.includes(SCENARIO_CHAIN_MIGRATION_TAG)) {
-      return;
-    }
-    const personalQuest = this.personalQuestByCard(character.edition, character.progress.personalQuest);
-    if (!personalQuest) {
-      return;
-    }
-    character.tags.push(SCENARIO_CHAIN_MIGRATION_TAG);
-    personalQuest.requirements.forEach((requirement, i) => {
-      const value = character.progress.personalQuestProgress[i] || 0;
-      if (this.isScenarioChainRequirement(requirement) && value > 0 && value < PERSONAL_QUEST_SCENARIO_CONCLUDED) {
-        character.progress.personalQuestProgress[i] = value | PERSONAL_QUEST_SCENARIO_CONCLUDED;
-      }
-    });
   }
 
   canSetProgress(character: Character, index: number, value: number): boolean {

@@ -94,6 +94,23 @@
           "marker": "f"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Villager"
+          },
+          "type": "killed",
+          "value": "5"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

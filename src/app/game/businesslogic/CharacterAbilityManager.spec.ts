@@ -2,6 +2,7 @@ import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { AbilityCardPlay, ActiveAbilityCard } from 'src/app/game/model/CharacterAbilityCards';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
+import { Action, ActionType, ActionValueType } from 'src/app/game/model/data/Action';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
 import { DeckData } from 'src/app/game/model/data/DeckData';
@@ -152,6 +153,65 @@ describe('CharacterAbilityManager', () => {
       expect(characterAbilityManager.removeActiveCard(character, 2)).toBe('lost');
       expect(cards.discard).toEqual([0, 1]);
       expect(cards.lost).toEqual([1, 2]);
+    });
+
+    it('moves cards manually between piles', () => {
+      const character = buildPlayer();
+      const cards = character.abilityCards!;
+      cards.hand = [0, 1, 2, 3];
+      characterAbilityManager.selectCards(character, [3, 2]);
+      expect(character.initiative).toBe(40);
+      cards.discard = [4];
+      cards.lost = [5];
+      cards.shortRest = [5, 4];
+      expect(characterAbilityManager.cardPile(character, 3)).toBe('selected');
+      expect(characterAbilityManager.cardPile(character, 6)).toBeUndefined();
+      expect(characterAbilityManager.canMoveCard(character, 0, 'hand')).toBe(false);
+      expect(characterAbilityManager.canMoveCard(character, 0, 'selected')).toBe(false);
+      expect(characterAbilityManager.canMoveCard(character, 6, 'discard')).toBe(false);
+      expect(characterAbilityManager.canMoveCard(character, 0, 'active')).toBe(false);
+      expect(characterAbilityManager.canMoveCard(character, 3, 'active', true)).toBe(false);
+      expect(characterAbilityManager.moveCard(character, 5, 'hand')).toBe(true);
+      expect(cards.lost).toEqual([]);
+      expect(cards.hand).toEqual([0, 1, 5]);
+      expect(cards.shortRest).toEqual([]);
+      expect(characterAbilityManager.moveCard(character, 3, 'lost')).toBe(true);
+      expect(cards.selected).toEqual([2]);
+      expect(character.initiative).toBe(0);
+      expect(characterAbilityManager.canMoveCard(character, 2, 'active', true)).toBe(false);
+      expect(characterAbilityManager.canMoveCard(character, 3, 'active')).toBe(false);
+      expect(characterAbilityManager.moveCard(character, 3, 'hand')).toBe(true);
+      expect(characterAbilityManager.moveCard(character, 3, 'active')).toBe(true);
+      expect(characterAbilityManager.moveCard(character, 2, 'hand')).toBe(true);
+      expect(characterAbilityManager.moveCard(character, 2, 'active', true)).toBe(true);
+      expect(cards.active).toEqual([new ActiveAbilityCard(3, false), new ActiveAbilityCard(2, true)]);
+      expect(characterAbilityManager.canMoveCard(character, 2, 'active')).toBe(false);
+      expect(characterAbilityManager.moveCard(character, 2, 'discard')).toBe(true);
+      expect(cards.active).toEqual([new ActiveAbilityCard(3, false)]);
+      expect(cards.discard).toEqual([4, 2]);
+    });
+
+    it('detects persistent, round and lost halves by card actions', () => {
+      const character = buildPlayer();
+      const cards = character.abilityCards!;
+      const persistentLost = new Action(ActionType.concatenation, '', ActionValueType.fixed, [
+        new Action(ActionType.card, 'persistent'),
+        new Action(ActionType.card, 'lost')
+      ]);
+      const round = new Action(ActionType.heal, 2, ActionValueType.fixed, [new Action(ActionType.card, 'round')]);
+      const abilityCard = Object.assign(new AbilityCard(), { cardId: 8, level: 1, actions: [persistentLost], bottomActions: [round] });
+      vi.spyOn(gameManager.editionManager, 'deckData').mockReturnValue(Object.assign(new DeckData(), { abilities: [abilityCard] }));
+      expect(characterAbilityManager.activeType(abilityCard, false)).toBe('persistent');
+      expect(characterAbilityManager.activeType(abilityCard, true)).toBe('round');
+      expect(characterAbilityManager.halfLost(abilityCard, false)).toBe(true);
+      expect(characterAbilityManager.halfLost(abilityCard, true)).toBe(false);
+      cards.hand = [0];
+      expect(characterAbilityManager.canMoveCard(character, 0, 'active', true)).toBe(true);
+      gameManager.game.state = GameState.next;
+      cards.hand = [];
+      cards.selected = [0];
+      expect(characterAbilityManager.playCard(character, 0, 'top')).toBe('active');
+      expect(characterAbilityManager.removeActiveCard(character, 0)).toBe('lost');
     });
 
     it('blocks the round until cards are selected or a long rest is declared', () => {

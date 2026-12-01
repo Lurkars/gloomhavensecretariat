@@ -27,6 +27,23 @@
       "round": "R == 1",
       "start": true,
       "note": "%data.scenario.rules.ir2.26.1%"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Citizen"
+          },
+          "type": "killed",
+          "value": "3"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

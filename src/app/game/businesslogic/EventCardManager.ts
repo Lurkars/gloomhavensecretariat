@@ -138,7 +138,7 @@ export class EventCardManager {
     }
   }
 
-  buildPartyDeckMigration(edition: string) {
+  buildPartyDecks(edition: string) {
     if (!this.game.party.eventDecks || !Object.keys(this.game.party.eventDecks).length) {
       const campaignData = gameManager.campaignManager.campaignData(edition);
       if (campaignData.events) {
@@ -153,12 +153,12 @@ export class EventCardManager {
           this.game.party.scenarios
             .filter((s) => gameManager.editionManager.isEditionRelevant(s.edition, edition, true))
             .map((s) => gameManager.scenarioManager.getScenario(s.index, s.edition, s.group))
-            .forEach((scenarioData) => this.buildPartyDeckMigrationScenarioHelper(scenarioData));
+            .forEach((scenarioData) => this.buildPartyDecksScenarioHelper(scenarioData));
 
           this.game.party.conclusions
             .filter((s) => gameManager.editionManager.isEditionRelevant(s.edition, edition, true))
             .map((s) => gameManager.scenarioManager.getSection(s.index, s.edition, s.group, true))
-            .forEach((scenarioData) => this.buildPartyDeckMigrationScenarioHelper(scenarioData));
+            .forEach((scenarioData) => this.buildPartyDecksScenarioHelper(scenarioData));
 
           this.game.unlockedCharacters
             .map((unlock) => gameManager.editionManager.getCharacterData(unlock.split(':')[1], unlock.split(':')[0]))
@@ -191,13 +191,13 @@ export class EventCardManager {
             }
           });
 
-          console.debug('Migrated event decks');
+          console.debug('Built event decks');
         }
       }
     }
   }
 
-  buildPartyDeckMigrationScenarioHelper(scenarioData: ScenarioData | undefined) {
+  buildPartyDecksScenarioHelper(scenarioData: ScenarioData | undefined) {
     if (scenarioData && scenarioData.rewards) {
       if (scenarioData.rewards.events) {
         scenarioData.rewards.events.forEach((event) => {

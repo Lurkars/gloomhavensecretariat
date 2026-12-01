@@ -305,7 +305,7 @@ export class ScenarioFinishManager {
     const success = this.game.finish ? finish.success : true;
     const conclusion = this.finishConclusion(this.game.finish);
     const rewards = this.finishRewards(scenario, conclusion, success);
-    const calendarSectionManual = finish.calendarSectionManual || finish.calenderSectionManual || [];
+    const calendarSectionManual = finish.calendarSectionManual || [];
     finish.calendarSectionManual = ((rewards && rewards.calendarSectionManual) || []).map((_, index) => calendarSectionManual[index] || 0);
     const apply = new ScenarioFinishApply(
       scenario,

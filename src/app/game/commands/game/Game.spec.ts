@@ -106,7 +106,7 @@ describe('Game commands', () => {
     it('starts, toggles and cancels a campaign', () => {
       createTestEdition();
       vi.spyOn(settingsManager, 'automaticTheme').mockImplementation(() => {});
-      vi.spyOn(gameManager.eventCardManager, 'buildPartyDeckMigration').mockImplementation(() => {});
+      vi.spyOn(gameManager.eventCardManager, 'buildPartyDecks').mockImplementation(() => {});
       new CampaignStartCommand('test', 1).execute();
       expect(gameManager.game.edition).toBe('test');
       expect(gameManager.game.party.campaignMode).toBe(true);

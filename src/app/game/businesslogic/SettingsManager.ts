@@ -54,6 +54,10 @@ export class SettingsManager {
       )
     );
 
+    if (await storageManager.migrateLegacyData(gameManager.editionManager.editionData)) {
+      await this.loadSettings();
+    }
+
     await this.applyInitial();
     // apply loaded settings (theme, style, ...) to the UI
     gameManager.triggerUiChange();
@@ -123,70 +127,6 @@ export class SettingsManager {
           this.settings.editionDataUrls.push(defaultEditionDataUrl);
         }
       }
-    }
-
-    if (!settings.theme) {
-      if (settings.fhStyle) {
-        settings.theme = 'fh';
-      } else {
-        settings.theme = 'default';
-      }
-    }
-
-    // migration
-    if (settings.disableAnimations) {
-      settings.animations = false;
-      settings.disableAnimations = false;
-    }
-    if (settings.disableArtwork) {
-      settings.artwork = false;
-      settings.disableArtwork = false;
-    }
-    if (settings.disableColumns) {
-      settings.columns = false;
-      settings.disableColumns = false;
-    }
-    if (settings.disableDragFigures) {
-      settings.dragFigures = false;
-      settings.disableDragFigures = false;
-    }
-    if (settings.disablePinchZoom) {
-      settings.pinchZoom = false;
-      settings.disablePinchZoom = false;
-    }
-    if (settings.disabledTurnConfirmation) {
-      settings.turnConfirmation = false;
-      settings.disabledTurnConfirmation = false;
-    }
-    if (settings.disableSortFigures) {
-      settings.sortFigures = false;
-      settings.disableSortFigures = false;
-    }
-    if (settings.disableStandees) {
-      settings.standees = false;
-      settings.disableStandees = false;
-    }
-    if (settings.disableWakeLock) {
-      settings.wakeLock = false;
-      settings.disableWakeLock = false;
-    }
-
-    if (settings.serverPassword) {
-      settings.serverCode = settings.serverPassword;
-      settings.serverPassword = undefined;
-    }
-
-    if (!settings.combineSummonAction) {
-      settings.combineInteractiveAbilities = false;
-      settings.combineSummonAction = true;
-    }
-
-    if (!settings.treasuresLootItem) {
-      settings.drawRandomItem = false;
-    }
-
-    if (!settings.treasuresLootScenario) {
-      settings.drawRandomScenario = false;
     }
 
     this.sortSpoilers();
@@ -335,18 +275,6 @@ export class SettingsManager {
     this.settings.autoBackupUrl = autoBackupUrl;
     if (this.settings.autoBackupUrl && !this.settings.autoBackupUrl.method) {
       this.settings.autoBackupUrl.method = 'POST';
-    }
-    this.storeSettings();
-  }
-
-  async setDisableWakeLock(disableWakeLock: boolean) {
-    this.settings.disableWakeLock = disableWakeLock;
-    if (disableWakeLock && gameManager.stateManager.wakeLock) {
-      gameManager.stateManager.wakeLock.release().then(() => {
-        gameManager.stateManager.wakeLock = null;
-      });
-    } else if (!disableWakeLock && !gameManager.stateManager.wakeLock && 'wakeLock' in navigator) {
-      gameManager.stateManager.wakeLock = await navigator.wakeLock.request('screen');
     }
     this.storeSettings();
   }

@@ -4,7 +4,7 @@ import { Component, inject, input, OnInit } from '@angular/core';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
-import { AbilityCardHalf, AbilityCardPlay, CharacterAbilityCards } from 'src/app/game/model/CharacterAbilityCards';
+import { AbilityCardHalf, AbilityCardPile, AbilityCardPlay, CharacterAbilityCards } from 'src/app/game/model/CharacterAbilityCards';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
 import { Action, ActionType } from 'src/app/game/model/data/Action';
 import { GameState } from 'src/app/game/model/Game';
@@ -14,6 +14,9 @@ import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
+
+type MoveTarget = { pile: AbilityCardPile; bottom: boolean; label: string; icon: string };
+type MoveTargets = { left: MoveTarget[]; center: MoveTarget[]; right: MoveTarget[] };
 
 @Component({
   imports: [NgClass, NgTemplateOutlet, GhsLabelDirective, GhsTooltipDirective, PointerInputDirective, GhsRangePipe, AbilityCardComponent],
@@ -54,6 +57,7 @@ export class AbilityCardsPlayComponent implements OnInit {
   plays: AbilityCardPlay[] = [];
   defaultTopActions: Action[] = [new Action(ActionType.attack, 2)];
   defaultBottomActions: Action[] = [new Action(ActionType.move, 2)];
+  moveTargets: Record<number, MoveTargets> = {};
   prompt: string = '';
   promptArgs: (string | number)[] = [];
 
@@ -122,7 +126,52 @@ export class AbilityCardsPlayComponent implements OnInit {
     }
     this.playing = scenario && !this.chooseHand && !!this.cards && !this.draw && this.cards.selected.length > 0 && !character.longRest;
     this.plays = this.playing && this.cards ? this.plays.filter((play) => this.cards!.selected.includes(play.index)) : [];
+    this.updateMoveTargets();
     this.updateSelection();
+  }
+
+  // direct moves to the other piles, active only for persistent or round halves
+  updateMoveTargets() {
+    const character = this.character();
+    const cards = this.cards;
+    this.moveTargets = {};
+    if (!cards || this.chooseHand) {
+      return;
+    }
+    const characterAbilityManager = gameManager.characterAbilityManager;
+    const canMove = (index: number) => (target: MoveTarget) =>
+      characterAbilityManager.canMoveCard(character, index, target.pile, target.bottom);
+    [...cards.hand, ...cards.selected, ...this.activeIndices(), ...cards.discard, ...cards.lost].forEach((index) => {
+      const abilityCard = this.abilityCards[index];
+      const center: MoveTarget[] = [{ pile: 'hand', bottom: false, label: 'hand', icon: 'recover' }];
+      if (abilityCard) {
+        [false, true].forEach((bottom) => {
+          const activeType = characterAbilityManager.activeType(abilityCard, bottom);
+          if (activeType) {
+            center.push({ pile: 'active', bottom, label: bottom ? 'activeBottom' : 'activeTop', icon: activeType });
+          }
+        });
+      }
+      this.moveTargets[index] = {
+        left: [{ pile: 'discard', bottom: false, label: 'discard', icon: 'discard' } as MoveTarget].filter(canMove(index)),
+        center: center.filter(canMove(index)),
+        right: [{ pile: 'lost', bottom: false, label: 'lost', icon: 'lost' } as MoveTarget].filter(canMove(index))
+      };
+    });
+  }
+
+  moveCard(index: number, target: MoveTarget) {
+    if (!gameManager.characterAbilityManager.canMoveCard(this.character(), index, target.pile, target.bottom)) {
+      return;
+    }
+    gameManager.stateManager.before(
+      'character.moveCard',
+      this.characterName(),
+      this.cardName(index),
+      '%character.abilities.cards.move.' + target.label + '%'
+    );
+    gameManager.characterAbilityManager.moveCard(this.character(), index, target.pile, target.bottom);
+    gameManager.stateManager.after();
   }
 
   updateSelection() {
@@ -407,15 +456,6 @@ export class AbilityCardsPlayComponent implements OnInit {
     if (this.cards && !this.cards.selected.length) {
       this.close();
     }
-  }
-
-  removeActiveCard(index: number) {
-    if (!gameManager.characterAbilityManager.canRemoveActiveCard(this.character(), index)) {
-      return;
-    }
-    gameManager.stateManager.before('character.removeActiveCard', this.characterName(), this.cardName(index));
-    gameManager.characterAbilityManager.removeActiveCard(this.character(), index);
-    gameManager.stateManager.after();
   }
 
   shortRest() {

@@ -37,6 +37,13 @@
     "lurker-king",
     "ooze"
   ],
+  "rules": [
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh.88%"
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 1,

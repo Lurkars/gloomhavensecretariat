@@ -3037,10 +3037,6 @@
       "": "Zastosuj nagrody scenariusza",
       "hint": "Automatycznie zastosuj nagrody ze skarbów: przyznaj złoto, XP itp. postaciom."
     },
-    "scenarioRewardsItems": {
-      "": "Losowy przedmiot jako nagroda scenariusza",
-      "hint": "Automatycznie dobierz kartę losowego przedmiotu."
-    },
     "scenarioRooms": {
       "": "Pokoje scenariusza",
       "hint": "Odblokowywanie osobnych pokoi w scenariuszu. Jeśli wyłączone, automatyczne dodawanie podstawek również jest wyłączone."

@@ -16,6 +16,7 @@ export class ScenarioRule {
   requiredRules: ScenarioRuleIdentifier[] = [];
   disablingRules: ScenarioRuleIdentifier[] = [];
   requiredScenarios: GameScenarioModel[] = [];
+  requiredGlobalAchievements: string[] = [];
   note: string = '';
   noteTop: string = '';
   rooms: number[] = [];
@@ -117,9 +118,20 @@ export type ScenarioFigureRuleTypes =
   | 'onTurn'
   | 'afterTurn'
   | 'toggleAfterTurnSummon'
-  | 'killLowest';
+  | 'killLowest'
+  | 'exhausted'
+  | 'shareHp'
+  | 'unshareHp';
 
-export const HiddenScenarioFigureRuleTypes: ScenarioFigureRuleTypes[] = ['present', 'dead', 'killed', 'initiative', 'onTurn', 'afterTurn'];
+export const HiddenScenarioFigureRuleTypes: ScenarioFigureRuleTypes[] = [
+  'present',
+  'dead',
+  'killed',
+  'exhausted',
+  'initiative',
+  'onTurn',
+  'afterTurn'
+];
 
 export class ScenarioFigureRuleIdentifier extends AdditionalIdentifier {
   hp: string | undefined;
@@ -127,6 +139,7 @@ export class ScenarioFigureRuleIdentifier extends AdditionalIdentifier {
   conditions: string[] | undefined;
   number: string | undefined;
   identity: number | undefined;
+  personalQuest: string | undefined;
 }
 
 export class RandomDungeonRule {

@@ -45,6 +45,18 @@
   "allies": [
     "algox-icespeaker"
   ],
+  "objectives": [
+    {
+      "name": "Ice Pillar",
+      "escort": true,
+      "health": 1
+    },
+    {
+      "name": "Ice Core",
+      "escort": true,
+      "health": 1
+    }
+  ],
   "lootDeckConfig": {
     "money": 12,
     "lumber": 2,
@@ -132,6 +144,22 @@
     {
       "round": "R == 12",
       "finish": "won"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Ice Core"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [
@@ -202,6 +230,20 @@
           "player3": "elite",
           "player4": "elite"
         }
+      ],
+      "objectives": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        2,
+        2,
+        2
       ]
     }
   ]

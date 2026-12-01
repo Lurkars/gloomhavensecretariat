@@ -127,27 +127,6 @@ describe('Summon model', () => {
       expect(restored.specialAction).toEqual({ type: 'custom', value: 'special' });
     });
 
-    it('folds shield/retaliate into extraActions on fromModel and clears them', () => {
-      const summon = new Summon('u1', 'bear', '1', 1, 1, SummonColor.blue);
-      summon.shield = { type: 'shield' } as any;
-      summon.retaliate = [{ type: 'retaliate' } as any];
-      summon.shieldPersistent = { type: 'shieldPersistent' } as any;
-      summon.retaliatePersistent = [{ type: 'retaliatePersistent' } as any];
-
-      const model = summon.toModel();
-      const restored = new Summon('u1', '', '', 0, 0, SummonColor.blue);
-      restored.fromModel(model);
-
-      expect(restored.shield).toBeUndefined();
-      expect(restored.retaliate).toEqual([]);
-      expect(restored.shieldPersistent).toBeUndefined();
-      expect(restored.retaliatePersistent).toEqual([]);
-      expect(restored.extraActions).toEqual(expect.arrayContaining([{ type: 'shield' }, { type: 'retaliate' }]));
-      expect(restored.extraActionsPersistent).toEqual(
-        expect.arrayContaining([{ type: 'shieldPersistent' }, { type: 'retaliatePersistent' }])
-      );
-    });
-
     it('generates a uuid on toModel when the summon has none', () => {
       const summon = new Summon('', 'bear', '1', 1, 1, SummonColor.blue);
       summon.uuid = '';

@@ -176,21 +176,6 @@ describe('Character model', () => {
       const restored = new Character(buildCharacterData(), 1);
       expect(() => restored.fromModel(model)).not.toThrow();
     });
-
-    it('round-trips shield/retaliate/extraActions by folding shield and retaliate into extraActions', () => {
-      const character = new Character(buildCharacterData(), 1);
-      character.shield = { type: 'shield' } as any;
-      character.retaliate = [{ type: 'retaliate' } as any];
-
-      const model = character.toModel();
-      const restored = new Character(buildCharacterData(), 1);
-      restored.fromModel(model);
-
-      // per Character.fromModel(), shield/retaliate get folded into extraActions and cleared
-      expect(restored.shield).toBeUndefined();
-      expect(restored.retaliate).toEqual([]);
-      expect(restored.extraActions).toEqual(expect.arrayContaining([{ type: 'shield' }, { type: 'retaliate' }]));
-    });
   });
 });
 
@@ -215,19 +200,6 @@ describe('Character regressions', () => {
 
     expect(restored.identity).toBe(1);
   });
-
-  it('a Blinkblade model from before the identity swap still gets migrated', () => {
-    const character = buildBlinkblade();
-    character.identity = 1;
-    const model = character.toModel();
-    model.tags = [];
-    const restored = buildBlinkblade();
-
-    restored.fromModel(model);
-
-    expect(restored.identity).toBe(0);
-    expect(restored.tags).toContain('blinkblade-identity-migration');
-  });
 });
 
 describe('Character model copies', () => {
@@ -247,8 +219,8 @@ describe('Character model copies', () => {
 
     restored.fromModel(model);
     restored.markers.push('gh-brute');
+    restored.tags.push('test');
 
-    expect(restored.tags).toContain('blinkblade-identity-migration');
     expect(model.tags).toEqual([]);
     expect(model.tokenValues).toEqual([]);
     expect(model.markers).toEqual([]);

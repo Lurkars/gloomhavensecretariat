@@ -16,6 +16,11 @@
     "savvas-icestorm",
     "wind-demon"
   ],
+  "allies": [
+    "city-guard",
+    "flame-demon",
+    "living-bones"
+  ],
   "objectives": [
     {
       "name": "Door",
@@ -65,6 +70,54 @@
           "value": "minus1extra:2",
           "scenarioEffect": true
         }
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.city-rule%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "flame-demon",
+            "type": "normal"
+          }
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-demons"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.city-rule%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-bones",
+            "type": "normal"
+          }
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-merchants"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.city-rule%",
+      "spawns": [
+        {
+          "monster": {
+            "name": "city-guard",
+            "type": "normal"
+          }
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-military"
       ]
     }
   ],

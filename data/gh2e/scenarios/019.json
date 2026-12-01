@@ -49,6 +49,194 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "chaos-demon"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "amAdd",
+          "value": "curse:2"
+        }
+      ]
+    },
+    {
+      "round": "R % 2 == 0",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.19-pillar%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Cleansing Pillar.*"
+          },
+          "type": "present"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.19-destroyed%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Cleansing Pillar 1"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "chaos-demon"
+          },
+          "type": "gainCondition",
+          "value": "strengthen"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.19-destroyed%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Cleansing Pillar 2"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "chaos-demon"
+          },
+          "type": "gainCondition",
+          "value": "strengthen"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.19-destroyed%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Cleansing Pillar 3"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "chaos-demon"
+          },
+          "type": "gainCondition",
+          "value": "strengthen"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.19-destroyed%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Cleansing Pillar 4"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "chaos-demon"
+          },
+          "type": "gainCondition",
+          "value": "strengthen"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.19-destroyed%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Cleansing Pillar 5"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "chaos-demon"
+          },
+          "type": "gainCondition",
+          "value": "strengthen"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.19-destroyed%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Cleansing Pillar 6"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "chaos-demon"
+          },
+          "type": "gainCondition",
+          "value": "strengthen"
+        }
+      ]
     }
   ],
   "rooms": [

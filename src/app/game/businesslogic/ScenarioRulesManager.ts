@@ -7,6 +7,7 @@ import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import {
   HiddenScenarioFigureRuleTypes,
   ScenarioFigureRule,
+  ScenarioFigureRuleIdentifier,
   ScenarioRule,
   ScenarioRuleIdentifier
 } from 'src/app/game/model/data/ScenarioRule';
@@ -371,6 +372,17 @@ export class ScenarioRulesManager {
         }
       }
 
+      if (active && rule.figures) {
+        rule.figures
+          .filter((figureRule) => figureRule.type === 'exhausted')
+          .forEach((figureRule) => {
+            const exhausted = this.figuresByFigureRule(figureRule, rule).filter(
+              (figure) => figure instanceof Character && figure.exhausted
+            ).length;
+            active = active && exhausted > 0 && exhausted >= EntityValueFunction(figureRule.value || 1);
+          });
+      }
+
       if (active) {
         if (rule.figures && rule.figures.filter((figureRule) => figureRule.type === 'initiative').length > 0) {
           rule.figures
@@ -431,6 +443,15 @@ export class ScenarioRulesManager {
             this.game.party.scenarios.find(
               (other) => other.edition === scenario.edition && other.index === scenario.index && other.group === scenario.group
             ) !== undefined;
+        });
+      }
+
+      if (rule.requiredGlobalAchievements && rule.requiredGlobalAchievements.length) {
+        const achievements = this.game.party.globalAchievementsList.map((achievement) => achievement.toLowerCase().trim());
+        rule.requiredGlobalAchievements.forEach((required) => {
+          const negate = required.startsWith('!');
+          const achievement = (negate ? required.substring(1) : required).toLowerCase().trim();
+          active = active && achievements.includes(achievement) !== negate;
         });
       }
 
@@ -892,6 +913,12 @@ export class ScenarioRulesManager {
   }
 
   figuresByFigureRule(figureRule: ScenarioFigureRule, rule: ScenarioRule): Figure[] {
+    if (figureRule.identifier && figureRule.identifier.personalQuest) {
+      const personalQuest = figureRule.identifier.personalQuest;
+      return this.figuresByFigureRule(this.withoutPersonalQuest(figureRule), rule).filter(
+        (figure) => figure instanceof Character && figure.progress.personalQuest === personalQuest
+      );
+    }
     const ref = figureRule.identifierRef;
     if (typeof ref === 'number') {
       if (
@@ -999,6 +1026,12 @@ export class ScenarioRulesManager {
   }
 
   entitiesByFigureRule(figureRule: ScenarioFigureRule, rule: ScenarioRule | undefined): Entity[] {
+    if (figureRule.identifier && figureRule.identifier.personalQuest) {
+      const personalQuest = figureRule.identifier.personalQuest;
+      return this.entitiesByFigureRule(this.withoutPersonalQuest(figureRule), rule).filter(
+        (entity) => entity instanceof Character && entity.progress.personalQuest === personalQuest
+      );
+    }
     const ref = figureRule.identifierRef;
     if (typeof ref === 'number') {
       if (
@@ -1059,6 +1092,12 @@ export class ScenarioRulesManager {
       }
 
       return filter;
+    });
+  }
+
+  private withoutPersonalQuest(figureRule: ScenarioFigureRule): ScenarioFigureRule {
+    return Object.assign(new ScenarioFigureRule(), figureRule, {
+      identifier: Object.assign(new ScenarioFigureRuleIdentifier('', ''), figureRule.identifier, { personalQuest: undefined })
     });
   }
 

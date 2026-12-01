@@ -118,6 +118,23 @@
           "marker": "f"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Elemental Core"
+          },
+          "type": "dead",
+          "value": "3"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

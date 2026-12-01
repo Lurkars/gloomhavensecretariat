@@ -1,6 +1,6 @@
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
-import { RPG_ACTIVE_TALENT_ROWS, RPG_ITEM_ROWS, RPG_TALENT_ROWS, RpgPower, RpgProgress } from 'src/app/game/model/CharacterProgress';
+import { RPG_ITEM_ROWS, RPG_TALENT_ROWS, RpgPower, RpgProgress } from 'src/app/game/model/CharacterProgress';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
 
@@ -16,16 +16,6 @@ describe('CharacterRpgManager', () => {
     const rpg = characterRpgManager.rpgProgress(undefined);
     expect(rpg.talents.length).toBe(RPG_TALENT_ROWS);
     expect(rpg.items.length).toBe(RPG_ITEM_ROWS);
-  });
-
-  it('migrates the legacy 2 active + 2 passive talent layout', () => {
-    const source = Object.assign(new RpgProgress(), {
-      talents: [talent('active1'), talent('active2'), talent('passive1'), talent('passive2')]
-    });
-    const rpg = characterRpgManager.rpgProgress(source);
-    expect(rpg.talents.map((power) => power.name)).toEqual(['active1', 'active2', '', 'passive1', 'passive2', '', '']);
-    expect(rpg.talents.findIndex((power) => power.name === 'passive1')).toBe(RPG_ACTIVE_TALENT_ROWS);
-    expect(source.talents.length).toBe(4);
   });
 
   it('keeps the current talent layout unchanged', () => {

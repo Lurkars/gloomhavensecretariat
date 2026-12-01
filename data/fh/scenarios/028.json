@@ -74,7 +74,7 @@
       "spawns": [
         {
           "monster": {
-            "name": "algox-archer",
+            "name": "algox-guard",
             "player2": "normal",
             "player3": "normal",
             "player4": "elite"
@@ -83,7 +83,7 @@
         },
         {
           "monster": {
-            "name": "algox-guard",
+            "name": "algox-archer",
             "player2": "normal",
             "player3": "normal",
             "player4": "elite"
@@ -97,7 +97,7 @@
       "spawns": [
         {
           "monster": {
-            "name": "algox-archer",
+            "name": "algox-guard",
             "player2": "normal",
             "player3": "elite",
             "player4": "elite"
@@ -106,7 +106,7 @@
         },
         {
           "monster": {
-            "name": "algox-guard",
+            "name": "algox-archer",
             "player2": "normal",
             "player3": "elite",
             "player4": "elite"
@@ -131,6 +131,53 @@
         }
       ],
       "finish": "lost"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "character",
+            "name": ".*"
+          },
+          "type": "exhausted"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.fh.28-snowspeaker%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "algox-snowspeaker"
+          },
+          "type": "dead"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.fh.28-icespeaker%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "algox-icespeaker"
+          },
+          "type": "dead"
+        }
+      ]
     }
   ],
   "rooms": [

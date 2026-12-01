@@ -1,6 +1,7 @@
 import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, inject, input, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
@@ -15,7 +16,7 @@ import { TabClickDirective } from 'src/app/ui/helper/tabclick';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
-  imports: [NgClass, DragDropModule, GhsLabelDirective, TabClickDirective, TrackUUIDPipe, SettingMenuComponent],
+  imports: [NgClass, DragDropModule, RouterLink, GhsLabelDirective, TabClickDirective, TrackUUIDPipe, SettingMenuComponent],
   selector: 'ghs-datamanagement-menu',
   templateUrl: 'datamanagement.html',
   styleUrls: ['../menu.scss', 'datamanagement.scss']
@@ -224,7 +225,7 @@ export class DatamanagementMenuComponent implements OnInit {
     const reader = new FileReader();
     try {
       reader.addEventListener('load', async (event: any) => {
-        const data = JSON.parse(event.target.result);
+        const data = await this.migrate(JSON.parse(event.target.result));
         if (typeof data.revision === 'number') {
           this.importGame(Object.assign(new GameModel(), data));
         } else if (typeof data.zoom === 'number') {
@@ -246,6 +247,12 @@ export class DatamanagementMenuComponent implements OnInit {
       inputEvent.target.parentElement.classList.add('warning');
       this.working = '';
     }
+  }
+
+  // data of older versions gets migrated, the migration is loaded only if needed
+  async migrate(data: any): Promise<any> {
+    const { migrate } = await import('src/app/game/migration/Migration');
+    return migrate(data, gameManager.editionManager.editionData, { events: settingsManager.settings.events }).data;
   }
 
   importGame(gameModel: GameModel) {
@@ -301,7 +308,7 @@ export class DatamanagementMenuComponent implements OnInit {
     gameManager.stateManager.errorLog = data.errorLog || [];
     const keys = Object.keys(data);
     let success = false;
-    // migration: data dumps of older versions contain undo infos instead of a log, they get migrated on reload
+    // the log describes the current undo history, so it must not be kept for imported undo snapshots
     if (!keys.some((key) => key === 'log' || key === 'ghs-log')) {
       await storageManager.clear('log');
     }
@@ -312,13 +319,11 @@ export class DatamanagementMenuComponent implements OnInit {
         await storageManager.write('game', 'default', data[origKey]);
         success = true;
       } else if (key === 'settings') {
-        await storageManager.write('settings', 'default', Object.assign(new Settings(), data[origKey]));
+        await storageManager.write('settings', 'default', data[origKey]);
       } else if (key === 'undo') {
         await storageManager.writeArray('undo', data[origKey]);
       } else if (key === 'redo') {
         await storageManager.writeArray('redo', data[origKey]);
-      } else if (key === 'undo-infos') {
-        await storageManager.writeArray('undo-infos', data[origKey]);
       } else if (key === 'log') {
         await storageManager.writeArray('log', data[origKey]);
       } else if (key === 'game-backup') {

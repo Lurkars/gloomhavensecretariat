@@ -54,13 +54,13 @@
         {
           "edition": "fh",
           "scenario": "81.5",
-          "index": 1,
+          "index": 0,
           "section": true
         },
         {
           "edition": "fh",
           "scenario": "81.5",
-          "index": 2,
+          "index": 1,
           "section": true
         }
       ]

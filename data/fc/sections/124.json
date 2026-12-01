@@ -81,7 +81,7 @@
             ]
           },
           "type": "damage",
-          "value": "HP/2"
+          "value": "[Math.floor(H/2)]"
         }
       ]
     }

@@ -32,6 +32,129 @@
       "health": "10+(2xL)"
     }
   ],
+  "rules": [
+    {
+      "round": "R == 1",
+      "start": true,
+      "note": "%data.scenario.rules.gh2e.25%"
+    },
+    {
+      "round": "R % 4 == 1",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "flame-demon",
+            "player2": "normal",
+            "player3": "normal",
+            "player4": "elite"
+          },
+          "marker": "a"
+        }
+      ]
+    },
+    {
+      "round": "R % 4 == 2",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "earth-demon",
+            "player2": "normal",
+            "player3": "elite",
+            "player4": "elite"
+          },
+          "marker": "b"
+        }
+      ]
+    },
+    {
+      "round": "R % 4 == 3",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "frost-demon",
+            "player2": "normal",
+            "player3": "normal",
+            "player4": "elite"
+          },
+          "marker": "c"
+        }
+      ]
+    },
+    {
+      "round": "R % 4 == 0",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "wind-demon",
+            "player2": "normal",
+            "player3": "elite",
+            "player4": "elite"
+          },
+          "marker": "d"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "note": "%data.scenario.rules.gh2e.25-damage%",
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "flame-demon"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "earth-demon"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "frost-demon"
+          },
+          "type": "killed",
+          "value": "1"
+        },
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "wind-demon"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": ".*-demon"
+          },
+          "type": "killed",
+          "value": "20"
+        }
+      ],
+      "finish": "won"
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 1,

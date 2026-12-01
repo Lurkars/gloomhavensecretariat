@@ -11,6 +11,7 @@
     {
       "round": "true",
       "always": true,
+      "once": true,
       "figures": [
         {
           "identifier": {
@@ -27,6 +28,78 @@
           "monster": {
             "name": "valrath-savage",
             "type": "elite"
+          }
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Civilian"
+          },
+          "type": "killed",
+          "value": "2"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "valrath-savage",
+            "type": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Civilian"
+          },
+          "type": "killed",
+          "value": "3"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "valrath-savage",
+            "type": "normal"
+          }
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Civilian"
+          },
+          "type": "killed",
+          "value": "4"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "valrath-savage",
+            "type": "normal"
           }
         }
       ]

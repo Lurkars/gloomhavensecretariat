@@ -45,8 +45,7 @@ describe('AbilityDeckDialogComponent', () => {
     gameManager.game.figures = [];
     settingsManager.settings.editions = ['gh'];
     // Guard against labelManager.label leaking in from another spec file that ran earlier in
-    // this worker (e.g. StateManager.spec.ts/datamanagement.spec.ts populate it for Party.migrate())
-    // — abilityLabel()'s assertions depend on a clean/empty label object.
+    // this worker - abilityLabel()'s assertions depend on a clean/empty label object.
     labelManager.label = {};
   });
 

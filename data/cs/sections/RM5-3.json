@@ -84,6 +84,23 @@
           "marker": "a"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Vermling Scouts"
+          },
+          "type": "dead",
+          "value": "2"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

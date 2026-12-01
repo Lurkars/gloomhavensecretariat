@@ -5,7 +5,7 @@
   "monsters": [
     "flame-demon",
     "sun-demon",
-    "the-prime-demon-56"
+    "the-prime-demon-scenario-56"
   ],
   "rooms": [
     {
@@ -21,7 +21,7 @@
           "type": "normal"
         },
         {
-          "name": "the-prime-demon-56",
+          "name": "the-prime-demon-scenario-56",
           "type": "boss"
         }
       ]

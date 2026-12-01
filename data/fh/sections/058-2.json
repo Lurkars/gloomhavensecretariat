@@ -37,7 +37,7 @@
           "monster": {
             "name": "flaming-bladespinner",
             "player2": "normal",
-            "player3": "normal",
+            "player3": "elite",
             "player4": "elite"
           },
           "marker": "a"
@@ -63,7 +63,7 @@
           "monster": {
             "name": "flaming-bladespinner",
             "player2": "normal",
-            "player3": "elite",
+            "player3": "normal",
             "player4": "elite"
           },
           "marker": "a"

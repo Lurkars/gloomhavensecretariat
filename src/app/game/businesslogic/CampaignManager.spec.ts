@@ -73,7 +73,7 @@ describe('CampaignManager', () => {
     it('starts a campaign for the edition, resets event decks and updates the default attack modifier decks', () => {
       vi.spyOn(settingsManager, 'automaticTheme').mockImplementation(() => {});
       const updateDefaultDecks = vi.spyOn(gameManager.attackModifierManager, 'updateDefaultDecks').mockImplementation(() => {});
-      const buildPartyDeckMigration = vi.spyOn(gameManager.eventCardManager, 'buildPartyDeckMigration').mockImplementation(() => {});
+      const buildPartyDecks = vi.spyOn(gameManager.eventCardManager, 'buildPartyDecks').mockImplementation(() => {});
       gameManager.game.party.eventDecks = { city: [] } as any;
       const unlockBuildings = vi.spyOn(gameManager.buildingsManager, 'unlockBuildings').mockReturnValue(false);
       const setupTownGuardDeck = vi.spyOn(gameManager.outpostAttackManager, 'setupTownGuardDeck').mockReturnValue(false);
@@ -85,7 +85,7 @@ describe('CampaignManager', () => {
       expect(gameManager.game.party.campaignMode).toBe(true);
       expect(gameManager.game.party.eventDecks).toEqual({});
       expect(updateDefaultDecks).toHaveBeenCalled();
-      expect(buildPartyDeckMigration).toHaveBeenCalledWith('fh');
+      expect(buildPartyDecks).toHaveBeenCalledWith('fh');
       expect(unlockBuildings).toHaveBeenCalled();
       expect(setupTownGuardDeck).toHaveBeenCalled();
     });

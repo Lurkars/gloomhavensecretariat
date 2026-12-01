@@ -1554,6 +1554,7 @@
         "10": {
           "1": "Each Character occupying tile 01-D, 02-H, or any corridor tiles connecting those two tiles suffers hazardous terrain damage."
         },
+        "12-door": "in starting hexes",
         "27": {
           "1": "Relocate the altar to %game.mapMarker.b%, destroying any overlay tiles in that hex and relocating any figure in that hex to the closest empty hex, then spawn the demon adjacent to the altar.",
           "2": "Relocate the altar to %game.mapMarker.a%, destroying any overlay tiles in that hex and relocating any figure in that hex to the closest empty hex, then spawn the demon adjacent to the altar.",
@@ -1562,9 +1563,12 @@
           "5": "Relocate the altar to %game.mapMarker.f%, destroying any overlay tiles in that hex and relocating any figure in that hex to the closest empty hex, then spawn the demon adjacent to the altar.",
           "6": "Relocate the altar to %game.mapMarker.e%, destroying any overlay tiles in that hex and relocating any figure in that hex to the closest empty hex, then spawn the demon adjacent to the altar."
         },
+        "4-1": "Open the other door %game.mapMarker.1%.",
         "55": {
           "1": "Remove one damage token from the pile next to the map."
         },
+        "65": "Only if the character with the \"Implement of Light\" personal quest exhausts before looting the treasure tile.",
+        "76": "Each revealed tree spawns one Ooze in the closest empty hex.",
         "8": {
           "1": "At the end of his turn the Bandit Commander Performs %game.action.move:20% %game.action.jump% to end on door %game.mapMarker.2% opening it.",
           "2": "At the end of his turn the Bandit Commander Performs %game.action.move:20% %game.action.jump% to end on door %game.mapMarker.3% opening it.",
@@ -1579,7 +1583,16 @@
           "2": "Draw a token and spawn the monster on %game.mapMarker.c%.",
           "3": "Draw two tokens and spawn the monsters on %game.mapMarker.b% and %game.mapMarker.c%.",
           "4": "Draw two tokens and spawn the monsters on %game.mapMarker.d% and %game.mapMarker.e%."
-        }
+        },
+        "98": "Only until all tokens %game.mapMarker.1%-%game.mapMarker.6% have been looted.",
+        "city-rule": "in an empty starting hex. This monster is an ally to you and an enemy to all other monsters.",
+        "19-pillar": "Each Cleansing Pillar performs %game.action.heal:1% (%game.action.target% all, %game.action.range% 2, %game.condition.regenerate%).",
+        "19-destroyed": "All City Archers, City Guards and Hounds within %game.action.range% 2 of the hex the destroyed Cleansing Pillar occupied gain %game.condition.muddle%.",
+        "81": "Spawn the Living Corpse in the hex the grave occupied.",
+        "25": "The Prime Demon does not take a turn, but spawns one demon at initiative 01 each round. Until one Flame, Earth, Frost and Wind Demon each has died, the Prime Demon cannot suffer damage and will not be focused. If 20 demons have died, the Prime Demon is defeated.",
+        "25-damage": "The Prime Demon can now suffer damage and be focused.",
+        "94": "Each character without %game.action.fly% adds -1 %game.action.move% to each of their move abilities.",
+        "99": "At initiative 99, designate one featureless hex and create a 1-hex obstacle in it. Any figure occupying that hex suffers trap damage and is relocated to the closest empty hex. If %game.element.light% is strong, all figures in hexes adjacent to the designated hex suffer hazardous terrain damage (not including any relocated figure)."
       }
     },
     "title": {

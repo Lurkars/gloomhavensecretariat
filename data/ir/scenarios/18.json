@@ -37,6 +37,22 @@
       "round": "R == 1",
       "start": true,
       "note": "%data.scenario.rules.ir.18.1%"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Caravan"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

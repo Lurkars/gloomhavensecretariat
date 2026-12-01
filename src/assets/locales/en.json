@@ -109,6 +109,13 @@
         },
         "hand": "Hand ({0})",
         "lost": "Lost ({0})",
+        "move": {
+          "activeBottom": "Active (bottom)",
+          "activeTop": "Active (top)",
+          "discard": "Discard",
+          "hand": "Hand",
+          "lost": "Lost"
+        },
         "prompt": {
           "cardsSelected": "Initiative {0} - apply to confirm your cards",
           "chooseHand": "Choose your hand: {0}/{1} cards",
@@ -120,7 +127,6 @@
           "selectCards": "Choose 2 cards from your hand for this round: {0}/2",
           "selectCardsOrRest": "Choose 2 cards from your hand for this round or declare a long rest: {0}/2"
         },
-        "removeActive": "Remove",
         "rerollShortRest": "Keep '{0}' and lose another card (1 damage)",
         "selected": "Selected",
         "shortRest": "Short rest",
@@ -2323,12 +2329,14 @@
         "scenarioEffect": "as scenario effect",
         "setAbility": "Set active ability card of {0} to '{1}'",
         "setHp": "{0} HP to {2}",
+        "shareHp": "{0} share their hit points",
         "shuffleAbilities": "Shuffle ability deck for {0}",
         "toggleAfterTurnSummon": "Toggle summons acting after character for {0}",
         "toggleOff": "{0} to inactive",
         "toggleOn": "{0} to active",
         "transfer": "{0} become %data.monster.{1}% {4}",
-        "transferEntities": "{0} become %data.monster.{1}% {4}"
+        "transferEntities": "{0} become %data.monster.{1}% {4}",
+        "unshareHp": "{0} no longer share their hit points"
       },
       "finish": {
         "lost": "Scenario lost!",
@@ -3321,10 +3329,6 @@
       "": "Apply Scenario Rewards",
       "hint": "Automatically apply scenario rewards: give gold, XP etc. to characters"
     },
-    "scenarioRewardsItems": {
-      "": "Draw Random Item Scenario Rewards",
-      "hint": "Automatically draw a Random Item card."
-    },
     "scenarioRooms": {
       "": "Scenario Rooms",
       "hint": "Unlocking of separate rooms in a scenario. If not set, also disables automatic adding of standees."
@@ -3660,8 +3664,8 @@
         "cardFromDeck": "Remove card '{1}' from ability deck of {0}",
         "cardToDeck": "Add card '{1}' to ability deck of {0}",
         "longRestCard": "Long rest of {0}, lose card '{1}'",
+        "moveCard": "Move card '{1}' of {0} to {2}",
         "playCards": "{0} played {1}",
-        "removeActiveCard": "Remove active card '{1}' of {0}",
         "rerollShortRest": "Reroll short rest of {0}",
         "resetDeck": "Reset ability deck of {0}",
         "selectCards": "Select cards {1} for {0}",
@@ -4655,6 +4659,64 @@
       "zoomIn": "Zoom-in",
       "zoomOut": "Zoom-out",
       "zoomReset": "Reset Zoom"
+    },
+    "migration": {
+      "": "Data Migration",
+      "change": {
+        "achievementsList": "Party '{0}': achievements converted into a list",
+        "attackModifierId": "Attack modifier card '{0}' renamed to '{1}'",
+        "blinkblade": "{0}: Blinkblade identities swapped",
+        "calendarSectionManual": "Manual calendar sections of the scenario summary renamed",
+        "campaignSticker": "Campaign sticker '{0}' replaced by '{1}'",
+        "discardedAttackModifiers": "Discarded attack modifiers renamed",
+        "discardedScenarioRules": "Discarded scenario rules renamed",
+        "eventDecks": "Party '{0}': event decks built from campaign progress",
+        "globalAchievements": "Global achievement '{0}' replaced by '{1}'",
+        "globalAchievementsList": "Party '{0}': global achievements converted into a list",
+        "log": "Undo infos converted into {0} log entries",
+        "lootCardId": "Card id {1} assigned to loot card '{0}'",
+        "lootCardIdMetal": "Card id of metal loot card corrected from {0} to {1}",
+        "lootCardIdUnknown": "No card id found for loot card '{0}'",
+        "lootValue": "Loot card '{0}' value '{1}' converted",
+        "lootValueUnknown": "Unknown loot value '{0}'",
+        "monsterName": "Monster '{0}' renamed to '{1}'",
+        "objective": "Objective '{0}' converted into objective container",
+        "partyAchievements": "Party achievement '{0}' replaced by '{1}'",
+        "personalQuestScenarioChain": "{0}: scenario progress of personal quest {1} converted",
+        "randomScenario": "Random scenario {0} stored as conclusion of section {1}",
+        "rpgTalents": "{0}: RPG talent rows converted",
+        "setting": "Setting '{0}' migrated to '{1}'",
+        "specialItems": "{0}: special items '{1}' moved to the party",
+        "summonUuid": "{0}: id assigned to summon '{1}'",
+        "unlockedCharacter": "Unlocked character '{0}' replaced by '{1}'",
+        "unlockedCharacterUnknown": "Unlocked character '{0}' not found"
+      },
+      "events": "Build missing event decks for campaigns",
+      "files": {
+        "": "Migrate Files",
+        "current": "Already up to date, nothing to migrate.",
+        "download": "Download migrated file",
+        "error": "Invalid file",
+        "hint": "Select exported games, settings, characters or data dumps (also of very old versions) to get a migrated file, which can be imported into the current version.",
+        "select": "Select files",
+        "version": "Data version updated, no other changes."
+      },
+      "hint": "Data of older versions gets migrated automatically when opened or imported. Use this tool to check or migrate old files manually.",
+      "storage": {
+        "": "Browser Storage",
+        "current": "The stored data is up to date.",
+        "download": "Download data dump",
+        "failed": "Migration of the stored data failed, take a look at the browser console for more details.",
+        "migrate": "Migrate stored data",
+        "migrated": "The stored data was migrated, the original game was added to the game backups."
+      },
+      "type": {
+        "character": "Character",
+        "dump": "Data Dump",
+        "game": "Game",
+        "settings": "Settings",
+        "unknown": "Unknown file"
+      }
     },
     "validateEditionData": "Validate Edition Data"
   },

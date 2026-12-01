@@ -21,65 +21,6 @@ export class HistoryManager {
     this.game = game;
   }
 
-  /** migration: undo infos (one per undo/redo snapshot) are replaced by the log */
-  async migrateUndoInfos() {
-    const undoInfos = await gameManager.stateManager.readArray<string[]>('undo-infos');
-    if (!undoInfos.length) {
-      return;
-    }
-    try {
-      if (!this.log.length) {
-        this.log = HistoryManager.undoInfosToLog(undoInfos, gameManager.stateManager.undos, gameManager.stateManager.redos, this.game);
-        this.historyVersion++;
-        await storageManager.writeArray('log', this.log);
-      }
-      await storageManager.clear('undo-infos');
-    } catch (error) {
-      console.error('Failed to migrate undo infos to log:', error);
-    }
-  }
-
-  /**
-   * Convert the former undo infos into log entries.
-   * Layout of the undo infos: one per undo snapshot (oldest first), followed by one per redo snapshot (next redo first).
-   * Missing infos were padded at the front, they become entries without info to keep the snapshots linked.
-   */
-  static undoInfosToLog(
-    undoInfos: string[][],
-    undos: GameModel[],
-    redos: GameModel[],
-    game: { revision: number; revisionOffset: number }
-  ): LogEntry[] {
-    const length = undos.length + redos.length;
-    const infos: (string[] | undefined)[] =
-      undoInfos.length >= length ? undoInfos.slice(undoInfos.length - length) : [...new Array(length - undoInfos.length), ...undoInfos];
-    const log: LogEntry[] = [];
-    infos.forEach((info, index) => {
-      if (!info || !Array.isArray(info)) {
-        info = [];
-      }
-      let revision: number;
-      if (index < undos.length) {
-        revision = effectiveRevision(undos[index]);
-      } else {
-        const redo = index - undos.length;
-        revision = redo === 0 ? effectiveRevision(game) : effectiveRevision(redos[redos.length - redo]);
-      }
-      log.push(
-        new LogEntry(
-          'update',
-          revision,
-          info.map((value) => '' + value),
-          0,
-          undefined,
-          undefined,
-          info[0] === 'serverSync'
-        )
-      );
-    });
-    return log;
-  }
-
   createLog(
     type: LogEntryType,
     info: string[],

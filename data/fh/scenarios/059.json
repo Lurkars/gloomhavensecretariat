@@ -63,6 +63,11 @@
           "value": 3
         }
       ]
+    },
+    {
+      "name": "Control Console",
+      "health": 0,
+      "trackDamage": true
     }
   ],
   "lootDeckConfig": {
@@ -308,6 +313,26 @@
           "marker": "e"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "sections": [
+        "121.1"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Control Console",
+            "hp": "HP >= 3"
+          },
+          "type": "present",
+          "value": "2"
+        }
+      ]
     }
   ],
   "rooms": [
@@ -329,7 +354,9 @@
         }
       ],
       "objectives": [
-        1
+        1,
+        2,
+        2
       ]
     }
   ]

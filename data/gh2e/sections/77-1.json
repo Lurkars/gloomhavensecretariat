@@ -9,7 +9,26 @@
   "objectives": [
     {
       "name": "Bookshelf",
-      "health": "4+LxC"
+      "health": "4+LxC",
+      "escort": true
+    }
+  ],
+  "rules": [
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Bookshelf"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

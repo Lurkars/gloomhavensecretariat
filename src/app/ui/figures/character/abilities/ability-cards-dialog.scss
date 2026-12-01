@@ -140,8 +140,8 @@
       flex-grow: 0;
 
       &.small {
-        width: calc(var(--ghs-unit) * 20 * var(--ghs-text-factor));
-        height: calc(var(--ghs-unit) * 27 * var(--ghs-text-factor));
+        width: calc(var(--ghs-unit) * 26 * var(--ghs-text-factor));
+        height: calc(var(--ghs-unit) * 35.1 * var(--ghs-text-factor));
         margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor));
       }
     }

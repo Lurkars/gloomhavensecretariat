@@ -19,6 +19,7 @@
     {
       "round": "R == 1",
       "start": true,
+      "note": "%data.scenario.rules.gh2e.94%",
       "figures": [
         {
           "identifier": {

@@ -15,6 +15,15 @@
     "deep-terror",
     "harrower-infester"
   ],
+  "allies": [
+    "city-archer",
+    "city-guard",
+    "earth-demon",
+    "living-bones",
+    "living-corpse",
+    "vermling-scout",
+    "wind-demon"
+  ],
   "objectives": [
     {
       "name": "Hail",
@@ -59,6 +68,235 @@
           "value": "muddle",
           "scenarioEffect": true
         }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Hail"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "vermling-scout",
+            "type": "elite"
+          },
+          "marker": "b"
+        },
+        {
+          "monster": {
+            "name": "vermling-scout",
+            "type": "elite"
+          },
+          "marker": "c"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "an-uneasy-peace"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "earth-demon",
+            "type": "normal"
+          },
+          "marker": "b"
+        },
+        {
+          "monster": {
+            "name": "wind-demon",
+            "type": "normal"
+          },
+          "marker": "c"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-demons"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          },
+          "marker": "b"
+        },
+        {
+          "monster": {
+            "name": "living-bones",
+            "type": "normal"
+          },
+          "marker": "c"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-merchants"
+      ]
+    },
+    {
+      "round": "R == 1",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "city-guard",
+            "type": "normal"
+          },
+          "marker": "b"
+        },
+        {
+          "monster": {
+            "name": "city-archer",
+            "type": "normal"
+          },
+          "marker": "c"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-military"
+      ]
+    },
+    {
+      "round": "R % 4 == 0",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "vermling-scout",
+            "type": "elite"
+          },
+          "count": 2,
+          "marker": "d"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "an-uneasy-peace"
+      ]
+    },
+    {
+      "round": "R % 4 == 0",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "earth-demon",
+            "type": "normal"
+          },
+          "marker": "d"
+        },
+        {
+          "monster": {
+            "name": "wind-demon",
+            "type": "normal"
+          },
+          "marker": "d"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-demons"
+      ]
+    },
+    {
+      "round": "R % 4 == 0",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "living-corpse",
+            "type": "normal"
+          },
+          "marker": "d"
+        },
+        {
+          "monster": {
+            "name": "living-bones",
+            "type": "normal"
+          },
+          "marker": "d"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-merchants"
+      ]
+    },
+    {
+      "round": "R % 4 == 0",
+      "start": true,
+      "spawns": [
+        {
+          "monster": {
+            "name": "city-guard",
+            "type": "normal"
+          },
+          "marker": "d"
+        },
+        {
+          "monster": {
+            "name": "city-archer",
+            "type": "normal"
+          },
+          "marker": "d"
+        }
+      ],
+      "requiredGlobalAchievements": [
+        "city-rule-military"
+      ]
+    },
+    {
+      "round": "R == 3",
+      "start": true,
+      "sections": [
+        "71.1"
+      ]
+    },
+    {
+      "round": "R == 6",
+      "start": true,
+      "sections": [
+        "2.3"
+      ]
+    },
+    {
+      "round": "R == 9",
+      "start": true,
+      "sections": [
+        "72.2"
+      ]
+    },
+    {
+      "round": "R == 12",
+      "start": true,
+      "sections": [
+        "93.5"
+      ]
+    },
+    {
+      "round": "R == 15",
+      "start": true,
+      "sections": [
+        "67.1"
       ]
     }
   ],

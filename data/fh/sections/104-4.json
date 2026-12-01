@@ -9,6 +9,26 @@
     "living-bones",
     "ruined-machine"
   ],
+  "objectives": [
+    {
+      "name": "Debris",
+      "health": 0,
+      "trackDamage": true,
+      "marker": "c"
+    },
+    {
+      "name": "Debris",
+      "health": 0,
+      "trackDamage": true,
+      "marker": "d"
+    },
+    {
+      "name": "Debris",
+      "health": 0,
+      "trackDamage": true,
+      "marker": "e"
+    }
+  ],
   "rooms": [
     {
       "roomNumber": 2,
@@ -66,6 +86,11 @@
           "name": "ruined-machine",
           "player4": "normal"
         }
+      ],
+      "objectives": [
+        1,
+        2,
+        3
       ]
     }
   ]

@@ -666,8 +666,6 @@ export class GameAttackModifierDeckModel {
   lastVisible: number;
   state: 'advantage' | 'disadvantage' | undefined;
   bb: boolean;
-  // migration
-  disgarded: number[];
 
   constructor(
     current: number,
@@ -687,7 +685,5 @@ export class GameAttackModifierDeckModel {
     this.lastVisible = lastVisible;
     this.state = state;
     this.bb = bb;
-    // migration
-    this.disgarded = JSON.parse(JSON.stringify(discarded));
   }
 }

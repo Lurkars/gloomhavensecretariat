@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { EditionData } from 'src/app/game/model/data/EditionData';
@@ -20,7 +21,7 @@ function createComponent(): DatamanagementMenuComponent {
 
 describe('DatamanagementMenuComponent', () => {
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [DatamanagementMenuComponent] }).compileComponents();
+    await TestBed.configureTestingModule({ imports: [DatamanagementMenuComponent], providers: [provideRouter([])] }).compileComponents();
 
     gameManager.game.edition = 'gh';
     gameManager.game.unlockedCharacters = [];

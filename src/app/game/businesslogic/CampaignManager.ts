@@ -57,7 +57,7 @@ export class CampaignManager {
     this.game.party.edition = edition;
     gameManager.attackModifierManager.updateDefaultDecks();
     this.game.party.eventDecks = {};
-    gameManager.eventCardManager.buildPartyDeckMigration(edition);
+    gameManager.eventCardManager.buildPartyDecks(edition);
     this.setupCampaign();
   }
 
@@ -110,7 +110,6 @@ export class CampaignManager {
     this.game.figures = [];
     this.game.party.characters = [];
     this.game.party.location = '';
-    this.game.party.achievements = '';
     this.game.party.achievementsList = [];
     this.game.party.reputation = 0;
     this.game.party.prosperity = 0;
@@ -118,7 +117,6 @@ export class CampaignManager {
     this.game.party.conclusions = [];
     this.game.party.casualScenarios = [];
     this.game.party.manualScenarios = [];
-    this.game.party.globalAchievements = '';
     this.game.party.globalAchievementsList = [];
     this.game.party.treasures = [];
     this.game.party.donations = 0;

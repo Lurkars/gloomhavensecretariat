@@ -53,6 +53,38 @@
           "scenarioEffect": true
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "alwaysApply": true,
+      "statEffects": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fh",
+            "name": "elder-ooze"
+          },
+          "reference": {
+            "identifier": {
+              "type": "monster",
+              "edition": "fh",
+              "name": "ooze"
+            },
+            "type": "killed",
+            "value": "C"
+          },
+          "statEffect": {
+            "actions": [
+              {
+                "type": "shield",
+                "value": "[Math.max(0,X)]"
+              }
+            ]
+          },
+          "note": "%data.scenario.rules.fh.84%"
+        }
+      ]
     }
   ],
   "rooms": [

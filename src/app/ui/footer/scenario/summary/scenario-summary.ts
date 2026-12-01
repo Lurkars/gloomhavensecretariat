@@ -287,7 +287,7 @@ export class ScenarioSummaryComponent {
       this.collectiveGold = finish.collectiveGold || [];
       this.collectiveResources = finish.collectiveResources || [];
       this.items = finish.items;
-      this.calendarSectionManual = finish.calendarSectionManual || finish.calenderSectionManual;
+      this.calendarSectionManual = finish.calendarSectionManual;
       this.randomItem = finish.randomItem
         ? gameManager.itemManager.getItem(finish.randomItem.name, finish.randomItem.edition, true)
         : undefined;

@@ -628,49 +628,6 @@ describe('PersonalQuestManager', () => {
     });
   });
 
-  describe('migrateScenarioChainProgress', () => {
-    function withQuest(): Character {
-      const personalQuest = Object.assign(new PersonalQuest(), {
-        cardId: '510',
-        edition: 'gh',
-        requirements: [
-          Object.assign(new PersonalQuestRequirement(), { counter: 3 }),
-          Object.assign(new PersonalQuestRequirement(), { counter: 1, autotrack: 'scenario:52|54', requires: [1] })
-        ]
-      });
-      gameManager.editionManager.editionData = [
-        Object.assign(new EditionData('gh', [], [], [], [], [], []), { personalQuests: [personalQuest] })
-      ];
-      settingsManager.settings.editions = ['gh'];
-      const character = buildCharacter('brute', 'gh');
-      character.progress.personalQuest = '510';
-      return character;
-    }
-
-    it('concludes scenario requirements completed with the former counter semantics, once', () => {
-      const character = withQuest();
-      character.progress.personalQuestProgress = [3, 1];
-
-      personalQuestManager.migrateScenarioChainProgress(character);
-      expect(character.progress.personalQuestProgress).toEqual([3, 1 | PERSONAL_QUEST_SCENARIO_CONCLUDED]);
-
-      character.progress.personalQuestProgress[1] = 2;
-      personalQuestManager.migrateScenarioChainProgress(character);
-      expect(character.progress.personalQuestProgress[1]).toEqual(2);
-    });
-
-    it('does not migrate characters whose quest was assigned with chain semantics', () => {
-      const character = withQuest();
-      vi.spyOn(personalQuestManager, 'unlockPersonalQuestScenarios').mockReturnValue(false);
-      personalQuestManager.personalQuestAssigned(character);
-      character.progress.personalQuestProgress = [3, 2];
-
-      personalQuestManager.migrateScenarioChainProgress(character);
-      expect(character.progress.personalQuestProgress).toEqual([3, 2]);
-      vi.restoreAllMocks();
-    });
-  });
-
   describe('trackPersonalQuestProgressForParty', () => {
     it('bumps the matching requirement for every character figure', () => {
       const a = buildCharacter('brute', 'gh2e');

@@ -1,8 +1,16 @@
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { ScenarioRuleModel } from 'src/app/game/businesslogic/ScenarioRulesManager';
+import { Character } from 'src/app/game/model/Character';
+import { CharacterData } from 'src/app/game/model/data/CharacterData';
+import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
 import { Element, ElementModel, ElementState } from 'src/app/game/model/data/Element';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
-import { ScenarioRule, ScenarioRuleIdentifier } from 'src/app/game/model/data/ScenarioRule';
+import {
+  ScenarioFigureRule,
+  ScenarioFigureRuleIdentifier,
+  ScenarioRule,
+  ScenarioRuleIdentifier
+} from 'src/app/game/model/data/ScenarioRule';
 import { GameState } from 'src/app/game/model/Game';
 import { GameScenarioModel, Scenario } from 'src/app/game/model/Scenario';
 
@@ -279,6 +287,64 @@ describe('ScenarioRulesManager', () => {
       const rule = Object.assign(new ScenarioRule('true'), { start: true });
       gameManager.game.state = GameState.draw;
       expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false, true)).toBe(true);
+    });
+
+    it('exhausted figure rules require the given number of exhausted characters', () => {
+      const first = new Character(
+        Object.assign(new CharacterData(), { name: 'brute', edition: 'gh', stats: [new CharacterStat(1, 10)] }),
+        1
+      );
+      const second = new Character(
+        Object.assign(new CharacterData(), { name: 'spellweaver', edition: 'gh', stats: [new CharacterStat(1, 6)] }),
+        1
+      );
+      gameManager.game.figures = [first, second];
+      const exhaustedRule = Object.assign(new ScenarioFigureRule(), {
+        type: 'exhausted',
+        identifier: new ScenarioFigureRuleIdentifier('.*', '', 'character')
+      });
+      const rule = Object.assign(new ScenarioRule('true'), { always: true, figures: [exhaustedRule] });
+      expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false)).toBe(false);
+
+      first.exhausted = true;
+      expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false)).toBe(true);
+
+      exhaustedRule.value = '2';
+      expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false)).toBe(false);
+      second.exhausted = true;
+      expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false)).toBe(true);
+    });
+
+    it('personalQuest identifiers only match characters with that personal quest', () => {
+      const seeker = new Character(
+        Object.assign(new CharacterData(), { name: 'brute', edition: 'gh', stats: [new CharacterStat(1, 10)] }),
+        1
+      );
+      const other = new Character(
+        Object.assign(new CharacterData(), { name: 'tinkerer', edition: 'gh', stats: [new CharacterStat(1, 8)] }),
+        1
+      );
+      seeker.progress.personalQuest = '510';
+      gameManager.game.figures = [seeker, other];
+      const identifier = Object.assign(new ScenarioFigureRuleIdentifier('.*', '', 'character'), { personalQuest: '510' });
+      const exhaustedRule = Object.assign(new ScenarioFigureRule(), { type: 'exhausted', identifier });
+      const rule = Object.assign(new ScenarioRule('true'), { always: true, figures: [exhaustedRule] });
+
+      expect(scenarioRulesManager.figuresByFigureRule(exhaustedRule, rule)).toEqual([seeker]);
+      other.exhausted = true;
+      expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false)).toBe(false);
+      seeker.exhausted = true;
+      expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false)).toBe(true);
+    });
+
+    it('requiredGlobalAchievements must all be (or with ! must not be) in the party', () => {
+      const rule = Object.assign(new ScenarioRule('true'), { always: true, requiredGlobalAchievements: ['city-rule-demons'] });
+      gameManager.game.party.globalAchievementsList = [];
+      expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false)).toBe(false);
+      gameManager.game.party.globalAchievementsList = ['City-Rule-Demons'];
+      expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false)).toBe(true);
+      rule.requiredGlobalAchievements = ['!city-rule-demons'];
+      expect(scenarioRulesManager.scenarioRuleActive(rule, 0, false)).toBe(false);
     });
 
     it('falls back to inactive when the round expression cannot be evaluated', () => {

@@ -5,7 +5,7 @@ import { Settings } from 'src/app/game/model/Settings';
 
 // SettingsManager also covers init()/loadSettings()/apply() (DOM/fetch/IndexedDB-backed I/O)
 // and the label-loading pipeline. This spec sticks to the small, clearly-scoped pure/near-pure
-// helpers: setSettings' migration logic, the spoiler/edition list helpers, isObject/merge,
+// helpers: setSettings, the spoiler/edition list helpers, isObject/merge,
 // getEditionByUrl, and the label lookup helpers.
 
 describe('SettingsManager', () => {
@@ -75,41 +75,6 @@ describe('SettingsManager', () => {
       settings.editions = [];
       settingsManager.setSettings(settings);
       expect(settingsManager.settings.editions).toEqual(settingsManager.defaultEditions);
-    });
-
-    it('derives theme from fhStyle when no theme is set', () => {
-      const settings = new Settings();
-      settings.theme = '';
-      settings.fhStyle = true;
-      settingsManager.setSettings(settings);
-      expect(settingsManager.settings.theme).toEqual('fh');
-    });
-
-    it('defaults theme to "default" when fhStyle is false and no theme is set', () => {
-      const settings = new Settings();
-      settings.theme = '';
-      settings.fhStyle = false;
-      settingsManager.setSettings(settings);
-      expect(settingsManager.settings.theme).toEqual('default');
-    });
-
-    it('migrates disableAnimations/disableArtwork into animations/artwork', () => {
-      const settings = new Settings();
-      settings.disableAnimations = true;
-      settings.disableArtwork = true;
-      settingsManager.setSettings(settings);
-      expect(settingsManager.settings.animations).toBe(false);
-      expect(settingsManager.settings.disableAnimations).toBe(false);
-      expect(settingsManager.settings.artwork).toBe(false);
-      expect(settingsManager.settings.disableArtwork).toBe(false);
-    });
-
-    it('migrates serverPassword into serverCode', () => {
-      const settings = new Settings();
-      settings.serverPassword = 'secret';
-      settingsManager.setSettings(settings);
-      expect(settingsManager.settings.serverCode).toEqual('secret');
-      expect(settingsManager.settings.serverPassword).toBeUndefined();
     });
 
     it('sorts spoilers case-insensitively', () => {

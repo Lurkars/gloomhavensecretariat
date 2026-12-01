@@ -1,5 +1,6 @@
 import { ConditionName } from 'src/app/game/model/data/Condition';
 import { Sound } from 'src/app/game/model/data/Sound';
+import { DATA_VERSION } from 'src/app/game/model/DataVersion';
 
 export class Settings {
   [index: string]: any;
@@ -105,21 +106,11 @@ export class Settings {
   columnsForce: boolean = false;
   combineInteractiveAbilities: boolean = true;
   customCss: string = '';
-  combineSummonAction: boolean = true;
   damageHP: boolean = false;
   damageHPToggle: boolean = true;
   debugEditWorldMap: boolean = false;
   debugEventCards: boolean = false;
   debugRightClick: boolean = false;
-  disableAnimations: boolean = false;
-  disableArtwork: boolean = false;
-  disableColumns: boolean = false;
-  disableDragFigures: boolean = false;
-  disablePinchZoom: boolean = false;
-  disabledTurnConfirmation: boolean = false;
-  disableSortFigures: boolean = false;
-  disableStandees: boolean = false;
-  disableWakeLock: boolean = false;
   dragFigures: boolean = true;
   dragValues: boolean = true;
   dragValuesHp: boolean = true;
@@ -203,7 +194,6 @@ export class Settings {
   serverAutoconnect: boolean = true;
   serverCode: string | undefined;
   serverExportCode: boolean = true;
-  serverPassword: string | undefined;
   serverPing: number = 0;
   serverPort: number | undefined;
   serverSettings: boolean = false;
@@ -227,14 +217,13 @@ export class Settings {
   stats: boolean = true;
   summons: boolean = true;
   temporaryEnhancements: boolean = false;
-  theme: string = '';
+  theme: string = 'default';
   tooltips: boolean = true;
   treasures: boolean = true;
   treasuresLoot: boolean = true;
-  treasuresLootItem: boolean = true;
-  treasuresLootScenario: boolean = true;
   turnConfirmation: boolean = true;
   unlockEnvelopeBuildings: boolean = true;
+  version: number = DATA_VERSION;
   wakeLock: boolean = true;
   wrapProsperity: boolean = false;
   zoom: number = 100;
@@ -279,12 +268,6 @@ export const localSettings: string[] = [
   'debugEditWorldMap',
   'debugEventCards',
   'debugRightClick',
-  'disableAnimations',
-  'disableArtwork',
-  'disableColumns',
-  'disableDragFigures',
-  'disablePinchZoom',
-  'disableWakeLock',
   'dragFigures',
   'dragValues',
   'dragValuesHp',
@@ -321,7 +304,6 @@ export const localSettings: string[] = [
   'serverAutoconnect',
   'serverCode',
   'serverExportCode',
-  'serverPassword',
   'serverPing',
   'serverPort',
   'serverSettings',

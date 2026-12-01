@@ -56,6 +56,12 @@
           "value": 2
         }
       ]
+    },
+    {
+      "name": "Debris",
+      "health": 0,
+      "trackDamage": true,
+      "marker": "b"
     }
   ],
   "lootDeckConfig": {
@@ -97,6 +103,42 @@
         }
       ],
       "finish": "lost"
+    },
+    {
+      "round": "true",
+      "start": true,
+      "once": true,
+      "sections": [
+        "71.3"
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Debris",
+            "hp": "HP >= 3",
+            "marker": "b"
+          },
+          "type": "present"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "objective",
+            "name": "Debris",
+            "hp": "HP >= 4",
+            "marker": "e"
+          },
+          "type": "present"
+        }
+      ],
+      "finish": "won"
     }
   ],
   "rooms": [
@@ -133,7 +175,8 @@
         }
       ],
       "objectives": [
-        1
+        1,
+        2
       ]
     }
   ]

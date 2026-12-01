@@ -6,9 +6,10 @@ import { ChallengeDeck, GameChallengeDeckModel } from 'src/app/game/model/data/C
 import { ConditionName } from 'src/app/game/model/data/Condition';
 import { defaultElementBoard, ElementModel } from 'src/app/game/model/data/Element';
 import { Identifier } from 'src/app/game/model/data/Identifier';
-import { Loot, lootCardIdMigration, LootDeck, LootType } from 'src/app/game/model/data/Loot';
+import { Loot, LootDeck, LootType } from 'src/app/game/model/data/Loot';
 import { ScenarioFinish } from 'src/app/game/model/data/ScenarioData';
 import { ScenarioRule, ScenarioRuleIdentifier } from 'src/app/game/model/data/ScenarioRule';
+import { DATA_VERSION } from 'src/app/game/model/DataVersion';
 import { EntityCounter } from 'src/app/game/model/Entity';
 import { Figure } from 'src/app/game/model/Figure';
 import { GameMonsterModel, Monster } from 'src/app/game/model/Monster';
@@ -241,7 +242,7 @@ export class Game {
     }
 
     this.appliedScenarioRules = model.appliedScenarioRules || [];
-    this.discardedScenarioRules = model.discardedScenarioRules || model.disgardedScenarioRules || [];
+    this.discardedScenarioRules = model.discardedScenarioRules || [];
     this.activeScenarioRules = model.activeScenarioRules || [];
 
     this.levelCalculation = model.levelCalculation;
@@ -299,17 +300,6 @@ export class Game {
       if (model.parties) {
         model.parties.forEach((party) => {
           if (party.id !== this.party.id) {
-            // migration
-            if (party.achievements) {
-              party.achievementsList = [...(party.achievementsList || []), ...party.achievements.split('\n')];
-              party.achievements = '';
-            }
-
-            if (party.globalAchievements) {
-              party.globalAchievementsList = [...(party.globalAchievementsList || []), ...party.globalAchievements.split('\n')];
-              party.globalAchievements = '';
-            }
-
             this.parties.push(Object.assign(new Party(), party));
           }
         });
@@ -338,53 +328,8 @@ export class Game {
       this.seed = model.seed;
     }
 
-    // migration
-    this.lootDeckEnhancements.forEach((loot) => {
-      if (loot.value) {
-        if (!isNaN(+loot.value)) {
-          loot.value4P = +loot.value;
-          loot.value3P = +loot.value;
-          loot.value2P = +loot.value;
-        } else if (loot.value === '%game.loot.player.3-4% +1/%game.loot.player.2% +2') {
-          loot.value4P = 1;
-          loot.value3P = 1;
-          loot.value2P = 2;
-        } else if (loot.value === '%game.loot.player.4% +1/%game.loot.player.2-3% +2') {
-          loot.value4P = 1;
-          loot.value3P = 2;
-          loot.value2P = 2;
-        } else {
-          console.warn('Cannot migrate loot: ' + loot.value);
-        }
-
-        loot.value = undefined;
-      }
-    });
-
-    lootCardIdMigration(this.lootDeck.cards);
-    lootCardIdMigration(this.lootDeckEnhancements);
-
     this.unlockedCharacters = model.unlockedCharacters || [];
     this.unlockedPersonalQuests = model.unlockedPersonalQuests || [];
-
-    // migration
-    this.unlockedCharacters = this.unlockedCharacters.map((c) => {
-      if (!c.includes(':')) {
-        const edition = this.edition || gameManager.editionManager.currentEdition();
-        let characterData = gameManager.editionManager.getCharacterData(c, edition);
-        if (!characterData) {
-          characterData = gameManager.editionManager.getCharacterData(c);
-        }
-        if (characterData) {
-          return characterData.edition + ':' + characterData.name;
-        } else {
-          console.warn('Could not find character data for unlock: ' + c);
-        }
-      }
-      return c;
-    });
-
-    this.party.migrate();
 
     this.challengeDeck = this.challengeDeck || new ChallengeDeck();
     if (model.challengeDeck) {
@@ -470,8 +415,7 @@ export class GameModel {
   keepFavors: boolean;
   eventDraw: string | undefined;
   seed: number | undefined;
-  // migration
-  disgardedScenarioRules: ScenarioRuleIdentifier[];
+  version: number = DATA_VERSION;
 
   constructor(
     revision: number = 0,
@@ -591,7 +535,5 @@ export class GameModel {
     this.keepFavors = keepFavors;
     this.eventDraw = eventDraw;
     this.seed = seed;
-    // migration
-    this.disgardedScenarioRules = JSON.parse(JSON.stringify(discardedScenarioRules));
   }
 }

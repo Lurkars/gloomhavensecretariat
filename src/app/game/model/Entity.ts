@@ -16,13 +16,11 @@ export interface Entity {
   number: number;
   markers: string[];
   tags: string[];
-  shield: Action | undefined;
-  shieldPersistent: Action | undefined;
-  retaliate: Action[];
-  retaliatePersistent: Action[];
   extraActions: Action[];
   extraActionsPersistent: Action[];
 }
+
+export const SHARED_HP_TAG = 'shared-hp:';
 
 export type EntityCounter = { identifier: AdditionalIdentifier; total: number; killed: number };
 

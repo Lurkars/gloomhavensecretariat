@@ -47,6 +47,22 @@
           "value": "wound"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "fc",
+            "name": "human-commander"
+          },
+          "type": "dead"
+        }
+      ],
+      "finish": "lost"
     }
   ]
 }

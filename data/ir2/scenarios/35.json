@@ -14,7 +14,11 @@
   "monsters": [
     "deep-terror",
     "inox-bodyguard",
-    "lurker"
+    "lurker",
+    "stone-golem"
+  ],
+  "allies": [
+    "stone-golem"
   ],
   "objectives": [
     {
@@ -36,6 +40,46 @@
       "round": "R == 1",
       "start": true,
       "note": "%data.scenario.rules.ir2.35.1%"
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "objective",
+            "edition": "escort",
+            "name": "Wheel Cart"
+          },
+          "type": "dead"
+        }
+      ],
+      "spawns": [
+        {
+          "monster": {
+            "name": "stone-golem",
+            "type": "normal"
+          },
+          "marker": "a"
+        }
+      ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "name": "stone-golem"
+          },
+          "type": "killed",
+          "value": "1"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

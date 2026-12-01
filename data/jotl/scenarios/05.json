@@ -45,6 +45,31 @@
           "value": "Cx4"
         }
       ]
+    },
+    {
+      "round": "true",
+      "always": true,
+      "once": true,
+      "requiredRules": [
+        {
+          "edition": "jotl",
+          "scenario": "5",
+          "index": 0,
+          "section": false
+        }
+      ],
+      "figures": [
+        {
+          "identifier": {
+            "type": "monster",
+            "edition": "jotl",
+            "name": "blood-tumor",
+            "hp": "HP >= H"
+          },
+          "type": "present"
+        }
+      ],
+      "finish": "lost"
     }
   ],
   "rooms": [

@@ -41,10 +41,6 @@ export class Character extends CharacterData implements Entity, Figure {
 
   battleGoals: Identifier[] = [];
   battleGoal: boolean = false;
-  shield: Action | undefined;
-  shieldPersistent: Action | undefined;
-  retaliate: Action[] = [];
-  retaliatePersistent: Action[] = [];
   extraActions: Action[] = [];
   extraActionsPersistent: Action[] = [];
 
@@ -122,10 +118,6 @@ export class Character extends CharacterData implements Entity, Figure {
       this.tokenValues[index] = this.tokenValues[index] || 0;
     });
     this.availableSummons.forEach((summonData) => (summonData.edition = this.edition));
-
-    if (this.edition === 'fh' && this.name === 'blinkblade') {
-      this.tags.push('blinkblade-identity-migration');
-    }
   }
 
   toModel(): GameCharacterModel {
@@ -166,10 +158,6 @@ export class Character extends CharacterData implements Entity, Figure {
       this.longRest,
       this.battleGoals,
       this.battleGoal,
-      this.shield,
-      this.shieldPersistent,
-      this.retaliate,
-      this.retaliatePersistent,
       this.extraActions,
       this.extraActionsPersistent,
       this.fullview,
@@ -230,7 +218,7 @@ export class Character extends CharacterData implements Entity, Figure {
       });
     }
     this.immunities = model.immunities || [];
-    // copies, migrations below must not change the model (e.g. an undo snapshot)
+    // copies, changes must not affect the model (e.g. an undo snapshot)
     this.markers = [...(model.markers || this.markers || [])];
     this.tags = [...(model.tags || this.tags || [])];
     this.identity = model.identity || 0;
@@ -265,17 +253,6 @@ export class Character extends CharacterData implements Entity, Figure {
       this.progress.enhancements = model.progress.enhancements ? [...model.progress.enhancements] : [];
       this.progress.rpg = model.progress.rpg ? JSON.parse(JSON.stringify(model.progress.rpg)) : undefined;
 
-      if (
-        gameManager.editionManager.currentEdition() === 'fh' &&
-        this.progress.personalQuest === '581' &&
-        !this.tags.includes('fh-pq-581-migration') &&
-        this.progress.personalQuestProgress[0]
-      ) {
-        this.tags.push('fh-pq-581-migration');
-        this.progress.personalQuestProgress[0] = (1 << this.progress.personalQuestProgress[0]) - 1;
-      }
-
-      gameManager.personalQuestManager.migrateScenarioChainProgress(this);
       gameManager.characterManager.normalizeProgress(this);
 
       gameManager.enhancementsManager.previousEnhancements(this, gameManager.enhancementsManager.temporary);
@@ -308,10 +285,6 @@ export class Character extends CharacterData implements Entity, Figure {
     this.battleGoals = model.battleGoals || [];
     this.battleGoal = model.battleGoal;
 
-    this.shield = model.shield ? JSON.parse(model.shield) : undefined;
-    this.shieldPersistent = model.shieldPersistent ? JSON.parse(model.shieldPersistent) : undefined;
-    this.retaliate = (model.retaliate || []).map((value) => JSON.parse(value));
-    this.retaliatePersistent = (model.retaliatePersistent || []).map((value) => JSON.parse(value));
     if (model.fullView) {
       this.fullview = model.fullView;
     }
@@ -321,35 +294,6 @@ export class Character extends CharacterData implements Entity, Figure {
     this.abilityCards = model.abilityCards
       ? Object.assign(new CharacterAbilityCards(), JSON.parse(JSON.stringify(model.abilityCards)))
       : undefined;
-
-    if (this.shield) {
-      this.extraActions.push(this.shield);
-      this.shield = undefined;
-    }
-
-    if (this.retaliate.length) {
-      this.extraActions.push(...this.retaliate);
-      this.retaliate = [];
-    }
-
-    if (this.shieldPersistent) {
-      this.extraActionsPersistent.push(this.shieldPersistent);
-      this.shieldPersistent = undefined;
-    }
-
-    if (this.retaliatePersistent.length) {
-      this.extraActionsPersistent.push(...this.retaliatePersistent);
-      this.retaliatePersistent = [];
-    }
-
-    // Blinkblade migration
-    if (this.edition === 'fh' && this.name === 'blinkblade' && !this.tags.includes('blinkblade-identity-migration')) {
-      this.identity = this.identity + 1;
-      if (this.identity >= this.identities.length) {
-        this.identity = 0;
-      }
-      this.tags.push('blinkblade-identity-migration');
-    }
   }
 }
 
@@ -390,10 +334,6 @@ export class GameCharacterModel {
   longRest: boolean;
   battleGoals: Identifier[];
   battleGoal: boolean;
-  shield: string;
-  shieldPersistent: string;
-  retaliate: string[];
-  retaliatePersistent: string[];
   extraActions: string[];
   extraActionsPersistent: string[];
   fullView: boolean;
@@ -436,10 +376,6 @@ export class GameCharacterModel {
     longRest: boolean,
     battleGoals: Identifier[],
     battleGoal: boolean,
-    shield: Action | undefined,
-    shieldPersistent: Action | undefined,
-    retaliate: Action[],
-    retaliatePersistent: Action[],
     extraActions: Action[],
     extraActionsPersistent: Action[],
     fullView: boolean,
@@ -481,10 +417,6 @@ export class GameCharacterModel {
     this.longRest = longRest;
     this.battleGoals = JSON.parse(JSON.stringify(battleGoals));
     this.battleGoal = battleGoal;
-    this.shield = shield ? JSON.stringify(shield) : '';
-    this.shieldPersistent = shieldPersistent ? JSON.stringify(shieldPersistent) : '';
-    this.retaliate = retaliate.map((action) => JSON.stringify(action));
-    this.retaliatePersistent = retaliatePersistent.map((action) => JSON.stringify(action));
     this.extraActions = extraActions.map((action) => JSON.stringify(action));
     this.extraActionsPersistent = extraActionsPersistent.map((action) => JSON.stringify(action));
     this.fullView = fullView;

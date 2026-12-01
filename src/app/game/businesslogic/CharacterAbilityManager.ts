@@ -8,6 +8,7 @@ import {
   CharacterAbilityCards
 } from 'src/app/game/model/CharacterAbilityCards';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
+import { Action, ActionType } from 'src/app/game/model/data/Action';
 import { Game, GameState } from 'src/app/game/model/Game';
 
 export class CharacterAbilityManager {
@@ -235,7 +236,7 @@ export class CharacterAbilityManager {
       return 'discard';
     }
     const bottom = half === 'bottom';
-    if (bottom ? abilityCard.bottomPersistent || abilityCard.bottomRound : abilityCard.persistent || abilityCard.round) {
+    if (this.activeType(abilityCard, bottom)) {
       cards.active.push(new ActiveAbilityCard(index, bottom));
       return 'active';
     }
@@ -286,6 +287,66 @@ export class CharacterAbilityManager {
       return 'discard';
     }
     return this.discardOrLose(cards, abilityCard, index, activeCard.bottom);
+  }
+
+  cardPile(character: Character, index: number): AbilityCardPile | undefined {
+    const cards = character.abilityCards;
+    if (!cards) {
+      return undefined;
+    }
+    if (cards.hand.includes(index)) {
+      return 'hand';
+    }
+    if (cards.selected.includes(index)) {
+      return 'selected';
+    }
+    if (cards.discard.includes(index)) {
+      return 'discard';
+    }
+    if (cards.lost.includes(index)) {
+      return 'lost';
+    }
+    return cards.active.some((activeCard) => activeCard.index === index) ? 'active' : undefined;
+  }
+
+  // manual correction from any pile, active only from hand for a persistent or round half
+  canMoveCard(character: Character, index: number, pile: AbilityCardPile, bottom: boolean = false): boolean {
+    const cards = character.abilityCards;
+    const source = this.cardPile(character, index);
+    if (!cards || !source || pile === 'selected') {
+      return false;
+    }
+    if (pile !== 'active') {
+      return source !== pile;
+    }
+    const abilityCard = this.abilityCard(character, index);
+    return source === 'hand' && !!abilityCard && !!this.activeType(abilityCard, bottom);
+  }
+
+  moveCard(character: Character, index: number, pile: AbilityCardPile, bottom: boolean = false): boolean {
+    if (!this.canMoveCard(character, index, pile, bottom) || !character.abilityCards) {
+      return false;
+    }
+    const cards = character.abilityCards;
+    const selected = cards.selected.includes(index);
+    cards.hand = cards.hand.filter((value) => value !== index);
+    cards.selected = cards.selected.filter((value) => value !== index);
+    cards.discard = cards.discard.filter((value) => value !== index);
+    cards.lost = cards.lost.filter((value) => value !== index);
+    cards.active = cards.active.filter((activeCard) => activeCard.index !== index);
+    if (pile === 'active') {
+      cards.active.push(new ActiveAbilityCard(index, bottom));
+    } else {
+      cards[pile].push(index);
+    }
+    // a short rest reroll is only valid for the unchanged cards
+    if (cards.shortRest.includes(index)) {
+      cards.shortRest = [];
+    }
+    if (selected && this.game.state === GameState.draw) {
+      this.updateInitiative(character);
+    }
+    return true;
   }
 
   canShortRest(character: Character, force: boolean = false): boolean {
@@ -415,7 +476,7 @@ export class CharacterAbilityManager {
     cards.active
       .filter((activeCard) => {
         const abilityCard = this.abilityCard(character, activeCard.index);
-        return abilityCard && (activeCard.bottom ? abilityCard.bottomRound : abilityCard.round);
+        return abilityCard && this.activeType(abilityCard, activeCard.bottom) === 'round';
       })
       .forEach((activeCard) => this.removeActiveCard(character, activeCard.index));
     this.checkExhausted(character);
@@ -439,6 +500,31 @@ export class CharacterAbilityManager {
     character.abilityCards.hand = hand.filter((index) => this.abilityCard(character, index));
   }
 
+  // persistent or round by flag or by card action (GH, JotL), persistent wins
+  activeType(abilityCard: AbilityCard, bottom: boolean): 'persistent' | 'round' | undefined {
+    const actions = bottom ? abilityCard.bottomActions : abilityCard.actions;
+    if ((bottom ? abilityCard.bottomPersistent : abilityCard.persistent) || this.hasCardAction(actions, 'persistent')) {
+      return 'persistent';
+    }
+    if ((bottom ? abilityCard.bottomRound : abilityCard.round) || this.hasCardAction(actions, 'round')) {
+      return 'round';
+    }
+    return undefined;
+  }
+
+  halfLost(abilityCard: AbilityCard, bottom: boolean): boolean {
+    return (
+      (bottom ? abilityCard.bottomLost || abilityCard.bottomLoss : abilityCard.lost || abilityCard.loss) ||
+      this.hasCardAction(bottom ? abilityCard.bottomActions : abilityCard.actions, 'lost')
+    );
+  }
+
+  private hasCardAction(actions: Action[] | undefined, value: string): boolean {
+    return (actions || []).some(
+      (action) => (action.type === ActionType.card && action.value === value) || this.hasCardAction(action.subActions, value)
+    );
+  }
+
   private abilityCard(character: Character, index: number): AbilityCard | undefined {
     return Number.isInteger(index) ? gameManager.editionManager.deckData(character).abilities[index] : undefined;
   }
@@ -448,7 +534,7 @@ export class CharacterAbilityManager {
   }
 
   private discardOrLose(cards: CharacterAbilityCards, abilityCard: AbilityCard, index: number, bottom: boolean): AbilityCardPile {
-    if (bottom ? abilityCard.bottomLost || abilityCard.bottomLoss : abilityCard.lost || abilityCard.loss) {
+    if (this.halfLost(abilityCard, bottom)) {
       cards.lost.push(index);
       return 'lost';
     }

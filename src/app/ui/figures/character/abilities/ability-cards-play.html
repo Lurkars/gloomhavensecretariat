@@ -104,7 +104,10 @@
       @if (selectedView.length || emptySlots) {
         <div class="abilities">
           @for (index of selectedView; track index; let first = $first) {
-            <div class="container ability" [ngClass]="{ leading: selecting && first && selectedView.length > 1, pick: selecting }">
+            <div
+              class="container ability"
+              [ngClass]="{ leading: selecting && first && selectedView.length > 1, pick: selecting, movable: !selecting }"
+            >
               <ghs-ability-card
                 [abilityCard]="abilityCards[index]"
                 [character]="character()"
@@ -117,6 +120,9 @@
                 (singleClick)="clickSelected(index, $event)"
                 (doubleClick)="doubleClickSelected(index, $event)"
               ></ghs-ability-card>
+              @if (!selecting) {
+                <ng-container [ngTemplateOutlet]="moveIcons" [ngTemplateOutletContext]="{ index: index }"></ng-container>
+              }
             </div>
             @if (first && selecting) {
               <a
@@ -162,7 +168,7 @@
         <p class="title" [ghs-label]="'character.abilities.cards.hand'" [ghs-label-args]="[handView.length]"></p>
         <div class="abilities">
           @for (index of handView; track index) {
-            <div class="container ability" [ngClass]="{ small: !draw, pick: emptySlots > 0, selectable: emptySlots > 0 }">
+            <div class="container ability movable" [ngClass]="{ small: !draw, pick: emptySlots > 0, selectable: emptySlots > 0 }">
               <ghs-ability-card
                 [abilityCard]="abilityCards[index]"
                 [character]="character()"
@@ -171,6 +177,7 @@
                 (singleClick)="clickHand(index)"
                 (doubleClick)="openDialog(index)"
               ></ghs-ability-card>
+              <ng-container [ngTemplateOutlet]="moveIcons" [ngTemplateOutletContext]="{ index: index }"></ng-container>
             </div>
           }
         </div>
@@ -185,19 +192,32 @@
           <p class="title" [ghs-label]="'character.abilities.cards.active'"></p>
           <div class="abilities">
             @for (activeCard of cards.active; track activeCard.index) {
-              <div class="container ability play" [ngClass]="{ small: small }">
-                <div class="card">
-                  <ghs-ability-card
-                    [abilityCard]="abilityCards[activeCard.index]"
-                    [character]="character()"
-                    [flipped]="true"
-                    [inactiveActions]="activeCard.bottom ? 'top' : 'bottom'"
-                    (click)="openDialog(activeCard.index)"
-                  ></ghs-ability-card>
-                </div>
-                <div class="halves">
-                  <a class="half" (click)="removeActiveCard(activeCard.index)" [ghs-label]="'character.abilities.cards.removeActive'"></a>
-                </div>
+              <div class="container ability movable" [ngClass]="{ small: small }">
+                <ghs-ability-card
+                  [abilityCard]="abilityCards[activeCard.index]"
+                  [character]="character()"
+                  [flipped]="true"
+                  [inactiveActions]="activeCard.bottom ? 'top' : 'bottom'"
+                  (click)="openDialog(activeCard.index)"
+                ></ghs-ability-card>
+                <ng-container [ngTemplateOutlet]="moveIcons" [ngTemplateOutletContext]="{ index: activeCard.index }"></ng-container>
+              </div>
+            }
+          </div>
+        }
+      </ng-template>
+
+      <ng-template #moveIcons let-index="index">
+        @if (moveTargets[index]; as targets) {
+          <div class="move">
+            @for (side of [targets.left, targets.center, targets.right]; track $index) {
+              <div class="side">
+                @for (target of side; track target.label) {
+                  <a (click)="moveCard(index, target)" [ghs-tooltip]="'character.abilities.cards.move.' + target.label">
+                    <img class="icon" [src]="'./assets/images/action/card/' + target.icon + '.svg'" />
+                    <img class="overlay" [src]="'./assets/images/action/card/overlay/' + target.icon + '.svg'" />
+                  </a>
+                }
               </div>
             }
           </div>
@@ -208,13 +228,14 @@
         <p class="title" [ghs-label]="'character.abilities.cards.discard'" [ghs-label-args]="[cards.discard.length]"></p>
         <div class="abilities">
           @for (index of cards.discard; track index) {
-            <div class="container small ability">
+            <div class="container small ability movable">
               <ghs-ability-card
                 [abilityCard]="abilityCards[index]"
                 [character]="character()"
                 [flipped]="true"
                 (click)="openDialog(index)"
               ></ghs-ability-card>
+              <ng-container [ngTemplateOutlet]="moveIcons" [ngTemplateOutletContext]="{ index: index }"></ng-container>
             </div>
           }
         </div>
@@ -224,13 +245,14 @@
         <p class="title" [ghs-label]="'character.abilities.cards.lost'" [ghs-label-args]="[cards.lost.length]"></p>
         <div class="abilities">
           @for (index of cards.lost; track index) {
-            <div class="container small ability lost">
+            <div class="container small ability lost movable">
               <ghs-ability-card
                 [abilityCard]="abilityCards[index]"
                 [character]="character()"
                 [flipped]="true"
                 (click)="openDialog(index)"
               ></ghs-ability-card>
+              <ng-container [ngTemplateOutlet]="moveIcons" [ngTemplateOutletContext]="{ index: index }"></ng-container>
             </div>
           }
         </div>

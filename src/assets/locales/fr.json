@@ -2458,10 +2458,6 @@
       "": "Appliquer les récompenses du scénario",
       "hint": "Appliquer automatiquement les récompenses des trésors : donner de l'or, de l'XP, etc. aux personnages"
     },
-    "scenarioRewardsItems": {
-      "": "Tirage au sort des récompenses du scénario de l'objet",
-      "hint": "Tirer automatiquement une carte objet aléatoire."
-    },
     "scenarioRooms": {
       "": "Salles de scénario",
       "hint": "Déverrouillage de portes séparées dans un scénario. Si cette option n'est pas activée, elle désactive également l'ajout automatique de silhouettes."

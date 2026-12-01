@@ -76,7 +76,6 @@ export class StateManager {
     }
 
     await this.loadStorage();
-    await gameManager.historyManager.migrateUndoInfos();
 
     this.ready = true;
     gameManager.triggerUiChange(false);
@@ -183,7 +182,6 @@ export class StateManager {
     storageManager.clear('game');
     storageManager.clear('undo');
     storageManager.clear('redo');
-    storageManager.clear('undo-infos');
     storageManager.clear('log');
     this.undos = [];
     this.redos = [];
@@ -208,7 +206,6 @@ export class StateManager {
     ) {
       const message = {
         code: settingsManager.settings.serverCode,
-        password: settingsManager.settings.serverCode, // migration
         type: 'settings',
         payload: settingsManager.settings
       };
@@ -311,7 +308,6 @@ export class StateManager {
 
       const message = {
         code: settingsManager.settings.serverCode,
-        password: settingsManager.settings.serverCode, // migration
         type: type,
         payload: this.game.toModel(),
         undoinfo: undoInfo,
@@ -573,12 +569,10 @@ export class StateManager {
     ) {
       const message = {
         code: settingsManager.settings.serverCode,
-        password: settingsManager.settings.serverCode, // migration
         type: 'permissions',
         payload: {
           permissions: permissions,
-          code: code,
-          password: code // migration
+          code: code
         }
       };
       if (settingsManager.settings.logServerMessages) console.debug(`WS sending permissions`);
