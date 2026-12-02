@@ -1,0 +1,1 @@
+import{M as ii}from"./main-XFPF3VO7.js";export{ii as WorldMapComponent};

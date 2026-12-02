@@ -124,6 +124,7 @@
           "longRestDeclared": "Lange Rast angekündigt",
           "mustRest": "Weniger als 2 Handkarten - kurze oder lange Rast machen",
           "playCards": "Gespielte Hälfte jeder Karte anklicken, erneut für die Standardaktion, dann übernehmen",
+          "playCardsInteractive": "Gespielte Hälfte jeder Karte anklicken, erneut für die Standardaktion, hervorgehobene Fähigkeiten umschalten, dann übernehmen",
           "selectCards": "2 Handkarten für diese Runde wählen: {0}/2",
           "selectCardsOrRest": "2 Handkarten für diese Runde wählen oder eine lange Rast ankündigen: {0}/2"
         },
@@ -298,11 +299,13 @@
           "": "Schachtel %game.characterIcon.{0}% öffnen",
           "itemDesign": {
             "": "Erhalte Gegenstanddesign \"%data.items.{1}-{0}%\" (Gegenstand {0})",
-            "gold": "Gegenstanddesign Karten aufgebraucht, erhaltet stattdessen kollektiv 15 Gold"
+            "gold": "Gegenstanddesign Karten aufgebraucht, erhaltet stattdessen kollektiv 15 Gold",
+            "info": "Erhalte ein zufälliges Gegenstanddesign."
           },
           "randomScenario": {
             "": "\"{1}\" %data.scenarioNumber:{0}% freischalten",
-            "gold": "Zufällige Szenarien Karten aufgebraucht, erhaltet stattdessen kollektiv 15 Gold"
+            "gold": "Zufällige Szenarien Karten aufgebraucht, erhaltet stattdessen kollektiv 15 Gold",
+            "info": "Erhalte ein zufälliges Nebenszenario."
           }
         },
         "unlockPQ": "Persönliche Quest {0} freischalten"
@@ -329,6 +332,59 @@
         "prosperity": "+{0} Wohlstand"
       },
       "retirements": "Ruhestände",
+      "rpg": {
+        "activeTalent": "Aktives Talent",
+        "ancestry": "Abstammung",
+        "ancestrySkills": "Abstammungsfertigkeiten",
+        "attributes": {
+          "": "Attribute",
+          "cunning": "Gerissenheit",
+          "finesse": "Finesse",
+          "grit": "Mumm",
+          "intuition": "Intuition",
+          "logic": "Logik",
+          "short": {
+            "cunning": "GE",
+            "finesse": "FI",
+            "grit": "MU",
+            "intuition": "IN",
+            "logic": "LO",
+            "understanding": "VE"
+          },
+          "understanding": "Verständnis"
+        },
+        "availablePerks": "Verfügbare Verbesserungen: {0}",
+        "backgrounds": "Hintergründe",
+        "benefits": "Vorteile",
+        "classSkills": "Klassenfertigkeiten",
+        "currentHp": "Aktuelle TP",
+        "effect": "Effekt",
+        "equip": "Ausrüsten",
+        "expended": "Verbraucht",
+        "faction": "Fraktion",
+        "factions": "Fraktionszugehörigkeit",
+        "gained": "Erhalten",
+        "hostile": "Feindlich",
+        "init": "Init",
+        "itemName": "Name",
+        "items": "Gegenstände",
+        "lost": "Verloren",
+        "maxHp": "Max. TP",
+        "modifiers": "Modifikatortabelle",
+        "passiveTalent": "Passives Talent",
+        "perks": "Erhaltene Verbesserungen",
+        "personalGoal": "Persönliches Ziel",
+        "playerName": "Spielername",
+        "prepared": "Vorbereitet",
+        "primary": "Primär",
+        "pronouns": "Pronomen",
+        "secondary": "Sekundär",
+        "skill": "Fertigkeit",
+        "slot": "Platz",
+        "special": "Spezial",
+        "talent": "Talent",
+        "talents": "Aktive & passive Talente"
+      },
       "title": "{1} {0}",
       "trial": "Prüfung",
       "xp": "EP"
@@ -351,6 +407,7 @@
           "": "%game.action.summon% %data.summon.{0}% %game.actionIcon.fly%"
         }
       },
+      "cardsWarning": "Beschwörungen werden durch die gespielten Fähigkeitskarten hinzugefügt, hier hinzugefügte Beschwörungen sind an keine Karte gebunden!",
       "level": "(Level {0})"
     },
     "token": "Charakter Token",
@@ -459,6 +516,7 @@
       "clockIn": "Spieltimer starten",
       "clockOut": "Spieltimer pausieren",
       "current": "Aktuell: {0}",
+      "more": "Mehr anzeigen",
       "off": "Spieltimer pausiert! Doppelklick zum Starten.",
       "paused": "Spieltimer pausiert! Doppelklick zum Starten.<br>Insgesamt: {0}",
       "running": "Spieltimer läuft! Doppelklick zum Pausieren.<br>Aktuell: {1}",
@@ -489,6 +547,7 @@
       "remove": "Aktion entfernen",
       "removeEnhancement": "Fertigkeitsverbesserung entfernen",
       "removeSubAction": "Unter-Aktion entfernen",
+      "restoreDefaults": "Standardaktionen wiederherstellen",
       "small": "Kleiner",
       "subActions": "Unter-Aktionen",
       "summon": {
@@ -512,6 +571,8 @@
       "": "Charakter Editor",
       "data": {
         "": "Charakterdaten",
+        "class": "Klasse",
+        "color": "Farbe",
         "deck": "Name des Fertigkeitendecks",
         "hp": {
           "": "Trefferpunkte",
@@ -523,7 +584,9 @@
         "json": {
           "": "Charakterdaten JSON Daten",
           "download": "Charakterdaten als JSON-Datei herunterladen"
-        }
+        },
+        "name": "Name",
+        "spoiler": "Spoiler"
       },
       "edition": "Edition",
       "new": "Neuer Charakter"
@@ -566,7 +629,8 @@
       "monster": {
         "": "Monsterdateien hinzufügen",
         "remove": "Monster entfernen"
-      }
+      },
+      "new": "Neue Edition"
     },
     "monster": {
       "": "Monster Editor",
@@ -731,6 +795,8 @@
         "bless": "Segen",
         "curse": "Fluch",
         "double": "Doppelt",
+        "empower": "Verstärkung",
+        "enfeeble": "Schwächung",
         "invalid": "Ungültig",
         "minus": "Minus",
         "minus1": "Minus 1",
@@ -784,7 +850,7 @@
         "toggleBB": "Zeige als BB Tabelle"
       },
       "fullscreen": "Vollbildansicht",
-      "keepRevelead": "Karte aufgedeckt lassen",
+      "keepRevealed": "Karte aufgedeckt lassen",
       "openDialog": "Alle Karten anzeigen",
       "removeDrawnDiscards": "Entferne gezogene Abgeworfene",
       "restore": "Standard wiederherstellen",
@@ -864,6 +930,10 @@
       "muddle": {
         "": "Verwirrrung",
         "hint": "%game.conditionIcon.muddle% Verwirrung: Nachteil für alle Angriffe. Entferne am Ende des nächsten Zugs."
+      },
+      "pacify": {
+        "": "Befrieden",
+        "hint": "%game.conditionIcon.pacify% Befrieden: Keine Angriffsfertigkeiten möglich. Entferne am Ende des nächsten Zugs."
       },
       "permanent": {
         "": "Permanent",
@@ -1008,12 +1078,14 @@
         "traits": "%game.trait% {0}",
         "traitsAll": "%game.trait% {0}"
       },
+      "debug": "Debug",
       "deck": {
         "addCard": "Zu den zukünftigen Ereigniskarten hinzufügen und Kartenstapel mischen",
         "allTypes": "Zeige alle Karten",
         "draw": "Ziehe Karte",
         "drawn": "Ausgeführt ({0})",
         "filter": "Suche nach Karten-ID",
+        "flipCard": "Karte umdrehen",
         "new": "Gesperrt ({0})",
         "removeCard": "Aus den zukünftigen Ereigniskarten entfernen",
         "removeDrawn": "Von den gezogenen Karten entfernen",
@@ -1204,7 +1276,10 @@
         "partyAchievement": "%data.partyAchievements.{0}%(Gruppe) VOLLSTÄNDIG",
         "warning": "Voraussetzungen nicht erfüllt. Klicken um eine weitere Karte zu ziehen!"
       },
+      "select": "Ergebnis anzeigen",
+      "spoiler": "Spoiler anzeigen",
       "type": {
+        "": "Ereignistyp",
         "boat": "Boot",
         "city": "Stadt",
         "rift": "Riss",
@@ -1291,7 +1366,7 @@
         "all": "Alle Gegenstände anzeigen",
         "available": "Verfügbare Gegenstände anzeigen",
         "filtered": "Entfernt",
-        "filtert": "Entfernte",
+        "filteredOnly": "Nur entfernte Gegenstände",
         "owned": "Nur eigene Gegenstände",
         "sorted": "Sortiert"
       },
@@ -1621,6 +1696,7 @@
     "": "Zielobjekte",
     "add": "Zielobjekt hinzufügen",
     "addContainer": "Zielobjekt-Container hinzufügen (%wip%)",
+    "addEntity": "Aufsteller hinzufügen",
     "remove": "Zielobjekt entfernen",
     "removeAll": "Alle entfernen"
   },
@@ -1768,6 +1844,10 @@
           "hint": "Doppelklick um die Sektion für die Woche zu setzen/bearbeiten",
           "lock": "Sperrt den Kalender um unabsichtliche Änderungen zu vermeiden. Doppelklick um Änderungen um das Hinzufügen oder Entfernen von genau einer Woche zu erlauben.",
           "openConclusion": "Fortführende Sektion auswählen",
+          "readHint": {
+            "": "Lies Sektion {0} im Sektionsbuch.",
+            "title": "Kalendersektionen"
+          },
           "section": "Sektion"
         },
         "winter": "Winter"
@@ -2110,10 +2190,13 @@
         "": "Folgende Szenarien müssen abgeschlossen sein",
         "and": "und",
         "or": "oder",
-        "scenario": "%data.scenarioNumber:{0}%"
+        "scenario": "%data.scenarioNumber:{0}%",
+        "scenarioNot": "%data.scenarioNumber:{0}% NICHT abgeschlossen"
       },
       "solo": "%data.characterIconColored.{1}% '%data.character.{0}.{1}%' Level 5 oder höher",
-      "start": "Szenario trotzdem starten"
+      "start": "Szenario trotzdem starten",
+      "traits": "Charakter mit %game.trait:{0}% anwesend",
+      "traitsMissing": "Kein Charakter mit %game.trait:{0}% anwesend"
     },
     "reset": "Szenario neustarten",
     "rewards": {
@@ -2121,7 +2204,9 @@
       "addWeek": {
         "": "Kalender",
         "next": "Automatisch Kalender Wochen verstreichen zu Woche {0}",
+        "read": "Lies Sektion {0} im Sektionsbuch",
         "section": "Öffne %data.section:{0}% (automatisch angewendet)",
+        "sectionDialog": "Öffne %data.section:{0}% (nach Abschluss geöffnet)",
         "summer": "Neue Saison: Sommer <img class=\"icon ghs-svg\" src=\"./assets/images/fh/party/summer.svg\">",
         "winter": "Neue Saison: Winter <img class=\"icon ghs-svg\" src=\"./assets/images/fh/party/winter.svg\">"
       },
@@ -2145,13 +2230,23 @@
       "envelope": "Umschlag {0} öffnen",
       "event": {
         "boat": "Füge Ereignis {0} zum Bootdeck hinzu",
-        "city": "Füge Start-Ereignis {0} zum Deck hinzu",
+        "city": "Füge Stadt-Ereignis {0} zum Deck hinzu",
         "rift": "Füge Rift-Ereignis {0} zum Deck hinzu",
         "road": "Füge Weg-Ereignis {0} zum Deck hinzu",
         "summer-outpost": "Füge Ereignis {0} zum Sommer-Außenpostendeck hinzu",
         "summer-road": "Füge Ereignis {0} zum Sommer-Wegdeck hinzu",
         "winter-outpost": "Füge Ereignis {0} zum Winter-Außenpostendeck hinzu",
         "winter-road": "Füge Ereignis {0} zum Winter-Wegdeck hinzu"
+      },
+      "eventRange": {
+        "boat": "Füge Ereignisse {0} bis {1} zum Bootdeck hinzu",
+        "city": "Füge Stadt-Ereignisse {0} bis {1} zum Deck hinzu",
+        "rift": "Füge Rift-Ereignisse {0} bis {1} zum Deck hinzu",
+        "road": "Füge Weg-Ereignisse {0} bis {1} zum Deck hinzu",
+        "summer-outpost": "Füge Ereignisse {0} bis {1} zum Sommer-Außenpostendeck hinzu",
+        "summer-road": "Füge Ereignisse {0} bis {1} zum Sommer-Wegdeck hinzu",
+        "winter-outpost": "Füge Ereignisse {0} bis {1} zum Winter-Außenpostendeck hinzu",
+        "winter-road": "Füge Ereignisse {0} bis {1} zum Winter-Wegdeck hinzu"
       },
       "experience": "jeweils {0} Erfahrung",
       "factionUnlock": "Das %data.gh2eFaction:{0}% Ansehen kann nun über 12 erhöht werden.",
@@ -2179,11 +2274,13 @@
       "questComplete": "Quest \"%data.personalQuest.{0}.{1}%\" abgeschlossen. {2}",
       "randomItemBlueprint": "Erhalte einen zufälligen Gegenstandsplan",
       "randomItemBlueprints": "Füge Gegenstände %game.itemFh.{0}% bis %game.itemFh.{1}% zu den zufälligen Gegenstandsblaupausen hinzu.",
+      "randomItemDesign": "Erhalte ein zufälliges Gegenstanddesign",
+      "randomItemDesigns": "Füge Gegenstände %game.itemFh.{0}% bis %game.itemFh.{1}% zu den zufälligen Gegenstanddesigns hinzu.",
       "randomItems": "Jeder Charakter erhält ein zufälligen Gegenstand ({0}-{1})",
       "randomSideScenario": "Ziehe ein zufälliges Nebenszenario.",
       "removeEvent": {
         "boat": "Entferne Ereignis {0} vom Bootdeck",
-        "city": "Entferne Start-Ereignis {0} vom Deck",
+        "city": "Entferne Stadt-Ereignis {0} vom Deck",
         "rift": "Entferne Rift-Ereignis {0} vom Deck",
         "road": "Entferne Weg-Ereignis {0} vom Deck",
         "summer-outpost": "Entferne Ereignis {0} vom Sommer-Außenpostendeck",
@@ -2191,12 +2288,24 @@
         "winter-outpost": "Entferne Ereignis {0} vom Winter-Außenpostendeck",
         "winter-road": "Entferne Ereignis {0} vom Winter-Wegdeck"
       },
+      "removeItem": "Lege \"%data.items.{1}-{0}%\" %game.itemFh.{0}% zurück in den Vorrat der nicht verfügbaren Gegenstände.",
       "removeLootDeckCard": "Entferne Beutekarte {0} aus dem Spiel. Füge diese Karte anschließend in keinem Szenario mehr zum Beutekarten Deck hinzu.",
       "repeatScenario": "Das Szenario kann erneut gespielt werden!",
       "reputation": "{0} Ansehen",
       "reputationFactions": "Erhalte {1} %game.gh2eFaction:{0}% Ansehen",
       "resources": "Erhalte jeweils {1} %game.resource.{0}%",
       "resourcesLose": "Verliere jeweils {1} %game.resource.{0}%",
+      "returnEvent": {
+        "boat": "Lege Ereignis {0} zurück ins Bootdeck",
+        "city": "Lege Stadt-Ereignis {0} zurück ins Deck",
+        "rift": "Lege Rift-Ereignis {0} zurück ins Deck",
+        "road": "Lege Weg-Ereignis {0} zurück ins Deck",
+        "summer-outpost": "Lege Ereignis {0} zurück ins Sommer-Außenpostendeck",
+        "summer-road": "Lege Ereignis {0} zurück ins Sommer-Wegdeck",
+        "winter-outpost": "Lege Ereignis {0} zurück ins Winter-Außenpostendeck",
+        "winter-road": "Lege Ereignis {0} zurück ins Winter-Wegdeck"
+      },
+      "soldiers": "{0} Soldaten",
       "townGuardAm": "Füge eine %game.townGuardAm.{1}:{0}% Karte zum Stadtwachendeck hinzu.",
       "unlockCharacter": {
         "": "Freischalten von",
@@ -2434,6 +2543,7 @@
         "campaignRewards": "Belohnungen für Kampagne aktivieren",
         "fh": "Frosthaven Gelegenheitsmodus",
         "hintFh": "Im Gelegenheitsmodus von Frosthaven werden alle Kampagneneffekte ignoriert. Es wird kein Ereignis gezogen, keine Zeit vergeht und die Gruppe erhält keine Erfahrung, Beute, Schätze, Verbesserungen, persönlichen Quest Fortschritt, Belohnungen, Freischaltungen etc.",
+        "hintGh2e": "Im Gelegenheitsmodus werden alle Kampagneneffekte ignoriert. Es wird kein Ereignis gezogen und die Gruppe erhält keine Erfahrung, Beute, Schätze, Häkchen, persönlichen Quest Fortschritt, Belohnungen, Freischaltungen etc.",
         "ignore": "Trotzdem die Belohnungen erhalten!",
         "reapply": "Zurück zum Gelegenheitsmodus wechseln"
       },
@@ -2503,6 +2613,7 @@
     },
     "disconnect": "Trennen",
     "disconnected": "Keine Verbindung",
+    "error": "Serverfehler",
     "force": "Lokale Änderungen zulassen",
     "forceHint": "Achtung: Lokale Änderungen werden bei erneuter Verbindung verworfen!",
     "how-to-run": "Einen eigenen Server erstellen",
@@ -2718,6 +2829,10 @@
     "automaticUnlocking": {
       "": "Autom. Charakter Freischaltung",
       "hint": "Automatisches Charaktere durch Szenario Belohnungen freischalten."
+    },
+    "automaticWeekSections": {
+      "": "Autom. Kalendersektionen anwenden",
+      "hint": "Wendet die Effekte von Kalendersektionen beim Verstreichen einer Woche automatisch an, statt jede Sektion zum Verteilen der Belohnungen zu öffnen, und zeigt einen Hinweis für Sektionen, die im Sektionsbuch gelesen werden müssen."
     },
     "automation": "Automatisierung",
     "autoscroll": {
@@ -3066,6 +3181,10 @@
     "gh2eFhItems": {
       "": "Gegenstände aus Frosthaven",
       "hint": "Fügt die Gegenstände aus Frosthaven zu den verfügbaren Gegenständen gemäß der FAQ hinzu."
+    },
+    "gh2eForceFactionEnvelopes": {
+      "": "Immer Fraktionsumschläge",
+      "hint": "Schaltet die Inhalte der versiegelten Fraktionsumschläge für alle Kampagnen frei."
     },
     "gh2eImbuement": {
       "": "Monster Durchtränkung",
@@ -3469,6 +3588,8 @@
       "brewPotion": "Trank \"%data.items.{2}-{1}%\" für {0} brauen",
       "brewPotionOther": "{0} braut Trank \"%data.items.{2}-{1}%\" für {3}",
       "buildBuilding": "'%data.buildings.{1}%' ({0}) gebaut",
+      "changeSummonDamage": "Schaden {2} für Falle '{1}' von {0}",
+      "changeSummonHeal": "Heilung {2} für Falle '{1}' von {0}",
       "outpostAttack": {
         "cancel": "Bedrohung abbrechen",
         "finish": "Bedrohung beenden",
@@ -3565,10 +3686,12 @@
         "playCards": "{0} spielt {1}",
         "rerollShortRest": "Kurze Rast von {0} neu ziehen",
         "resetDeck": "Fertigkeitskarten von {0} zurücksetzen",
+        "revertCardSlot": "{0} nimmt Einsatzfeld von Karte '{1}' zurück",
         "selectCards": "Karten {1} für {0} auswählen",
         "setHand": "Handkarten von {0} festlegen ({1} Karten)",
         "shortRest": "Kurze Rast von {0}",
-        "undoLastCard": "Zuletzt gezogene Fertigkeitskarte von {0} zurücknehmen"
+        "undoLastCard": "Zuletzt gezogene Fertigkeitskarte von {0} zurücknehmen",
+        "useCardSlot": "{0} benutzt Einsatzfeld von Karte '{1}'"
       },
       "characterItemApply": {
         "consumed": "{0} verbraucht Gegenstand {1} \"{3}\"",
@@ -3728,7 +3851,10 @@
             "monsterEntity": "Zusätzliche Aktion {0} für '{2}' von {1} ablehnen",
             "objectiveEntity": "Zusätzliche Aktion {0} für {2} von {1} ablehnen",
             "summon": "Zusätzliche Aktion {0} für '{2}' von {1} ablehnen"
-          }
+          },
+          "monsterEntity": "Zusätzliche Aktionen {0} für '{2}' von {1}",
+          "objectiveEntity": "Zusätzliche Aktionen {0} für {2} von {1}",
+          "summon": "Zusätzliche Aktionen {0} für '{2}' von {1}"
         },
         "changeExtraActionsPersistent": {
           "accept": {
@@ -3743,7 +3869,10 @@
             "monsterEntity": "%game.card.persistent% Zusätzliche Aktion {0} für '{2}' von {1} ablehnen",
             "objectiveEntity": "%game.card.persistent% Zusätzliche Aktion {0} für {2} von {1} ablehnen",
             "summon": "%game.card.persistent% Zusätzliche Aktion {0} für '{2}' von {1} ablehnen"
-          }
+          },
+          "monsterEntity": "%game.card.persistent% Zusätzliche Aktionen {0} für '{2}' von {1}",
+          "objectiveEntity": "%game.card.persistent% Zusätzliche Aktionen {0} für {2} von {1}",
+          "summon": "%game.card.persistent% Zusätzliche Aktionen {0} für '{2}' von {1}"
         },
         "changeHP": {
           "": "{0} %game.statusIcon:health% TP für Auswahl",
@@ -3896,6 +4025,11 @@
           "summon": "{0}%game.action.taunt% von '{2}' von {1} entfernen",
           "summons": "{0}%game.action.taunt% von Beschwörungen {2} von {1} entfernen"
         },
+        "restoreObjectiveActions": {
+          "objective": "Standardaktionen für {0} wiederherstellen",
+          "objectiveEntity": "Standardaktionen für {0} wiederherstellen",
+          "objectives": "Standardaktionen für {0} wiederherstellen"
+        },
         "setAbsent": {
           "character": "{0} abwesend"
         },
@@ -3915,6 +4049,11 @@
         },
         "setLevel": {
           "character": "Level {0} für {1}"
+        },
+        "setObjectiveActions": {
+          "objective": "Aktionen für {0} bearbeiten",
+          "objectiveEntity": "Aktionen für {0} bearbeiten",
+          "objectives": "Aktionen für {0} bearbeiten"
         },
         "setObjectiveAmDeck": {
           "objective": "Angriffsmodifikatordeck auf %game.amDeck.{0}% für {1}",
@@ -3952,6 +4091,11 @@
         },
         "unsetAbsent": {
           "character": "{0} anwesend"
+        },
+        "unsetObjectiveActions": {
+          "objective": "Aktionen für {0} zurücksetzen",
+          "objectiveEntity": "Aktionen für {0} zurücksetzen",
+          "objectives": "Aktionen für {0} zurücksetzen"
         },
         "unsetObjectiveAmDeck": {
           "objective": "Angriffsmodifikatordeck für {1} entfernen",
@@ -4291,6 +4435,9 @@
       "setRetired": "{0} in Ruhestand",
       "setRetirements": "Ruhestände auf {1} für {0}",
       "setRoundReset": "Runden-Reset auf {0} setzen",
+      "setRpgAction": "Wähle Aktion '{1}' für {0}",
+      "setRpgSheet": "Setze %{1}% auf '{2}' für {0}",
+      "setRpgSpeed": "Setze Geschwindigkeit '%{1}%' für {0}",
       "setScenario": "Szenario #{0} {1} ({2})",
       "setScenarioLevel": "Szenario Level {0}",
       "setSummonState": "Beschwörung {1} {2} für {0}",
@@ -4399,7 +4546,13 @@
     "": "Tools [Spoiler!]",
     "attackModifier": "Angriffsmodifikatoren",
     "backToGhs": "Zurück zu GHS",
-    "decks": "Fertigkeitskarten",
+    "decks": {
+      "": "Fertigkeitskarten",
+      "character": "Charakterdecks",
+      "elite": "Elite",
+      "entity": "Normal",
+      "level": "Level"
+    },
     "feedback": {
       "": "Feedback",
       "githubIssue": "Stattdessen GitHub Issue erstellen",
