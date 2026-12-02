@@ -186,6 +186,13 @@ describe('manager helpers shared with commands', () => {
     expect(gameManager.trialsManager.canApplyFavors([new Identifier('unknown', 'fh')], [2])).toBe(false);
     refund.mockRestore();
   });
+
+  it('accepts only loaded editions', () => {
+    const editions = gameManager.editionManager.editions(true);
+    expect(gameManager.editionManager.knownEdition(editions[0])).toBe(editions[0]);
+    expect(gameManager.editionManager.knownEdition('unknown-edition')).toBeUndefined();
+    expect(gameManager.editionManager.knownEdition(undefined)).toBeUndefined();
+  });
 });
 
 describe('manager helpers for UI state edits', () => {

@@ -10,6 +10,7 @@ import { MonsterStat, MonsterStatEffect } from 'src/app/game/model/data/MonsterS
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
 import { PetIdentifier } from 'src/app/game/model/data/PetCard';
+import { MonsterStandeeData } from 'src/app/game/model/data/RoomData';
 import { RpgMonsterAction, rpgMonsterActions } from 'src/app/game/model/data/RpgMonsterAction';
 import { MonsterSpawnData } from 'src/app/game/model/data/ScenarioRule';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
@@ -491,6 +492,15 @@ export class MonsterManager {
       .map((monster) => monster.entities)
       .flat()
       .filter((entity) => (gameManager.entityManager.isAlive(entity) || entity.dormant) && (all || entity.number > 0)).length;
+  }
+
+  // fixed type or the type for the current character count
+  standeeType(standee: MonsterStandeeData): MonsterType | undefined {
+    if (standee.type) {
+      return standee.type;
+    }
+    const charCount = gameManager.levelManager.characterCountVariable();
+    return charCount < 3 ? standee.player2 : charCount === 3 ? standee.player3 : standee.player4;
   }
 
   monsterStandeeMax(monster: Monster): number {

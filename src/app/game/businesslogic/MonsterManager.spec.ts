@@ -13,6 +13,7 @@ import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { MonsterStat } from 'src/app/game/model/data/MonsterStat';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { PersonalQuest, PersonalQuestRequirement } from 'src/app/game/model/data/PersonalQuest';
+import { MonsterStandeeData } from 'src/app/game/model/data/RoomData';
 import { GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
 import { MonsterEntity } from 'src/app/game/model/MonsterEntity';
@@ -991,5 +992,27 @@ describe('MonsterManager standees', () => {
     expect(gameManager.game.figures).toEqual([used]);
     monsterManager.removeAllMonsters();
     expect(gameManager.game.figures).toEqual([]);
+  });
+
+  describe('standeeType', () => {
+    afterEach(() => {
+      gameManager.game.playerCount = 0;
+    });
+
+    it('uses the fixed type or the type for the character count', () => {
+      const standee = Object.assign(new MonsterStandeeData('bandit-guard'), {
+        player2: MonsterType.normal,
+        player3: MonsterType.elite,
+        player4: undefined
+      });
+      gameManager.game.playerCount = 1;
+      expect(monsterManager.standeeType(standee)).toBe(MonsterType.normal);
+      gameManager.game.playerCount = 3;
+      expect(monsterManager.standeeType(standee)).toBe(MonsterType.elite);
+      gameManager.game.playerCount = 4;
+      expect(monsterManager.standeeType(standee)).toBeUndefined();
+      standee.type = MonsterType.boss;
+      expect(monsterManager.standeeType(standee)).toBe(MonsterType.boss);
+    });
   });
 });

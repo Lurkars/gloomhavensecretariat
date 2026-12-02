@@ -57,6 +57,21 @@ describe('EventCardManager', () => {
     settingsManager.settings.editions = ['gh'];
   });
 
+  describe('addEventRangeReward', () => {
+    it('adds all events from start to end of the range', () => {
+      eventCardManager.addEventRangeReward('city:1|2', 'gh');
+      expect((gameManager.game.party.eventDecks['city'] || []).sort()).toEqual(['1', '2']);
+    });
+
+    it('ignores a range with unknown events', () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      eventCardManager.addEventRangeReward('city:1|9', 'gh');
+      expect(gameManager.game.party.eventDecks['city']).toBeUndefined();
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+  });
+
   describe('addEvent / removeEvent / returnEvent', () => {
     it('adds a known card id to the type deck', () => {
       eventCardManager.addEvent('city', '1');

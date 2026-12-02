@@ -26,6 +26,15 @@
   }
 }
 
+.warning {
+  font-family: var(--ghs-font-text);
+  max-width: calc(var(--ghs-unit) * 60 * var(--ghs-dialog-factor));
+  margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor)) auto;
+  text-align: center;
+  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
+  color: var(--ghs-color-yellow);
+}
+
 .container {
   display: flex;
   flex-direction: column;

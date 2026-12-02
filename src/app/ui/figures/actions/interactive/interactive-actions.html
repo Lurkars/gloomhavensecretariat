@@ -19,24 +19,12 @@
       }
     </span>
     @if (!!chooseElementAction) {
-      <span class="choose-element-container">
-        <span class="element" [ngClass]="{ consume: chooseElementAction.action.valueType === ActionValueType.minus }">
-          <img [src]="'./assets/images' + (settingsManager.settings.fhStyle ? '/fh' : '') + '/element/wild.svg'" />
-        </span>
-        @for (
-          chooseElement of chooseElementAction.action.valueType === ActionValueType.minus ? wildToConsume() : wildToCreate();
-          track chooseElement
-        ) {
-          <span
-            class="element choose-element"
-            [ngClass]="{ consume: chooseElementAction.action.valueType === ActionValueType.minus }"
-            ghs-pointer-input
-            (singleClick)="selectWildElement($event, chooseElement)"
-          >
-            <img [src]="'./assets/images' + (settingsManager.settings.fhStyle ? '/fh' : '') + '/element/' + chooseElement + '.svg'" />
-          </span>
-        }
-      </span>
+      <ghs-element-choice
+        class="choose-element-container"
+        [consume]="chooseElementAction.action.valueType === ActionValueType.minus"
+        [options]="chooseElementAction.action.valueType === ActionValueType.minus ? wildToConsume() : wildToCreate()"
+        (chosen)="selectWildElement($event.event, $event.element)"
+      ></ghs-element-choice>
     }
   </div>
 }

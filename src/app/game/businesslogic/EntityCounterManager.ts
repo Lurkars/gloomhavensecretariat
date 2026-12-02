@@ -65,59 +65,39 @@ export class EntityCounterManager {
     });
 
     this.game.entitiesCounter.forEach((entityCounter) => {
-      let figures = gameManager.entityManager.figuresByIdentifier(entityCounter.identifier);
+      const figures = gameManager.entityManager.figuresByIdentifier(entityCounter.identifier);
       if (figures.length === 0 && entityCounter.total > entityCounter.killed) {
         entityCounter.killed = entityCounter.total;
-      } else {
-        if (figures.every((figure) => figure instanceof Character)) {
-          figures = figures.filter((figure) => figure instanceof Character && gameManager.entityManager.isAlive(figure));
-          if (figures.length + entityCounter.killed < entityCounter.total) {
-            entityCounter.killed = entityCounter.total - figures.length;
-          } else if (figures.length + entityCounter.killed > entityCounter.total) {
-            console.warn(
-              'More killed then figures counted',
-              entityCounter.identifier,
-              'total: ' + entityCounter.total,
-              'killed: ' + entityCounter.killed,
-              'current: ' + figures.length
-            );
-            entityCounter.total = figures.length + entityCounter.killed;
-          }
-        } else if (figures.every((figure) => figure instanceof Monster)) {
-          const count = figures
-            .map((figure) => gameManager.monsterManager.monsterEntityCountIdentifier(figure as Monster, entityCounter.identifier))
-            .reduce((a, b) => a + b);
-          if (count + entityCounter.killed < entityCounter.total) {
-            entityCounter.killed = entityCounter.total - count;
-          } else if (count + entityCounter.killed > entityCounter.total) {
-            console.warn(
-              'More killed then figures counted',
-              entityCounter.identifier,
-              'total: ' + entityCounter.total,
-              'killed: ' + entityCounter.killed,
-              'current: ' + count
-            );
-            entityCounter.total = count + entityCounter.killed;
-          }
-        } else if (figures.every((figure) => figure instanceof ObjectiveContainer)) {
-          const count = figures
-            .map((figure) =>
-              gameManager.objectiveManager.objectiveEntityCountIdentifier(figure as ObjectiveContainer, entityCounter.identifier)
-            )
-            .reduce((a, b) => a + b);
-          if (count + entityCounter.killed < entityCounter.total) {
-            entityCounter.killed = entityCounter.total - count;
-          } else if (count + entityCounter.killed > entityCounter.total) {
-            console.warn(
-              'More killed then figures counted',
-              entityCounter.identifier,
-              'total: ' + entityCounter.total,
-              'killed: ' + entityCounter.killed,
-              'current: ' + count
-            );
-            entityCounter.total = count + entityCounter.killed;
-          }
-        }
+        return;
+      }
+      let count: number | undefined;
+      if (figures.every((figure) => figure instanceof Character)) {
+        count = figures.filter((figure) => gameManager.entityManager.isAlive(figure as Character)).length;
+      } else if (figures.every((figure) => figure instanceof Monster)) {
+        count = figures
+          .map((figure) => gameManager.monsterManager.monsterEntityCountIdentifier(figure as Monster, entityCounter.identifier))
+          .reduce((a, b) => a + b);
+      } else if (figures.every((figure) => figure instanceof ObjectiveContainer)) {
+        count = figures
+          .map((figure) =>
+            gameManager.objectiveManager.objectiveEntityCountIdentifier(figure as ObjectiveContainer, entityCounter.identifier)
+          )
+          .reduce((a, b) => a + b);
+      }
+      if (count === undefined) {
+        return;
+      }
+      if (count + entityCounter.killed < entityCounter.total) {
+        entityCounter.killed = entityCounter.total - count;
+      } else if (count + entityCounter.killed > entityCounter.total) {
+        console.warn(
+          'More killed then figures counted',
+          entityCounter.identifier,
+          'total: ' + entityCounter.total,
+          'killed: ' + entityCounter.killed,
+          'current: ' + count
+        );
+        entityCounter.total = count + entityCounter.killed;
       }
     });
   }

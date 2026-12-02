@@ -65,3 +65,22 @@
     vertical-align: initial;
   }
 }
+
+.summon-sheet-container {
+  display: block;
+
+  &.action-interactive {
+    cursor: zoom-in;
+
+    &.action-interactive-highlight {
+      cursor: zoom-out;
+      animation: spawn-pulse calc(var(--ghs-animation-speed) * 1200ms) ease-in-out infinite;
+
+      &:hover {
+        transform: scale(1);
+        opacity: 0.8;
+        animation: none;
+      }
+    }
+  }
+}

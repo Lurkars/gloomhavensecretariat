@@ -9,7 +9,6 @@ import { ScenarioChartPopupDialog } from 'src/app/ui/figures/party/scenario-char
 import { PartySheetSection } from 'src/app/ui/figures/party/sheet/section';
 import { StatisticsDialogComponent } from 'src/app/ui/figures/party/statistics/statistics-dialog';
 import { ScenarioConclusionComponent } from 'src/app/ui/footer/scenario/scenario-conclusion/scenario-conclusion';
-import { ScenarioSummaryComponent } from 'src/app/ui/footer/scenario/summary/scenario-summary';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
@@ -221,31 +220,6 @@ export class PartyCampaignScenariosComponent extends PartySheetSection {
       gameManager.stateManager.after();
     }
     this.update();
-  }
-  scenarioRewards(scenarioData: ScenarioData, conclusionOnly: boolean = false) {
-    const conclusion = this.party.conclusions
-      .filter((value) => value.edition === scenarioData.edition)
-      .map(
-        (value) =>
-          gameManager.editionManager
-            .sectionData(scenarioData.edition)
-            .find(
-              (sectionData) =>
-                sectionData.index === value.index && sectionData.edition === value.edition && sectionData.group === value.group
-            ) as ScenarioData
-      )
-      .find((conclusionData) => conclusionData.parent === scenarioData.index && conclusionData.group === scenarioData.group);
-
-    this.dialog.open(ScenarioSummaryComponent, {
-      panelClass: ['dialog'],
-      data: {
-        scenario: new Scenario(scenarioData),
-        conclusion: conclusion,
-        success: true,
-        rewardsOnly: true,
-        conclusionOnly: conclusionOnly
-      }
-    });
   }
   scenarioPopUp(scenarioData: ScenarioData) {
     this.dialog.open(ScenarioChartPopupDialog, {

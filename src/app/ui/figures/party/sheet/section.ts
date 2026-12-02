@@ -159,6 +159,32 @@ export abstract class PartySheetSection implements OnInit {
     }
   }
 
+  async scenarioRewards(scenarioData: ScenarioData, conclusionOnly: boolean = false) {
+    const conclusion = this.party.conclusions
+      .filter((value) => value.edition === scenarioData.edition)
+      .map((value) =>
+        gameManager.editionManager
+          .sectionData(scenarioData.edition)
+          .find(
+            (sectionData) => sectionData.index === value.index && sectionData.edition === value.edition && sectionData.group === value.group
+          )
+      )
+      .find(
+        (conclusionData) => !!conclusionData && conclusionData.parent === scenarioData.index && conclusionData.group === scenarioData.group
+      );
+    const { ScenarioSummaryComponent } = await import('src/app/ui/footer/scenario/summary/scenario-summary');
+    this.dialog.open(ScenarioSummaryComponent, {
+      panelClass: ['dialog'],
+      data: {
+        scenario: new Scenario(scenarioData),
+        conclusion: conclusion,
+        success: true,
+        rewardsOnly: true,
+        conclusionOnly: conclusionOnly
+      }
+    });
+  }
+
   async conclusionRewards(index: string) {
     const conclusion = gameManager.editionManager
       .sectionData(this.edition() || gameManager.editionManager.currentEdition())

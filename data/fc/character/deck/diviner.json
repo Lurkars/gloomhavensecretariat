@@ -843,7 +843,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "ghost-falcons",
+            "name": "ghost-falcon",
             "health": "4",
             "attack": "2",
             "movement": "3",

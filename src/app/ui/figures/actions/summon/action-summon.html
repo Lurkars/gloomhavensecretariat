@@ -65,16 +65,27 @@
 }
 
 @if (!!summonData) {
-  <ghs-summon-sheet
-    [summon]="getSummon()"
-    [summonData]="summonData"
-    [action]="true"
-    [additional]="additional()"
-    [right]="right()"
-    [item]="action.value === 'summonDataItem'"
-    [style]="style()"
-    [character]="character"
-    [cardId]="cardId()"
-    [index]="actionIndex()"
-  ></ghs-summon-sheet>
+  <span
+    class="summon-sheet-container"
+    ghs-pointer-input
+    (singleClick)="toggleHighlight($event)"
+    [clickBehind]="!isInteractiveApplicableAction()"
+    [ghs-tooltip]="'monster.toggleAction'"
+    [delay]="1"
+    [disabled]="!isInteractiveApplicableAction()"
+    [ngClass]="{ 'action-interactive': isInteractiveApplicableAction(), 'action-interactive-highlight': highlightAction() }"
+  >
+    <ghs-summon-sheet
+      [summon]="getSummon()"
+      [summonData]="summonData"
+      [action]="true"
+      [additional]="additional()"
+      [right]="right()"
+      [item]="action.value === 'summonDataItem'"
+      [style]="style()"
+      [character]="character"
+      [cardId]="cardId()"
+      [index]="actionIndex()"
+    ></ghs-summon-sheet>
+  </span>
 }

@@ -1,15 +1,18 @@
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { NgClass, NgTemplateOutlet } from '@angular/common';
 import { Component, inject, input, OnInit } from '@angular/core';
+import { InteractiveAction } from 'src/app/game/businesslogic/ActionsManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { gameManager } from 'src/app/game/businesslogic/Managers';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { AbilityCardHalf, AbilityCardPile, AbilityCardPlay, CharacterAbilityCards } from 'src/app/game/model/CharacterAbilityCards';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
-import { Action, ActionType } from 'src/app/game/model/data/Action';
+import { Action, ActionType, ActionValueType } from 'src/app/game/model/data/Action';
+import { Element } from 'src/app/game/model/data/Element';
 import { GameState } from 'src/app/game/model/Game';
 import { AbilityCardComponent } from 'src/app/ui/figures/ability-card/ability-card';
 import { AbilityCardDialogComponent } from 'src/app/ui/figures/ability-card/ability-card-dialog';
+import { ElementChoiceComponent } from 'src/app/ui/figures/actions/interactive/element-choice';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
@@ -18,8 +21,19 @@ import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 type MoveTarget = { pile: AbilityCardPile; bottom: boolean; label: string; icon: string };
 type MoveTargets = { left: MoveTarget[]; center: MoveTarget[]; right: MoveTarget[] };
 
+const noSelection: InteractiveAction[] = [];
+
 @Component({
-  imports: [NgClass, NgTemplateOutlet, GhsLabelDirective, GhsTooltipDirective, PointerInputDirective, GhsRangePipe, AbilityCardComponent],
+  imports: [
+    NgClass,
+    NgTemplateOutlet,
+    GhsLabelDirective,
+    GhsTooltipDirective,
+    PointerInputDirective,
+    GhsRangePipe,
+    AbilityCardComponent,
+    ElementChoiceComponent
+  ],
   selector: 'ghs-ability-cards-play',
   templateUrl: 'ability-cards-play.html',
   styleUrls: ['./ability-cards-dialog.scss', './ability-cards-play.scss']
@@ -58,6 +72,17 @@ export class AbilityCardsPlayComponent implements OnInit {
   defaultTopActions: Action[] = [new Action(ActionType.attack, 2)];
   defaultBottomActions: Action[] = [new Action(ActionType.move, 2)];
   moveTargets: Record<number, MoveTargets> = {};
+  // card actions applied with the played halves on the own turn
+  interactive: boolean = false;
+  cardSelections: Record<string, InteractiveAction[]> = {};
+  wildKey: string | undefined;
+  wildIndex: number | undefined;
+  wildBottom: boolean = false;
+  wildAction: InteractiveAction | undefined;
+  wildOptions: Element[] = [];
+  wildElements: Record<string, string[]> = {};
+  slotMarkers: Record<number, string[]> = {};
+  ActionValueType = ActionValueType;
   prompt: string = '';
   promptArgs: (string | number)[] = [];
 
@@ -126,6 +151,12 @@ export class AbilityCardsPlayComponent implements OnInit {
     }
     this.playing = scenario && !this.chooseHand && !!this.cards && !this.draw && this.cards.selected.length > 0 && !character.longRest;
     this.plays = this.playing && this.cards ? this.plays.filter((play) => this.cards!.selected.includes(play.index)) : [];
+    this.interactive =
+      this.playing &&
+      settingsManager.settings.interactiveAbilities &&
+      gameManager.characterAbilityActionsManager.canApplyCardActions(character);
+    this.updateCardSelections();
+    this.updateSlotMarkers();
     this.updateMoveTargets();
     this.updateSelection();
   }
@@ -158,6 +189,116 @@ export class AbilityCardsPlayComponent implements OnInit {
         right: [{ pile: 'lost', bottom: false, label: 'lost', icon: 'lost' } as MoveTarget].filter(canMove(index))
       };
     });
+  }
+
+  selectionKey(index: number, bottom: boolean): string {
+    return index + '-' + (bottom ? 'bottom' : 'top');
+  }
+
+  isInteractivePlay(play: AbilityCardPlay): boolean {
+    return this.interactive && (play.half === 'top' || play.half === 'bottom');
+  }
+
+  interactivePlay(index: number): boolean {
+    return this.plays.some((play) => play.index === index && this.isInteractivePlay(play));
+  }
+
+  // keeps the chosen actions of unchanged plays, defaults for new ones
+  updateCardSelections() {
+    const selections: Record<string, InteractiveAction[]> = {};
+    this.plays
+      .filter((play) => this.isInteractivePlay(play))
+      .forEach((play) => {
+        const bottom = play.half === 'bottom';
+        const key = this.selectionKey(play.index, bottom);
+        selections[key] =
+          this.cardSelections[key] || gameManager.characterAbilityActionsManager.defaultCardActions(this.character(), play.index, bottom);
+      });
+    this.cardSelections = selections;
+    Object.keys(this.wildElements)
+      .filter((key) => !selections[key])
+      .forEach((key) => delete this.wildElements[key]);
+    this.wildAction = undefined;
+    this.wildKey = undefined;
+    this.wildIndex = undefined;
+  }
+
+  cardSelection(index: number, bottom: boolean): InteractiveAction[] {
+    return this.cardSelections[this.selectionKey(index, bottom)] || noSelection;
+  }
+
+  setCardSelection(index: number, bottom: boolean, selection: InteractiveAction[]) {
+    const key = this.selectionKey(index, bottom);
+    if (this.cardSelections[key]) {
+      this.cardSelections[key] = selection;
+      delete this.wildElements[key];
+      this.wildAction = undefined;
+      this.wildKey = undefined;
+      this.wildIndex = undefined;
+    }
+  }
+
+  // next wild element to choose of the played halves
+  updateWildChoice(): boolean {
+    this.wildKey = undefined;
+    this.wildIndex = undefined;
+    this.wildAction = undefined;
+    this.wildOptions = [];
+    for (const play of this.plays.filter((play) => this.isInteractivePlay(play))) {
+      const bottom = play.half === 'bottom';
+      const key = this.selectionKey(play.index, bottom);
+      const choice = gameManager.characterAbilityActionsManager.nextWildChoice(
+        this.character(),
+        play.index,
+        bottom,
+        this.cardSelections[key] || [],
+        this.wildElements[key] || []
+      );
+      if (choice) {
+        this.wildKey = key;
+        this.wildIndex = play.index;
+        this.wildBottom = bottom;
+        this.wildAction = choice.action;
+        this.wildOptions = choice.options;
+        return true;
+      }
+    }
+    return false;
+  }
+
+  chooseWildElement(element: Element) {
+    if (this.wildKey) {
+      this.wildElements[this.wildKey] = [...(this.wildElements[this.wildKey] || []), element];
+    }
+    this.applyPlays();
+  }
+
+  // active cards with slots, marked like item slots
+  updateSlotMarkers() {
+    this.slotMarkers = {};
+    if (this.cards) {
+      this.cards.active.forEach((activeCard) => {
+        if (gameManager.characterAbilityActionsManager.slotTrack(this.character(), activeCard.index)) {
+          this.slotMarkers[activeCard.index] = gameManager.characterAbilityActionsManager.slotMarkers(this.character(), activeCard.index);
+        }
+      });
+    }
+  }
+
+  clickSlot(index: number, slot: number) {
+    const characterAbilityActionsManager = gameManager.characterAbilityActionsManager;
+    const track = characterAbilityActionsManager.slotTrack(this.character(), index);
+    const used = characterAbilityActionsManager.slotTarget(this.character(), index, slot);
+    if (!track || !characterAbilityActionsManager.canSetSlots(this.character(), index, used)) {
+      return;
+    }
+    gameManager.stateManager.before(
+      used > track.used ? 'character.useCardSlot' : 'character.revertCardSlot',
+      this.characterName(),
+      this.cardName(index)
+    );
+    characterAbilityActionsManager.setSlots(this.character(), index, used);
+    gameManager.stateManager.after();
   }
 
   moveCard(index: number, target: MoveTarget) {
@@ -208,7 +349,7 @@ export class AbilityCardsPlayComponent implements OnInit {
       this.prompt = 'cardsSelected';
       this.promptArgs = [gameManager.characterAbilityManager.cardInitiative(character, this.selection[0])];
     } else if (this.cards.selected.length) {
-      this.prompt = 'playCards';
+      this.prompt = this.interactive ? 'playCardsInteractive' : 'playCards';
     }
   }
 
@@ -402,6 +543,7 @@ export class AbilityCardsPlayComponent implements OnInit {
     const half = this.playedHalf(index, bottom);
     if (half === 'defaultTop' || half === 'defaultBottom') {
       this.plays = [];
+      this.updateCardSelections();
       return;
     }
     const plays = [new AbilityCardPlay(index, this.sideHalf(bottom, !!half))];
@@ -414,6 +556,7 @@ export class AbilityCardsPlayComponent implements OnInit {
       }
     }
     this.plays = plays;
+    this.updateCardSelections();
   }
 
   // double click on the disabled half switches sides
@@ -434,6 +577,7 @@ export class AbilityCardsPlayComponent implements OnInit {
     });
     if (gameManager.characterAbilityManager.canPlayCards(this.character(), plays)) {
       this.plays = plays;
+      this.updateCardSelections();
     }
   }
 
@@ -442,17 +586,35 @@ export class AbilityCardsPlayComponent implements OnInit {
   }
 
   applyPlays() {
-    if (!this.canApplyPlays()) {
+    if (!this.canApplyPlays() || (this.interactive && this.updateWildChoice())) {
       return;
     }
+    const character = this.character();
+    const interactivePlays = this.plays.filter((play) => this.isInteractivePlay(play));
     gameManager.stateManager.before(
       'character.playCards',
       this.characterName(),
       this.plays.map((play) => this.cardName(play.index) + ' (%character.abilities.cards.half.' + play.half + '%)').join(', ')
     );
-    gameManager.characterAbilityManager.playCards(this.character(), this.plays);
+    gameManager.characterAbilityManager.playCards(character, this.plays);
+    interactivePlays.forEach((play) => {
+      const bottom = play.half === 'bottom';
+      const key = this.selectionKey(play.index, bottom);
+      gameManager.characterAbilityActionsManager.applyCardActions(
+        character,
+        play.index,
+        bottom,
+        this.cardSelections[key] || [],
+        this.wildElements[key] || []
+      );
+    });
     gameManager.stateManager.after();
     this.plays = [];
+    this.cardSelections = {};
+    this.wildElements = {};
+    this.wildAction = undefined;
+    this.wildKey = undefined;
+    this.wildIndex = undefined;
     if (this.cards && !this.cards.selected.length) {
       this.close();
     }

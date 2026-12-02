@@ -1,5 +1,17 @@
-import { NgClass, SlicePipe } from '@angular/common';
-import { AfterViewInit, Component, ElementRef, forwardRef, inject, input, model, OnInit, viewChild } from '@angular/core';
+import { NgClass, NgTemplateOutlet, SlicePipe } from '@angular/common';
+import {
+  AfterViewInit,
+  Component,
+  ElementRef,
+  forwardRef,
+  inject,
+  input,
+  model,
+  OnChanges,
+  OnInit,
+  SimpleChanges,
+  viewChild
+} from '@angular/core';
 import { InteractiveAction } from 'src/app/game/businesslogic/ActionsManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
@@ -12,6 +24,7 @@ import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { EntityExpressionRegex, EntityValueFunction, EntityValueRegex } from 'src/app/game/model/Entity';
 import { Monster } from 'src/app/game/model/Monster';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
+import { ABILITY_CARD_SLOTS } from 'src/app/ui/figures/ability-card/ability-card-slots';
 import { ActionsComponent } from 'src/app/ui/figures/actions/actions';
 import { ActionHexComponent } from 'src/app/ui/figures/actions/area/action-hex';
 import { ActionEnhancementsComponent } from 'src/app/ui/figures/actions/enhancements/enhancements';
@@ -35,11 +48,14 @@ export const ActionTypesHelper: ActionType[] = [
   ActionType.nonCalc
 ];
 
+const groupedElementIndices = new WeakMap<Action, number[]>();
+
 export const ActionTypesCombine: ActionType[] = [ActionType.push, ActionType.pull, ActionType.pierce];
 
 @Component({
   imports: [
     NgClass,
+    NgTemplateOutlet,
     SlicePipe,
     GhsRangePipe,
     TrackUUIDPipe,
@@ -61,8 +77,9 @@ export const ActionTypesCombine: ActionType[] = [ActionType.push, ActionType.pul
     '[class.identity-end]': "identityPosition === 'end'"
   }
 })
-export class ActionComponent implements OnInit, AfterViewInit {
+export class ActionComponent implements OnInit, OnChanges, AfterViewInit {
   private ghsManager = inject(GhsManager);
+  private abilityCardSlots = inject(ABILITY_CARD_SLOTS, { optional: true });
 
   readonly inputMonster = input<Monster>(undefined, { alias: 'monster' });
   get monster(): Monster | undefined {
@@ -148,6 +165,13 @@ export class ActionComponent implements OnInit, AfterViewInit {
     this.update();
   }
 
+  // e.g. the played half of a character card changes without a game state change
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes['interactiveAbilities'] && !changes['interactiveAbilities'].firstChange) {
+      this.updateInteractive();
+    }
+  }
+
   ngAfterViewInit(): void {
     // hacky enhancments in label texts
     this.enhancmenetElementReplace();
@@ -221,19 +245,7 @@ export class ActionComponent implements OnInit, AfterViewInit {
       this.specialActions = this.getSpecial(this.action);
     }
 
-    this.isInteractiveApplicableAction =
-      (this.interactiveAbilities() &&
-        this.monster &&
-        this.monster.entities.some(
-          (entity) =>
-            this.origAction && gameManager.actionsManager.isInteractiveApplicableAction(entity, this.origAction, this.actionIndex())
-        )) ||
-      (this.objective &&
-        this.objective.entities.some(
-          (entity) =>
-            this.origAction && gameManager.actionsManager.isInteractiveApplicableAction(entity, this.origAction, this.actionIndex())
-        )) ||
-      false;
+    this.updateInteractive();
 
     if (this.enhancementContainer()) {
       this.enhancmenetElementReplace();
@@ -928,7 +940,12 @@ export class ActionComponent implements OnInit, AfterViewInit {
             i++;
           }
           if (groupActions.length >= 2) {
-            grouped.push(new Action(ActionType.boxFhSubActions, '', ActionValueType.fixed, groupActions));
+            const box = new Action(ActionType.boxFhSubActions, '', ActionValueType.fixed, groupActions);
+            groupedElementIndices.set(
+              box,
+              groupActions.map((groupAction) => this.getOrigIndex(groupAction))
+            );
+            grouped.push(box);
           } else {
             grouped.push(...groupActions);
           }
@@ -1034,6 +1051,46 @@ export class ActionComponent implements OnInit, AfterViewInit {
     }
   }
 
+  updateInteractive() {
+    this.isInteractiveApplicableAction =
+      (this.interactiveAbilities() &&
+        this.monster &&
+        this.monster.entities.some(
+          (entity) =>
+            this.origAction && gameManager.actionsManager.isInteractiveApplicableAction(entity, this.origAction, this.actionIndex())
+        )) ||
+      (this.objective &&
+        this.objective.entities.some(
+          (entity) =>
+            this.origAction && gameManager.actionsManager.isInteractiveApplicableAction(entity, this.origAction, this.actionIndex())
+        )) ||
+      (this.interactiveAbilities() &&
+        !this.monster &&
+        !!this.character &&
+        gameManager.characterAbilityActionsManager.isCardAction(this.character, this.cardId(), this.actionIndex())) ||
+      false;
+  }
+
+  cardSlot(): number {
+    return this.abilityCardSlots ? this.abilityCardSlots.cardSlot(this.actionIndex()) : -1;
+  }
+
+  cardSlotMarker(slot: number): string {
+    return this.abilityCardSlots ? this.abilityCardSlots.cardSlotMarker(slot) : '';
+  }
+
+  cardSlotsInteractive(): boolean {
+    return !!this.abilityCardSlots && this.abilityCardSlots.cardSlotsInteractive();
+  }
+
+  clickCardSlot(slot: number, event: PointerEvent) {
+    if (this.abilityCardSlots && this.abilityCardSlots.cardSlotsInteractive()) {
+      this.abilityCardSlots.clickCardSlot(slot);
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }
+
   isGhsSvg(type: ActionType) {
     return ActionTypesIcons.includes(type);
   }
@@ -1046,7 +1103,10 @@ export class ActionComponent implements OnInit, AfterViewInit {
     if (this.isInteractiveApplicableAction) {
       if (this.highlightAction()) {
         this.interactiveActions.set(
-          this.interactiveActions().filter((interactiveAction) => !interactiveAction.index.startsWith(this.actionIndex()))
+          this.interactiveActions().filter(
+            (interactiveAction) =>
+              interactiveAction.index !== this.actionIndex() && !interactiveAction.index.startsWith(this.actionIndex() + '-')
+          )
         );
       } else if (this.origAction) {
         const added: InteractiveAction[] = [{ action: this.origAction, index: this.actionIndex() }];
@@ -1061,6 +1121,12 @@ export class ActionComponent implements OnInit, AfterViewInit {
           } else if (this.objective) {
             interactiveSubActions = gameManager.actionsManager.getAllInteractiveActions(
               this.objective,
+              this.origAction.subActions,
+              this.actionIndex()
+            );
+          } else if (this.character) {
+            interactiveSubActions = gameManager.actionsManager.getAllInteractiveActions(
+              this.character,
               this.origAction.subActions,
               this.actionIndex()
             );
@@ -1082,7 +1148,28 @@ export class ActionComponent implements OnInit, AfterViewInit {
     return typeof this.action?.value === 'string' && /^%(game|data)\.customAction:[^%]+%$/.test(this.action.value);
   }
 
+  // generated element boxes are no own index level, their actions keep the original indices
+  subActionIndex(subAction: Action): string {
+    if (groupedElementIndices.has(subAction)) {
+      return this.actionIndex();
+    }
+    const prefix = this.actionIndex() ? this.actionIndex() + '-' : '';
+    const grouped = this.origAction && groupedElementIndices.get(this.origAction);
+    const position = grouped && this.action ? this.action.subActions.indexOf(subAction) : -1;
+    return prefix + (grouped && position !== -1 ? grouped[position] : this.getOrigIndex(subAction));
+  }
+
   getOrigIndex(action: Action): number {
+    // same position for equal sub actions, e.g. several slots
+    const position = this.action && this.action.subActions ? this.action.subActions.indexOf(action) : -1;
+    if (
+      position !== -1 &&
+      this.origAction &&
+      this.origAction.subActions &&
+      JSON.stringify(this.origAction.subActions[position]) === JSON.stringify(action)
+    ) {
+      return position;
+    }
     if (this.origAction && this.origAction.subActions) {
       const origAction = this.origAction.subActions.find((subAction) => JSON.stringify(action) === JSON.stringify(subAction));
       if (origAction) {

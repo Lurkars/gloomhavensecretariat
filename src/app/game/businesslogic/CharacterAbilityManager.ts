@@ -281,6 +281,7 @@ export class CharacterAbilityManager {
       return undefined;
     }
     cards.active = cards.active.filter((value) => value !== activeCard);
+    gameManager.characterAbilityActionsManager.removeCardBonuses(character, index);
     const abilityCard = this.abilityCard(character, index);
     if (!abilityCard) {
       cards.discard.push(index);
@@ -328,16 +329,20 @@ export class CharacterAbilityManager {
       return false;
     }
     const cards = character.abilityCards;
+    const activeCard = cards.active.find((value) => value.index === index);
     const selected = cards.selected.includes(index);
     cards.hand = cards.hand.filter((value) => value !== index);
     cards.selected = cards.selected.filter((value) => value !== index);
     cards.discard = cards.discard.filter((value) => value !== index);
     cards.lost = cards.lost.filter((value) => value !== index);
-    cards.active = cards.active.filter((activeCard) => activeCard.index !== index);
+    cards.active = cards.active.filter((value) => value.index !== index);
     if (pile === 'active') {
       cards.active.push(new ActiveAbilityCard(index, bottom));
     } else {
       cards[pile].push(index);
+    }
+    if (activeCard) {
+      gameManager.characterAbilityActionsManager.removeCardBonuses(character, index);
     }
     // a short rest reroll is only valid for the unchanged cards
     if (cards.shortRest.includes(index)) {
@@ -428,7 +433,11 @@ export class CharacterAbilityManager {
     }
     const cards = character.abilityCards;
     cards.lost.push(lostIndex);
-    cards.active = cards.active.filter((activeCard) => activeCard.index !== lostIndex);
+    const activeCard = cards.active.find((value) => value.index === lostIndex);
+    if (activeCard) {
+      cards.active = cards.active.filter((value) => value !== activeCard);
+      gameManager.characterAbilityActionsManager.removeCardBonuses(character, lostIndex);
+    }
     cards.hand = [...cards.hand, ...cards.discard].filter((value) => value !== lostIndex);
     cards.discard = [];
     return true;
@@ -498,6 +507,7 @@ export class CharacterAbilityManager {
     const hand = [...cards.hand, ...cards.selected, ...cards.discard, ...cards.lost, ...cards.active.map((activeCard) => activeCard.index)];
     character.abilityCards = new CharacterAbilityCards();
     character.abilityCards.hand = hand.filter((index) => this.abilityCard(character, index));
+    cards.active.forEach((activeCard) => gameManager.characterAbilityActionsManager.removeCardBonuses(character, activeCard.index));
   }
 
   // persistent or round by flag or by card action (GH, JotL), persistent wins

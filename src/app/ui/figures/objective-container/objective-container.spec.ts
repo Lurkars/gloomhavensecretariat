@@ -135,21 +135,6 @@ describe('ObjectiveContainerComponent', () => {
     });
   });
 
-  describe('actionLabel', () => {
-    it('builds a placeholder label without range for range<=1', () => {
-      const objective = buildObjective();
-      const component = createComponent(objective);
-      expect(component.actionLabel(new Action(ActionType.heal, 3))).toEqual('%game.action.heal% 3');
-    });
-
-    it('appends the range label once range>1', () => {
-      const objective = buildObjective();
-      const component = createComponent(objective);
-      const action = new Action(ActionType.attack, 2, undefined, [new Action(ActionType.range, 3)]);
-      expect(component.actionLabel(action)).toEqual('%game.action.attack% 2 %game.action.range% 3');
-    });
-  });
-
   describe('removeCondition', () => {
     it('is a no-op without a single resolved entity', () => {
       const objective = buildObjective();

@@ -17,7 +17,7 @@
     </label>
     <label>
       <input type="checkbox" [checked]="settingsManager.settings.calculate" (change)="settingsManager.toggle('calculate'); update()" />
-      <span [ghs-label]="'settings.calc'"></span>
+      <span [ghs-label]="'settings.calculate'"></span>
     </label>
     @if (settingsManager.settings.calculate) {
       <label>
@@ -26,7 +26,7 @@
           [checked]="settingsManager.settings.calculateStats"
           (change)="settingsManager.toggle('calculateStats'); update()"
         />
-        <span [ghs-label]="'settings.calcStats'"></span>
+        <span [ghs-label]="'settings.calculateStats'"></span>
       </label>
     }
     @if (settingsManager.settings.calculate && !character) {

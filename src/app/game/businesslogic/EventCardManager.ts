@@ -220,21 +220,25 @@ export class EventCardManager {
       }
 
       if (scenarioData.rewards.eventDecks) {
-        scenarioData.rewards.eventDecks.forEach((eventDeck) => {
-          const type = eventDeck.split(':')[0];
-          const events = gameManager.eventCardManager.getEventCardsForEdition(scenarioData.edition, type);
-          const startEvent = events.find((e) => scenarioData.rewards && e.cardId === eventDeck.split(':')[1].split('|')[0]);
-          const endEvent = events.find((e) => scenarioData.rewards && e.cardId === eventDeck.split(':')[1].split('|')[1]);
-          if (startEvent && endEvent) {
-            gameManager.eventCardManager.buildEventDeck(
-              type,
-              events.slice(events.indexOf(startEvent), events.indexOf(endEvent) + 1).map((e) => e.cardId)
-            );
-          } else {
-            console.warn('Could not find start and end for: ' + eventDeck);
-          }
-        });
+        scenarioData.rewards.eventDecks.forEach((eventDeck) => this.addEventRangeReward(eventDeck, scenarioData.edition));
       }
+    }
+  }
+
+  // event deck reward like 'city:C-29|C-35', adds all events from start to end
+  addEventRangeReward(eventDeck: string, edition: string) {
+    const [type, range] = eventDeck.split(':');
+    const [start, end] = (range || '').split('|');
+    const events = this.getEventCardsForEdition(edition, type);
+    const startEvent = events.find((event) => event.cardId === start);
+    const endEvent = events.find((event) => event.cardId === end);
+    if (startEvent && endEvent) {
+      this.buildEventDeck(
+        type,
+        events.slice(events.indexOf(startEvent), events.indexOf(endEvent) + 1).map((event) => event.cardId)
+      );
+    } else {
+      console.warn('Could not find start and end for: ' + eventDeck);
     }
   }
 

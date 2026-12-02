@@ -5,6 +5,8 @@ export type AbilityCardPile = 'hand' | 'selected' | 'discard' | 'lost' | 'active
 export class ActiveAbilityCard {
   index: number;
   bottom: boolean;
+  // used slots of the half
+  slots: number = 0;
 
   constructor(index: number, bottom: boolean) {
     this.index = index;

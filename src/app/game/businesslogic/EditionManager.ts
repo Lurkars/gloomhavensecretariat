@@ -58,6 +58,11 @@ export class EditionManager {
       .map((editionData) => editionData.edition);
   }
 
+  // edition of all loaded editions (e.g. from a query param), undefined if unknown
+  knownEdition(edition: string | undefined): string | undefined {
+    return edition && this.editions(true).includes(edition) ? edition : undefined;
+  }
+
   editionsData(all: boolean = false, extraContent: boolean = false): EditionData[] {
     const editions: string[] = this.editions(all, extraContent);
     return this.editionData.filter((editionData) => editions.includes(editionData.edition));

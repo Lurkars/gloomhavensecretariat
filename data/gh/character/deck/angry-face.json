@@ -155,7 +155,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "War Hawk",
+            "name": "war-hawk",
             "edition": "gh",
             "health": "3",
             "attack": "3",
@@ -249,7 +249,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Battle Boar",
+            "name": "battle-boar",
             "edition": "gh",
             "health": "7",
             "attack": "1",
@@ -879,7 +879,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Vicious Jackal",
+            "name": "vicious-jackal",
             "edition": "gh",
             "health": "5",
             "attack": "1",
@@ -1523,7 +1523,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Giant Toad",
+            "name": "giant-toad",
             "edition": "gh",
             "health": "7",
             "attack": "1",
@@ -1924,7 +1924,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Spitting Cobra",
+            "name": "spitting-cobra",
             "edition": "gh",
             "health": "5",
             "attack": "3",

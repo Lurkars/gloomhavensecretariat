@@ -36,10 +36,7 @@ export class RandomMonsterCardsToolComponent implements OnInit {
     this.route.queryParams.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (queryParams) => {
         if (queryParams['edition']) {
-          this.edition = queryParams['edition'];
-          if (this.edition && gameManager.editionManager.editions(!true).includes(this.edition)) {
-            this.edition = undefined;
-          }
+          this.edition = gameManager.editionManager.knownEdition(queryParams['edition']);
           this.update();
         }
       }

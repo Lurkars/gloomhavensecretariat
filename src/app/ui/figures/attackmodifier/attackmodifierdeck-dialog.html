@@ -102,7 +102,7 @@
               <img class="ghs-svg" src="./assets/images/minus.svg" />
             </a>
           </span>
-          <span class="item" [ghs-label]="'game.attackmodifiers.types.minus1'" [ghs-label-attribute]="'title'">
+          <span class="item" [ghs-label]="'game.attackModifiers.types.minus1'" [ghs-label-attribute]="'title'">
             <img src="./assets/images/attackmodifier/icons/minus1.png" />
             <span class="badge minus1-count">{{ countAttackModifier(AttackModifierType.minus1extra) }}</span>
             @if (gameManager.attackModifierManager.countExtraMinus1() > 15) {
@@ -134,7 +134,7 @@
                 <img class="ghs-svg" src="./assets/images/minus.svg" />
               </a>
             </span>
-            <span class="item" [ghs-label]="'game.attackmodifiers.types.empower'" [ghs-label-attribute]="'title'">
+            <span class="item" [ghs-label]="'game.attackModifiers.types.empower'" [ghs-label-attribute]="'title'">
               <img src="./assets/images/attackmodifier/icons/empower.png" />
               <span class="badge">{{ countUpcomingAdditional(AttackModifierType.empower, empowerChar) }}</span>
               <span class="badge badge-character-icon">
@@ -157,7 +157,7 @@
                 <img class="ghs-svg" src="./assets/images/minus.svg" />
               </a>
             </span>
-            <span class="item" [ghs-label]="'game.attackmodifiers.types.enfeeble'" [ghs-label-attribute]="'title'">
+            <span class="item" [ghs-label]="'game.attackModifiers.types.enfeeble'" [ghs-label-attribute]="'title'">
               <img src="./assets/images/attackmodifier/icons/enfeeble.png" />
               <span class="badge">{{ countUpcomingAdditional(AttackModifierType.enfeeble, enfeebleChar) }}</span>
               <span class="badge badge-character-icon">

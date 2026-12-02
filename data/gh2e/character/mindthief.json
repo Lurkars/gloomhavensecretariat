@@ -52,7 +52,7 @@
   "availableSummons": [
     {
       "name": "rat-swarm",
-      "cardId": "150",
+      "cardId": "158",
       "level": 1,
       "health": 5,
       "attack": 2,
@@ -64,7 +64,7 @@
     },
     {
       "name": "rat-monstrosity",
-      "cardId": "159",
+      "cardId": "166",
       "level": 5,
       "health": 8,
       "attack": 3,

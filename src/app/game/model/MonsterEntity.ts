@@ -4,7 +4,7 @@ import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/ap
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
 import { MonsterStat } from 'src/app/game/model/data/MonsterStat';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
-import { Entity, EntityValueFunction } from 'src/app/game/model/Entity';
+import { Entity, entityConditionsFromModel, EntityValueFunction, extraActionsFromModel } from 'src/app/game/model/Entity';
 import { Monster } from 'src/app/game/model/Monster';
 import { SummonState } from 'src/app/game/model/Summon';
 
@@ -93,20 +93,13 @@ export class MonsterEntity implements Entity {
     this.dormant = model.dormant;
     this.health = model.health;
     this.maxHealth = model.maxHealth;
-    this.entityConditions = [];
-    if (model.entityConditions) {
-      this.entityConditions = model.entityConditions.map((gecm) => {
-        const condition = new EntityCondition(gecm.name, gecm.value);
-        condition.fromModel(gecm);
-        return condition;
-      });
-    }
+    this.entityConditions = entityConditionsFromModel(model.entityConditions);
     this.immunities = model.immunities || [];
     this.markers = model.markers || [];
     this.tags = model.tags || [];
 
-    this.extraActions = (model.extraActions || []).map((value) => JSON.parse(value) as Action);
-    this.extraActionsPersistent = (model.extraActionsPersistent || []).map((value) => JSON.parse(value) as Action);
+    this.extraActions = extraActionsFromModel(model.extraActions);
+    this.extraActionsPersistent = extraActionsFromModel(model.extraActionsPersistent);
     this.rpgAction = model.rpgAction ?? -1;
   }
 }

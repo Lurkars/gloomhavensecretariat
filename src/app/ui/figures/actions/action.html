@@ -78,7 +78,7 @@
                   [statsCalculation]="statsCalculation()"
                   [interactiveAbilities]="interactiveAbilities()"
                   [(interactiveActions)]="interactiveActions"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -105,7 +105,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -163,7 +163,7 @@
                   [interactiveAbilities]="interactiveAbilities()"
                   [(interactiveActions)]="interactiveActions"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -229,7 +229,7 @@
                   [interactiveAbilities]="interactiveAbilities()"
                   [(interactiveActions)]="interactiveActions"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -267,7 +267,7 @@
                     [interactiveAbilities]="interactiveAbilities()"
                     [(interactiveActions)]="interactiveActions"
                     [statsCalculation]="statsCalculation()"
-                    [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                    [index]="subActionIndex(subAction)"
                     [monsterType]="getMonsterType('' + action.value)"
                     [style]="style()"
                   >
@@ -298,7 +298,7 @@
                     [(interactiveActions)]="interactiveActions"
                     [relative]="relative || forceRelative"
                     [statsCalculation]="statsCalculation()"
-                    [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                    [index]="subActionIndex(subAction)"
                     [monsterType]="monsterType"
                     [character]="character"
                     [cardId]="cardId()"
@@ -373,7 +373,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -450,7 +450,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -477,7 +477,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -524,7 +524,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="true"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -555,7 +555,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="true"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -603,7 +603,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -641,7 +641,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -672,7 +672,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -806,7 +806,7 @@
                 [(interactiveActions)]="interactiveActions"
                 [relative]="relative || forceRelative"
                 [statsCalculation]="statsCalculation()"
-                [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                [index]="subActionIndex(subAction)"
                 [monsterType]="monsterType"
                 [character]="character"
                 [cardId]="cardId()"
@@ -842,7 +842,7 @@
                 [(interactiveActions)]="interactiveActions"
                 [relative]="relative || forceRelative"
                 [statsCalculation]="statsCalculation()"
-                [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                [index]="subActionIndex(subAction)"
                 [monsterType]="monsterType"
                 [character]="character"
                 [cardId]="cardId()"
@@ -875,7 +875,7 @@
                 [(interactiveActions)]="interactiveActions"
                 [relative]="relative || forceRelative"
                 [statsCalculation]="statsCalculation()"
-                [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                [index]="subActionIndex(subAction)"
                 [monsterType]="monsterType"
                 [character]="character"
                 [cardId]="cardId()"
@@ -925,7 +925,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -966,7 +966,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -1002,7 +1002,7 @@
                 [(interactiveActions)]="interactiveActions"
                 [relative]="relative || forceRelative"
                 [statsCalculation]="statsCalculation()"
-                [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                [index]="subActionIndex(subAction)"
                 [monsterType]="monsterType"
                 [character]="character"
                 [cardId]="cardId()"
@@ -1034,7 +1034,7 @@
                 [(interactiveActions)]="interactiveActions"
                 [relative]="relative || forceRelative"
                 [statsCalculation]="statsCalculation()"
-                [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                [index]="subActionIndex(subAction)"
                 [monsterType]="monsterType"
                 [character]="character"
                 [cardId]="cardId()"
@@ -1069,7 +1069,7 @@
                 [(interactiveActions)]="interactiveActions"
                 [relative]="relative || forceRelative"
                 [statsCalculation]="statsCalculation()"
-                [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                [index]="subActionIndex(subAction)"
                 [monsterType]="monsterType"
                 [character]="character"
                 [cardId]="cardId()"
@@ -1105,7 +1105,7 @@
                 [(interactiveActions)]="interactiveActions"
                 [relative]="relative || forceRelative"
                 [statsCalculation]="statsCalculation()"
-                [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                [index]="subActionIndex(subAction)"
                 [monsterType]="monsterType"
                 [character]="character"
                 [cardId]="cardId()"
@@ -1118,39 +1118,74 @@
       }
 
       @case (ActionType.card) {
-        <span class="action-card" [ngClass]="{ small: action.small }">
-          <div class="card-value" [ngClass]="values[0]">
-            <img class="ghs-svg" [src]="'./assets/images/action/card/' + values[0] + '.svg'" />
-            @if (
-              values[0] !== 'slot' &&
-              values[0] !== 'slotStart' &&
-              values[0] !== 'slotStartXp' &&
-              values[0] !== 'slotXp' &&
-              values[0] !== 'slotXpFh' &&
-              values[0] !== 'slotEndXp'
-            ) {
-              <img class="overlay" [src]="'./assets/images/action/card/overlay/' + values[0] + '.svg'" />
+        @let slot = cardSlot();
+        <ng-template #cardValue>
+          <img class="ghs-svg" [src]="'./assets/images/action/card/' + values[0] + '.svg'" />
+          @if (
+            values[0] !== 'slot' &&
+            values[0] !== 'slotStart' &&
+            values[0] !== 'slotStartXp' &&
+            values[0] !== 'slotXp' &&
+            values[0] !== 'slotXpFh' &&
+            values[0] !== 'slotEndXp'
+          ) {
+            <img class="overlay" [src]="'./assets/images/action/card/overlay/' + values[0] + '.svg'" />
+          }
+          @if (
+            values[0] === 'slot' ||
+            values[0] === 'slotStart' ||
+            values[0] === 'slotStartXp' ||
+            values[0] === 'slotXp' ||
+            values[0] === 'slotXpFh' ||
+            values[0] === 'slotEndXp'
+          ) {
+            <span
+              class="overlay"
+              [style.mask-image]="'url(\'./assets/images/action/card/overlay/' + values[0] + '.svg\')'"
+              [style.-webkit-mask-image]="'url(\'./assets/images/action/card/overlay/' + values[0] + '.svg\')'"
+            >
+            </span>
+          }
+          @if (values.length > 1) {
+            <span class="value">{{ values[1] }}</span>
+          }
+        </ng-template>
+        @if (slot !== -1) {
+          <span
+            class="action-card slot-action"
+            [ngClass]="{ small: action.small, interactive: cardSlotsInteractive() }"
+            ghs-pointer-input
+            (singleClick)="clickCardSlot(slot, $event)"
+            [clickBehind]="!cardSlotsInteractive()"
+            [disabled]="!cardSlotsInteractive()"
+          >
+            <div class="card-value" [ngClass]="values[0]">
+              <ng-container [ngTemplateOutlet]="cardValue"></ng-container>
+            </div>
+            @if (cardSlotMarker(slot); as marker) {
+              <span class="marker" [ngClass]="{ fh: fhStyle }" [ghs-label]="'%game.characterToken.' + marker + '%'"></span>
             }
-            @if (
-              values[0] === 'slot' ||
-              values[0] === 'slotStart' ||
-              values[0] === 'slotStartXp' ||
-              values[0] === 'slotXp' ||
-              values[0] === 'slotXpFh' ||
-              values[0] === 'slotEndXp'
-            ) {
-              <span
-                class="overlay"
-                [style.mask-image]="'url(\'./assets/images/action/card/overlay/' + values[0] + '.svg\')'"
-                [style.-webkit-mask-image]="'url(\'./assets/images/action/card/overlay/' + values[0] + '.svg\')'"
-              >
-              </span>
-            }
-            @if (values.length > 1) {
-              <span class="value">{{ values[1] }}</span>
-            }
-          </div>
-        </span>
+          </span>
+        } @else {
+          <span class="action-card" [ngClass]="{ small: action.small }">
+            <div
+              class="card-value"
+              [ngClass]="[
+                values[0],
+                isInteractiveApplicableAction ? 'action-interactive' : '',
+                highlightAction() ? 'action-interactive-highlight' : ''
+              ]"
+              ghs-pointer-input
+              (singleClick)="toggleHighlight($event)"
+              [clickBehind]="!isInteractiveApplicableAction"
+              [ghs-tooltip]="'monster.toggleAction'"
+              [delay]="1"
+              [disabled]="!isInteractiveApplicableAction"
+            >
+              <ng-container [ngTemplateOutlet]="cardValue"></ng-container>
+            </div>
+          </span>
+        }
       }
 
       @case (ActionType.special) {
@@ -1343,7 +1378,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -1370,7 +1405,7 @@
                   [(interactiveActions)]="interactiveActions"
                   [relative]="relative || forceRelative"
                   [statsCalculation]="statsCalculation()"
-                  [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+                  [index]="subActionIndex(subAction)"
                   [monsterType]="monsterType"
                   [character]="character"
                   [cardId]="cardId()"
@@ -1428,7 +1463,7 @@
             [(interactiveActions)]="interactiveActions"
             [relative]="relative || forceRelative"
             [statsCalculation]="statsCalculation()"
-            [index]="(actionIndex() ? actionIndex() + '-' : '') + getOrigIndex(subAction)"
+            [index]="subActionIndex(subAction)"
             [monsterType]="monsterType"
             [character]="character"
             [cardId]="cardId()"

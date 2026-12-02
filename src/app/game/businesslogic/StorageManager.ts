@@ -337,21 +337,7 @@ export class StorageManager {
             reject(request.error);
           };
         } else {
-          const request = window.indexedDB.deleteDatabase('ghs-db');
-          request.onsuccess = () => {
-            resolve();
-          };
-          request.onblocked = () => {
-            setTimeout(() => {
-              if (this.db) {
-                this.db.close();
-              }
-            }, 1000);
-          };
-          request.onerror = (event: any) => {
-            console.error("delete database 'ghs-db' failed", event);
-            reject(request.error);
-          };
+          this.deleteDatabase(resolve, reject);
         }
       } else {
         if (store) {
@@ -360,27 +346,29 @@ export class StorageManager {
         } else {
           localStorage.clear();
           if (window.indexedDB) {
-            const request = window.indexedDB.deleteDatabase('ghs-db');
-            request.onsuccess = () => {
-              resolve();
-            };
-            request.onblocked = () => {
-              setTimeout(() => {
-                if (this.db) {
-                  this.db.close();
-                }
-              }, 1000);
-            };
-            request.onerror = (event: any) => {
-              console.error("delete database 'ghs-db' failed", event);
-              reject(request.error);
-            };
+            this.deleteDatabase(resolve, reject);
           } else {
             resolve();
           }
         }
       }
     });
+  }
+
+  private deleteDatabase(resolve: () => void, reject: (reason: any) => void) {
+    const request = window.indexedDB.deleteDatabase('ghs-db');
+    request.onsuccess = () => resolve();
+    request.onblocked = () => {
+      setTimeout(() => {
+        if (this.db) {
+          this.db.close();
+        }
+      }, 1000);
+    };
+    request.onerror = (event: any) => {
+      console.error("delete database 'ghs-db' failed", event);
+      reject(request.error);
+    };
   }
 
   async datadump(): Promise<any> {

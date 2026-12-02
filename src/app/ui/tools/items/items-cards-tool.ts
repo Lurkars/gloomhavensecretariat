@@ -43,17 +43,11 @@ export class ItemsCardsToolComponent implements OnInit {
       next: (queryParams) => {
         let update = false;
         if (queryParams['e']) {
-          this.edition = queryParams['e'];
-          if (this.edition && !gameManager.editionManager.editions(true).includes(this.edition)) {
-            this.edition = undefined;
-          }
+          this.edition = gameManager.editionManager.knownEdition(queryParams['e']);
           update = true;
         }
         if (queryParams['c']) {
-          this.comparisonEdition = queryParams['c'];
-          if (this.comparisonEdition && !gameManager.editionManager.editions(true).includes(this.comparisonEdition)) {
-            this.comparisonEdition = undefined;
-          }
+          this.comparisonEdition = gameManager.editionManager.knownEdition(queryParams['c']);
           update = true;
         }
 

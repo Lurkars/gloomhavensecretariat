@@ -1409,12 +1409,8 @@
                     @if (!rewards.hints || !rewards.hints.eventDecks || !rewards.hints.eventDecks[i]) {
                       <span
                         class="placeholder text-white"
-                        [ghs-label]="'scenario.rewards.eventDeck'"
-                        [ghs-label-args]="[
-                          eventDeck.split(':')[0],
-                          eventDeck.split(':')[1].split('|')[0],
-                          eventDeck.split(':')[1].split('|')[1]
-                        ]"
+                        [ghs-label]="'scenario.rewards.eventRange.' + eventDeck.split(':')[0]"
+                        [ghs-label-args]="[eventDeck.split(':')[1].split('|')[0], eventDeck.split(':')[1].split('|')[1]]"
                       ></span>
                     }
                     @if (rewards.hints && rewards.hints.eventDecks && rewards.hints.eventDecks[i]) {

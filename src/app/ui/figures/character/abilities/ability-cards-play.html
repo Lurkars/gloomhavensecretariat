@@ -116,10 +116,24 @@
                 [selectableActions]="playing"
                 [topActions]="playedHalf(index, false) === 'defaultTop' ? defaultTopActions : undefined"
                 [bottomActions]="playedHalf(index, true) === 'defaultBottom' ? defaultBottomActions : undefined"
+                [interactiveAbilities]="interactivePlay(index)"
+                [interactiveActions]="cardSelection(index, false)"
+                (interactiveActionsChange)="setCardSelection(index, false, $event)"
+                [interactiveBottomActions]="cardSelection(index, true)"
+                (interactiveBottomActionsChange)="setCardSelection(index, true, $event)"
                 ghs-pointer-input
                 (singleClick)="clickSelected(index, $event)"
                 (doubleClick)="doubleClickSelected(index, $event)"
               ></ghs-ability-card>
+              @if (wildAction && wildIndex === index) {
+                <ghs-element-choice
+                  class="wild-choice"
+                  [ngClass]="{ bottom: wildBottom }"
+                  [consume]="wildAction.action.valueType === ActionValueType.minus"
+                  [options]="wildOptions"
+                  (chosen)="chooseWildElement($event.element)"
+                ></ghs-element-choice>
+              }
               @if (!selecting) {
                 <ng-container [ngTemplateOutlet]="moveIcons" [ngTemplateOutletContext]="{ index: index }"></ng-container>
               }
@@ -198,7 +212,12 @@
                   [character]="character()"
                   [flipped]="true"
                   [inactiveActions]="activeCard.bottom ? 'top' : 'bottom'"
-                  (click)="openDialog(activeCard.index)"
+                  [slotsMarked]="slotMarkers[activeCard.index]"
+                  [slotsBottom]="activeCard.bottom"
+                  [slotsInteractive]="!!slotMarkers[activeCard.index]"
+                  (clickedSlot)="clickSlot(activeCard.index, $event)"
+                  ghs-pointer-input
+                  (singleClick)="openDialog(activeCard.index)"
                 ></ghs-ability-card>
                 <ng-container [ngTemplateOutlet]="moveIcons" [ngTemplateOutletContext]="{ index: activeCard.index }"></ng-container>
               </div>

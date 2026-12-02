@@ -288,6 +288,20 @@ describe('ActionsManager', () => {
       expect(actionsManager.canRemoveActionHint(target, new ActionHint(ActionType.retaliate, 1, 2))).toBe(false);
     });
 
+    it('adds up extra shields and retaliates of the same range only', () => {
+      const target = new Summon('uuid', 'summon', '1', 1, 1, SummonColor.blue);
+      const ranged = new Action(ActionType.retaliate, 2, ActionValueType.fixed, [new Action(ActionType.range, 3)]);
+      const adjacent = new Action(ActionType.retaliate, 1, ActionValueType.fixed, [new Action(ActionType.range, 1)]);
+      target.extraActions = [ranged, new Action(ActionType.retaliate, 1), new Action(ActionType.shield, 2)];
+      target.extraActionsPersistent = [adjacent, new Action(ActionType.shield, 1, ActionValueType.minus)];
+      const hints = actionsManager.calcActionHints(new Monster(new MonsterData()), target);
+      expect(hints.map((hint) => [hint.type, hint.value, hint.range])).toEqual([
+        [ActionType.shield, 1, 0],
+        [ActionType.retaliate, 2, 0],
+        [ActionType.retaliate, 2, 3]
+      ]);
+    });
+
     it('shows damage and heal of traps without changing the summon', () => {
       const trap = new Summon('uuid', 'trap', '1', 1, 1, SummonColor.blue);
       trap.trap = true;

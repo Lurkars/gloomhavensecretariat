@@ -61,6 +61,7 @@
     },
     {
       "name": "wind-idol",
+      "cardId": "486",
       "thumbnail": true,
       "level": 1,
       "health": 1,
@@ -72,6 +73,7 @@
     },
     {
       "name": "monolith",
+      "cardId": "491",
       "thumbnail": true,
       "level": 3,
       "health": 2,
@@ -82,6 +84,7 @@
     },
     {
       "name": "vital-force",
+      "cardId": "502",
       "thumbnail": true,
       "level": 9,
       "health": 3,

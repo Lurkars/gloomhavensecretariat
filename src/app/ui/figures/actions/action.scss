@@ -313,6 +313,33 @@
     flex-wrap: wrap;
     margin: 0.15em 0;
 
+    // like marked item slots
+    &.slot-action {
+      position: relative;
+
+      &.interactive {
+        cursor: pointer;
+
+        &:hover {
+          opacity: 0.8;
+        }
+      }
+
+      .marker {
+        position: absolute;
+        z-index: 3;
+        top: 50%;
+        left: 42%;
+        transform: translate(-50%, -50%);
+        font-size: 0.8em;
+        pointer-events: none;
+
+        &.fh {
+          font-size: 0.7em;
+        }
+      }
+    }
+
     .card-value {
       position: relative;
       height: 1.2em;
@@ -592,6 +619,7 @@
     &.condition,
     &.action-custom,
     &.main-action,
+    &.card-value,
     &.elements .element,
     &.element-half-container .element-half {
       cursor: zoom-in;
@@ -600,7 +628,8 @@
     &.action-interactive-highlight {
       &.condition,
       &.action-custom,
-      &.main-action {
+      &.main-action,
+      &.card-value {
         cursor: zoom-out;
         animation: highlight-text-pulse calc(var(--ghs-animation-speed) * 1200ms) ease-in-out infinite;
 

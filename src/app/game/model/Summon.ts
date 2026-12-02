@@ -2,7 +2,7 @@ import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Action } from 'src/app/game/model/data/Action';
 import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/app/game/model/data/Condition';
 import { SummonData } from 'src/app/game/model/data/SummonData';
-import { Entity, EntityValueFunction } from 'src/app/game/model/Entity';
+import { Entity, entityConditionsFromModel, EntityValueFunction, extraActionsFromModel } from 'src/app/game/model/Entity';
 
 export enum SummonState {
   new = 'new',
@@ -159,14 +159,7 @@ export class Summon implements Entity {
     this.level = model.level;
     this.health = model.health;
     this.maxHealth = model.maxHealth;
-    this.entityConditions = [];
-    if (model.entityConditions) {
-      this.entityConditions = model.entityConditions.map((gecm) => {
-        const condition = new EntityCondition(gecm.name, gecm.value);
-        condition.fromModel(gecm);
-        return condition;
-      });
-    }
+    this.entityConditions = entityConditionsFromModel(model.entityConditions);
     this.immunities = model.immunities || [];
     if (model.action) {
       this.action = JSON.parse(model.action);
@@ -194,8 +187,8 @@ export class Summon implements Entity {
     this.tags = model.tags || this.tags;
     this.init = false;
 
-    this.extraActions = (model.extraActions || []).map((value) => JSON.parse(value) as Action);
-    this.extraActionsPersistent = (model.extraActionsPersistent || []).map((value) => JSON.parse(value) as Action);
+    this.extraActions = extraActionsFromModel(model.extraActions);
+    this.extraActionsPersistent = extraActionsFromModel(model.extraActionsPersistent);
   }
 }
 

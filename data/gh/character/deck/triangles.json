@@ -2067,7 +2067,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Doppelganger",
+            "name": "doppelganger",
             "edition": "gh",
             "health": "10",
             "movement": "2",
@@ -2566,7 +2566,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Mana Sphere",
+            "name": "mana-sphere",
             "edition": "gh",
             "health": "3",
             "attack": "2%game.element.wild%",

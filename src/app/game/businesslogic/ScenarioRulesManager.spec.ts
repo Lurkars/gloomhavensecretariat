@@ -136,6 +136,24 @@ describe('ScenarioRulesManager', () => {
     });
   });
 
+  describe('sameRuleIdentifier', () => {
+    it('compares all fields, index -1 only matches with anyIndex', () => {
+      const identifier: ScenarioRuleIdentifier = Object.assign(new ScenarioRuleIdentifier(), {
+        edition: 'gh',
+        scenario: '1',
+        index: 2,
+        section: false
+      });
+      const legacy = Object.assign(new ScenarioRuleIdentifier(), identifier);
+      (legacy as any).section = undefined;
+      expect(scenarioRulesManager.sameRuleIdentifier(legacy, identifier)).toBe(true);
+      expect(scenarioRulesManager.sameRuleIdentifier({ ...identifier, section: true }, identifier)).toBe(false);
+      expect(scenarioRulesManager.sameRuleIdentifier({ ...identifier, index: -1 }, identifier)).toBe(false);
+      expect(scenarioRulesManager.sameRuleIdentifier({ ...identifier, index: -1 }, identifier, true)).toBe(true);
+      expect(scenarioRulesManager.sameRuleIdentifier({ ...identifier, group: 'solo' }, identifier)).toBe(false);
+    });
+  });
+
   describe('createErrataRule', () => {
     it('builds an always-active, once, errata-labeled rule', () => {
       const rule = scenarioRulesManager.createErrataRule('gh', 'note1');

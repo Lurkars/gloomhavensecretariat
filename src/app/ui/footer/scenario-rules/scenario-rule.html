@@ -13,7 +13,7 @@
           [ghs-label]="'scenario.rules.spawn' + (spawn.marker ? 'Marker' : '')"
           [ghs-label-args]="[
             spawn.monster.name,
-            gameManager.scenarioRuleEffectsManager.spawnType(spawn.monster) || '',
+            gameManager.monsterManager.standeeType(spawn.monster) || '',
             spawn.count ? gameManager.scenarioRuleEffectsManager.spawnCount(rule, spawn) + ' ' : '',
             spawn.marker
           ]"

@@ -80,14 +80,13 @@ export class ScenarioRulesManager {
               section: false
             });
           } else if (
-            !this.game.discardedScenarioRules.find(
-              (identifier) =>
-                identifier.edition === scenario.edition &&
-                identifier.scenario === scenario.index &&
-                identifier.group === scenario.group &&
-                identifier.index === scenario.rules.indexOf(rule) &&
-                !identifier.section
-            )
+            !this.isDiscarded({
+              edition: scenario.edition,
+              scenario: scenario.index,
+              group: scenario.group,
+              index: scenario.rules.indexOf(rule),
+              section: false
+            })
           ) {
             this.addScenarioRule(scenario, rule, scenario.rules.indexOf(rule), false);
           }
@@ -112,16 +111,14 @@ export class ScenarioRulesManager {
                   index: section.rules.indexOf(rule),
                   section: true
                 });
-                this.game.scenarioRules.splice(this.game.scenarioRules.length - 1, 1);
               } else if (
-                !this.game.discardedScenarioRules.find(
-                  (identifier) =>
-                    identifier.edition === section.edition &&
-                    identifier.scenario === section.index &&
-                    identifier.group === section.group &&
-                    identifier.index === section.rules.indexOf(rule) &&
-                    identifier.section
-                )
+                !this.isDiscarded({
+                  edition: section.edition,
+                  scenario: section.index,
+                  group: section.group,
+                  index: section.rules.indexOf(rule),
+                  section: true
+                })
               ) {
                 this.addScenarioRule(section, rule, section.rules.indexOf(rule), true);
               }
@@ -135,119 +132,59 @@ export class ScenarioRulesManager {
   }
 
   applyScenarioRulesAlways() {
-    const scenario = this.game.scenario;
-    const rules: { identifier: ScenarioRuleIdentifier; rule: ScenarioRule }[] = [];
-    if (scenario && scenario.rules) {
-      rules.push(
-        ...scenario.rules
-          .map((rule, index) => {
-            const identifier = { edition: scenario.edition, scenario: scenario.index, group: scenario.group, index: index, section: false };
-            return { identifier: identifier, rule: rule };
-          })
-          .filter(
-            (ruleModel) =>
-              ruleModel.rule.alwaysApply &&
-              this.game.appliedScenarioRules.find(
-                (applied) =>
-                  applied.edition === ruleModel.identifier.edition &&
-                  applied.scenario === ruleModel.identifier.scenario &&
-                  applied.group === ruleModel.identifier.group &&
-                  applied.index === ruleModel.identifier.index &&
-                  applied.section === ruleModel.identifier.section
-              )
-          )
-      );
-    }
-
-    if (this.game.sections) {
-      this.game.sections.forEach((section) => {
-        if (section.rules) {
-          rules.push(
-            ...section.rules
-              .map((rule, index) => {
-                const identifier = { edition: section.edition, scenario: section.index, group: section.group, index: index, section: true };
-                return { identifier: identifier, rule: rule };
-              })
-              .filter(
-                (ruleModel) =>
-                  ruleModel.rule.alwaysApply &&
-                  this.game.appliedScenarioRules.find(
-                    (applied) =>
-                      applied.edition === ruleModel.identifier.edition &&
-                      applied.scenario === ruleModel.identifier.scenario &&
-                      applied.group === ruleModel.identifier.group &&
-                      applied.index === ruleModel.identifier.index &&
-                      applied.section === ruleModel.identifier.section
-                  )
-              )
-          );
+    this.ruleModels()
+      .filter((model) => model.rule.alwaysApply && this.isApplied(model.identifier))
+      .forEach((model) => {
+        if (this.scenarioRuleActive(model.rule, model.identifier.index, model.identifier.section)) {
+          gameManager.scenarioRuleEffectsManager.applyRule(model.rule, model.identifier);
         }
       });
-    }
-
-    rules.forEach((ruleModel) => {
-      if (this.scenarioRuleActive(ruleModel.rule, ruleModel.identifier.index, ruleModel.identifier.section)) {
-        gameManager.scenarioRuleEffectsManager.applyRule(ruleModel.rule, ruleModel.identifier);
-      }
-    });
   }
 
   applyScenarioRulesTurn(entity: Entity, after: boolean = false) {
+    this.ruleModels()
+      .filter((model) => model.rule.alwaysApplyTurn === (after ? 'after' : 'turn') && this.isApplied(model.identifier))
+      .forEach((model) => gameManager.scenarioRuleEffectsManager.applyRule(model.rule, model.identifier, [entity]));
+  }
+
+  // rules of the scenario and its sections
+  private ruleModels(): ScenarioRuleModel[] {
+    const models: ScenarioRuleModel[] = [];
     const scenario = this.game.scenario;
-    const rules: { identifier: ScenarioRuleIdentifier; rule: ScenarioRule }[] = [];
-    if (scenario && scenario.rules) {
-      rules.push(
-        ...scenario.rules
-          .map((rule, index) => {
-            const identifier = { edition: scenario.edition, scenario: scenario.index, group: scenario.group, index: index, section: false };
-            return { identifier: identifier, rule: rule };
-          })
-          .filter(
-            (ruleModel) =>
-              ruleModel.rule.alwaysApplyTurn &&
-              ((!after && ruleModel.rule.alwaysApplyTurn === 'turn') || (after && ruleModel.rule.alwaysApplyTurn === 'after')) &&
-              this.game.appliedScenarioRules.find(
-                (applied) =>
-                  applied.edition === ruleModel.identifier.edition &&
-                  applied.scenario === ruleModel.identifier.scenario &&
-                  applied.group === ruleModel.identifier.group &&
-                  applied.index === ruleModel.identifier.index &&
-                  applied.section === ruleModel.identifier.section
-              )
-          )
-      );
-    }
+    [...(scenario ? [scenario] : []), ...(this.game.sections || [])].forEach((scenarioData) =>
+      (scenarioData.rules || []).forEach((rule, index) =>
+        models.push({
+          identifier: {
+            edition: scenarioData.edition,
+            scenario: scenarioData.index,
+            group: scenarioData.group,
+            index: index,
+            section: scenarioData !== scenario
+          },
+          rule: rule
+        })
+      )
+    );
+    return models;
+  }
 
-    if (this.game.sections) {
-      this.game.sections.forEach((section) => {
-        if (section.rules) {
-          rules.push(
-            ...section.rules
-              .map((rule, index) => {
-                const identifier = { edition: section.edition, scenario: section.index, group: section.group, index: index, section: true };
-                return { identifier: identifier, rule: rule };
-              })
-              .filter(
-                (ruleModel) =>
-                  ruleModel.rule.alwaysApplyTurn &&
-                  ((!after && ruleModel.rule.alwaysApplyTurn === 'turn') || (after && ruleModel.rule.alwaysApplyTurn === 'after')) &&
-                  this.game.appliedScenarioRules.find(
-                    (applied) =>
-                      applied.edition === ruleModel.identifier.edition &&
-                      applied.scenario === ruleModel.identifier.scenario &&
-                      applied.group === ruleModel.identifier.group &&
-                      applied.index === ruleModel.identifier.index &&
-                      applied.section === ruleModel.identifier.section
-                  )
-              )
-          );
-        }
-      });
-    }
+  // a disabling identifier with index -1 matches all rules of its scenario or section
+  sameRuleIdentifier(a: ScenarioRuleIdentifier, b: ScenarioRuleIdentifier, anyIndex: boolean = false): boolean {
+    return (
+      a.edition === b.edition &&
+      a.scenario === b.scenario &&
+      a.group === b.group &&
+      (a.index === b.index || (anyIndex && a.index === -1)) &&
+      !!a.section === !!b.section
+    );
+  }
 
-    rules.forEach((ruleModel) => {
-      gameManager.scenarioRuleEffectsManager.applyRule(ruleModel.rule, ruleModel.identifier, [entity]);
-    });
+  private isApplied(identifier: ScenarioRuleIdentifier): boolean {
+    return this.game.appliedScenarioRules.some((applied) => this.sameRuleIdentifier(applied, identifier));
+  }
+
+  private isDiscarded(identifier: ScenarioRuleIdentifier): boolean {
+    return this.game.discardedScenarioRules.some((discarded) => this.sameRuleIdentifier(discarded, identifier));
   }
 
   addScenarioErrata() {
@@ -290,14 +227,7 @@ export class ScenarioRulesManager {
         !self.find(
           (disableRule) =>
             disableRule.rule.disableRules &&
-            disableRule.rule.disableRules.some(
-              (value) =>
-                value.edition === ruleModel.identifier.edition &&
-                value.group === ruleModel.identifier.group &&
-                (value.index === ruleModel.identifier.index || value.index === -1) &&
-                value.scenario === ruleModel.identifier.scenario &&
-                value.section === ruleModel.identifier.section
-            )
+            disableRule.rule.disableRules.some((value) => this.sameRuleIdentifier(value, ruleModel.identifier, true))
         )
     );
   }
@@ -423,16 +353,7 @@ export class ScenarioRulesManager {
 
       if (rule.requiredRules && rule.requiredRules.length) {
         rule.requiredRules.forEach((other) => {
-          active =
-            active &&
-            this.game.appliedScenarioRules.some(
-              (identifier) =>
-                other.edition === identifier.edition &&
-                other.scenario === identifier.scenario &&
-                other.group === identifier.group &&
-                other.index === identifier.index &&
-                other.section === identifier.section
-            );
+          active = active && this.isApplied(other);
         });
       }
 
@@ -511,32 +432,9 @@ export class ScenarioRulesManager {
       section: section
     };
 
-    const applied = this.game.appliedScenarioRules.find(
-      (applied) =>
-        applied.edition === identifier.edition &&
-        applied.scenario === identifier.scenario &&
-        applied.group === identifier.group &&
-        applied.index === identifier.index &&
-        applied.section === identifier.section
-    );
-
-    const discarded = this.game.discardedScenarioRules.find(
-      (discarded) =>
-        discarded.edition === identifier.edition &&
-        discarded.scenario === identifier.scenario &&
-        discarded.group === identifier.group &&
-        discarded.index === identifier.index &&
-        discarded.section === identifier.section
-    );
-
-    const visible = this.game.scenarioRules.find(
-      (ruleModel) =>
-        ruleModel.identifier.edition === identifier.edition &&
-        ruleModel.identifier.scenario === identifier.scenario &&
-        ruleModel.identifier.group === identifier.group &&
-        ruleModel.identifier.index === identifier.index &&
-        ruleModel.identifier.section === identifier.section
-    );
+    const applied = this.isApplied(identifier);
+    const discarded = this.isDiscarded(identifier);
+    const visible = this.game.scenarioRules.some((ruleModel) => this.sameRuleIdentifier(ruleModel.identifier, identifier));
 
     if (add && !applied && !discarded && !visible) {
       if (rule.spawns) {
@@ -555,14 +453,7 @@ export class ScenarioRulesManager {
       }
       this.game.scenarioRules.push({ identifier: identifier, rule: rule });
     } else if (!add && rule.always) {
-      this.game.scenarioRules = this.game.scenarioRules.filter(
-        (model) =>
-          model.identifier.edition !== identifier.edition ||
-          model.identifier.group !== identifier.group ||
-          model.identifier.index !== identifier.index ||
-          model.identifier.scenario !== identifier.scenario ||
-          model.identifier.section !== identifier.section
-      );
+      this.game.scenarioRules = this.game.scenarioRules.filter((model) => !this.sameRuleIdentifier(model.identifier, identifier));
     }
   }
 
@@ -689,13 +580,7 @@ export class ScenarioRulesManager {
       rule.disablingRules.some((value) =>
         this.game.scenarioRules.some(
           (ruleModel, otherRuleIndex) =>
-            index !== otherRuleIndex &&
-            value.edition === ruleModel.identifier.edition &&
-            value.group === ruleModel.identifier.group &&
-            (value.index === ruleModel.identifier.index || value.index === -1) &&
-            value.scenario === ruleModel.identifier.scenario &&
-            value.section === ruleModel.identifier.section &&
-            this.ruleVisible(otherRuleIndex)
+            index !== otherRuleIndex && this.sameRuleIdentifier(value, ruleModel.identifier, true) && this.ruleVisible(otherRuleIndex)
         )
       )
     ) {
@@ -788,14 +673,7 @@ export class ScenarioRulesManager {
     if (index !== -1) {
       return index;
     }
-    return this.game.scenarioRules.findIndex(
-      (other) =>
-        other.identifier.edition === model.identifier.edition &&
-        other.identifier.scenario === model.identifier.scenario &&
-        other.identifier.group === model.identifier.group &&
-        other.identifier.index === model.identifier.index &&
-        other.identifier.section === model.identifier.section
-    );
+    return this.game.scenarioRules.findIndex((other) => this.sameRuleIdentifier(other.identifier, model.identifier));
   }
 
   resolveScenarioRule(model: ScenarioRuleModel) {
@@ -853,16 +731,7 @@ export class ScenarioRulesManager {
     if (model.rule.once || model.rule.alwaysApplyTurn || model.rule.alwaysApply) {
       this.game.discardedScenarioRules.push(model.identifier);
     }
-    this.game.activeScenarioRules = this.game.activeScenarioRules.filter(
-      (active) =>
-        !(
-          active.edition === model.identifier.edition &&
-          active.scenario === model.identifier.scenario &&
-          active.group === model.identifier.group &&
-          active.index === model.identifier.index &&
-          active.section === model.identifier.section
-        )
-    );
+    this.game.activeScenarioRules = this.game.activeScenarioRules.filter((active) => !this.sameRuleIdentifier(active, model.identifier));
   }
 
   getScenarioForRule(identifier: ScenarioRuleIdentifier): { scenario: ScenarioData | undefined; section: boolean } {

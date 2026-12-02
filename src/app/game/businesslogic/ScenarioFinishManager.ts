@@ -1323,20 +1323,7 @@ export class ScenarioFinishManager {
     }
 
     if (rewards.eventDecks) {
-      rewards.eventDecks.forEach((eventDeck) => {
-        const type = eventDeck.split(':')[0];
-        const events = gameManager.eventCardManager.getEventCardsForEdition(scenario.edition, type);
-        const startEvent = events.find((e) => e.cardId === eventDeck.split(':')[1].split('|')[0]);
-        const endEvent = events.find((e) => e.cardId === eventDeck.split(':')[1].split('|')[1]);
-        if (startEvent && endEvent) {
-          gameManager.eventCardManager.buildEventDeck(
-            type,
-            events.slice(events.indexOf(startEvent), events.indexOf(endEvent) + 1).map((e) => e.cardId)
-          );
-        } else {
-          console.warn('Could not find start and end for: ' + eventDeck);
-        }
-      });
+      rewards.eventDecks.forEach((eventDeck) => gameManager.eventCardManager.addEventRangeReward(eventDeck, scenario.edition));
     }
 
     if (settingsManager.settings.partySheet) {

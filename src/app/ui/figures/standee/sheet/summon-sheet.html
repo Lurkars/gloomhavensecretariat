@@ -40,7 +40,7 @@
           [ghs-label]="
             'character.summon.action' + (summonData.count && summonData.count > 1 ? '.count' : '') + (summonData.flying ? '.fly' : '')
           "
-          [ghs-label-args]="[summonData.name, summonData.count, summonData.flying]"
+          [ghs-label-args]="[summonLabelName(summonData), summonData.count, summonData.flying]"
         ></span>
       }
     </span>

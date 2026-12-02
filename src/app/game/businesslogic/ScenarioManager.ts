@@ -248,24 +248,7 @@ export class ScenarioManager {
   private applyScenarioRooms(scenarioData: ScenarioData, section: boolean) {
     if (!settingsManager.settings.scenarioRooms || !scenarioData.rooms || scenarioData.rooms.length === 0) {
       if (scenarioData.monsters) {
-        scenarioData.monsters.forEach((name) => {
-          const monsterName = name.split(':')[0];
-          const monster = gameManager.monsterManager.addMonsterByName(name, scenarioData.edition);
-          if (monster) {
-            monster.isAlly =
-              (scenarioData.allies && scenarioData.allies.includes(monsterName)) ||
-              (section && this.game.scenario && this.game.scenario.allies && this.game.scenario.allies.includes(monsterName)) ||
-              false;
-            monster.isAllied =
-              (scenarioData.allied && scenarioData.allied.includes(monsterName)) ||
-              (section && this.game.scenario && this.game.scenario.allied && this.game.scenario.allied.includes(monsterName)) ||
-              false;
-            monster.drawExtra =
-              (scenarioData.drawExtra && scenarioData.drawExtra.includes(monsterName)) ||
-              (section && this.game.scenario && this.game.scenario.drawExtra && this.game.scenario.drawExtra.includes(monsterName)) ||
-              false;
-          }
-        });
+        scenarioData.monsters.forEach((name) => this.addScenarioMonster(name, scenarioData, section));
       }
 
       if (scenarioData.objectives) {
@@ -318,21 +301,7 @@ export class ScenarioManager {
             this.getRuleMonster(new Scenario(scenarioData)).find((monsterData) => monsterData.name === monsterName);
 
           if (!isRoom && !isSpawn && !isRule) {
-            const monster = gameManager.monsterManager.addMonsterByName(name, scenarioData.edition);
-            if (monster) {
-              monster.isAlly =
-                (scenarioData.allies && scenarioData.allies.includes(monsterName)) ||
-                (section && this.game.scenario && this.game.scenario.allies && this.game.scenario.allies.includes(monsterName)) ||
-                false;
-              monster.isAllied =
-                (scenarioData.allied && scenarioData.allied.includes(monsterName)) ||
-                (section && this.game.scenario && this.game.scenario.allied && this.game.scenario.allied.includes(monsterName)) ||
-                false;
-              monster.drawExtra =
-                (scenarioData.drawExtra && scenarioData.drawExtra.includes(monsterName)) ||
-                (section && this.game.scenario && this.game.scenario.drawExtra && this.game.scenario.drawExtra.includes(monsterName)) ||
-                false;
-            }
+            this.addScenarioMonster(name, scenarioData, section);
           }
         });
       }
@@ -435,22 +404,7 @@ export class ScenarioManager {
       const entities: MonsterEntity[] = [];
       // boss / elite first
       roomData.monster.forEach((monsterStandeeData) => {
-        let type: MonsterType | undefined = monsterStandeeData.type;
-
-        if (!type) {
-          const charCount = gameManager.characterManager.characterCount();
-          if (charCount < 3) {
-            type = monsterStandeeData.player2;
-          } else if (charCount === 3) {
-            type = monsterStandeeData.player3;
-          } else {
-            type = monsterStandeeData.player4;
-          }
-        }
-
-        if (!type && !monsterStandeeData.player2 && !monsterStandeeData.player3 && !monsterStandeeData.player4) {
-          type = MonsterType.normal;
-        }
+        const type = this.roomStandeeType(monsterStandeeData);
 
         if (type === MonsterType.boss || type === MonsterType.elite) {
           entities.push(...this.applyRoomSpawn(scenarioData, monsterStandeeData, type, section));
@@ -459,22 +413,7 @@ export class ScenarioManager {
 
       // normal
       roomData.monster.forEach((monsterStandeeData) => {
-        let type: MonsterType | undefined = monsterStandeeData.type;
-
-        if (!type) {
-          const charCount = gameManager.characterManager.characterCount();
-          if (charCount < 3) {
-            type = monsterStandeeData.player2;
-          } else if (charCount === 3) {
-            type = monsterStandeeData.player3;
-          } else {
-            type = monsterStandeeData.player4;
-          }
-        }
-
-        if (!type && !monsterStandeeData.player2 && !monsterStandeeData.player3 && !monsterStandeeData.player4) {
-          type = MonsterType.normal;
-        }
+        const type = this.roomStandeeType(monsterStandeeData);
 
         if (type === MonsterType.normal) {
           entities.push(...this.applyRoomSpawn(scenarioData, monsterStandeeData, type, section));
@@ -563,21 +502,37 @@ export class ScenarioManager {
     }
   }
 
+  // room standees without any type are normal
+  private roomStandeeType(standee: MonsterStandeeData): MonsterType | undefined {
+    if (!standee.type && !standee.player2 && !standee.player3 && !standee.player4) {
+      return MonsterType.normal;
+    }
+    return gameManager.monsterManager.standeeType(standee);
+  }
+
+  // ally, allied and draw extra of a scenario monster, sections also use the ones of the scenario
+  private scenarioMonsterFlags(
+    scenarioData: ScenarioData,
+    name: string,
+    section: boolean
+  ): { isAlly: boolean; isAllied: boolean; drawExtra: boolean } {
+    const monsterName = name.split(':')[0];
+    const scenario = this.game.scenario;
+    const listed = (list: 'allies' | 'allied' | 'drawExtra') =>
+      (scenarioData[list] || []).includes(monsterName) || (section && !!scenario && (scenario[list] || []).includes(monsterName));
+    return { isAlly: listed('allies'), isAllied: listed('allied'), drawExtra: listed('drawExtra') };
+  }
+
+  private addScenarioMonster(name: string, scenarioData: ScenarioData, section: boolean) {
+    const monster = gameManager.monsterManager.addMonsterByName(name, scenarioData.edition);
+    if (monster) {
+      Object.assign(monster, this.scenarioMonsterFlags(scenarioData, name, section));
+    }
+  }
+
   applyRoomSpawn(scenarioData: ScenarioData, monsterStandeeData: MonsterStandeeData, type: MonsterType, section: boolean): MonsterEntity[] {
     const entities: MonsterEntity[] = [];
-    const monsterName = monsterStandeeData.name.split(':')[0];
-    const isAlly =
-      (scenarioData.allies && scenarioData.allies.includes(monsterName)) ||
-      (section && this.game.scenario && this.game.scenario.allies && this.game.scenario.allies.includes(monsterName)) ||
-      false;
-    const isAllied =
-      (scenarioData.allied && scenarioData.allied.includes(monsterName)) ||
-      (section && this.game.scenario && this.game.scenario.allied && this.game.scenario.allied.includes(monsterName)) ||
-      false;
-    const drawExtra =
-      (scenarioData.drawExtra && scenarioData.drawExtra.includes(monsterName)) ||
-      (section && this.game.scenario && this.game.scenario.drawExtra && this.game.scenario.drawExtra.includes(monsterName)) ||
-      false;
+    const { isAlly, isAllied, drawExtra } = this.scenarioMonsterFlags(scenarioData, monsterStandeeData.name, section);
     const monster = gameManager.monsterManager.addMonsterByName(monsterStandeeData.name, scenarioData.edition);
     if (monster) {
       if (settingsManager.settings.standees || !monster.entities.find((entity) => entity.type === type)) {

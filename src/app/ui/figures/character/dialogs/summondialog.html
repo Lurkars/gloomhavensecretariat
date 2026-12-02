@@ -7,6 +7,10 @@
     <span [ghs-label]="'summon'"></span>
   </div>
 
+  @if (summonsByCards) {
+    <p class="warning" [ghs-label]="'character.summon.cardsWarning'"></p>
+  }
+
   <div class="container">
     <div class="color-container">
       @if (!fhSummon) {

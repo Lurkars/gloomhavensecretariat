@@ -6,6 +6,7 @@ import { BattleGoalManager } from 'src/app/game/businesslogic/BattleGoalManager'
 import { BuildingsManager } from 'src/app/game/businesslogic/BuildingsManager';
 import { CampaignManager } from 'src/app/game/businesslogic/CampaignManager';
 import { ChallengesManager } from 'src/app/game/businesslogic/ChallengesManager';
+import { CharacterAbilityActionsManager } from 'src/app/game/businesslogic/CharacterAbilityActionsManager';
 import { CharacterAbilityManager } from 'src/app/game/businesslogic/CharacterAbilityManager';
 import { CharacterManager } from 'src/app/game/businesslogic/CharacterManager';
 import { CharacterRpgManager } from 'src/app/game/businesslogic/CharacterRpgManager';
@@ -74,6 +75,7 @@ export class GameManager {
   conditionManager: ConditionManager;
   characterManager: CharacterManager;
   characterAbilityManager: CharacterAbilityManager;
+  characterAbilityActionsManager: CharacterAbilityActionsManager;
   characterRpgManager: CharacterRpgManager;
   summonManager: SummonManager;
   monsterManager: MonsterManager;
@@ -130,6 +132,7 @@ export class GameManager {
     this.conditionManager = new ConditionManager(this.game);
     this.characterManager = new CharacterManager(this.game);
     this.characterAbilityManager = new CharacterAbilityManager(this.game);
+    this.characterAbilityActionsManager = new CharacterAbilityActionsManager(this.game);
     this.characterRpgManager = new CharacterRpgManager(this.game);
     this.summonManager = new SummonManager(this.game);
     this.monsterManager = new MonsterManager(this.game);

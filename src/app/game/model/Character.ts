@@ -8,7 +8,7 @@ import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
 import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/app/game/model/data/Condition';
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
 import { Identifier } from 'src/app/game/model/data/Identifier';
-import { Entity } from 'src/app/game/model/Entity';
+import { Entity, entityConditionsFromModel, extraActionsFromModel } from 'src/app/game/model/Entity';
 import { Figure } from 'src/app/game/model/Figure';
 import { GameSummonModel, Summon } from 'src/app/game/model/Summon';
 
@@ -209,14 +209,7 @@ export class Character extends CharacterData implements Entity, Figure {
     this.active = model.active;
     this.health = model.health;
     this.maxHealth = model.maxHealth;
-    this.entityConditions = [];
-    if (model.entityConditions) {
-      this.entityConditions = model.entityConditions.map((gecm) => {
-        const condition = new EntityCondition(gecm.name, gecm.value);
-        condition.fromModel(gecm);
-        return condition;
-      });
-    }
+    this.entityConditions = entityConditionsFromModel(model.entityConditions);
     this.immunities = model.immunities || [];
     // copies, changes must not affect the model (e.g. an undo snapshot)
     this.markers = [...(model.markers || this.markers || [])];
@@ -289,8 +282,8 @@ export class Character extends CharacterData implements Entity, Figure {
       this.fullview = model.fullView;
     }
 
-    this.extraActions = (model.extraActions || []).map((value) => JSON.parse(value) as Action);
-    this.extraActionsPersistent = (model.extraActionsPersistent || []).map((value) => JSON.parse(value) as Action);
+    this.extraActions = extraActionsFromModel(model.extraActions);
+    this.extraActionsPersistent = extraActionsFromModel(model.extraActionsPersistent);
     this.abilityCards = model.abilityCards
       ? Object.assign(new CharacterAbilityCards(), JSON.parse(JSON.stringify(model.abilityCards)))
       : undefined;

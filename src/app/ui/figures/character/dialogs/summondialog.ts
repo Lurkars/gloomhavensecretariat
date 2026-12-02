@@ -35,11 +35,13 @@ export class CharacterSummonDialog {
   summonData: SummonData[] = [];
   summonNumbers: number[] = [];
   showAll: boolean = false;
+  summonsByCards: boolean = false;
 
   character: Character = inject(DIALOG_DATA);
 
   constructor() {
     this.summonFilter = '';
+    this.summonsByCards = gameManager.characterAbilityActionsManager.summonsByCards(this.character);
     this.rpg = gameManager.characterRpgManager.isRpgCharacter(this.character);
     // RPG uses numbered summons like FH
     this.fhSummon = gameManager.editionManager.isEditionRelevant(this.character.edition, 'fh') || this.rpg;

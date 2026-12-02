@@ -130,6 +130,34 @@ describe('ActionComponent', () => {
     });
   });
 
+  describe('subActionIndex', () => {
+    it('keeps the original indices of consumed elements grouped in a box (fh style)', () => {
+      settingsManager.settings.fhStyle = true;
+      const consume = (element: string) => new Action(ActionType.element, element, ActionValueType.minus);
+      const attack = new Action(ActionType.attack, 2, ActionValueType.fixed, [
+        new Action(ActionType.range, 2),
+        consume('fire'),
+        consume('ice')
+      ]);
+      const fixture = TestBed.createComponent(ActionComponent);
+      fixture.componentRef.setInput('action', attack);
+      fixture.componentRef.setInput('index', '0');
+      const comp = fixture.componentInstance;
+      comp.update();
+      const [box] = comp.elementActions;
+      expect(box.type).toBe(ActionType.boxFhSubActions);
+      expect(comp.subActionIndex(box)).toBe('0');
+      expect(comp.subActionIndex(comp.action!.subActions[0])).toBe('0-0');
+
+      const boxFixture = TestBed.createComponent(ActionComponent);
+      boxFixture.componentRef.setInput('action', box);
+      boxFixture.componentRef.setInput('index', comp.subActionIndex(box));
+      const boxComp = boxFixture.componentInstance;
+      boxComp.update();
+      expect(boxComp.action!.subActions.map((subAction) => boxComp.subActionIndex(subAction))).toEqual(['0-1', '0-2']);
+    });
+  });
+
   describe('highlightAction / toggleHighlight', () => {
     it('highlightAction reflects whether the current actionIndex is in interactiveActions', () => {
       const fixture = TestBed.createComponent(ActionComponent);
@@ -148,6 +176,17 @@ describe('ActionComponent', () => {
       const spy = vi.spyOn(event, 'preventDefault');
       comp.toggleHighlight(event);
       expect(spy).not.toHaveBeenCalled();
+    });
+
+    it('toggling off only removes the action and its own sub actions', () => {
+      const fixture = TestBed.createComponent(ActionComponent);
+      const comp = fixture.componentInstance;
+      fixture.componentRef.setInput('index', '1');
+      comp.isInteractiveApplicableAction = true;
+      const interactive = (index: string) => ({ action: new Action(ActionType.attack, 1), index });
+      comp.interactiveActions.set(['1', '1-0', '10', '11-1', '2'].map(interactive));
+      comp.toggleHighlight(new PointerEvent('pointerdown'));
+      expect(comp.interactiveActions().map((interactiveAction) => interactiveAction.index)).toEqual(['10', '11-1', '2']);
     });
   });
 

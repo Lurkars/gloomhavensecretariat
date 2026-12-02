@@ -49,7 +49,7 @@
       @case (WebSocket.CLOSED) {
         <a
           (click)="settingsManager.settings.serverAutoconnect ? gameManager.serverSyncManager.connect() : openMenu(SubMenu.server)"
-          [ghs-label]="'server.reconnected'"
+          [ghs-label]="'server.reconnect'"
           [ghs-label-attribute]="'title'"
           class="server-connection-status"
         >
@@ -70,7 +70,7 @@
       @case (-1) {
         <a
           (click)="settingsManager.settings.serverAutoconnect ? gameManager.serverSyncManager.connect() : openMenu(SubMenu.server)"
-          [ghs-label]="'server.reconnected'"
+          [ghs-label]="'server.reconnect'"
           [ghs-label-attribute]="'title'"
           class="server-connection-status"
         >

@@ -8,7 +8,6 @@ import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { Action, ActionType } from 'src/app/game/model/data/Action';
 import { ConditionType, EntityCondition, EntityConditionState } from 'src/app/game/model/data/Condition';
 import { ObjectiveData } from 'src/app/game/model/data/ObjectiveData';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
@@ -263,33 +262,18 @@ export class ObjectiveContainerComponent implements OnInit {
     this.interactiveActions = change;
   }
 
-  actionLabel(action: Action): string {
-    return (
-      '%game.action.' +
-      action.type +
-      '% ' +
-      EntityValueFunction(action.value) +
-      (action.subActions &&
-      action.subActions[0] &&
-      action.subActions[0].type === ActionType.range &&
-      EntityValueFunction(action.subActions[0].value) > 1
-        ? ' %game.action.range% ' + EntityValueFunction(action.subActions[0].value)
-        : '')
-    );
-  }
-
   removeExtraAction(index: number, persistent: boolean = false) {
     if (this.entity && gameManager.actionsManager.canRemoveExtraAction(this.entity, index, persistent)) {
       const removed = gameManager.actionsManager.extraActions(this.entity, persistent)[index];
       const actions = gameManager.actionsManager.extraActionsWithout(this.entity, index, persistent);
 
-      gameManager.stateManager.before(
-        ...gameManager.entityManager.undoInfos(
-          this.entity,
-          this.objective,
-          persistent ? 'changeEntityExtraActionsPersistent' : 'changeEntityExtraActions'
-        ),
-        actions.length ? actions.map((action) => this.actionLabel(action)).join(', ') : this.actionLabel(removed)
+      gameManager.entityManager.before(
+        this.entity,
+        this.objective,
+        persistent ? 'changeExtraActionsPersistent' : 'changeExtraActions',
+        actions.length
+          ? actions.map((action) => gameManager.actionsManager.extraActionLabel(action)).join(', ')
+          : gameManager.actionsManager.extraActionLabel(removed)
       );
 
       gameManager.actionsManager.removeExtraAction(this.entity, index, persistent);

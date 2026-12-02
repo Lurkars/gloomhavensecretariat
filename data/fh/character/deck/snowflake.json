@@ -228,7 +228,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Snow Fox",
+            "name": "snow-fox",
             "health": "5",
             "attack": "2",
             "movement": "3",
@@ -935,11 +935,11 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "2 White Owls",
+            "name": "white-owl",
             "health": "3",
             "attack": "2",
             "movement": "3",
-            "count": 1,
+            "count": 2,
             "enhancements": [
               "heal",
               "move",
@@ -1535,7 +1535,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Polar Cat",
+            "name": "polar-cat",
             "health": "6",
             "attack": "2",
             "movement": "3",

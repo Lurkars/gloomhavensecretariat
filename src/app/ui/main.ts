@@ -106,7 +106,7 @@ export class MainComponent implements OnInit {
             (gameManager.game.edition && labelManager.getLabel('data.edition.' + gameManager.game.edition + '.hint') !== 'hint') || false;
         } else {
           this.welcome = false;
-          this.calcColumns();
+          this.ghsManager.afterMarkForCheck(() => this.calcColumns());
           if (
             settingsManager.settings.automaticStandeesDialog &&
             settingsManager.settings.automaticStandees &&

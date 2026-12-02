@@ -124,6 +124,7 @@
           "longRestDeclared": "Long rest declared",
           "mustRest": "Less than 2 cards in hand - take a short or long rest",
           "playCards": "Click the half you play on each card, again for its default action, then apply",
+          "playCardsInteractive": "Click the half you play on each card, again for its default action, toggle highlighted abilities, then apply",
           "selectCards": "Choose 2 cards from your hand for this round: {0}/2",
           "selectCardsOrRest": "Choose 2 cards from your hand for this round or declare a long rest: {0}/2"
         },
@@ -406,6 +407,7 @@
           "": "%game.action.summon% %data.summon.{0}% %game.actionIcon.fly%"
         }
       },
+      "cardsWarning": "Summons are added by the played ability cards, summons added here are not bound to a card!",
       "level": "(Level {0})"
     },
     "token": "Character Token",
@@ -514,6 +516,7 @@
       "clockIn": "Clock in to the Game Clock",
       "clockOut": "Clock out from the Game Clock",
       "current": "Current: {0}",
+      "more": "Show more",
       "off": "Game Clock paused! Double click to clock in.",
       "paused": "Game Clock paused! Double click to clock in.<br>Total: {0}",
       "running": "Game Clock running! Double click to clock out.<br>Current: {1}",
@@ -568,6 +571,8 @@
       "": "Character Editor",
       "data": {
         "": "Character Data",
+        "class": "Class",
+        "color": "Color",
         "deck": "Ability Deck Name",
         "hp": {
           "": "Hit Points",
@@ -579,7 +584,9 @@
         "json": {
           "": "Character Data JSON Data",
           "download": "Download Character Data as JSON file"
-        }
+        },
+        "name": "Name",
+        "spoiler": "Spoiler"
       },
       "edition": "Edition",
       "new": "New Character"
@@ -622,7 +629,8 @@
       "monster": {
         "": "Add Monster Files",
         "remove": "Remove Monster"
-      }
+      },
+      "new": "New Edition"
     },
     "monster": {
       "": "Monster Editor",
@@ -787,6 +795,8 @@
         "bless": "Bless",
         "curse": "Curse",
         "double": "Double",
+        "empower": "Empower",
+        "enfeeble": "Enfeeble",
         "invalid": "Invalid",
         "minus": "Minus",
         "minus1": "Minus 1",
@@ -1068,12 +1078,14 @@
         "traits": "%game.trait% {0}",
         "traitsAll": "%game.trait% {0}"
       },
+      "debug": "Debug",
       "deck": {
         "addCard": "Add to upcoming cards and shuffle deck",
         "allTypes": "Show all decks",
         "draw": "Draw Card",
         "drawn": "Resolved ({0})",
         "filter": "Search for Card Id",
+        "flipCard": "Flip Card",
         "new": "Locked ({0})",
         "removeCard": "Remove from upcoming cards",
         "removeDrawn": "Remove from drawn cards",
@@ -1264,7 +1276,10 @@
         "partyAchievement": "%data.partyAchievements.{0}% (Party) COMPLETE",
         "warning": "Requirments not met. Click to draw another card!"
       },
+      "select": "Show Outcome",
+      "spoiler": "Show Spoilers",
       "type": {
+        "": "Event Type",
         "boat": "Boat",
         "city": "City",
         "rift": "Rift",
@@ -1351,6 +1366,7 @@
         "all": "Show all items",
         "available": "Show available items",
         "filtered": "Removed",
+        "filteredOnly": "Only removed Items",
         "owned": "Only owned Items",
         "sorted": "Sorted"
       },
@@ -1680,6 +1696,7 @@
     "": "Objective",
     "add": "Add Objective",
     "addContainer": "Add Objective Container (%wip%)",
+    "addEntity": "Add Standee",
     "remove": "Remove Objective",
     "removeAll": "Remove All"
   },
@@ -2596,6 +2613,7 @@
     },
     "disconnect": "Disconnect",
     "disconnected": "No Connection",
+    "error": "Server Error",
     "force": "Allow local changes",
     "forceHint": "Attention: Local changes are discarded after a reconnect!",
     "how-to-run": "Create your own server",
@@ -3668,10 +3686,12 @@
         "playCards": "{0} played {1}",
         "rerollShortRest": "Reroll short rest of {0}",
         "resetDeck": "Reset ability deck of {0}",
+        "revertCardSlot": "{0} reverted slot of card '{1}'",
         "selectCards": "Select cards {1} for {0}",
         "setHand": "Set hand of {0} ({1} cards)",
         "shortRest": "Short rest of {0}",
-        "undoLastCard": "Undo last drawn ability card of {0}"
+        "undoLastCard": "Undo last drawn ability card of {0}",
+        "useCardSlot": "{0} used slot of card '{1}'"
       },
       "characterItemApply": {
         "consumed": "{0} consumed item {1} \"{3}\"",
@@ -3831,7 +3851,10 @@
             "monsterEntity": "Decline extra action {0} for '{2}' of {1}",
             "objectiveEntity": "Decline extra action {0} for {2} of {1}",
             "summon": "Decline extra action {0} for '{2}' of {1}"
-          }
+          },
+          "monsterEntity": "Extra actions {0} for '{2}' of {1}",
+          "objectiveEntity": "Extra actions {0} for {2} of {1}",
+          "summon": "Extra actions {0} for '{2}' of {1}"
         },
         "changeExtraActionsPersistent": {
           "accept": {
@@ -3846,7 +3869,10 @@
             "monsterEntity": "%game.card.persistent% Decline extra action {0} for '{2}' of {1}",
             "objectiveEntity": "%game.card.persistent% Decline extra action {0} for {2} of {1}",
             "summon": "%game.card.persistent% Decline extra action {0} for '{2}' of {1}"
-          }
+          },
+          "monsterEntity": "%game.card.persistent% Extra actions {0} for '{2}' of {1}",
+          "objectiveEntity": "%game.card.persistent% Extra actions {0} for {2} of {1}",
+          "summon": "%game.card.persistent% Extra actions {0} for '{2}' of {1}"
         },
         "changeHP": {
           "": "{0} %game.statusIcon:health% HP for selection",
@@ -4001,8 +4027,8 @@
         },
         "restoreObjectiveActions": {
           "objective": "Restore default actions for {0}",
-          "objectiveEntity": "Restore default  actions for {0}",
-          "objectives": "Restore default  actions for {0}"
+          "objectiveEntity": "Restore default actions for {0}",
+          "objectives": "Restore default actions for {0}"
         },
         "setAbsent": {
           "character": "{0} absent"
@@ -4520,7 +4546,13 @@
     "": "Tools [Spoiler!]",
     "attackModifier": "Attack Modifier",
     "backToGhs": "Back to GHS",
-    "decks": "Ability Decks",
+    "decks": {
+      "": "Ability Decks",
+      "character": "Character Decks",
+      "elite": "Elite",
+      "entity": "Normal",
+      "level": "Level"
+    },
     "feedback": {
       "": "Feedback",
       "githubIssue": "File a GitHub Issue instead",

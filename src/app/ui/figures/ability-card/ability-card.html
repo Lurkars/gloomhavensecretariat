@@ -96,14 +96,15 @@
               [statsCalculation]="statsCalculation()"
               [shieldStats]="settingsManager.settings.calculateShieldStats"
               [relative]="relative()"
-              [interactiveAbilities]="interactiveAbilities()"
+              [interactiveAbilities]="interactiveHalf(false)"
               [(interactiveActions)]="interactiveActions"
               [cardId]="abilityCard.cardId"
             >
             </ghs-actions>
           </div>
           @if (
-            interactiveActions.length || (settingsManager.settings.interactiveAbilities && settingsManager.settings.showExpandedAbilityCard)
+            (!character && interactiveActions().length) ||
+            (settingsManager.settings.interactiveAbilities && settingsManager.settings.showExpandedAbilityCard)
           ) {
             <div class="bottom-spacer"></div>
           }
@@ -136,7 +137,7 @@
                 [statsCalculation]="statsCalculation()"
                 [shieldStats]="shieldStats"
                 [relative]="relative()"
-                [interactiveAbilities]="interactiveAbilities()"
+                [interactiveAbilities]="interactiveHalf(true)"
                 [(interactiveActions)]="interactiveBottomActions"
                 [index]="'bottom'"
                 [cardId]="abilityCard.cardId"
@@ -182,7 +183,16 @@
             <span class="label">!</span>
             <div class="box">
               @if (abilityCard.xp) {
-                <span class="xp">
+                <span
+                  class="xp"
+                  [ngClass]="{ 'action-interactive': cardXpInteractive(false), 'action-interactive-highlight': cardXpHighlighted(false) }"
+                  ghs-pointer-input
+                  (singleClick)="toggleCardXp(false, $event)"
+                  [clickBehind]="!cardXpInteractive(false)"
+                  [ghs-tooltip]="'monster.toggleAction'"
+                  [delay]="1"
+                  [disabled]="!cardXpInteractive(false)"
+                >
                   <img src="./assets/images/action/card/experience.svg" />
                   <span class="value">{{ abilityCard.xp }}</span>
                 </span>
@@ -225,7 +235,16 @@
             <span class="label">!</span>
             <div class="box">
               @if (abilityCard.bottomXp) {
-                <span class="xp">
+                <span
+                  class="xp"
+                  [ngClass]="{ 'action-interactive': cardXpInteractive(true), 'action-interactive-highlight': cardXpHighlighted(true) }"
+                  ghs-pointer-input
+                  (singleClick)="toggleCardXp(true, $event)"
+                  [clickBehind]="!cardXpInteractive(true)"
+                  [ghs-tooltip]="'monster.toggleAction'"
+                  [delay]="1"
+                  [disabled]="!cardXpInteractive(true)"
+                >
                   <img src="./assets/images/action/card/experience.svg" />
                   <span class="value">{{ abilityCard.bottomXp }}</span>
                 </span>

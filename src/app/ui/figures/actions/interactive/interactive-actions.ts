@@ -11,12 +11,13 @@ import { Monster } from 'src/app/game/model/Monster';
 import { MonsterEntity } from 'src/app/game/model/MonsterEntity';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 import { ObjectiveEntity } from 'src/app/game/model/ObjectiveEntity';
+import { ElementChoiceComponent } from 'src/app/ui/figures/actions/interactive/element-choice';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
-  imports: [GhsLabelDirective, NgClass, PointerInputDirective, TrackUUIDPipe],
+  imports: [GhsLabelDirective, NgClass, PointerInputDirective, TrackUUIDPipe, ElementChoiceComponent],
   selector: 'ghs-interactive-actions',
   templateUrl: './interactive-actions.html',
   styleUrls: ['./interactive-actions.scss']

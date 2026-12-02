@@ -201,6 +201,10 @@ export class ActionSummonComponent implements OnChanges {
         this.objective.entities.some(
           (entity) => this.action && gameManager.actionsManager.isInteractiveApplicableAction(entity, this.action, this.actionIndex())
         )) ||
+      (this.interactiveAbilities() &&
+        !this.monster &&
+        !!this.character &&
+        gameManager.characterAbilityActionsManager.isCardAction(this.character, this.cardId(), this.actionIndex())) ||
       false
     );
   }

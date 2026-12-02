@@ -12,6 +12,7 @@ export class GhsManager {
 
   private _pendingCdrs = new Set<ChangeDetectorRef>();
   private _markForCheckScheduled = false;
+  private _afterMarkForCheck: (() => void)[] = [];
 
   constructor() {
     effect(() => {
@@ -50,8 +51,18 @@ export class GhsManager {
     gameManager.triggerUiChange(fromServer);
   }
 
+  // runs after the pending markForCheck of ui change effects, so the next render already contains their updates
+  afterMarkForCheck(callback: () => void): void {
+    this._afterMarkForCheck.push(callback);
+    this._flushMarkForCheck();
+  }
+
   private _scheduleMarkForCheck(cdr: ChangeDetectorRef): void {
     this._pendingCdrs.add(cdr);
+    this._flushMarkForCheck();
+  }
+
+  private _flushMarkForCheck(): void {
     if (!this._markForCheckScheduled) {
       this._markForCheckScheduled = true;
       setTimeout(() => {
@@ -62,6 +73,9 @@ export class GhsManager {
           } catch {}
         });
         this._pendingCdrs.clear();
+        const callbacks = this._afterMarkForCheck;
+        this._afterMarkForCheck = [];
+        callbacks.forEach((callback) => callback());
       }, 0);
     }
   }

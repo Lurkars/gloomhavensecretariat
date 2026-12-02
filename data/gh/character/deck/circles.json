@@ -14,7 +14,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Iron Beast",
+            "name": "iron-beast",
             "edition": "gh",
             "health": "5",
             "attack": "1",
@@ -110,7 +110,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Thorn Shooter",
+            "name": "thorn-shooter",
             "edition": "gh",
             "health": "2",
             "attack": "2",
@@ -177,12 +177,12 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "2 Shadow Wolves",
+            "name": "shadow-wolf",
             "edition": "gh",
             "health": "3",
             "attack": "2",
             "movement": "3",
-            "count": 1,
+            "count": 2,
             "enhancements": [
               "heal",
               "attack",
@@ -260,7 +260,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Lava Golem",
+            "name": "lava-golem",
             "edition": "gh",
             "health": "7",
             "attack": "3 %game.element.fire%",
@@ -610,7 +610,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Bat Swarm",
+            "name": "bat-swarm",
             "edition": "gh",
             "health": "4",
             "attack": "2 %game.element.air%",
@@ -677,7 +677,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Living Bomb",
+            "name": "living-bomb",
             "edition": "gh",
             "health": "1",
             "attack": "2",
@@ -1000,7 +1000,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Slime Spirit",
+            "name": "slime-spirit",
             "edition": "gh",
             "health": "4",
             "attack": "1",
@@ -1103,7 +1103,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Rock Colossus",
+            "name": "rock-colossus",
             "edition": "gh",
             "health": "7",
             "attack": "3 %game.element.earth%",
@@ -1268,7 +1268,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Healing Sprite",
+            "name": "healing-sprite",
             "edition": "gh",
             "health": "2",
             "attack": "1",
@@ -1350,11 +1350,11 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "3 Nail Spheres",
+            "name": "nail-sphere",
             "edition": "gh",
             "health": "4",
             "movement": "2",
-            "count": 1,
+            "count": 3,
             "enhancements": [
               "heal",
               "move"
@@ -1498,7 +1498,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Void Eater",
+            "name": "void-eater",
             "edition": "gh",
             "health": "5",
             "attack": "2",
@@ -1796,7 +1796,7 @@
           "type": "summon",
           "value": "summonData",
           "valueObject": {
-            "name": "Black Unicorn",
+            "name": "black-unicorn",
             "edition": "gh",
             "health": "6",
             "attack": "4",

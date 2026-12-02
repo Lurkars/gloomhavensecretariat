@@ -81,8 +81,24 @@
   }
 
   .ability {
+    container-type: inline-size;
+
     ghs-ability-card {
       cursor: zoom-in;
+    }
+
+    // like the element choice of monster abilities, on the played half
+    .wild-choice {
+      position: absolute;
+      z-index: 3;
+      top: 25%;
+      left: 50%;
+      font-size: 5.5cqw;
+      transform: translate(-50%, -50%);
+
+      &.bottom {
+        top: 75%;
+      }
     }
 
     &.pick ghs-ability-card {

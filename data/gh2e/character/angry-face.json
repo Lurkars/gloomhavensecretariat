@@ -53,20 +53,8 @@
   ],
   "availableSummons": [
     {
-      "name": "green-snake",
-      "thumbnail": true,
-      "level": 1,
-      "health": 5,
-      "attack": 2,
-      "movement": 3,
-      "action": {
-        "type": "custom",
-        "value": "%data.custom.gh2e.angry-face.8%",
-        "small": true
-      }
-    },
-    {
       "name": "vicious-jackal",
+      "cardId": "382",
       "thumbnail": true,
       "level": 1,
       "health": 4,
@@ -82,7 +70,22 @@
       }
     },
     {
+      "name": "green-snake",
+      "cardId": "391",
+      "thumbnail": true,
+      "level": 1,
+      "health": 5,
+      "attack": 2,
+      "movement": 3,
+      "action": {
+        "type": "custom",
+        "value": "%data.custom.gh2e.angry-face.8%",
+        "small": true
+      }
+    },
+    {
       "name": "battle-boar",
+      "cardId": "394",
       "thumbnail": true,
       "level": 1,
       "health": 7,
@@ -96,6 +99,7 @@
     },
     {
       "name": "staunch-garralev",
+      "cardId": "397",
       "thumbnail": true,
       "level": 3,
       "health": 8,
@@ -108,6 +112,7 @@
     },
     {
       "name": "war-raptor",
+      "cardId": "401",
       "thumbnail": true,
       "level": 5,
       "health": 6,
@@ -120,6 +125,7 @@
     },
     {
       "name": "horned-hristek",
+      "cardId": "405",
       "thumbnail": true,
       "level": 7,
       "health": 7,
@@ -133,6 +139,7 @@
     },
     {
       "name": "great-archinotl",
+      "cardId": "409",
       "thumbnail": true,
       "level": 9,
       "health": 8,

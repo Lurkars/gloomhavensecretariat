@@ -34,129 +34,11 @@ export class ActionsManager {
     }
 
     if (entity instanceof Summon) {
-      if (entity.action && entity.action.type === ActionType.shield) {
-        const existingShield = actionHints.find((actionHint) => actionHint.type === ActionType.shield);
-        if (existingShield) {
-          existingShield.value += EntityValueFunction(entity.action.value);
-        } else {
-          actionHints.push(new ActionHint(ActionType.shield, EntityValueFunction(entity.action.value)));
-        }
-      }
-      if (entity.additionalAction && entity.additionalAction.type === ActionType.shield) {
-        const existingShield = actionHints.find((actionHint) => actionHint.type === ActionType.shield);
-        if (existingShield) {
-          existingShield.value += EntityValueFunction(entity.additionalAction.value);
-        } else {
-          actionHints.push(new ActionHint(ActionType.shield, EntityValueFunction(entity.additionalAction.value)));
-        }
-      }
-      if (entity.action && entity.action.type === ActionType.retaliate) {
-        const rangeSubAction =
-          entity.action.subActions && entity.action.subActions.find((subAction) => subAction.type === ActionType.range);
-        const existingRetaliate = actionHints.find((actionHint) => {
-          if (!rangeSubAction || (EntityValueFunction(rangeSubAction.value) === 1 && (!actionHint.range || actionHint.range === 1))) {
-            return actionHint.type === ActionType.retaliate;
-          } else {
-            return actionHint.type === ActionType.retaliate && actionHint.range === EntityValueFunction(rangeSubAction.value);
-          }
-        });
-        if (existingRetaliate) {
-          existingRetaliate.value += EntityValueFunction(entity.action.value);
-        } else {
-          actionHints.push(
-            new ActionHint(
-              ActionType.retaliate,
-              EntityValueFunction(entity.action.value),
-              rangeSubAction ? EntityValueFunction(rangeSubAction.value) : 0
-            )
-          );
-        }
-      }
-      if (entity.additionalAction && entity.additionalAction.type === ActionType.retaliate) {
-        const rangeSubAction =
-          entity.additionalAction.subActions && entity.additionalAction.subActions.find((subAction) => subAction.type === ActionType.range);
-        const existingRetaliate = actionHints.find((actionHint) => {
-          if (!rangeSubAction || (EntityValueFunction(rangeSubAction.value) === 1 && (!actionHint.range || actionHint.range === 1))) {
-            return actionHint.type === ActionType.retaliate;
-          } else {
-            return actionHint.type === ActionType.retaliate && actionHint.range === EntityValueFunction(rangeSubAction.value);
-          }
-        });
-        if (existingRetaliate) {
-          existingRetaliate.value += EntityValueFunction(entity.additionalAction.value);
-        } else {
-          actionHints.push(
-            new ActionHint(
-              ActionType.retaliate,
-              EntityValueFunction(entity.additionalAction.value),
-              rangeSubAction ? EntityValueFunction(rangeSubAction.value) : 0
-            )
-          );
-        }
-      }
+      this.addActionHint(actionHints, entity.action);
+      this.addActionHint(actionHints, entity.additionalAction);
     }
 
-    entity.extraActions.forEach((action) => {
-      if (action.type === ActionType.shield) {
-        const existingShield = actionHints.find((actionHint) => actionHint.type === ActionType.shield);
-        const actionValue =
-          action.valueType === ActionValueType.minus ? -EntityValueFunction(action.value) : EntityValueFunction(action.value);
-        if (existingShield) {
-          existingShield.value += actionValue;
-        } else {
-          actionHints.push(new ActionHint(ActionType.shield, actionValue));
-        }
-      } else if (action.type === ActionType.retaliate) {
-        const rangeSubAction = action.subActions.find((subAction) => subAction.type === ActionType.range);
-        const existingRetaliate = actionHints.find((actionHint) => {
-          if (!rangeSubAction || (EntityValueFunction(rangeSubAction.value) === 1 && (!actionHint.range || actionHint.range === 1))) {
-            return actionHint.type === ActionType.retaliate;
-          } else {
-            return actionHint.type === ActionType.retaliate && actionHint.range === EntityValueFunction(rangeSubAction.value);
-          }
-        });
-        const actionValue =
-          action.valueType === ActionValueType.minus ? -EntityValueFunction(action.value) : EntityValueFunction(action.value);
-        if (existingRetaliate) {
-          existingRetaliate.value += actionValue;
-        } else {
-          actionHints.push(
-            new ActionHint(ActionType.retaliate, actionValue, rangeSubAction ? EntityValueFunction(rangeSubAction.value) : 0)
-          );
-        }
-      }
-    });
-
-    entity.extraActionsPersistent.forEach((action) => {
-      if (action.type === ActionType.shield) {
-        const existingShield = actionHints.find((actionHint) => actionHint.type === ActionType.shield);
-        const actionValue =
-          action.valueType === ActionValueType.minus ? -EntityValueFunction(action.value) : EntityValueFunction(action.value);
-        if (existingShield) {
-          existingShield.value += actionValue;
-        } else {
-          actionHints.push(new ActionHint(ActionType.shield, actionValue));
-        }
-      } else if (action.type === ActionType.retaliate) {
-        const rangeSubAction = action.subActions.find((subAction) => subAction.type === ActionType.range);
-        const existingRetaliate = actionHints.find((actionHint) => {
-          if (!rangeSubAction || (EntityValueFunction(rangeSubAction.value) === 1 && (!actionHint.range || actionHint.range === 1))) {
-            return actionHint.type === ActionType.retaliate;
-          } else {
-            return actionHint.type === ActionType.retaliate && actionHint.range === EntityValueFunction(rangeSubAction.value);
-          }
-        });
-        const actionValue =
-          action.valueType === ActionValueType.minus ? -EntityValueFunction(action.value) : EntityValueFunction(action.value);
-        if (existingRetaliate) {
-          existingRetaliate.value += actionValue;
-        } else {
-          actionHints.push(
-            new ActionHint(ActionType.retaliate, actionValue, rangeSubAction ? EntityValueFunction(rangeSubAction.value) : 0)
-          );
-        }
-      }
-    });
+    [...entity.extraActions, ...entity.extraActionsPersistent].forEach((action) => this.addActionHint(actionHints, action));
 
     return actionHints.sort((a, b) => {
       if (a.type === ActionType.shield && b.type !== ActionType.shield) {
@@ -166,6 +48,23 @@ export class ActionsManager {
       }
       return a.range - b.range;
     });
+  }
+
+  // shields add up, retaliates add up per range (range 0 and 1 are both adjacent)
+  private addActionHint(actionHints: ActionHint[], action: Action | undefined) {
+    if (!action || (action.type !== ActionType.shield && action.type !== ActionType.retaliate)) {
+      return;
+    }
+    const value = (action.valueType === ActionValueType.minus ? -1 : 1) * EntityValueFunction(action.value);
+    const range = action.type === ActionType.retaliate ? this.retaliateRange(action) : 0;
+    const existing = actionHints.find(
+      (actionHint) => actionHint.type === action.type && (action.type === ActionType.shield || Math.max(actionHint.range, 1) === range)
+    );
+    if (existing) {
+      existing.value += value;
+    } else {
+      actionHints.push(new ActionHint(action.type, value, range > 1 ? range : 0));
+    }
   }
 
   calcMonsterActionHints(monster: Monster, entity: MonsterEntity): ActionHint[] {
@@ -337,9 +236,17 @@ export class ActionsManager {
       case ActionType.spawn:
       case ActionType.summon:
         return this.getMonsterSpawnData(action).length > 0 || this.getObjectiveSpawnData(action).length > 0;
+      case ActionType.card:
+        return this.cardExperience(action) > 0;
     }
 
     return false;
+  }
+
+  // experience of a card action like 'experience:2'
+  cardExperience(action: Action): number {
+    const values = action.type === ActionType.card ? this.getValues(action) : [];
+    return values[0] === 'experience' ? EntityValueFunction(values[1] || 1) : 0;
   }
 
   isInteractiveApplicableAction(entity: Entity, action: Action, index: string): boolean {
@@ -394,6 +301,8 @@ export class ActionsManager {
       case ActionType.spawn:
       case ActionType.summon:
         return true;
+      case ActionType.card:
+        return entity instanceof Character;
     }
 
     return false;
@@ -405,7 +314,8 @@ export class ActionsManager {
       return [];
     }
 
-    actions.forEach((action, i) => {
+    actions.forEach((_, i) => {
+      const action = this.withIdentityConditions(entity, actions, i);
       const index = (preIndex ? preIndex + '-' : '') + i;
       const tag = this.roundTag(action, index);
       const hasTag = entity.tags.includes(tag);
@@ -415,10 +325,11 @@ export class ActionsManager {
 
       if (
         action.subActions &&
-        ((action.type !== ActionType.monsterType && !this.isInteractiveAction(action)) ||
+        ((action.type !== ActionType.monsterType && action.type !== ActionType.identity && !this.isInteractiveAction(action)) ||
           hasTag ||
           this.subactionElement(action, entity, index) ||
-          this.subactionsMonsterType(action, entity))
+          this.subactionsMonsterType(action, entity) ||
+          this.identityMatches(entity, action))
       ) {
         result.push(...this.getInteractiveActions(entity, figure, action.subActions, index));
       }
@@ -434,8 +345,38 @@ export class ActionsManager {
     return result;
   }
 
+  // sub actions of an identity only apply for the current identity of the character
+  identityMatches(entity: Entity, action: Action): boolean {
+    return action.type === ActionType.identity && entity instanceof Character && entity.identity === EntityValueFunction(action.value);
+  }
+
+  // conditions of matching identities following a heal belong to it, e.g. 'Heal 2, self' with 'regenerate' for one identity
+  private withIdentityConditions(entity: Entity, actions: Action[], i: number): Action {
+    const action = actions[i];
+    if (action.type !== ActionType.heal) {
+      return action;
+    }
+    const conditions: Action[] = [];
+    for (let j = i + 1; j < actions.length && actions[j].type === ActionType.identity; j++) {
+      const identity = actions[j];
+      if (
+        this.identityMatches(entity, identity) &&
+        identity.subActions.length &&
+        identity.subActions.every((subAction) => subAction.type === ActionType.condition && !(subAction.subActions || []).length)
+      ) {
+        conditions.push(...identity.subActions);
+      }
+    }
+    return conditions.length
+      ? Object.assign(new Action(action.type), action, { subActions: [...(action.subActions || []), ...conditions] })
+      : action;
+  }
+
   getAllInteractiveActions(figure: Figure, actions: Action[], preIndex: string): InteractiveAction[] {
     const interactiveActions: InteractiveAction[] = [];
+    if (figure instanceof Character) {
+      return this.getInteractiveActions(figure, figure, actions, preIndex);
+    }
     if (figure instanceof Monster || figure instanceof ObjectiveContainer) {
       figure.entities.forEach((entity) => {
         gameManager.actionsManager.getInteractiveActions(entity, figure, actions, preIndex).forEach((interactiveAction) => {
@@ -622,15 +563,16 @@ export class ActionsManager {
    * Actions neither selected nor `toggledOff` get marked as handled for this round.
    */
   applyInteractiveActions(
-    figure: Monster | ObjectiveContainer,
-    entities: (MonsterEntity | ObjectiveEntity)[],
+    figure: Figure,
+    entities: Entity[],
     actions: Action[],
     preIndex: string,
     elements: string[] = [],
     selected: InteractiveAction[] | undefined = undefined,
     toggledOff: InteractiveAction[] = []
   ) {
-    let chooseElementValues = [...elements];
+    // chosen elements for wild values, taken one after another
+    const chooseElementValues = [...elements];
     const isSelected = (interactiveAction: InteractiveAction) =>
       !selected || selected.some((other) => other.index === interactiveAction.index);
     entities.forEach((entity) => {
@@ -638,9 +580,6 @@ export class ActionsManager {
       let interactiveAction: InteractiveAction | undefined = next()[0];
       while (interactiveAction) {
         this.applyInteractiveAction(entity, figure, interactiveAction, chooseElementValues);
-        if (interactiveAction.action.type === ActionType.element) {
-          chooseElementValues = [];
-        }
         const processed: InteractiveAction = interactiveAction;
         const remaining = next();
         if (remaining.some((other) => other.index === processed.index)) {
@@ -770,8 +709,8 @@ export class ActionsManager {
             });
           });
         } else {
-          this.getValues(action).forEach((value, index) => {
-            const element = (additionalValues[index] ? additionalValues[index] : value) as Element;
+          this.getValues(action).forEach((value) => {
+            const element = (value === Element.wild ? additionalValues.shift() || value : value) as Element;
             gameManager.game.elementBoard.forEach((elementModel) => {
               if (elementModel.type === element) {
                 if (elementModel.state !== ElementState.always) {
@@ -885,6 +824,11 @@ export class ActionsManager {
           }
         }
         break;
+      case ActionType.card:
+        if (entity instanceof Character) {
+          gameManager.characterManager.changeExperience(entity, this.cardExperience(action));
+        }
+        break;
     }
 
     entity.tags.push(tag);
@@ -899,30 +843,9 @@ export class ActionsManager {
 
     if (action.value === 'monsterStandee') {
       result = (JSON.parse(JSON.stringify(action.valueObject)) as MonsterSpawnData[]).map((value) => value as MonsterSpawnData);
-      const charCount = gameManager.levelManager.characterCountVariable();
       result = result.filter((spawn) => {
-        if (spawn.monster.type) {
-          return true;
-        } else if (charCount < 3 && spawn.monster.player2) {
-          return true;
-        } else if (charCount === 3 && spawn.monster.player3) {
-          return true;
-        } else if (charCount > 3 && spawn.monster.player4) {
-          return true;
-        }
-        return !settingsManager.settings.calculate;
-      });
-
-      result.forEach((spawn) => {
-        if (!spawn.monster.type) {
-          if (charCount < 3 && spawn.monster.player2) {
-            spawn.monster.type = spawn.monster.player2;
-          } else if (charCount === 3 && spawn.monster.player3) {
-            spawn.monster.type = spawn.monster.player3;
-          } else if (charCount > 3 && spawn.monster.player4) {
-            spawn.monster.type = spawn.monster.player4;
-          }
-        }
+        spawn.monster.type = gameManager.monsterManager.standeeType(spawn.monster);
+        return !!spawn.monster.type || !settingsManager.settings.calculate;
       });
     }
     return result;

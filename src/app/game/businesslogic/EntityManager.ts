@@ -181,6 +181,9 @@ export class EntityManager {
         }
       } else if ((entity instanceof MonsterEntity || entity instanceof Summon || entity instanceof ObjectiveEntity) && !entity.dead) {
         entity.dead = true;
+        if (entity instanceof Summon) {
+          this.summonKilled(entity);
+        }
         if (entity instanceof Summon && settingsManager.settings.scenarioStats) {
           gameManager.scenarioStatsManager.changeExhausts(entity, figure, true);
         } else if (entity instanceof MonsterEntity && figure instanceof Monster) {
@@ -351,10 +354,21 @@ export class EntityManager {
       if (entity instanceof Summon && !entity.dead && settingsManager.settings.scenarioStats) {
         gameManager.scenarioStatsManager.changeExhausts(entity, figure, true);
       }
+      const killed = entity instanceof Summon && !entity.dead;
       entity.dead = true;
+      if (killed) {
+        this.summonKilled(entity as Summon);
+      }
       if (entity instanceof MonsterEntity && figure instanceof Monster) {
         gameManager.monsterManager.monsterEntityKilled(figure, entity);
       }
+    }
+  }
+
+  private summonKilled(summon: Summon) {
+    const character = this.game.figures.find((figure) => figure instanceof Character && figure.summons.includes(summon));
+    if (character instanceof Character) {
+      gameManager.characterAbilityActionsManager.summonKilled(character, summon);
     }
   }
 

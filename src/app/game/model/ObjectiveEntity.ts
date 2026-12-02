@@ -1,6 +1,6 @@
 import { Action } from 'src/app/game/model/data/Action';
 import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/app/game/model/data/Condition';
-import { Entity, EntityValueFunction } from 'src/app/game/model/Entity';
+import { Entity, entityConditionsFromModel, EntityValueFunction, extraActionsFromModel } from 'src/app/game/model/Entity';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 
 export class ObjectiveEntity implements Entity {
@@ -59,20 +59,13 @@ export class ObjectiveEntity implements Entity {
     this.dormant = model.dormant;
     this.health = model.health;
     this.maxHealth = model.maxHealth;
-    this.entityConditions = [];
-    if (model.entityConditions) {
-      this.entityConditions = model.entityConditions.map((gecm) => {
-        const condition = new EntityCondition(gecm.name, gecm.value);
-        condition.fromModel(gecm);
-        return condition;
-      });
-    }
+    this.entityConditions = entityConditionsFromModel(model.entityConditions);
     this.immunities = model.immunities || [];
     this.markers = model.markers || [];
     this.tags = model.tags || [];
 
-    this.extraActions = (model.extraActions || []).map((value) => JSON.parse(value) as Action);
-    this.extraActionsPersistent = (model.extraActionsPersistent || []).map((value) => JSON.parse(value) as Action);
+    this.extraActions = extraActionsFromModel(model.extraActions);
+    this.extraActionsPersistent = extraActionsFromModel(model.extraActionsPersistent);
   }
 }
 

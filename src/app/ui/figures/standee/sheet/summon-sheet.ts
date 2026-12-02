@@ -1,7 +1,7 @@
 import { NgClass } from '@angular/common';
 import { ChangeDetectionStrategy, Component, forwardRef, inject, input, OnInit } from '@angular/core';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { settingsManager } from 'src/app/game/businesslogic/Managers';
+import { labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { Action, ActionType } from 'src/app/game/model/data/Action';
@@ -76,5 +76,11 @@ export class SummonSheetComponent implements OnInit {
         action.enhancementTypes = [EnhancementType.square, EnhancementType.square, EnhancementType.square, EnhancementType.square];
       });
     }
+  }
+
+  // plural label for several summons, e.g. 'ghost-falcons' for 'ghost-falcon'
+  summonLabelName(summonData: SummonData): string {
+    const plural = summonData.name + 's';
+    return summonData.count > 1 && labelManager.labelExists('data.summon.' + plural) ? plural : summonData.name;
   }
 }

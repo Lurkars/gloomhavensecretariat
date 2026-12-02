@@ -77,6 +77,7 @@ export class SummonManager {
         gameManager.conditionManager.addCondition(target, targetFigure, new Condition(entityCondition.name, entityCondition.value))
       );
     trap.dead = true;
+    gameManager.characterAbilityActionsManager.summonKilled(character, trap);
     return true;
   }
 
@@ -87,6 +88,9 @@ export class SummonManager {
     }
     character.summons.splice(index, 1);
     gameManager.specialActionsManager.removeSummon(character, summon);
+    if (gameManager.entityManager.isAlive(summon)) {
+      gameManager.characterAbilityActionsManager.summonKilled(character, summon);
+    }
   }
 
   toggleSummonActive(character: Character, summon: Summon) {
@@ -191,6 +195,21 @@ export class SummonManager {
       }
     }
     return 1;
+  }
+
+  // FH numbers per summon, colored bases share the numbers of a color
+  freeSummonNumber(character: Character, summonData: SummonData, color: SummonColor): number {
+    if (color === SummonColor.fh || summonData.special) {
+      return this.nextSummonNumber(character, summonData, color);
+    }
+    for (let i = 1; i <= 8; i++) {
+      if (
+        character.summons.every((summon) => !gameManager.entityManager.isAlive(summon) || summon.number !== i || summon.color !== color)
+      ) {
+        return i;
+      }
+    }
+    return this.nextSummonNumber(character, summonData, color);
   }
 
   // summons of the character's level and of items (owned ones with character items, otherwise all of the relevant editions)

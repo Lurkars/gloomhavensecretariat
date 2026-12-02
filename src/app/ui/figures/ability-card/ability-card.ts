@@ -1,5 +1,5 @@
 import { NgClass } from '@angular/common';
-import { Component, inject, input, OnChanges, OnInit, output } from '@angular/core';
+import { Component, forwardRef, inject, input, model, OnChanges, OnInit, output } from '@angular/core';
 import { InteractiveAction } from 'src/app/game/businesslogic/ActionsManager';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
@@ -7,20 +7,32 @@ import { gameManager, labelManager, settingsManager } from 'src/app/game/busines
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
-import { Action, ActionValueType } from 'src/app/game/model/data/Action';
+import { Action, ActionType, ActionValueType } from 'src/app/game/model/data/Action';
 import { Monster } from 'src/app/game/model/Monster';
+import { ABILITY_CARD_SLOTS, AbilityCardSlots } from 'src/app/ui/figures/ability-card/ability-card-slots';
 import { ActionsComponent } from 'src/app/ui/figures/actions/actions';
 import { InteractiveActionsComponent } from 'src/app/ui/figures/actions/interactive/interactive-actions';
 import { CardRevealDirective } from 'src/app/ui/helper/CardReveal';
 import { applyPlaceholder, GhsLabelDirective } from 'src/app/ui/helper/label';
+import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
+import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 
 @Component({
-  imports: [NgClass, GhsLabelDirective, CardRevealDirective, ActionsComponent, InteractiveActionsComponent],
+  imports: [
+    NgClass,
+    GhsLabelDirective,
+    CardRevealDirective,
+    ActionsComponent,
+    InteractiveActionsComponent,
+    PointerInputDirective,
+    GhsTooltipDirective
+  ],
   selector: 'ghs-ability-card',
   templateUrl: './ability-card.html',
-  styleUrls: ['./ability-card.scss']
+  styleUrls: ['./ability-card.scss'],
+  providers: [{ provide: ABILITY_CARD_SLOTS, useExisting: forwardRef(() => AbilityCardComponent) }]
 })
-export class AbilityCardComponent implements OnInit, OnChanges {
+export class AbilityCardComponent implements OnInit, OnChanges, AbilityCardSlots {
   private ghsManager = inject(GhsManager);
 
   readonly inputAbilityCard = input<AbilityCard>(undefined, { alias: 'abilityCard' });
@@ -54,6 +66,12 @@ export class AbilityCardComponent implements OnInit, OnChanges {
   readonly topActions = input<Action[]>();
   readonly bottomActions = input<Action[]>();
   readonly revealedChanged = output<boolean>();
+  // marked slots like items, undefined without slots
+  readonly slotsMarked = input<string[] | undefined>(undefined);
+  readonly slotsBottom = input<boolean>(false);
+  readonly slotsInteractive = input<boolean>(false);
+  readonly clickedSlot = output<number>();
+  slotIndices: string[] = [];
 
   gameManager: GameManager = gameManager;
   settingsManager: SettingsManager = settingsManager;
@@ -67,9 +85,11 @@ export class AbilityCardComponent implements OnInit, OnChanges {
   identityInitiatives: { identity: number; initiative: number; icon: string; color: string }[] = [];
   shieldStats: boolean = false;
   fh: boolean = false;
+  xpInteractive: boolean = false;
+  bottomXpInteractive: boolean = false;
 
-  interactiveActions: InteractiveAction[] = [];
-  interactiveBottomActions: InteractiveAction[] = [];
+  interactiveActions = model<InteractiveAction[]>([]);
+  interactiveBottomActions = model<InteractiveAction[]>([]);
 
   constructor() {
     this.ghsManager.uiChangeEffect(() => this.update());
@@ -128,7 +148,13 @@ export class AbilityCardComponent implements OnInit, OnChanges {
         }
       }
     }
+    this.slotIndices =
+      this.abilityCard && this.character && this.slotsMarked()
+        ? gameManager.characterAbilityActionsManager.cardSlotIndices(this.abilityCard, this.slotsBottom())
+        : [];
     this.fh = (this.character && gameManager.editionManager.isEditionRelevant(this.character.edition, 'fh')) || false;
+    this.xpInteractive = this.updateXpInteractive(false);
+    this.bottomXpInteractive = this.updateXpInteractive(true);
     this.shieldStats = settingsManager.settings.calculateShieldStats;
   }
 
@@ -160,15 +186,64 @@ export class AbilityCardComponent implements OnInit, OnChanges {
     this.revealedChanged.emit(revealed);
   }
 
-  onInteractiveActionsChange(change: InteractiveAction[]) {
-    if (this.interactiveAbilities()) {
-      this.interactiveActions = change;
-    }
+  cardSlot(actionIndex: string): number {
+    return this.slotIndices.indexOf(actionIndex);
   }
 
-  onInteractiveBottomActionsChange(change: InteractiveAction[]) {
-    if (this.interactiveAbilities()) {
-      this.interactiveBottomActions = change;
+  cardSlotMarker(slot: number): string {
+    return (this.slotsMarked() || [])[slot] || '';
+  }
+
+  cardSlotsInteractive(): boolean {
+    return this.slotsInteractive();
+  }
+
+  clickCardSlot(slot: number) {
+    this.clickedSlot.emit(slot);
+  }
+
+  cardXpInteractive(bottom: boolean): boolean {
+    return bottom ? this.bottomXpInteractive : this.xpInteractive;
+  }
+
+  private updateXpInteractive(bottom: boolean): boolean {
+    return (
+      !!this.character &&
+      !!this.abilityCard &&
+      this.interactiveHalf(bottom) &&
+      gameManager.characterAbilityActionsManager.isCardAction(
+        this.character,
+        this.abilityCard.cardId,
+        gameManager.characterAbilityActionsManager.xpIndex(bottom)
+      )
+    );
+  }
+
+  cardXpHighlighted(bottom: boolean): boolean {
+    const index = gameManager.characterAbilityActionsManager.xpIndex(bottom);
+    return (bottom ? this.interactiveBottomActions() : this.interactiveActions()).some(
+      (interactiveAction) => interactiveAction.index === index
+    );
+  }
+
+  toggleCardXp(bottom: boolean, event: PointerEvent) {
+    if (!this.abilityCard || !this.cardXpInteractive(bottom)) {
+      return;
     }
+    const xp = bottom ? this.abilityCard.bottomXp : this.abilityCard.xp;
+    const index = gameManager.characterAbilityActionsManager.xpIndex(bottom);
+    const interactiveActions = bottom ? this.interactiveBottomActions : this.interactiveActions;
+    interactiveActions.set(
+      this.cardXpHighlighted(bottom)
+        ? interactiveActions().filter((interactiveAction) => interactiveAction.index !== index)
+        : [...interactiveActions(), { action: new Action(ActionType.card, 'experience:' + xp), index }]
+    );
+    event.preventDefault();
+    event.stopPropagation();
+  }
+
+  // character cards are only interactive for the played half
+  interactiveHalf(bottom: boolean): boolean {
+    return this.interactiveAbilities() && (!this.character || this.inactiveActions() !== (bottom ? 'bottom' : 'top'));
   }
 }

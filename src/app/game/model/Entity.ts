@@ -1,6 +1,6 @@
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Action } from 'src/app/game/model/data/Action';
-import { ConditionName, EntityCondition } from 'src/app/game/model/data/Condition';
+import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/app/game/model/data/Condition';
 import { AdditionalIdentifier } from 'src/app/game/model/data/Identifier';
 import { GameState } from 'src/app/game/model/Game';
 import { evaluateExpression, UnknownVariableError } from 'src/app/game/util/ExpressionEvaluator';
@@ -18,6 +18,18 @@ export interface Entity {
   tags: string[];
   extraActions: Action[];
   extraActionsPersistent: Action[];
+}
+
+export function entityConditionsFromModel(models: GameEntityConditionModel[] | undefined): EntityCondition[] {
+  return (models || []).map((model) => {
+    const condition = new EntityCondition(model.name, model.value);
+    condition.fromModel(model);
+    return condition;
+  });
+}
+
+export function extraActionsFromModel(values: string[] | undefined): Action[] {
+  return (values || []).map((value) => JSON.parse(value) as Action);
 }
 
 export const SHARED_HP_TAG = 'shared-hp:';

@@ -8,7 +8,6 @@ import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureErro
 import { MonsterStatEffect } from 'src/app/game/model/data/MonsterStat';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { ObjectiveData, ScenarioObjectiveIdentifier } from 'src/app/game/model/data/ObjectiveData';
-import { MonsterStandeeData } from 'src/app/game/model/data/RoomData';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { MonsterSpawnData, ScenarioRule, ScenarioRuleIdentifier } from 'src/app/game/model/data/ScenarioRule';
 import { Entity, EntityValueFunction, SHARED_HP_TAG } from 'src/app/game/model/Entity';
@@ -82,14 +81,14 @@ export class ScenarioRuleEffectsManager {
     if (rule.spawns) {
       const checkActive: string[] = [];
       rule.spawns.forEach((spawn) => {
-        const type = this.spawnType(spawn.monster);
+        const type = gameManager.monsterManager.standeeType(spawn.monster);
         if (scenario && (type === MonsterType.boss || type === MonsterType.elite)) {
           checkActive.push(...this.applySpawnRule(scenario, rule, spawn, type));
         }
       });
 
       rule.spawns.forEach((spawn) => {
-        const type = this.spawnType(spawn.monster);
+        const type = gameManager.monsterManager.standeeType(spawn.monster);
         if (scenario && type === MonsterType.normal) {
           checkActive.push(...this.applySpawnRule(scenario, rule, spawn, type));
         }
@@ -701,24 +700,7 @@ export class ScenarioRuleEffectsManager {
   }
 
   spawns(rule: ScenarioRule): MonsterSpawnData[] {
-    return (rule.spawns && rule.spawns.filter((spawn) => this.spawnType(spawn.monster))) || [];
-  }
-
-  spawnType(monsterStandeeData: MonsterStandeeData): MonsterType | undefined {
-    let type: MonsterType | undefined = monsterStandeeData.type;
-
-    if (!type) {
-      const charCount = gameManager.levelManager.characterCountVariable();
-      if (charCount < 3) {
-        type = monsterStandeeData.player2;
-      } else if (charCount === 3) {
-        type = monsterStandeeData.player3;
-      } else {
-        type = monsterStandeeData.player4;
-      }
-    }
-
-    return type;
+    return (rule.spawns && rule.spawns.filter((spawn) => gameManager.monsterManager.standeeType(spawn.monster))) || [];
   }
 
   spawnCount(rule: ScenarioRule, spawn: MonsterSpawnData): number {

@@ -1,0 +1,8 @@
+<span class="element" [ngClass]="{ consume: consume() }">
+  <img [src]="'./assets/images' + (settingsManager.settings.fhStyle ? '/fh' : '') + '/element/wild.svg'" />
+</span>
+@for (element of options(); track element) {
+  <span class="element choose-element" [ngClass]="{ consume: consume() }" ghs-pointer-input (singleClick)="choose($event, element)">
+    <img [src]="'./assets/images' + (settingsManager.settings.fhStyle ? '/fh' : '') + '/element/' + element + '.svg'" />
+  </span>
+}
