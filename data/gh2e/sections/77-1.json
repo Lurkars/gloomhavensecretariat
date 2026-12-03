@@ -1,7 +1,13 @@
 {
   "index": "77.1",
+  "name": "Chasing Secrets",
   "edition": "gh2e",
   "parent": "43",
+  "parentSections": [
+    [
+      "86.2"
+    ]
+  ],
   "monsters": [
     "city-guard",
     "stone-construct"
@@ -9,7 +15,8 @@
   "objectives": [
     {
       "name": "Bookshelf",
-      "health": "4+LxC",
+      "health": "(4+L)xC",
+      "marker": "a",
       "escort": true
     }
   ],
@@ -29,34 +36,30 @@
         }
       ],
       "finish": "lost"
-    }
-  ],
-  "rooms": [
+    },
     {
-      "roomNumber": 5,
-      "initial": true,
-      "monster": [
+      "round": "true",
+      "once": true,
+      "spawns": [
         {
-          "name": "city-guard",
-          "player2": "normal",
-          "player3": "elite",
-          "player4": "elite"
+          "monster": {
+            "name": "city-guard",
+            "player2": "normal",
+            "player3": "elite",
+            "player4": "elite"
+          },
+          "count": "2",
+          "marker": "b"
         },
         {
-          "name": "city-guard",
-          "player2": "normal",
-          "player3": "elite",
-          "player4": "elite"
-        },
-        {
-          "name": "stone-construct",
-          "player2": "normal",
-          "player3": "normal",
-          "player4": "elite"
+          "monster": {
+            "name": "stone-construct",
+            "player2": "normal",
+            "player3": "normal",
+            "player4": "elite"
+          },
+          "marker": "b"
         }
-      ],
-      "objectives": [
-        1
       ]
     }
   ]
