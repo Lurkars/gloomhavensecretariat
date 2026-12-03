@@ -1994,6 +1994,10 @@
     "scenario": {
       "": "Scenario",
       "hint": "Change Edition, Scenario and Sections"
+    },
+    "settings": {
+      "": "Settings",
+      "hint": "Change the shared settings stored on the server"
     }
   },
   "round": {
@@ -2044,6 +2048,10 @@
         "calendar": {
           "": "Unlocked by calendar",
           "hint": "This scenario is unlocked by a calendar section."
+        },
+        "event": {
+          "": "Unlocked by event",
+          "hint": "This scenario is unlocked by an event card added to the event decks."
         },
         "exclusive": {
           "": "Exclusive",
@@ -3517,6 +3525,7 @@
       "addItem": "Add Item {1} (%data.edition.{2}%) to {0}",
       "addLootCard": "Assign loot card {1} ({2}) to {0}",
       "addManualScenario": "Unlock scenario #{0} {1} ({2})",
+      "addManualScenarios": "Unlock scenarios {0} ({1})",
       "addMarker": {
         "char": "%data.characterIconColored.{2}% {1} marker to {0}",
         "monster": "%data.characterIconColored.{3}% {2} marker to '{1}' of {0}",
