@@ -1,7 +1,7 @@
 import { NgClass } from '@angular/common';
 import { Component, output } from '@angular/core';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { Party } from 'src/app/game/model/Party';
 import { Scenario, ScenarioCache } from 'src/app/game/model/Scenario';
 import { ScenarioRequirementsDialogComponent } from 'src/app/ui/figures/party/requirements/requirements';
@@ -101,13 +101,7 @@ export function campaignScenarioData(party: Party, partyEdition: string): Campai
     result.conclusions[edition] = party.conclusions
       .filter((value) => value.edition === edition)
       .map(
-        (value) =>
-          gameManager.editionManager
-            .sectionData(edition)
-            .find(
-              (sectionData) =>
-                sectionData.index === value.index && sectionData.edition === value.edition && sectionData.group === value.group
-            ) as ScenarioData
+        (value) => gameManager.editionManager.sectionData(edition).find((sectionData) => sameScenario(sectionData, value)) as ScenarioData
       )
       .filter(
         (conclusionData) =>
@@ -245,7 +239,12 @@ export class PartyCampaignScenariosComponent extends PartySheetSection {
       return;
     }
 
-    const failed = gameManager.scenarioManager.addManualScenarios(edition, group, [index]);
+    const { scenarios, failed } = gameManager.scenarioManager.manualScenarios(edition, group, [index]);
+    if (scenarios.length) {
+      gameManager.stateManager.before(...gameManager.scenarioManager.manualScenariosUndoArgs(scenarios));
+      scenarios.forEach((scenarioData) => gameManager.scenarioManager.addManualScenario(scenarioData));
+      gameManager.stateManager.after();
+    }
 
     if (failed.length === 0) {
       indexElement.classList.remove('error');

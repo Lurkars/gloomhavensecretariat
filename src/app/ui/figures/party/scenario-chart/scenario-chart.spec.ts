@@ -2,7 +2,8 @@ import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 import { TestBed } from '@angular/core/testing';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { EditionData } from 'src/app/game/model/data/EditionData';
-import { ScenarioData, ScenarioRequirement } from 'src/app/game/model/data/ScenarioData';
+import { EventCard, EventCardEffectType } from 'src/app/game/model/data/EventCard';
+import { ScenarioData, ScenarioRequirement, ScenarioRewards } from 'src/app/game/model/data/ScenarioData';
 import { GameScenarioModel } from 'src/app/game/model/Scenario';
 import { ScenarioChartDialogComponent } from 'src/app/ui/figures/party/scenario-chart/scenario-chart';
 
@@ -105,6 +106,30 @@ describe('ScenarioChartDialogComponent', () => {
       const component = createComponent();
       component.update();
       expect(component.flow.some((line) => line.includes('1 --- 2') || line.includes('1  --- 2'))).toBe(true);
+    });
+
+    it('draws an event edge to a scenario unlocked by an added event card', () => {
+      gameManager.game.party.campaignMode = false;
+      gameManager.editionManager.editionData[0].scenarios[1].rewards = Object.assign(new ScenarioRewards(), { events: ['city:C-1'] });
+      gameManager.editionManager.editionData[0].events = [
+        Object.assign(new EventCard('C-1', 'gh', 'city', '', '', []), {
+          options: [{ label: 'A', outcomes: [{ effects: [{ type: EventCardEffectType.unlockScenario, values: ['3'] }] }] }]
+        })
+      ];
+      const component = createComponent();
+      component.update();
+      expect(component.flow).toContain('\t2 --o|🎴| 3');
+      expect(component.legendLinks.map((marker) => marker.id)).toEqual(['event']);
+    });
+
+    it('only lists the link markers used by the chart in the legend', () => {
+      gameManager.game.party.campaignMode = false;
+      const component = createComponent();
+      component.update();
+      expect(component.legendLinks).toEqual([]);
+      gameManager.editionManager.editionData[0].scenarios[0].forcedLinks = ['3'];
+      component.update();
+      expect(component.legendLinks.map((marker) => marker.id)).toEqual(['force-linked']);
     });
 
     it('outside campaign mode, ignores completion/blocking state (everything unplayed)', () => {

@@ -4,7 +4,7 @@ import { Component, HostListener, OnInit, inject } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { Identifier } from 'src/app/game/model/data/Identifier';
+import { Identifier, sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { Favor } from 'src/app/game/model/data/Trials';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsRangePipe } from 'src/app/ui/helper/Pipes';
@@ -52,7 +52,7 @@ export class FavorsComponent implements OnInit {
     this.disabled = !gameManager.trialsManager.favorsEditable();
     this.activeFavors = [];
     this.favors.forEach((favor, index) => {
-      this.activeFavors[index] = this.gameFavors.filter((value) => value.edition === favor.edition && value.name === favor.name).length;
+      this.activeFavors[index] = this.gameFavors.filter((value) => sameIdentifier(value, favor)).length;
     });
     this.spentPoints = gameManager.trialsManager.favorPointsSpent(this.gameFavors);
     this.availablePoints = gameManager.trialsManager.favorPointsAvailable(this.gameFavors, this.gameFavorPoints);
@@ -90,7 +90,7 @@ export class FavorsComponent implements OnInit {
   }
 
   unselectFavor(favor: Favor, force: boolean = false) {
-    const identifier = this.gameFavors.find((value) => value.edition === favor.edition && value.name === favor.name);
+    const identifier = this.gameFavors.find((value) => sameIdentifier(value, favor));
     if (identifier && (!this.disabled || force)) {
       this.forced = this.forced || force;
       this.gameFavors.splice(this.gameFavors.indexOf(identifier), 1);

@@ -7,6 +7,7 @@ import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { DeckData } from 'src/app/game/model/data/DeckData';
 import { EditionData } from 'src/app/game/model/data/EditionData';
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
@@ -242,9 +243,7 @@ export class EditionManager {
               )))
       )
       .map((characterData) => {
-        const merge = merges.find(
-          (characterDataMerge) => characterDataMerge.name === characterData.name && characterDataMerge.edition === characterData.edition
-        );
+        const merge = merges.find((characterDataMerge) => sameIdentifier(characterDataMerge, characterData));
         if (merge) {
           return Object.assign(new CharacterData(characterData), merge);
         }
@@ -281,7 +280,7 @@ export class EditionManager {
     return decks
       .filter((deckData) => !replaces.includes(deckData))
       .map((deckData) => {
-        const replace = replaces.find((other) => other.edition === deckData.edition && other.name === deckData.name);
+        const replace = replaces.find((other) => sameIdentifier(other, deckData));
         if (!replace) {
           return deckData;
         }

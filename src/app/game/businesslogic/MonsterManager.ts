@@ -3,7 +3,7 @@ import { Character } from 'src/app/game/model/Character';
 import { Action, ActionType } from 'src/app/game/model/data/Action';
 import { ConditionType, EntityConditionState } from 'src/app/game/model/data/Condition';
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
-import { AdditionalIdentifier } from 'src/app/game/model/data/Identifier';
+import { AdditionalIdentifier, sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { ItemFlags } from 'src/app/game/model/data/ItemData';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { MonsterStat, MonsterStatEffect } from 'src/app/game/model/data/MonsterStat';
@@ -319,7 +319,7 @@ export class MonsterManager {
     gameManager.scenarioManager.ensureScenario();
 
     let monster: Monster | undefined = this.game.figures.find(
-      (figure) => figure instanceof MonsterData && figure.name === monsterData.name && figure.edition === monsterData.edition
+      (figure) => figure instanceof MonsterData && sameIdentifier(figure, monsterData)
     ) as Monster;
     if (!monster) {
       monster = new Monster(monsterData);
@@ -1172,7 +1172,7 @@ export class MonsterManager {
   }
 
   private applyRpgSpeed(monster: Monster, speed: number) {
-    gameManager.monsterAbilityManager.rpgSameDeck(monster).forEach((figure) => {
+    gameManager.monsterAbilityManager.sameDeckMonsters(monster).forEach((figure) => {
       figure.abilities = gameManager.editionManager.abilityCards(figure).map((abilityCard, index) => index);
       if (figure.ability !== speed) {
         figure.entities.forEach((entity) => (entity.rpgAction = -1));

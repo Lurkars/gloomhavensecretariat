@@ -127,17 +127,7 @@ export class AttackModifierDeckComponent extends DeckDrawDirective implements On
   }
 
   ngOnInit(): void {
-    this.edition = this.inputEdition();
-    this.numeration = this.inputNumeration();
-    this.battleGoals = this.inputBattleGoals();
-    if (this.character) {
-      this.edition = this.character.edition;
-      this.numeration = '' + this.character.number;
-      this.characterIcon = this.character.iconUrl;
-    } else {
-      this.battleGoals = false;
-      this.characterIcon = '';
-    }
+    this.applyInputs();
     this.compact = !this.drawing && this.isCompact();
 
     if (this.deck.bb) {
@@ -155,6 +145,24 @@ export class AttackModifierDeckComponent extends DeckDrawDirective implements On
       this.newStyle = true;
     }
 
+    this.updateDisabled();
+  }
+
+  private applyInputs() {
+    this.edition = this.inputEdition();
+    this.numeration = this.inputNumeration();
+    this.battleGoals = this.inputBattleGoals();
+    if (this.character) {
+      this.edition = this.character.edition;
+      this.numeration = '' + this.character.number;
+      this.characterIcon = this.character.iconUrl;
+    } else {
+      this.battleGoals = false;
+      this.characterIcon = '';
+    }
+  }
+
+  private updateDisabled() {
     const townGuard = this.townGuard();
     this.disabled =
       !this.standalone() &&
@@ -189,21 +197,8 @@ export class AttackModifierDeckComponent extends DeckDrawDirective implements On
   }
 
   update(fromServer: boolean = false) {
-    this.edition = this.inputEdition();
-    this.numeration = this.inputNumeration();
-    this.battleGoals = this.inputBattleGoals();
-    if (this.character) {
-      this.edition = this.character.edition;
-      this.numeration = '' + this.character.number;
-      this.characterIcon = this.character.iconUrl;
-    } else {
-      this.battleGoals = false;
-      this.characterIcon = '';
-    }
-    const townGuard = this.townGuard();
-    this.disabled =
-      !this.standalone() &&
-      ((!townGuard && gameManager.game.state === GameState.draw) || (townGuard && gameManager.game.scenario !== undefined));
+    this.applyInputs();
+    this.updateDisabled();
 
     this.bbRules = gameManager.bbRules();
 

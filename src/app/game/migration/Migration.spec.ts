@@ -1,5 +1,5 @@
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
-import { detectType, migrate, migrateBrowserStorage, MIGRATION_VERSION } from 'src/app/game/migration/Migration';
+import { detectType, migrate, migrateBrowserStorage } from 'src/app/game/migration/Migration';
 import { MigrationStorage, normalizeDataDump, undoInfosToLog } from 'src/app/game/migration/StorageMigration';
 import { DATA_VERSION } from 'src/app/game/model/DataVersion';
 import { Game } from 'src/app/game/model/Game';
@@ -104,10 +104,6 @@ function legacyGame(): any {
 }
 
 describe('Migration', () => {
-  it('migrates to the data version of the app', () => {
-    expect(MIGRATION_VERSION).toBe(DATA_VERSION);
-  });
-
   describe('detectType', () => {
     it('detects games, settings, characters and data dumps', () => {
       expect(detectType({ revision: 1 })).toBe('game');
@@ -144,15 +140,15 @@ describe('Migration', () => {
         drawRandomItem: false,
         fhStyle: true,
         theme: 'fh',
-        version: MIGRATION_VERSION
+        version: DATA_VERSION
       });
     });
 
     it('keeps current settings untouched', () => {
-      const settings = { zoom: 100, disableAnimations: true, version: MIGRATION_VERSION };
+      const settings = { zoom: 100, disableAnimations: true, version: DATA_VERSION };
       const result = migrate(settings, []);
       expect(result.migrated).toBe(false);
-      expect(result.data).toEqual({ zoom: 100, disableAnimations: true, version: MIGRATION_VERSION });
+      expect(result.data).toEqual({ zoom: 100, disableAnimations: true, version: DATA_VERSION });
     });
   });
 
@@ -162,7 +158,7 @@ describe('Migration', () => {
       const model = result.data;
       expect(result.type).toBe('game');
       expect(result.migrated).toBe(true);
-      expect(model.version).toBe(MIGRATION_VERSION);
+      expect(model.version).toBe(DATA_VERSION);
 
       // objectives
       expect(model.objectives).toBeUndefined();
@@ -257,7 +253,7 @@ describe('Migration', () => {
 
     it('keeps current games untouched', () => {
       const model = legacyGame();
-      model.version = MIGRATION_VERSION;
+      model.version = DATA_VERSION;
       const result = migrate(model, editionData());
       expect(result.migrated).toBe(false);
       expect(result.data.objectives).toBeDefined();
@@ -358,9 +354,9 @@ describe('Migration', () => {
         []
       );
       expect(result.type).toBe('dump');
-      expect(result.data.game).toEqual({ revision: 2, version: MIGRATION_VERSION });
-      expect(result.data.settings).toMatchObject({ columns: false, version: MIGRATION_VERSION });
-      expect(result.data.undo).toEqual([{ revision: 1, version: MIGRATION_VERSION }]);
+      expect(result.data.game).toEqual({ revision: 2, version: DATA_VERSION });
+      expect(result.data.settings).toMatchObject({ columns: false, version: DATA_VERSION });
+      expect(result.data.undo).toEqual([{ revision: 1, version: DATA_VERSION }]);
       expect(result.data.log.map((entry: any) => entry.info)).toEqual([['b']]);
       expect(result.data['undo-infos']).toBeUndefined();
       expect(result.data['game-backup']).toEqual([{ revision: 0 }]);
@@ -392,7 +388,7 @@ describe('Migration', () => {
     afterEach(() => localStorage.clear());
 
     it('does nothing for current data', async () => {
-      const stores = { game: { revision: 1, version: MIGRATION_VERSION }, settings: { zoom: 100, version: MIGRATION_VERSION } };
+      const stores = { game: { revision: 1, version: DATA_VERSION }, settings: { zoom: 100, version: DATA_VERSION } };
       expect(await migrateBrowserStorage(fakeStorage(stores), true, [])).toBeUndefined();
     });
 
@@ -404,8 +400,8 @@ describe('Migration', () => {
       };
       const result = await migrateBrowserStorage(fakeStorage(stores), true, []);
       expect(result?.backup).toEqual({ revision: 2, disgardedScenarioRules: [] });
-      expect(stores['game']).toEqual({ revision: 2, version: MIGRATION_VERSION });
-      expect(stores['undo']).toEqual([{ revision: 1, version: MIGRATION_VERSION }]);
+      expect(stores['game']).toEqual({ revision: 2, version: DATA_VERSION });
+      expect(stores['undo']).toEqual([{ revision: 1, version: DATA_VERSION }]);
       expect(stores['log'].map((entry: any) => entry.info)).toEqual([['a']]);
       expect(stores['undo-infos']).toBeUndefined();
     });
@@ -416,8 +412,8 @@ describe('Migration', () => {
       localStorage.setItem('ghs-game-backup-1', JSON.stringify({ revision: 1 }));
       const stores: Record<string, any> = {};
       await migrateBrowserStorage(fakeStorage(stores), true, []);
-      expect(stores['game']).toEqual({ revision: 3, version: MIGRATION_VERSION });
-      expect(stores['settings']).toMatchObject({ zoom: 100, version: MIGRATION_VERSION });
+      expect(stores['game']).toEqual({ revision: 3, version: DATA_VERSION });
+      expect(stores['settings']).toMatchObject({ zoom: 100, version: DATA_VERSION });
       expect(stores['game-backup']).toEqual([{ revision: 1 }]);
       expect(localStorage.getItem('ghs-game')).toBeNull();
       expect(localStorage.getItem('ghs-game-backup-1')).toBeNull();

@@ -4,7 +4,7 @@ import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { Party } from 'src/app/game/model/Party';
 import { Scenario } from 'src/app/game/model/Scenario';
 
@@ -125,13 +125,7 @@ export abstract class PartySheetSection implements OnInit {
     const conclusion = gameManager.editionManager
       .sectionData(this.edition() || gameManager.editionManager.currentEdition())
       .find((sectionData) => sectionData.index === index);
-    if (
-      conclusion &&
-      (force ||
-        !this.party.conclusions.find(
-          (value) => value.edition === conclusion.edition && value.group === conclusion.group && value.index === conclusion.index
-        ))
-    ) {
+    if (conclusion && (force || !this.party.conclusions.find((value) => sameScenario(value, conclusion)))) {
       // conclusion followed by continuing sections, if any
       const { openSection } = await import('src/app/ui/figures/party/week-sections/week-sections');
       openSection(this.dialog, conclusion.index, conclusion.edition, conclusion.group, () => this.update());
@@ -162,13 +156,7 @@ export abstract class PartySheetSection implements OnInit {
   async scenarioRewards(scenarioData: ScenarioData, conclusionOnly: boolean = false) {
     const conclusion = this.party.conclusions
       .filter((value) => value.edition === scenarioData.edition)
-      .map((value) =>
-        gameManager.editionManager
-          .sectionData(scenarioData.edition)
-          .find(
-            (sectionData) => sectionData.index === value.index && sectionData.edition === value.edition && sectionData.group === value.group
-          )
-      )
+      .map((value) => gameManager.editionManager.sectionData(scenarioData.edition).find((sectionData) => sameScenario(sectionData, value)))
       .find(
         (conclusionData) => !!conclusionData && conclusionData.parent === scenarioData.index && conclusionData.group === scenarioData.group
       );

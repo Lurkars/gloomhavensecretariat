@@ -58,6 +58,37 @@ describe('Character model', () => {
       expect(JSON.parse(JSON.stringify(model.tokenValues))).toEqual([0, 0, 1]);
     });
 
+    it('restores open panels locally and on server updates', () => {
+      const character = new Character(buildCharacterData(), 1);
+      character.attackModifierDeckVisible = true;
+      character.lootCardsVisible = true;
+      character.itemsVisible = true;
+      const model = character.toModel();
+
+      const restored = new Character(buildCharacterData(), 1);
+      restored.fromModel(model);
+      expect([restored.attackModifierDeckVisible, restored.lootCardsVisible, restored.itemsVisible]).toEqual([true, true, true]);
+
+      model.attackModifierDeckVisible = false;
+      model.lootCardsVisible = false;
+      model.itemsVisible = false;
+      restored.fromModel(model, true);
+      expect([restored.attackModifierDeckVisible, restored.lootCardsVisible, restored.itemsVisible]).toEqual([false, false, false]);
+    });
+
+    it('restores the standalone selection locally but keeps it on server updates', () => {
+      const character = new Character(buildCharacterData(), 1);
+      character.fullView = true;
+      const model = character.toModel();
+
+      model.fullView = false;
+      character.fromModel(model, true);
+      expect(character.fullView).toBe(true);
+
+      character.fromModel(model);
+      expect(character.fullView).toBe(false);
+    });
+
     it('reproduces basic scalar fields', () => {
       const character = new Character(buildCharacterData(), 1);
       character.title = 'The Brute';

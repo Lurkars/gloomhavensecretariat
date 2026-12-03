@@ -14,6 +14,7 @@ import {
   resourceLootTypes
 } from 'src/app/game/model/data/Loot';
 import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
+import { sameScenario } from 'src/app/game/model/data/ScenarioData';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Game } from 'src/app/game/model/Game';
 import { GameScenarioModel } from 'src/app/game/model/Scenario';
@@ -452,15 +453,7 @@ export class LootManager {
   }
 
   randomItemLooted(): boolean {
-    return (
-      this.game.party.randomItemLooted.find(
-        (model) =>
-          this.game.scenario &&
-          model.index === this.game.scenario.index &&
-          model.edition === this.game.scenario.edition &&
-          model.group === this.game.scenario.group
-      ) !== undefined
-    );
+    return this.game.party.randomItemLooted.find((model) => this.game.scenario && sameScenario(model, this.game.scenario)) !== undefined;
   }
 
   valueLabel(loot: Loot): string {

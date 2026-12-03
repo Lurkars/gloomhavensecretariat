@@ -1,5 +1,7 @@
 import { commandManager, gameManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import { isCurrentData } from 'src/app/game/model/DataVersion';
 import { Game, GameModel } from 'src/app/game/model/Game';
+import { effectiveRevision } from 'src/app/game/model/LogEntry';
 import { Permissions } from 'src/app/game/model/Permissions';
 import { localSettings, Settings } from 'src/app/game/model/Settings';
 
@@ -11,6 +13,7 @@ export class ServerSyncManager {
   connectionTries: number = 0;
   serverVersion: string = '';
   automaticTheme: boolean = true;
+  private pendingMigration: Promise<void> | undefined;
 
   constructor(game: Game) {
     this.game = game;
@@ -70,8 +73,53 @@ export class ServerSyncManager {
   }
 
   onMessage(ev: any): any {
+    let message: any;
     try {
-      const message: any = JSON.parse(ev.data);
+      message = JSON.parse(ev.data);
+    } catch (e) {
+      this.onMessageError(ev, e);
+      return;
+    }
+
+    // games of older clients get migrated first, following messages have to wait to keep the order
+    if (this.pendingMigration || this.needsMigration(message)) {
+      const pending = (this.pendingMigration || Promise.resolve())
+        .then(() => (this.needsMigration(message) ? this.migrateMessage(message) : undefined))
+        .then(() => this.handleMessage(message, ev));
+      this.pendingMigration = pending;
+      pending.finally(() => {
+        if (this.pendingMigration === pending) {
+          this.pendingMigration = undefined;
+        }
+      });
+      return;
+    }
+
+    this.handleMessage(message, ev);
+  }
+
+  needsMigration(message: any): boolean {
+    return ['game', 'game-undo', 'game-redo'].includes(message?.type) && !!message.payload && !isCurrentData(message.payload);
+  }
+
+  async migrateMessage(message: any) {
+    try {
+      const [{ migrateGame }, { MigrationContext }] = await Promise.all([
+        import('src/app/game/migration/Migration'),
+        import('src/app/game/migration/MigrationContext')
+      ]);
+      const ctx = new MigrationContext(gameManager.editionManager.editionData, { events: settingsManager.settings.events });
+      message.payload = migrateGame(message.payload, ctx);
+      if (ctx.changes.length) {
+        console.info('Migrated game from server', ctx.changes);
+      }
+    } catch (error) {
+      console.error('Migration of game from server failed', error);
+    }
+  }
+
+  handleMessage(message: any, ev: any) {
+    try {
       gameManager.stateManager.updateBlocked = false;
 
       if (message.serverVersion) {
@@ -84,24 +132,20 @@ export class ServerSyncManager {
           this.onGameMessage(message);
           break;
         case 'game-undo':
-          this.onGameUndoMessage(message);
+          this.onGameHistoryMessage(message, true);
           break;
         case 'game-redo':
-          this.onGameRedoMessage(message);
+          this.onGameHistoryMessage(message, false);
           break;
         case 'game-update':
-          window.document.body.classList.add('working');
-          window.document.body.classList.add('server-sync');
           const gameUpdate: GameModel = message.payload as GameModel;
           if (this.game.revision === gameUpdate.revision) {
+            this.syncStart();
             this.game.playSeconds = gameUpdate.playSeconds;
             this.game.server = gameUpdate.server;
             gameManager.stateManager.saveLocal();
             gameManager.triggerUiChange(true);
-            setTimeout(() => {
-              window.document.body.classList.remove('working');
-              window.document.body.classList.remove('server-sync');
-            }, 1);
+            this.syncEnd();
             this.serverError = '';
           }
           break;
@@ -135,17 +179,30 @@ export class ServerSyncManager {
           gameManager.triggerUiChange(false);
       }
     } catch (e) {
-      gameManager.stateManager.errorLog.push(ev.data);
-      this.serverError = ev.data;
-      console.error('[GHS] ' + ev.data, e);
-      window.document.body.classList.remove('working');
-      window.document.body.classList.remove('server-sync');
+      this.onMessageError(ev, e);
     }
   }
 
+  onMessageError(ev: any, e: unknown) {
+    gameManager.stateManager.errorLog.push(ev.data);
+    this.serverError = ev.data;
+    console.error('[GHS] ' + ev.data, e);
+    window.document.body.classList.remove('working', 'server-sync');
+  }
+
+  // show the sync state while a message is applied
+  private syncStart(working: boolean = true) {
+    window.document.body.classList.add(...(working ? ['working', 'server-sync'] : ['server-sync']));
+  }
+
+  private syncEnd(working: boolean = true) {
+    setTimeout(() => {
+      window.document.body.classList.remove(...(working ? ['working', 'server-sync'] : ['server-sync']));
+    }, 1);
+  }
+
   onGameMessage(message: any) {
-    window.document.body.classList.add('working');
-    window.document.body.classList.add('server-sync');
+    this.syncStart();
     const gameModel: GameModel = message.payload as GameModel;
 
     if (this.automaticTheme && !!gameModel.edition) {
@@ -164,7 +221,7 @@ export class ServerSyncManager {
     if (undoinfo) {
       if (undoinfo.length > 0 && undoinfo[0] === 'serverSync') {
         gameManager.stateManager.before('serverSync', ...undoinfo.slice(1));
-      } else if (this.game.revision - (this.game.revisionOffset || 0) < gameModel.revision - (gameModel.revisionOffset || 0)) {
+      } else if (effectiveRevision(this.game) < effectiveRevision(gameModel)) {
         gameManager.stateManager.before('serverSync', ...undoinfo);
       }
     }
@@ -172,104 +229,59 @@ export class ServerSyncManager {
     this.game.fromModel(gameModel, true);
     gameManager.stateManager.saveLocal();
     gameManager.triggerUiChange(true);
-    setTimeout(() => {
-      window.document.body.classList.remove('working');
-      window.document.body.classList.remove('server-sync');
-    }, 1);
+    this.syncEnd();
     this.serverError = '';
   }
 
-  onGameUndoMessage(message: any) {
-    window.document.body.classList.add('working');
-    window.document.body.classList.add('server-sync');
-    const gameUndo: GameModel = message.payload as GameModel;
-    gameManager.historyManager.addServerLog('undo', gameUndo, message);
+  // undo (or redo) of another client, the own undo and redo stacks follow it
+  onGameHistoryMessage(message: any, undo: boolean) {
+    this.syncStart();
+    const gameModel: GameModel = message.payload as GameModel;
+    gameManager.historyManager.addServerLog(undo ? 'undo' : 'redo', gameModel, message);
+
+    const stateManager = gameManager.stateManager;
+    const from = undo ? stateManager.undos : stateManager.redos;
+    const to = undo ? stateManager.redos : stateManager.undos;
+    const direction = undo ? -1 : 1;
 
     if (message.revision !== undefined) {
-      const undoRevision = message.revision || 0;
-      let undoCount = 0;
-      let undoGame = gameManager.stateManager.undos.splice(gameManager.stateManager.undos.length - 1, 1)[0];
-      if (undoGame && undoGame.revision - (undoGame.revisionOffset || 0) > undoRevision) {
-        gameManager.stateManager.redos.push(undoGame);
-        undoCount++;
+      const revision = message.revision || 0;
+      // snapshots between the current game and the revision move to the other stack
+      const passed = (model: GameModel) => (effectiveRevision(model) - revision) * direction < 0;
+      let count = 0;
+      let next = from.pop();
+      while (next && passed(next)) {
+        to.push(next);
+        count++;
+        next = from.pop();
       }
-      while (undoGame && undoGame.revision - (undoGame.revisionOffset || 0) > undoRevision) {
-        undoGame = gameManager.stateManager.undos.splice(gameManager.stateManager.undos.length - 1, 1)[0];
-        if (undoGame && undoGame.revision - (undoGame.revisionOffset || 0) > undoRevision) {
-          gameManager.stateManager.redos.push(undoGame);
-          undoCount++;
-        }
+      // the snapshot of the revision gets replaced by the received game, a snapshot beyond it stays
+      if (next && effectiveRevision(next) !== revision) {
+        from.push(next);
       }
-      gameManager.stateManager.redos.splice(gameManager.stateManager.redos.length - undoCount, 0, this.game.toModel());
+      to.splice(to.length - count, 0, this.game.toModel());
     } else {
-      gameManager.stateManager.redos.push(this.game.toModel());
-      const undoGame = gameManager.stateManager.undos[gameManager.stateManager.undos.length - 1];
-      if (undoGame && undoGame.revision - undoGame.revisionOffset === this.game.revision - this.game.revisionOffset - 1) {
-        gameManager.stateManager.undos.splice(gameManager.stateManager.undos.length - 1, 1);
+      to.push(this.game.toModel());
+      const next = from[from.length - 1];
+      if (next && effectiveRevision(next) === effectiveRevision(this.game) + direction) {
+        from.pop();
       }
     }
 
-    this.game.fromModel(gameUndo);
-    gameManager.stateManager.saveLocal();
-    gameManager.stateManager.saveStorage();
+    this.game.fromModel(gameModel, true);
+    stateManager.saveLocal();
+    stateManager.saveStorage();
     gameManager.triggerUiChange(true);
-    setTimeout(() => {
-      window.document.body.classList.remove('working');
-      window.document.body.classList.remove('server-sync');
-    }, 1);
-    this.serverError = '';
-  }
-
-  onGameRedoMessage(message: any) {
-    window.document.body.classList.add('working');
-    window.document.body.classList.add('server-sync');
-    const gameRedo: GameModel = message.payload as GameModel;
-    gameManager.historyManager.addServerLog('redo', gameRedo, message);
-
-    if (message.revision !== undefined) {
-      const redoRevision = message.revision || 0;
-      let redoCount = 0;
-      let redoGame = gameManager.stateManager.redos.splice(gameManager.stateManager.redos.length - 1, 1)[0];
-      if (redoGame && redoGame.revision - (redoGame.revisionOffset || 0) < redoRevision) {
-        gameManager.stateManager.undos.push(redoGame);
-        redoCount++;
-      } else if (redoGame && redoGame.revision - (redoGame.revisionOffset || 0) > redoRevision) {
-        gameManager.stateManager.redos.push(redoGame);
-      }
-      while (redoGame && redoGame.revision - (redoGame.revisionOffset || 0) < redoRevision) {
-        redoGame = gameManager.stateManager.redos.splice(gameManager.stateManager.redos.length - 1, 1)[0];
-        if (redoGame && redoGame.revision - (redoGame.revisionOffset || 0) < redoRevision) {
-          gameManager.stateManager.undos.push(redoGame);
-          redoCount++;
-        }
-      }
-      gameManager.stateManager.undos.splice(gameManager.stateManager.undos.length - redoCount, 0, this.game.toModel());
-    } else {
-      gameManager.stateManager.undos.push(this.game.toModel());
-      const redoGame =
-        gameManager.stateManager.redos.length > 0 ? gameManager.stateManager.redos[gameManager.stateManager.redos.length - 1] : undefined;
-      if (redoGame && redoGame.revision - redoGame.revisionOffset === this.game.revision - this.game.revisionOffset + 1) {
-        gameManager.stateManager.redos.splice(gameManager.stateManager.redos.length - 1, 1);
-      }
-    }
-
-    this.game.fromModel(gameRedo);
-    gameManager.stateManager.saveLocal();
-    gameManager.stateManager.saveStorage();
-    gameManager.triggerUiChange(true);
-    setTimeout(() => {
-      window.document.body.classList.remove('working');
-      window.document.body.classList.remove('server-sync');
-    }, 1);
+    this.syncEnd();
     this.serverError = '';
   }
 
   onSettingsMessage(message: any) {
-    window.document.body.classList.add('server-sync');
+    this.syncStart(false);
     if (settingsManager.settings.serverSettings) {
       // no settings on server, store own settings first
       if (!message.payload) {
-        gameManager.stateManager.saveSettings();
+        this.sendSettings();
       } else {
         const settings: Settings = message.payload as Settings;
         // keep local
@@ -283,55 +295,39 @@ export class ServerSyncManager {
         storageManager.write('settings', 'default', settingsManager.settings);
       }
     }
-    setTimeout(() => {
-      window.document.body.classList.remove('server-sync');
-    }, 1);
+    this.syncEnd(false);
     this.serverError = '';
   }
 
   onErrorMessage(message: any, ev: any) {
     console.warn('[GHS] Error: ', message);
-    if (message.message.startsWith('Permission(s) missing') || message.message.startsWith('invalid revision')) {
+    const text: string = message.message || '';
+    if (text.startsWith('Permission(s) missing') || text.startsWith('invalid revision')) {
       if (gameManager.stateManager.lastAction === 'redo' || gameManager.stateManager.lastAction === 'update') {
         gameManager.stateManager.undo(false);
       } else if (gameManager.stateManager.lastAction === 'undo') {
         gameManager.stateManager.redo(false);
       }
     }
-    if (message.message && message.message.startsWith('Invalid game code')) {
+    if (text.startsWith('Invalid game code')) {
       console.warn('Disconnect...');
       ev.target?.close();
     }
-    this.serverError = typeof message === 'string' ? message : JSON.stringify(message);
-    window.document.body.classList.remove('working');
-    window.document.body.classList.remove('server-sync');
+    this.serverError = JSON.stringify(message);
+    window.document.body.classList.remove('working', 'server-sync');
   }
 
   onOpen(ev: Event) {
     if (settingsManager.settings.logServerMessages) console.debug('WS opened', ev);
     const ws = ev.target as WebSocket;
-    if (ws && ws.readyState === WebSocket.OPEN && settingsManager.settings.serverCode) {
+    if (this.connected(ws)) {
       this.connectionTries = 0;
       gameManager.stateManager.updateBlocked = false;
       gameManager.stateManager.permissions = this.permissionBackup;
-      const message = {
-        code: settingsManager.settings.serverCode,
-        type: 'request-game',
-        payload: this.game.toModel()
-      };
-      if (settingsManager.settings.logServerMessages) console.debug('WS sending request-game');
-      ws.send(JSON.stringify(message));
-
+      this.send('request-game', { payload: this.game.toModel() }, ws);
       if (settingsManager.settings.serverSettings) {
-        const message = {
-          code: settingsManager.settings.serverCode,
-          type: 'request-settings',
-          'allow-empty': true
-        };
-        if (settingsManager.settings.logServerMessages) console.debug('WS sending request-settings');
-        ws.send(JSON.stringify(message));
+        this.send('request-settings', {}, ws);
       }
-
       gameManager.stateManager.updatePermissions();
       gameManager.triggerUiChange(false);
     }
@@ -339,16 +335,15 @@ export class ServerSyncManager {
 
   onClose(ev: Event) {
     if (settingsManager.settings.logServerMessages) console.debug('WS closed', ev);
-    this.game.server = false;
-    gameManager.stateManager.updateBlocked = true;
-    this.serverVersion = '';
-    gameManager.stateManager.permissions = new Permissions();
-    gameManager.stateManager.updatePermissions();
-    gameManager.triggerUiChange(false);
+    this.onDisconnect();
   }
 
   onError(ev: Event) {
     if (settingsManager.settings.logServerMessages) console.debug('WS error', ev);
+    this.onDisconnect();
+  }
+
+  private onDisconnect() {
     this.game.server = false;
     gameManager.stateManager.updateBlocked = true;
     this.serverVersion = '';
@@ -357,33 +352,45 @@ export class ServerSyncManager {
     gameManager.triggerUiChange(false);
   }
 
-  requestSettings() {
-    if (
-      this.ws &&
-      this.ws.readyState === WebSocket.OPEN &&
-      settingsManager.settings.serverCode &&
-      settingsManager.settings.serverSettings
-    ) {
-      const message = {
-        code: settingsManager.settings.serverCode,
-        type: 'request-settings',
-        'allow-empty': true
-      };
-      if (settingsManager.settings.logServerMessages) console.debug('WS sending request-settings');
-      this.ws.send(JSON.stringify(message));
+  connected(ws: WebSocket | undefined = this.ws): ws is WebSocket {
+    return !!ws && ws.readyState === WebSocket.OPEN && !!settingsManager.settings.serverCode;
+  }
+
+  // sends a message for the own game code, false if not connected
+  send(type: string, data: Record<string, unknown> = {}, ws: WebSocket | undefined = this.ws): boolean {
+    if (!this.connected(ws)) {
+      return false;
     }
+    if (settingsManager.settings.logServerMessages) console.debug('WS sending ' + type);
+    ws.send(JSON.stringify({ code: settingsManager.settings.serverCode, type: type, ...data }));
+    return true;
+  }
+
+  requestSettings() {
+    if (settingsManager.settings.serverSettings) {
+      this.send('request-settings');
+    }
+  }
+
+  // restricted game codes need the settings permission to change the shared settings
+  canSendSettings(): boolean {
+    const permissions = gameManager.stateManager.permissions;
+    return settingsManager.settings.serverSettings && (!permissions || permissions.settings);
+  }
+
+  sendSettings() {
+    if (this.canSendSettings()) {
+      this.send('settings', { payload: settingsManager.settings });
+    }
+  }
+
+  sendPermissions(code: string, permissions: Permissions | undefined) {
+    this.send('permissions', { payload: { permissions: permissions, code: code } });
   }
 
   sendPing() {
     if (settingsManager.settings.serverUrl && settingsManager.settings.serverPort && settingsManager.settings.serverCode) {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-        const message = {
-          code: settingsManager.settings.serverCode,
-          type: 'ping'
-        };
-        if (settingsManager.settings.logServerMessages) console.debug('WS sending ping');
-        this.ws.send(JSON.stringify(message));
-      } else {
+      if (!this.send('ping')) {
         this.connect();
       }
     }

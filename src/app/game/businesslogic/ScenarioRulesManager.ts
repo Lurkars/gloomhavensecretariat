@@ -2,8 +2,9 @@ import { gameManager, settingsManager } from 'src/app/game/businesslogic/Manager
 import { Character } from 'src/app/game/model/Character';
 import { Condition } from 'src/app/game/model/data/Condition';
 import { Element } from 'src/app/game/model/data/Element';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { RoomData } from 'src/app/game/model/data/RoomData';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import {
   HiddenScenarioFigureRuleTypes,
   ScenarioFigureRule,
@@ -359,11 +360,7 @@ export class ScenarioRulesManager {
 
       if (rule.requiredScenarios && rule.requiredScenarios.length) {
         rule.requiredScenarios.forEach((scenario) => {
-          active =
-            active &&
-            this.game.party.scenarios.find(
-              (other) => other.edition === scenario.edition && other.index === scenario.index && other.group === scenario.group
-            ) !== undefined;
+          active = active && this.game.party.scenarios.find((other) => sameScenario(other, scenario)) !== undefined;
         });
       }
 
@@ -458,48 +455,20 @@ export class ScenarioRulesManager {
   }
 
   addActiveFigureRule(figure: Figure, after: boolean = false) {
-    const scenario = this.game.scenario;
-    if (scenario && scenario.rules) {
-      scenario.rules
-        .filter((rule) => {
-          if (rule.figures) {
-            const figureRule = rule.figures.find((figureRule) => figureRule.type === (after ? 'afterTurn' : 'onTurn'));
-            return (
-              figureRule !== undefined &&
-              this.figuresByFigureRule(figureRule, rule).some(
-                (ruleFigure) => ruleFigure.edition === figure.edition && ruleFigure.name === figure.name
-              )
-            );
-          }
-          return false;
-        })
-        .forEach((rule) => {
-          this.addScenarioRule(scenario, rule, scenario.rules.indexOf(rule), false);
-        });
-    }
-
-    if (this.game.sections) {
-      this.game.sections.forEach((section) => {
-        if (section.rules) {
-          section.rules
-            .filter((rule) => {
-              if (rule.figures) {
-                const figureRule = rule.figures.find((figureRule) => figureRule.type === (after ? 'afterTurn' : 'onTurn'));
-                return (
-                  figureRule !== undefined &&
-                  this.figuresByFigureRule(figureRule, rule).some(
-                    (ruleFigure) => ruleFigure.edition === figure.edition && ruleFigure.name === figure.name
-                  )
-                );
-              }
-              return false;
-            })
-            .forEach((rule) => {
-              this.addScenarioRule(section, rule, section.rules.indexOf(rule), true);
-            });
+    const type = after ? 'afterTurn' : 'onTurn';
+    const addRules = (scenario: ScenarioData, section: boolean) => {
+      (scenario.rules || []).forEach((rule, index) => {
+        const figureRule = rule.figures && rule.figures.find((figureRule) => figureRule.type === type);
+        if (figureRule && this.figuresByFigureRule(figureRule, rule).some((ruleFigure) => sameIdentifier(ruleFigure, figure))) {
+          this.addScenarioRule(scenario, rule, index, section);
         }
       });
+    };
+
+    if (this.game.scenario) {
+      addRules(this.game.scenario, false);
     }
+    (this.game.sections || []).forEach((section) => addRules(section, true));
 
     this.filterDisabledScenarioRules();
   }

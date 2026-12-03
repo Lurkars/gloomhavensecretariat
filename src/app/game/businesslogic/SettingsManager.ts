@@ -135,7 +135,7 @@ export class SettingsManager {
   storeSettings(): void {
     storageManager.write('settings', 'default', this.settings);
     if (this.settings.serverSettings) {
-      gameManager.stateManager.saveSettings();
+      gameManager.serverSyncManager.sendSettings();
     }
     gameManager.triggerUiChange(false);
   }

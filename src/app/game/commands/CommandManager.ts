@@ -627,8 +627,6 @@ export class CommandManager {
     return commandClass ? new commandClass(...parameters) : undefined;
   }
 
-  private history: Command[] = [];
-
   execute(id: string, server: boolean, ...parameters: BASE_TYPE[]) {
     try {
       const command = this.command(id, ...parameters);
@@ -647,10 +645,17 @@ export class CommandManager {
         return;
       }
 
+      // invalid commands are rejected before any state step
+      try {
+        command.checkParameters();
+      } catch (e) {
+        this.handleError(id, e);
+        return;
+      }
+
       gameManager.stateManager.before(...command.before());
       try {
         command.execute();
-        this.history.push(command);
         gameManager.stateManager.after();
       } catch (e) {
         gameManager.stateManager.revertLastUndo();
@@ -658,7 +663,7 @@ export class CommandManager {
       }
     } catch (e) {
       if (e instanceof CommandUnknownError) {
-        console.error('Unkown Command', id, e.message);
+        console.error('Unknown Command', id, e.message);
       } else {
         throw e;
       }

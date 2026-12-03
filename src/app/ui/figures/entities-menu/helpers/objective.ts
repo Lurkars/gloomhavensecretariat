@@ -173,50 +173,25 @@ export class ObjectiveHelper {
     }
     this.component.objectiveId = 0;
 
-    const currentMarker = entity.marker || '';
+    this.closeMarkerAndTitle(figure, entity);
+  }
+
+  private closeObjectiveContainer() {
+    this.closeMarkerAndTitle(this.component.figure as ObjectiveContainer, undefined);
+  }
+
+  private closeMarkerAndTitle(figure: ObjectiveContainer, entity: ObjectiveEntity | undefined) {
+    const currentMarker = (entity ? entity.marker : figure.marker) || '';
     const newMarker =
       OBJECTIVE_MARKERS[ghsModulo(this.component.objectiveMarker + OBJECTIVE_MARKERS.indexOf(currentMarker), OBJECTIVE_MARKERS.length)];
 
     if (newMarker !== currentMarker && gameManager.objectiveManager.canSetObjectiveMarker(figure, entity, newMarker)) {
       if (newMarker) {
-        this.component.before('setObjectiveMarker', newMarker, currentMarker);
-      } else {
-        this.component.before('unsetObjectiveMarker', currentMarker);
-      }
-      gameManager.objectiveManager.setObjectiveMarker(figure, entity, newMarker);
-      gameManager.stateManager.after();
-    }
-    this.component.objectiveMarker = 0;
-
-    if (this.component.objectiveTitle !== undefined) {
-      if (this.component.objectiveTitle && this.component.objectiveTitle !== figure.name) {
-        if (figure.title !== this.component.objectiveTitle) {
-          this.component.before('setTitle', this.component.objectiveTitle);
-          gameManager.entityManager.setTitle(figure, this.component.objectiveTitle);
-          gameManager.stateManager.after();
-        }
-      } else if (figure.title !== '') {
-        this.component.before('unsetTitle', figure.title);
-        gameManager.entityManager.setTitle(figure, '');
-        gameManager.stateManager.after();
-      }
-    }
-  }
-
-  private closeObjectiveContainer() {
-    const figure = this.component.figure as ObjectiveContainer;
-
-    const currentMarker = figure.marker || '';
-    const newMarker =
-      OBJECTIVE_MARKERS[ghsModulo(this.component.objectiveMarker + OBJECTIVE_MARKERS.indexOf(currentMarker), OBJECTIVE_MARKERS.length)];
-
-    if (newMarker !== currentMarker && gameManager.objectiveManager.canSetObjectiveMarker(figure, undefined, newMarker)) {
-      if (newMarker) {
         this.component.before('setObjectiveMarker', newMarker);
       } else {
         this.component.before('unsetObjectiveMarker', currentMarker);
       }
-      gameManager.objectiveManager.setObjectiveMarker(figure, undefined, newMarker);
+      gameManager.objectiveManager.setObjectiveMarker(figure, entity, newMarker);
       gameManager.stateManager.after();
     }
     this.component.objectiveMarker = 0;

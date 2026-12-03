@@ -1,10 +1,10 @@
 import { NgClass } from '@angular/common';
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { GameState } from 'src/app/game/model/Game';
 import { ScenarioCache } from 'src/app/game/model/Scenario';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -139,12 +139,7 @@ export class SectionMenuComponent implements OnInit {
   }
 
   hasSection(sectionData: ScenarioData): boolean {
-    return (
-      gameManager.game.sections &&
-      gameManager.game.sections.some(
-        (value) => value.edition === sectionData.edition && value.index === sectionData.index && value.group === sectionData.group
-      )
-    );
+    return gameManager.game.sections && gameManager.game.sections.some((value) => sameScenario(value, sectionData));
   }
 
   addSection(sectionData: ScenarioData) {

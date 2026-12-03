@@ -2,17 +2,11 @@ import { migrateCharacterModel, migrateGameModel, removeLegacyTags } from 'src/a
 import { MigrationChange, MigrationContext, MigrationOptions } from 'src/app/game/migration/MigrationContext';
 import { migrateSettingsModel } from 'src/app/game/migration/SettingsMigration';
 import { MigrationStorage, normalizeDataDump, undoInfosToLog } from 'src/app/game/migration/StorageMigration';
-
-// data version written by the migrations, data without version (or older) gets migrated
-export const MIGRATION_VERSION = 1;
+import { DATA_VERSION, isCurrentData } from 'src/app/game/model/DataVersion';
 
 export type MigrationType = 'dump' | 'game' | 'settings' | 'character' | 'unknown';
 
 export type MigrationResult = { type: MigrationType; data: any; changes: MigrationChange[]; migrated: boolean };
-
-export function isCurrent(model: any): boolean {
-  return !!model && typeof model === 'object' && typeof model.version === 'number' && model.version >= MIGRATION_VERSION;
-}
 
 export function detectType(data: any): MigrationType {
   if (!data || typeof data !== 'object' || Array.isArray(data)) {
@@ -37,20 +31,20 @@ export function detectType(data: any): MigrationType {
 }
 
 export function migrateGame(model: any, ctx: MigrationContext): any {
-  if (!model || typeof model !== 'object' || isCurrent(model)) {
+  if (!model || typeof model !== 'object' || isCurrentData(model)) {
     return model;
   }
   migrateGameModel(model, ctx);
-  model.version = MIGRATION_VERSION;
+  model.version = DATA_VERSION;
   return model;
 }
 
 export function migrateSettings(settings: any, ctx: MigrationContext): any {
-  if (!settings || typeof settings !== 'object' || isCurrent(settings)) {
+  if (!settings || typeof settings !== 'object' || isCurrentData(settings)) {
     return settings;
   }
   migrateSettingsModel(settings, ctx);
-  settings.version = MIGRATION_VERSION;
+  settings.version = DATA_VERSION;
   return settings;
 }
 
@@ -156,8 +150,8 @@ export async function migrateBrowserStorage(
   const undoInfos = original['undo-infos'] || original['ghs-undo-infos'];
   if (
     !legacyKeys.length &&
-    (!original.game || isCurrent(original.game)) &&
-    (!original.settings || isCurrent(original.settings)) &&
+    (!original.game || isCurrentData(original.game)) &&
+    (!original.settings || isCurrentData(original.settings)) &&
     (!Array.isArray(undoInfos) || !undoInfos.length)
   ) {
     return undefined;
@@ -165,7 +159,7 @@ export async function migrateBrowserStorage(
 
   const ctx = new MigrationContext(editionData, options);
   const normalized = normalizeDataDump(JSON.parse(JSON.stringify(original)));
-  const backup = normalized.game && !isCurrent(normalized.game) ? JSON.parse(JSON.stringify(normalized.game)) : undefined;
+  const backup = normalized.game && !isCurrentData(normalized.game) ? JSON.parse(JSON.stringify(normalized.game)) : undefined;
   const result = migrateDataDump(normalized, ctx);
 
   if (result.settings) {

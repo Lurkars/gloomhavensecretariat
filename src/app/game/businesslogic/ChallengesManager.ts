@@ -7,7 +7,7 @@ import { AttackModifier, AttackModifierEffect, AttackModifierEffectType, AttackM
 import { ChallengeCard, ChallengeDeck } from 'src/app/game/model/data/Challenges';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { Condition, ConditionName, ConditionType, EntityConditionState } from 'src/app/game/model/data/Condition';
-import { Identifier } from 'src/app/game/model/data/Identifier';
+import { Identifier, sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Game, GameState } from 'src/app/game/model/Game';
@@ -310,9 +310,7 @@ export class ChallengesManager {
             .filter(
               (characterData) =>
                 (!characterData.spoiler || this.game.unlockedCharacters.includes(characterData.edition + ':' + characterData.name)) &&
-                !this.game.figures.find(
-                  (figure) => figure instanceof Character && figure.edition === characterData.edition && figure.name === characterData.name
-                )
+                !this.game.figures.find((figure) => figure instanceof Character && sameIdentifier(figure, characterData))
             );
           if (characters.length) {
             const characterData = characters[gameManager.randomManager.int(characters.length)];

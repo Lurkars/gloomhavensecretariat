@@ -23,7 +23,7 @@ describe('CommandManager', () => {
   describe('unknown command', () => {
     it('logs an error and does not throw', () => {
       expect(() => commandManager.execute('nope.unknown', false)).not.toThrow();
-      expect(console.error).toHaveBeenCalledWith('Unkown Command', 'nope.unknown', '');
+      expect(console.error).toHaveBeenCalledWith('Unknown Command', 'nope.unknown', '');
     });
 
     it('does not call stateManager.before/after for an unknown command', () => {
@@ -55,21 +55,23 @@ describe('CommandManager', () => {
   });
 
   describe('known command, CommandMissingParameterError', () => {
-    it('is caught, logged, and reverts the last undo instead of throwing', () => {
+    it('is caught and logged without a state step', () => {
       // character.hp requires 2 parameters; give none
       expect(() => commandManager.execute('character.hp', false)).not.toThrow();
       expect(console.error).toHaveBeenCalledWith('Missing Parameter', 'character.hp', 0);
-      expect(gameManager.stateManager.revertLastUndo).toHaveBeenCalledTimes(1);
+      expect(gameManager.stateManager.before).not.toHaveBeenCalled();
+      expect(gameManager.stateManager.revertLastUndo).not.toHaveBeenCalled();
       expect(gameManager.stateManager.after).not.toHaveBeenCalled();
     });
   });
 
   describe('known command, CommandInvalidParametersError', () => {
-    it('is caught, logged, and reverts the last undo instead of throwing', () => {
+    it('is caught and logged without a state step', () => {
       // character.hp: no figure with number 999 exists
       expect(() => commandManager.execute('character.hp', false, 999, 5)).not.toThrow();
       expect(console.error).toHaveBeenCalledWith('Invalid Parameters', 'character.hp', [999, 5]);
-      expect(gameManager.stateManager.revertLastUndo).toHaveBeenCalledTimes(1);
+      expect(gameManager.stateManager.before).not.toHaveBeenCalled();
+      expect(gameManager.stateManager.revertLastUndo).not.toHaveBeenCalled();
       expect(gameManager.stateManager.after).not.toHaveBeenCalled();
     });
   });
@@ -97,8 +99,18 @@ describe('CommandManager', () => {
       expect(() => commandManager.execute('round.state', false)).toThrow(TypeError);
     });
 
-    it('still reverts the last undo before rethrowing', () => {
+    it('rethrows errors of the parameter check without a state step', () => {
       vi.spyOn(RoundStateCommand.prototype, 'checkParameters').mockImplementation(() => {
+        throw new TypeError('boom');
+      });
+      expect(() => commandManager.execute('round.state', false)).toThrow();
+      expect(gameManager.stateManager.before).not.toHaveBeenCalled();
+      expect(gameManager.stateManager.revertLastUndo).not.toHaveBeenCalled();
+    });
+
+    it('still reverts the last undo before rethrowing errors of the execution', () => {
+      vi.spyOn(RoundStateCommand.prototype, 'checkParameters').mockImplementation(() => {});
+      vi.spyOn(RoundStateCommand.prototype, 'executeWithParameters').mockImplementation(() => {
         throw new TypeError('boom');
       });
       expect(() => commandManager.execute('round.state', false)).toThrow();

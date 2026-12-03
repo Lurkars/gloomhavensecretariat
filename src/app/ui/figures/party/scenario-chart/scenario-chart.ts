@@ -5,7 +5,7 @@ import type { LatLngBoundsLiteral, Map as LeafletMap } from 'leaflet';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { PartySheetDialogComponent } from 'src/app/ui/figures/party/party-sheet-dialog';
 import { ScenarioChartPopupDialog } from 'src/app/ui/figures/party/scenario-chart/popup/scenario-chart-popup';
 import { WorldMapComponent } from 'src/app/ui/figures/party/world-map/world-map';
@@ -14,6 +14,15 @@ import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 
 type ChartContainer = { id?: string; label?: string; nodes: string[]; children: ChartContainer[] };
+type LegendLinkMarker = { id: string; symbol: string; used: (label: string) => boolean };
+
+const legendLinkMarkers: LegendLinkMarker[] = [
+  { id: 'linked', symbol: '🔗', used: (label) => label.replace('❗🔗', '').includes('🔗') },
+  { id: 'force-linked', symbol: '❗🔗', used: (label) => label.includes('❗🔗') },
+  { id: 'exclusive', symbol: '🔓', used: (label) => label.includes('🔓') },
+  { id: 'calendar', symbol: '🗓️', used: (label) => label.includes('🗓️') },
+  { id: 'event', symbol: '🎴', used: (label) => label.includes('🎴') }
+];
 
 @Component({
   imports: [NgClass, GhsLabelDirective, GhsTooltipDirective, PointerInputDirective],
@@ -40,6 +49,7 @@ export class ScenarioChartDialogComponent implements OnInit, AfterViewInit {
   initializing: boolean = false;
   private nodeScenarioMap = new Map<string, ScenarioData>();
   private edges: { a: string; b: string; link: string; label?: string; line: string }[] = [];
+  legendLinks: LegendLinkMarker[] = [];
 
   gameManager: GameManager = gameManager;
 
@@ -263,6 +273,35 @@ export class ScenarioChartDialogComponent implements OnInit, AfterViewInit {
       const visible: boolean = !this.campaignMode || success;
       const links: string[] = [];
       const forcedLinks: string[] = [];
+
+      // marks an unlock arrow as (forced) link of the source
+      const linkArrow = (arrow: string, source: ScenarioData, other: ScenarioData): string => {
+        const forced = !!source.forcedLinks && source.forcedLinks.includes(other.index);
+        if (!forced && !(source.links && source.links.includes(other.index))) {
+          return arrow;
+        }
+        collectedLinks.push({ a: nodeId(scenarioData), b: nodeId(other) });
+        const marker = forced ? '❗🔗' : '🔗';
+        return arrow.includes('🔓') ? arrow.replace('🔓', '🔓' + marker) : ' ' + arrow.trim() + '|' + marker + '| ';
+      };
+
+      // (forced) link edges of the source, which are not drawn as unlock already
+      const addLinkEdges = (source: ScenarioData, forced: boolean, condition: (other: ScenarioData) => boolean = () => true) => {
+        const done = forced ? forcedLinks : links;
+        ((forced ? source.forcedLinks : source.links) || []).forEach((index) => {
+          const other = scenariosByIndex.get(compositeKeyFromParts(source.group, index));
+          if (
+            other &&
+            !collectedLinks.some((value) => value.a === nodeId(scenarioData) && value.b === nodeId(other)) &&
+            !done.includes(index) &&
+            condition(other)
+          ) {
+            this.addEdge(nodeId(scenarioData), forced ? ' ---|❗🔗| ' : ' ---|🔗| ', nodeId(other));
+            done.push(index);
+          }
+        });
+      };
+
       if (visible) {
         if (scenarioData.unlocks) {
           scenarioData.unlocks.forEach((index) => {
@@ -290,21 +329,7 @@ export class ScenarioChartDialogComponent implements OnInit, AfterViewInit {
                   arrow = ' ' + arrow.trim() + '|🔓| ';
                 }
 
-                if (scenarioData.forcedLinks && scenarioData.forcedLinks.includes(unlockScenarioData.index)) {
-                  if (arrow.includes('🔓')) {
-                    arrow = arrow.replace('🔓', '🔓❗🔗');
-                  } else {
-                    arrow = ' ' + arrow.trim() + '|❗🔗| ';
-                  }
-                  collectedLinks.push({ a: nodeId(scenarioData), b: nodeId(unlockScenarioData) });
-                } else if (scenarioData.links && scenarioData.links.includes(unlockScenarioData.index)) {
-                  if (arrow.includes('🔓')) {
-                    arrow = arrow.replace('🔓', '🔓🔗');
-                  } else {
-                    arrow = ' ' + arrow.trim() + '|🔗| ';
-                  }
-                  collectedLinks.push({ a: nodeId(scenarioData), b: nodeId(unlockScenarioData) });
-                }
+                arrow = linkArrow(arrow, scenarioData, unlockScenarioData);
 
                 this.addEdge(nodeId(scenarioData), arrow, nodeId(unlockScenarioData));
               }
@@ -312,40 +337,8 @@ export class ScenarioChartDialogComponent implements OnInit, AfterViewInit {
           });
         }
 
-        if (scenarioData.links) {
-          scenarioData.links.forEach((index) => {
-            const arrow = ' ---|🔗| ';
-            const otherKey = compositeKeyFromParts(scenarioData.group, index);
-            const other = scenariosByIndex.get(otherKey);
-            if (
-              other &&
-              !collectedLinks.some((value) => value.a === nodeId(scenarioData) && value.b === nodeId(other)) &&
-              !links.includes(index) &&
-              allScenarios.find(
-                (unlocked) => unlocked.edition === other.edition && unlocked.group === other.group && unlocked.index === other.index
-              )
-            ) {
-              this.addEdge(nodeId(scenarioData), arrow, nodeId(other));
-              links.push(index);
-            }
-          });
-        }
-
-        if (scenarioData.forcedLinks) {
-          scenarioData.forcedLinks.forEach((index) => {
-            const arrow = ' ---|❗🔗| ';
-            const otherKey = compositeKeyFromParts(scenarioData.group, index);
-            const other = scenariosByIndex.get(otherKey);
-            if (
-              other &&
-              !collectedLinks.some((value) => value.a === nodeId(scenarioData) && value.b === nodeId(other)) &&
-              !forcedLinks.includes(index)
-            ) {
-              this.addEdge(nodeId(scenarioData), arrow, nodeId(other));
-              forcedLinks.push(index);
-            }
-          });
-        }
+        addLinkEdges(scenarioData, false, (other) => allScenarios.some((unlocked) => sameScenario(unlocked, other)));
+        addLinkEdges(scenarioData, true);
 
         const sections = gameManager.scenarioManager.getSections(scenarioData);
         sections
@@ -353,12 +346,7 @@ export class ScenarioChartDialogComponent implements OnInit, AfterViewInit {
           .forEach((sectionData) => {
             const success =
               this.campaignMode &&
-              gameManager.game.party.conclusions.find(
-                (scenarioModel) =>
-                  scenarioModel.edition === sectionData.edition &&
-                  scenarioModel.group === sectionData.group &&
-                  scenarioModel.index === sectionData.index
-              ) !== undefined;
+              gameManager.game.party.conclusions.find((scenarioModel) => sameScenario(scenarioModel, sectionData)) !== undefined;
             const visible: boolean = !this.campaignMode || success;
 
             if (visible && sectionData.unlocks) {
@@ -382,58 +370,25 @@ export class ScenarioChartDialogComponent implements OnInit, AfterViewInit {
                       arrow = ' ' + arrow.trim() + '|🔓| ';
                     }
 
-                    if (sectionData.forcedLinks && sectionData.forcedLinks.includes(other.index)) {
-                      if (arrow.includes('🔓')) {
-                        arrow = arrow.replace('🔓', '🔓❗🔗');
-                      } else {
-                        arrow = ' ' + arrow.trim() + '|❗🔗| ';
-                      }
-                      collectedLinks.push({ a: nodeId(scenarioData), b: nodeId(other) });
-                    } else if (sectionData.links && sectionData.links.includes(other.index)) {
-                      if (arrow.includes('🔓')) {
-                        arrow = arrow.replace('🔓', '🔓🔗');
-                      } else {
-                        arrow = ' ' + arrow.trim() + '|🔗| ';
-                      }
-                      collectedLinks.push({ a: nodeId(scenarioData), b: nodeId(other) });
-                    }
+                    arrow = linkArrow(arrow, sectionData, other);
 
                     this.addEdge(nodeId(scenarioData), arrow, nodeId(other));
                   }
                 }
               });
 
-              if (sectionData.links) {
-                sectionData.links.forEach((index) => {
-                  const arrow = ' ---|🔗| ';
-                  const otherKey = compositeKeyFromParts(sectionData.group, index);
-                  const other = scenariosByIndex.get(otherKey);
-                  if (
-                    other &&
-                    !collectedLinks.some((value) => value.a === nodeId(scenarioData) && value.b === nodeId(other)) &&
-                    !links.includes(index)
-                  ) {
-                    this.addEdge(nodeId(scenarioData), arrow, nodeId(other));
-                    links.push(index);
-                  }
-                });
-              }
+              addLinkEdges(sectionData, false);
+              addLinkEdges(sectionData, true);
+            }
+          });
 
-              if (sectionData.forcedLinks) {
-                sectionData.forcedLinks.forEach((index) => {
-                  const arrow = ' ---|❗🔗| ';
-                  const otherKey = compositeKeyFromParts(sectionData.group, index);
-                  const other = scenariosByIndex.get(otherKey);
-                  if (
-                    other &&
-                    !collectedLinks.some((value) => value.a === nodeId(scenarioData) && value.b === nodeId(other)) &&
-                    !forcedLinks.includes(index)
-                  ) {
-                    this.addEdge(nodeId(scenarioData), arrow, nodeId(other));
-                    forcedLinks.push(index);
-                  }
-                });
-              }
+        // scenarios unlocked by event cards added by the scenario or one of its conclusions
+        const addEventEdges = (source: ScenarioData) =>
+          gameManager.scenarioRequirementsManager.eventUnlocks(source).forEach((unlocked) => {
+            const other = scenariosByIndex.get(compositeKey(unlocked));
+            if (other && !unlocks.find((unlock) => unlock.a === nodeId(scenarioData) && unlock.b === nodeId(other))) {
+              unlocks.push({ a: nodeId(scenarioData), b: nodeId(other) });
+              this.addEdge(nodeId(scenarioData), ' --o|🎴| ', nodeId(other));
             }
           });
 
@@ -442,27 +397,25 @@ export class ScenarioChartDialogComponent implements OnInit, AfterViewInit {
             (sectionData) =>
               sectionData.conclusion &&
               sectionData.rewards &&
-              (sectionData.rewards.calendarSection || sectionData.rewards.calendarSectionManual)
+              (sectionData.rewards.calendarSection || sectionData.rewards.calendarSectionManual || sectionData.rewards.events)
           )
           .forEach((sectionData) => {
             const success =
               this.campaignMode &&
-              gameManager.game.party.conclusions.find(
-                (scenarioModel) =>
-                  scenarioModel.edition === sectionData.edition &&
-                  scenarioModel.group === sectionData.group &&
-                  scenarioModel.index === sectionData.index
-              ) !== undefined;
+              gameManager.game.party.conclusions.find((scenarioModel) => sameScenario(scenarioModel, sectionData)) !== undefined;
             const visible: boolean = !this.campaignMode || success;
             if (visible) {
               this.calendarLinkHelper(nodeId(scenarioData), sectionData, unlocks);
+              addEventEdges(sectionData);
             }
           });
 
         this.calendarLinkHelper(nodeId(scenarioData), scenarioData, unlocks);
+        addEventEdges(scenarioData);
       }
     });
 
+    this.updateLegendLinks();
     this.splitLabelEdges(nodeLines, nodeContainers);
     const linked = new Set(this.edges.flatMap((edge) => [edge.a, edge.b]));
     const meta: string[] = [];
@@ -474,6 +427,12 @@ export class ScenarioChartDialogComponent implements OnInit, AfterViewInit {
       return true;
     }
     return false;
+  }
+
+  // only the link markers used by the current chart are explained in the legend
+  private updateLegendLinks() {
+    const labels = this.edges.map((edge) => edge.label || '');
+    this.legendLinks = legendLinkMarkers.filter((marker) => labels.some(marker.used));
   }
 
   private addEdge(a: string, arrow: string, b: string) {

@@ -1,4 +1,6 @@
 import { gameManager, labelManager } from 'src/app/game/businesslogic/Managers';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
+import { sameScenario } from 'src/app/game/model/data/ScenarioData';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 
 export class DebugManager {
@@ -20,39 +22,19 @@ export class DebugManager {
     });
 
     gameManager.editionManager.decksData().forEach((deckData, index, self) => {
-      if (
-        self.find(
-          (other) => self.indexOf(other) !== self.indexOf(deckData) && deckData.name === other.name && deckData.edition === other.edition
-        )
-      ) {
+      if (self.find((other) => self.indexOf(other) !== self.indexOf(deckData) && sameIdentifier(deckData, other))) {
         console.warn('Duplicate Deck: ' + deckData.name + ' (Edition: ' + deckData.edition + ')');
       }
     });
 
     gameManager.editionManager.scenarioData().forEach((scenarioData, index, self) => {
-      if (
-        self.find(
-          (other) =>
-            self.indexOf(other) !== self.indexOf(scenarioData) &&
-            scenarioData.index === other.index &&
-            scenarioData.edition === other.edition &&
-            scenarioData.group === other.group
-        )
-      ) {
+      if (self.find((other) => self.indexOf(other) !== self.indexOf(scenarioData) && sameScenario(scenarioData, other))) {
         console.warn('Duplicate Scenario: ' + scenarioData.index + ' (Edition: ' + scenarioData.edition + ')');
       }
     });
 
     gameManager.editionManager.sectionData().forEach((sectionData, index, self) => {
-      if (
-        self.find(
-          (other) =>
-            self.indexOf(other) !== self.indexOf(sectionData) &&
-            sectionData.index === other.index &&
-            sectionData.edition === other.edition &&
-            sectionData.group === other.group
-        )
-      ) {
+      if (self.find((other) => self.indexOf(other) !== self.indexOf(sectionData) && sameScenario(sectionData, other))) {
         console.warn('Duplicate Section: ' + sectionData.index + ' (Edition: ' + sectionData.edition + ')');
       }
     });

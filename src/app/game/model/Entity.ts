@@ -20,6 +20,11 @@ export interface Entity {
   extraActionsPersistent: Action[];
 }
 
+// temporary conditions are local only
+export function entityConditionsToModel(conditions: EntityCondition[]): GameEntityConditionModel[] {
+  return conditions.filter((condition) => !condition.temporary).map((condition) => condition.toModel());
+}
+
 export function entityConditionsFromModel(models: GameEntityConditionModel[] | undefined): EntityCondition[] {
   return (models || []).map((model) => {
     const condition = new EntityCondition(model.name, model.value);

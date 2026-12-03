@@ -867,66 +867,8 @@ export class ActionComponent implements OnInit, OnChanges, AfterViewInit {
       }
     }
 
-    this.subActions = this.action.subActions.filter(
-      (action) =>
-        !action.hidden &&
-        (!settingsManager.settings.calculate ||
-          action.type !== ActionType.monsterType ||
-          (action.type === ActionType.monsterType && this.hasEntities(action.value as MonsterType)))
-    );
-    ActionTypesCombine.forEach((combineType) => {
-      const combineActions = this.subActions.filter(
-        (action) =>
-          action.type === combineType &&
-          (!action.subActions || action.subActions.length === 0) &&
-          (!action.valueType ||
-            action.valueType === ActionValueType.add ||
-            action.valueType === ActionValueType.fixed ||
-            action.valueType === ActionValueType.plus)
-      );
-      if (combineActions.length > 1) {
-        const combined = new Action(
-          combineType,
-          combineActions.reduce((sum, action) => sum + EntityValueFunction(action.value, this.level), 0),
-          ActionValueType.fixed,
-          [],
-          combineActions.every((action) => action.small)
-        );
-        const firstIndex = this.subActions.indexOf(combineActions[0]);
-        this.subActions = this.subActions.filter((action) => !combineActions.includes(action));
-        this.subActions.splice(firstIndex, 0, combined);
-      }
-    });
-    this.additionalSubActions = this.additionalSubActions.filter(
-      (action) =>
-        !action.hidden &&
-        (!settingsManager.settings.calculate ||
-          action.type !== ActionType.monsterType ||
-          (action.type === ActionType.monsterType && this.hasEntities(action.value as MonsterType)))
-    );
-    ActionTypesCombine.forEach((combineType) => {
-      const combineActions = this.additionalSubActions.filter(
-        (action) =>
-          action.type === combineType &&
-          (!action.subActions || action.subActions.length === 0) &&
-          (!action.valueType ||
-            action.valueType === ActionValueType.add ||
-            action.valueType === ActionValueType.fixed ||
-            action.valueType === ActionValueType.plus)
-      );
-      if (combineActions.length > 1) {
-        const combined = new Action(
-          combineType,
-          combineActions.reduce((sum, action) => sum + EntityValueFunction(action.value, this.level), 0),
-          ActionValueType.fixed,
-          [],
-          combineActions.every((action) => action.small)
-        );
-        const firstIndex = this.additionalSubActions.indexOf(combineActions[0]);
-        this.additionalSubActions = this.additionalSubActions.filter((action) => !combineActions.includes(action));
-        this.additionalSubActions.splice(firstIndex, 0, combined);
-      }
-    });
+    this.subActions = this.visibleSubActions(this.action.subActions);
+    this.additionalSubActions = this.visibleSubActions(this.additionalSubActions);
     if (settingsManager.settings.fhStyle && this.elementActions.length >= 2) {
       const grouped: Action[] = [];
       let i = 0;
@@ -960,6 +902,40 @@ export class ActionComponent implements OnInit, OnChanges, AfterViewInit {
     this.cardConcat =
       this.action.type === ActionType.concatenation &&
       this.subActions.every((subAction) => subAction.type === ActionType.card || subAction.type === ActionType.concatenationSpacer);
+  }
+  // hidden actions and monster types without entities are removed, actions of the same type get combined
+  private visibleSubActions(actions: Action[]): Action[] {
+    let result = actions.filter(
+      (action) =>
+        !action.hidden &&
+        (!settingsManager.settings.calculate ||
+          action.type !== ActionType.monsterType ||
+          (action.type === ActionType.monsterType && this.hasEntities(action.value as MonsterType)))
+    );
+    ActionTypesCombine.forEach((combineType) => {
+      const combineActions = result.filter(
+        (action) =>
+          action.type === combineType &&
+          (!action.subActions || action.subActions.length === 0) &&
+          (!action.valueType ||
+            action.valueType === ActionValueType.add ||
+            action.valueType === ActionValueType.fixed ||
+            action.valueType === ActionValueType.plus)
+      );
+      if (combineActions.length > 1) {
+        const combined = new Action(
+          combineType,
+          combineActions.reduce((sum, action) => sum + EntityValueFunction(action.value, this.level), 0),
+          ActionValueType.fixed,
+          [],
+          combineActions.every((action) => action.small)
+        );
+        const firstIndex = result.indexOf(combineActions[0]);
+        result = result.filter((action) => !combineActions.includes(action));
+        result.splice(firstIndex, 0, combined);
+      }
+    });
+    return result;
   }
 
   additionAttackSubAction(action: Action): boolean {

@@ -1,5 +1,5 @@
 import { settingsManager } from 'src/app/game/businesslogic/Managers';
-import { DATA_VERSION } from 'src/app/game/model/DataVersion';
+import { isCurrentData } from 'src/app/game/model/DataVersion';
 import { GameModel } from 'src/app/game/model/Game';
 
 export class StorageManager {
@@ -413,7 +413,7 @@ export class StorageManager {
     if (this.db && ['ghs-game', 'ghs-settings', 'ghs-undo', 'ghs-redo'].some((key) => localStorage.getItem(key) !== null)) {
       return true;
     }
-    const legacy = (model: any) => !!model && !(typeof model.version === 'number' && model.version >= DATA_VERSION);
+    const legacy = (model: any) => !!model && !isCurrentData(model);
     try {
       if (legacy(await this.read('settings', 'default'))) {
         return true;

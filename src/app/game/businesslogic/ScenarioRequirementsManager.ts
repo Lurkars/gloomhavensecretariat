@@ -1,6 +1,7 @@
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { EventCard, EventCardEffect, EventCardEffectType } from 'src/app/game/model/data/EventCard';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { Game } from 'src/app/game/model/Game';
 import { ScenarioMissingRequirements } from 'src/app/game/model/Scenario';
 
@@ -13,23 +14,14 @@ export class ScenarioRequirementsManager {
 
   isCurrent(scenarioData: ScenarioData): boolean {
     return (
-      this.game.scenario !== undefined &&
-      this.game.scenario.edition === scenarioData.edition &&
-      this.game.scenario.index === scenarioData.index &&
-      this.game.scenario.group === scenarioData.group &&
-      this.game.scenario.solo === scenarioData.solo
+      this.game.scenario !== undefined && sameScenario(this.game.scenario, scenarioData) && this.game.scenario.solo === scenarioData.solo
     );
   }
 
   isSuccess(scenarioData: ScenarioData): boolean {
     return (
       this.game.party.scenarios &&
-      this.game.party.scenarios.find(
-        (scenarioModel) =>
-          scenarioModel.edition === scenarioData.edition &&
-          scenarioModel.group === scenarioData.group &&
-          scenarioModel.index === scenarioData.index
-      ) !== undefined
+      this.game.party.scenarios.find((scenarioModel) => sameScenario(scenarioModel, scenarioData)) !== undefined
     );
   }
 
@@ -440,27 +432,24 @@ export class ScenarioRequirementsManager {
     const campaignMode = this.game.party.campaignMode && !all;
     let predecessor = this.getPredecessor(scenario, campaignMode);
 
-    while (predecessor) {
+    // cyclic unlocks end at the scenario itself or an already listed predecessor
+    while (predecessor && predecessor !== scenario && !predecessors.includes(predecessor)) {
       predecessors.unshift(predecessor);
-      const newPredecessor = this.getPredecessor(predecessor, campaignMode);
-      predecessor = newPredecessor;
-      if (predecessor && predecessors.includes(predecessor)) {
-        predecessor = undefined;
-      }
+      predecessor = this.getPredecessor(predecessor, campaignMode);
     }
 
     return predecessors;
   }
 
-  getPredecessor(scenarioData: ScenarioData, all: boolean): ScenarioData | undefined {
+  getPredecessor(scenarioData: ScenarioData, campaign: boolean): ScenarioData | undefined {
     let predecessor: ScenarioData | undefined = gameManager.scenarioManager
-      .scenarioData(scenarioData.edition, all)
+      .scenarioData(scenarioData.edition, true)
       .find(
         (other) =>
           other.group === scenarioData.group &&
           other.unlocks &&
           other.unlocks.includes(scenarioData.index) &&
-          (!all || this.isSuccess(other))
+          (!campaign || this.isSuccess(other))
       );
 
     if (!predecessor) {
@@ -472,16 +461,10 @@ export class ScenarioRequirementsManager {
             sectionData.group === scenarioData.group &&
             sectionData.unlocks &&
             sectionData.unlocks.includes(scenarioData.index) &&
-            (!all ||
-              this.game.party.conclusions.find(
-                (conclusion) =>
-                  conclusion.edition === sectionData.edition &&
-                  conclusion.group === sectionData.group &&
-                  conclusion.index === sectionData.index
-              ))
+            (!campaign || this.game.party.conclusions.find((conclusion) => sameScenario(conclusion, sectionData)))
         );
       if (conclusion) {
-        predecessor = this.findScenarioPredecessorForSection(conclusion, scenarioData.edition, all);
+        predecessor = this.findScenarioPredecessorForSection(conclusion, scenarioData.edition, campaign);
       }
     }
 
@@ -489,8 +472,8 @@ export class ScenarioRequirementsManager {
       for (const requireGroup of scenarioData.requires) {
         if (requireGroup.length === 1) {
           const requiredScenario = gameManager.scenarioManager
-            .scenarioData(scenarioData.edition, all)
-            .find((other) => other.index === requireGroup[0] && (!all || this.isSuccess(other)));
+            .scenarioData(scenarioData.edition, true)
+            .find((other) => other.index === requireGroup[0] && (!campaign || this.isSuccess(other)));
           if (requiredScenario) {
             predecessor = requiredScenario;
             break;
@@ -499,13 +482,25 @@ export class ScenarioRequirementsManager {
       }
     }
 
+    // unlocked by an event card
+    if (!predecessor) {
+      const eventCards = this.eventCardsWithEffect(
+        scenarioData.edition,
+        (effect) =>
+          (effect.type === EventCardEffectType.unlockScenario || effect.type === EventCardEffectType.unlockScenarioGroup) &&
+          effect.values[0] === scenarioData.index &&
+          (effect.values[1] || undefined) === (scenarioData.group || undefined)
+      );
+      predecessor = this.eventCardPredecessor(eventCards, scenarioData.edition, campaign, new Set());
+    }
+
     return predecessor;
   }
 
   findScenarioPredecessorForSection(
     section: ScenarioData,
     edition: string,
-    all: boolean,
+    campaign: boolean,
     visited: Set<string> = new Set()
   ): ScenarioData | undefined {
     const key = section.index;
@@ -516,22 +511,22 @@ export class ScenarioRequirementsManager {
 
     if (section.parent) {
       const parentScenario = gameManager.scenarioManager
-        .scenarioData(edition, all)
-        .find((other) => other.index === section.parent && other.group === section.group && (!all || this.isSuccess(other)));
+        .scenarioData(edition, true)
+        .find((other) => other.index === section.parent && other.group === section.group && (!campaign || this.isSuccess(other)));
       if (parentScenario) {
         return parentScenario;
       }
     }
 
     const predecessorViaScenario = gameManager.scenarioManager
-      .scenarioData(edition, all)
+      .scenarioData(edition, true)
       .find(
         (other) =>
           other.rewards &&
           ((other.rewards.calendarSection && other.rewards.calendarSection.some((value) => section.index === value.split('-')[0])) ||
             (other.rewards.calendarSectionManual &&
               other.rewards.calendarSectionManual.some((value) => section.index === value.section))) &&
-          (!all || this.isSuccess(other))
+          (!campaign || this.isSuccess(other))
       );
 
     if (predecessorViaScenario) {
@@ -550,7 +545,17 @@ export class ScenarioRequirementsManager {
       );
 
     if (predecessorSection) {
-      return this.findScenarioPredecessorForSection(predecessorSection, edition, all, visited);
+      return this.findScenarioPredecessorForSection(predecessorSection, edition, campaign, visited);
+    }
+
+    // added to the calendar by an event card
+    const eventCards = this.eventCardsWithEffect(
+      edition,
+      (effect) => calendarEffectTypes.includes(effect.type) && effect.values.includes(section.index)
+    );
+    const predecessorViaEvent = this.eventCardPredecessor(eventCards, edition, campaign, visited);
+    if (predecessorViaEvent) {
+      return predecessorViaEvent;
     }
 
     if (section.parentSections && section.parentSections.length > 0) {
@@ -558,7 +563,7 @@ export class ScenarioRequirementsManager {
         for (const parentSectionIndex of parentSectionGroup) {
           const parentSection = gameManager.editionManager.sectionData(edition).find((s) => s.index === parentSectionIndex);
           if (parentSection) {
-            const result = this.findScenarioPredecessorForSection(parentSection, edition, all, visited);
+            const result = this.findScenarioPredecessorForSection(parentSection, edition, campaign, visited);
             if (result) {
               return result;
             }
@@ -569,4 +574,108 @@ export class ScenarioRequirementsManager {
 
     return undefined;
   }
+
+  // scenario adding one of the event cards to the event decks, a section adding it is followed to its scenario
+  private eventCardPredecessor(
+    eventCards: EventCard[],
+    edition: string,
+    campaign: boolean,
+    visited: Set<string>
+  ): ScenarioData | undefined {
+    for (const eventCard of eventCards) {
+      const id = eventCard.type + ':' + eventCard.cardId;
+      const scenario = gameManager.scenarioManager
+        .scenarioData(edition, true)
+        .find((other) => addsEventCard(other, id) && (!campaign || this.isSuccess(other)));
+      if (scenario) {
+        return scenario;
+      }
+      const section = gameManager.editionManager.sectionData(edition).find((sectionData) => addsEventCard(sectionData, id));
+      if (section) {
+        const predecessor = this.findScenarioPredecessorForSection(section, edition, campaign, visited);
+        if (predecessor) {
+          return predecessor;
+        }
+      }
+    }
+    return undefined;
+  }
+
+  // scenarios unlocked by the event cards a scenario or section adds, directly or by a calendar section of the event
+  eventUnlocks(scenarioData: ScenarioData): ScenarioData[] {
+    if (!scenarioData.rewards || !scenarioData.rewards.events || !scenarioData.rewards.events.length) {
+      return [];
+    }
+    const edition = scenarioData.edition;
+    const scenarios = gameManager.scenarioManager.scenarioData(edition, true);
+    const unlocks: ScenarioData[] = [];
+    const add = (index: string, group: string | undefined) => {
+      const other = scenarios.find((other) => other.index === index && (other.group || undefined) === (group || undefined));
+      if (other && !unlocks.includes(other)) {
+        unlocks.push(other);
+      }
+    };
+
+    this.eventCardsWithEffect(edition, () => true)
+      .filter((eventCard) => addsEventCard(scenarioData, eventCard.type + ':' + eventCard.cardId))
+      .flatMap((eventCard) => eventCardEffects(eventCard))
+      .forEach((effect) => {
+        if (effect.type === EventCardEffectType.unlockScenario || effect.type === EventCardEffectType.unlockScenarioGroup) {
+          add(effect.values[0] as string, effect.values[1] as string | undefined);
+        } else if (calendarEffectTypes.includes(effect.type)) {
+          gameManager.editionManager
+            .sectionData(edition)
+            .filter((section) => effect.values.includes(section.index))
+            .forEach((section) => (section.unlocks || []).forEach((index) => add(index, section.group)));
+        }
+      });
+    return unlocks;
+  }
+
+  private eventCardsWithEffect(edition: string, match: (effect: EventCardEffect) => boolean): EventCard[] {
+    return gameManager.editionManager.editionData
+      .filter((editionData) => gameManager.editionManager.isEditionRelevant(editionData.edition, edition, true))
+      .flatMap((editionData) => editionData.events || [])
+      .filter((eventCard) => eventCardEffects(eventCard).some(match));
+  }
+}
+
+// effects adding a section to the calendar, 'sectionOrWeek' is not supported as effect yet but used by the data
+const calendarEffectTypes: string[] = [
+  EventCardEffectType.sectionWeek,
+  EventCardEffectType.sectionWeeks,
+  EventCardEffectType.sectionWeeksSeason,
+  EventCardEffectType.sectionWeekSeasonFinal,
+  'sectionOrWeek'
+];
+
+// reward events are given as 'type:cardId', alternatives as 'type:cardId|cardId'
+function addsEventCard(scenarioData: ScenarioData, id: string): boolean {
+  return (
+    !!scenarioData.rewards &&
+    !!scenarioData.rewards.events &&
+    scenarioData.rewards.events.some((event) => {
+      const [type, cardIds] = event.split(':');
+      return !!cardIds && cardIds.split('|').some((cardId) => type + ':' + cardId === id);
+    })
+  );
+}
+
+// all effects of an event card including nested ones
+function eventCardEffects(eventCard: EventCard): EventCardEffect[] {
+  const effects: EventCardEffect[] = [];
+  const collect = (value: unknown) => {
+    if (Array.isArray(value)) {
+      value.forEach(collect);
+    } else if (value && typeof value === 'object') {
+      const effect = value as EventCardEffect;
+      if (typeof effect.type === 'string' && Array.isArray(effect.values)) {
+        effects.push(effect);
+      }
+      Object.values(value).forEach(collect);
+    }
+  };
+  collect(eventCard.options);
+  collect(eventCard.attack);
+  return effects;
 }

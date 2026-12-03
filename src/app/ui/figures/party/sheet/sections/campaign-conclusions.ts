@@ -1,7 +1,7 @@
 import { NgClass } from '@angular/common';
 import { Component } from '@angular/core';
 import { gameManager } from 'src/app/game/businesslogic/Managers';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { PartySheetSection } from 'src/app/ui/figures/party/sheet/section';
 import { CampaignScenarioData, campaignScenarioData, maxScenario } from 'src/app/ui/figures/party/sheet/sections/campaign-scenarios';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -44,12 +44,7 @@ export class PartyCampaignConclusionsComponent extends PartySheetSection {
       .find((sectionData) => sectionData.index === index);
     if (conclusion) {
       indexElement.classList.remove('error');
-      if (
-        force ||
-        !this.party.conclusions.find(
-          (value) => value.edition === conclusion.edition && value.group === conclusion.group && value.index === conclusion.index
-        )
-      ) {
+      if (force || !this.party.conclusions.find((value) => sameScenario(value, conclusion))) {
         indexElement.value = '';
         this.finishConclusion(index, force);
       } else {

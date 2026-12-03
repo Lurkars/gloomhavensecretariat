@@ -8,10 +8,13 @@ import { Identifier } from 'src/app/game/model/data/Identifier';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { LootType } from 'src/app/game/model/data/Loot';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
+import { ObjectiveData } from 'src/app/game/model/data/ObjectiveData';
 import { PersonalQuest, PersonalQuestAutotrackType, PersonalQuestRequirement } from 'src/app/game/model/data/PersonalQuest';
+import { RoomData } from 'src/app/game/model/data/RoomData';
 import { ScenarioData, ScenarioFinish, ScenarioRequirement, ScenarioRewards } from 'src/app/game/model/data/ScenarioData';
 import { ScenarioRule } from 'src/app/game/model/data/ScenarioRule';
 import { GameState } from 'src/app/game/model/Game';
+import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 import { GameScenarioModel, Scenario } from 'src/app/game/model/Scenario';
 
 // This spec covers the self-contained lookups and predicates (isCurrent/isSuccess/isBlocked,
@@ -544,6 +547,74 @@ describe('ScenarioManager', () => {
       const scenarioData = buildScenarioData({ index: '5', edition: 'gh' });
       const scenario = new Scenario(scenarioData);
       expect(scenarioManager.scenarioUndoArgs(scenario)).toEqual(['5', '#5', 'data.edition.gh']);
+    });
+  });
+
+  describe('openRoom objectives', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    it('spawns plain, counted and marked objectives and ignores invalid ones', () => {
+      const container = new ObjectiveContainer('objective');
+      const lookup = vi
+        .spyOn(gameManager.objectiveManager, 'objectiveDataByObjectiveIdentifier')
+        .mockReturnValue(new ObjectiveData('objective', 1));
+      vi.spyOn(gameManager.objectiveManager, 'addObjective').mockReturnValue(container);
+      const addEntity = vi.spyOn(gameManager.objectiveManager, 'addObjectiveEntity').mockReturnValue(undefined as any);
+      const roomData = Object.assign(new RoomData(), { roomNumber: 1, objectives: [1, '2:3', '3-a', 'x', 0, '4:0', '5-'] });
+
+      scenarioManager.openRoom(roomData, buildScenarioData({ index: '7' }), false);
+
+      expect(lookup.mock.calls.map((call: any[]) => call[0].index)).toEqual([0, 1, 2]);
+      expect(addEntity.mock.calls.map((call) => call[3])).toEqual([undefined, undefined, undefined, undefined, 'a']);
+    });
+  });
+
+  describe('manual scenarios', () => {
+    beforeEach(() => {
+      gameManager.game.party.campaignMode = true;
+      gameManager.game.party.manualScenarios = [];
+      gameManager.editionManager.editionData = [
+        new EditionData(
+          'gh',
+          [],
+          [],
+          [],
+          [
+            buildScenarioData({ index: '1', initial: true }),
+            buildScenarioData({ index: '2' }),
+            buildScenarioData({ index: '23A' }),
+            buildScenarioData({ index: '23B' })
+          ],
+          [],
+          []
+        )
+      ];
+    });
+
+    afterEach(() => {
+      gameManager.game.party.manualScenarios = [];
+    });
+
+    it('resolves the indices without changing the game', () => {
+      const { scenarios, failed } = scenarioManager.manualScenarios('gh', undefined, ['1', ' 2', '23', '99', '']);
+      expect(scenarios.map((scenarioData) => scenarioData.index)).toEqual(['2', '23A', '23B']);
+      expect(failed).toEqual(['99']);
+      expect(gameManager.game.party.manualScenarios).toEqual([]);
+    });
+
+    it('adds a scenario only once', () => {
+      const scenarioData = scenarioManager.manualScenarios('gh', undefined, ['2']).scenarios[0];
+      expect(scenarioManager.canAddManualScenario(scenarioData)).toBe(true);
+      expect(scenarioManager.addManualScenario(scenarioData)).toBe(true);
+      expect(scenarioManager.canAddManualScenario(scenarioData)).toBe(false);
+      expect(scenarioManager.addManualScenario(scenarioData)).toBe(false);
+      expect(gameManager.game.party.manualScenarios.length).toBe(1);
+    });
+
+    it('builds one undo label for one or several scenarios', () => {
+      const scenarios = scenarioManager.manualScenarios('gh', undefined, ['2', '23']).scenarios;
+      expect(scenarioManager.manualScenariosUndoArgs([scenarios[0]])).toEqual(['addManualScenario', '2', '#2', 'data.edition.gh']);
+      expect(scenarioManager.manualScenariosUndoArgs(scenarios)).toEqual(['addManualScenarios', '#2, #23A, #23B', 'data.edition.gh']);
     });
   });
 

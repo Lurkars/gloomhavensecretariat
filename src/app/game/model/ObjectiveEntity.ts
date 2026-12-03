@@ -1,6 +1,12 @@
 import { Action } from 'src/app/game/model/data/Action';
 import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/app/game/model/data/Condition';
-import { Entity, entityConditionsFromModel, EntityValueFunction, extraActionsFromModel } from 'src/app/game/model/Entity';
+import {
+  Entity,
+  entityConditionsFromModel,
+  entityConditionsToModel,
+  EntityValueFunction,
+  extraActionsFromModel
+} from 'src/app/game/model/Entity';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 
 export class ObjectiveEntity implements Entity {
@@ -42,7 +48,7 @@ export class ObjectiveEntity implements Entity {
       this.dormant,
       this.health,
       this.maxHealth,
-      this.entityConditions.filter((condition) => !condition.temporary).map((condition) => condition.toModel()),
+      entityConditionsToModel(this.entityConditions),
       this.immunities,
       this.markers,
       this.tags || [],

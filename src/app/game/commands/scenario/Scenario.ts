@@ -2,7 +2,7 @@ import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { validSeed } from 'src/app/game/commands/CommandHelper';
 import { RoomData } from 'src/app/game/model/data/RoomData';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 
 export function findScenarioData(edition: BASE_TYPE | undefined, index: BASE_TYPE | undefined, group: BASE_TYPE | undefined) {
   if (typeof edition !== 'string' || typeof index !== 'string') {
@@ -165,13 +165,7 @@ export class ScenarioSectionCommand extends CommandImpl {
       return false;
     }
     const sectionData = findSectionData(edition, index, group);
-    return (
-      !!sectionData &&
-      !!gameManager.game.scenario &&
-      !gameManager.game.sections.some(
-        (section) => section.index === sectionData.index && section.edition === sectionData.edition && section.group === sectionData.group
-      )
-    );
+    return !!sectionData && !!gameManager.game.scenario && !gameManager.game.sections.some((section) => sameScenario(section, sectionData));
   }
 
   executeWithParameters(edition: string, index: string, seed: number, group: string = '') {

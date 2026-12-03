@@ -2,7 +2,7 @@ import { DIALOG_DATA } from '@angular/cdk/dialog';
 import { Component, forwardRef, inject, input, OnInit } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { gameManager, labelManager } from 'src/app/game/businesslogic/Managers';
-import { ScenarioData, ScenarioRecap } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData, ScenarioRecap } from 'src/app/game/model/data/ScenarioData';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
@@ -73,13 +73,7 @@ export class ScenarioRecapComponent implements OnInit {
               }
               if (
                 sectionData &&
-                (gameManager.game.party.conclusions.some(
-                  (conclusion) =>
-                    conclusion.edition === sectionData.edition &&
-                    conclusion.index === sectionData.index &&
-                    conclusion.group === sectionData.group
-                ) ||
-                  forceAll)
+                (gameManager.game.party.conclusions.some((conclusion) => sameScenario(conclusion, sectionData)) || forceAll)
               ) {
                 return true;
               }

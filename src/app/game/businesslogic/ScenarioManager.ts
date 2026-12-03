@@ -1,11 +1,12 @@
 import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { LootDeckConfig } from 'src/app/game/model/data/Loot';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { ScenarioObjectiveIdentifier } from 'src/app/game/model/data/ObjectiveData';
 import { MonsterStandeeData, RoomData } from 'src/app/game/model/data/RoomData';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Game, GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
@@ -127,12 +128,7 @@ export class ScenarioManager {
       ? new Scenario(scenario, scenario.revealedRooms, scenario.additionalSections, scenario.custom)
       : undefined;
     if (scenario && !scenario.custom) {
-      const scenarioData = gameManager.editionManager
-        .scenarioData()
-        .find(
-          (scenarioData) =>
-            scenarioData.index === scenario.index && scenarioData.edition === scenario.edition && scenarioData.group === scenario.group
-        );
+      const scenarioData = gameManager.editionManager.scenarioData().find((scenarioData) => sameScenario(scenarioData, scenario));
       if (!scenarioData) {
         console.error('Could not find scenario data!');
         return;
@@ -151,11 +147,7 @@ export class ScenarioManager {
   }
 
   addSection(section: ScenarioData) {
-    if (
-      !this.game.sections.some(
-        (value) => value.edition === section.edition && value.index === section.index && value.group === section.group
-      )
-    ) {
+    if (!this.game.sections.some((value) => sameScenario(value, section))) {
       this.applyScenarioData(section, true);
       if (settingsManager.settings.scenarioRules && section.rules) {
         const roundStart = this.game.state === GameState.draw;
@@ -179,11 +171,7 @@ export class ScenarioManager {
 
     if (settingsManager.settings.addAllMonsters) {
       this.getMonsters(new Scenario(scenarioData), true).forEach((monster) => {
-        if (
-          !this.game.figures.find(
-            (figure) => figure instanceof MonsterData && figure.name === monster.name && figure.edition === monster.edition
-          )
-        ) {
+        if (!this.game.figures.find((figure) => figure instanceof MonsterData && sameIdentifier(figure, monster))) {
           gameManager.monsterManager.addMonster(monster, this.game.level);
         }
       });
@@ -443,63 +431,46 @@ export class ScenarioManager {
     }
   }
 
+  // room objectives are given as number, 'number:count' or 'number-marker'
   private openRoomObjectives(roomData: RoomData, scenarioData: ScenarioData, section: boolean) {
-    if (roomData.objectives) {
-      roomData.objectives.forEach((index) => {
-        if (typeof index === 'number' && index > 0) {
-          const objectiveIdentifier: ScenarioObjectiveIdentifier = {
-            edition: scenarioData.edition,
-            scenario: scenarioData.index,
-            group: scenarioData.group,
-            section: section,
-            index: index - 1
-          };
-          const objective = gameManager.objectiveManager.objectiveDataByObjectiveIdentifier(objectiveIdentifier);
-          if (objective) {
-            const objectiveContainer = gameManager.objectiveManager.addObjective(objective, undefined, objectiveIdentifier);
-            gameManager.objectiveManager.addObjectiveEntity(objectiveContainer);
-          }
-        } else if (typeof index === 'string' && index.includes(':')) {
-          const split = index.split(':');
-          const id = +split.splice(0, 1);
-          const count = EntityValueFunction(split.join(':'));
-          if (id > 0 && count > 0) {
-            const objectiveIdentifier: ScenarioObjectiveIdentifier = {
-              edition: scenarioData.edition,
-              scenario: scenarioData.index,
-              group: scenarioData.group,
-              section: section,
-              index: id - 1
-            };
-            const objective = gameManager.objectiveManager.objectiveDataByObjectiveIdentifier(objectiveIdentifier);
-            if (objective) {
-              const objectiveContainer = gameManager.objectiveManager.addObjective(objective, undefined, objectiveIdentifier);
-              for (let i = 0; i < count; i++) {
-                gameManager.objectiveManager.addObjectiveEntity(objectiveContainer);
-              }
-            }
-          }
-        } else if (typeof index === 'string' && index.includes('-')) {
-          const split = index.split('-');
-          const id = +split[0];
-          const marker = split[1];
-          if (id > 0 && marker) {
-            const objectiveIdentifier: ScenarioObjectiveIdentifier = {
-              edition: scenarioData.edition,
-              scenario: scenarioData.index,
-              group: scenarioData.group,
-              section: section,
-              index: id - 1
-            };
-            const objective = gameManager.objectiveManager.objectiveDataByObjectiveIdentifier(objectiveIdentifier);
-            if (objective) {
-              const objectiveContainer = gameManager.objectiveManager.addObjective(objective, undefined, objectiveIdentifier);
-              gameManager.objectiveManager.addObjectiveEntity(objectiveContainer, undefined, undefined, marker);
-            }
-          }
+    (roomData.objectives || []).forEach((value) => {
+      let id = 0;
+      let count = 1;
+      let marker: string | undefined = undefined;
+      if (typeof value === 'number') {
+        id = value;
+      } else if (typeof value === 'string' && value.includes(':')) {
+        const split = value.split(':');
+        id = +split.splice(0, 1);
+        count = EntityValueFunction(split.join(':'));
+      } else if (typeof value === 'string' && value.includes('-')) {
+        const split = value.split('-');
+        id = +split[0];
+        marker = split[1];
+        if (!marker) {
+          return;
         }
-      });
-    }
+      }
+
+      if (!(id > 0) || !(count > 0)) {
+        return;
+      }
+
+      const objectiveIdentifier: ScenarioObjectiveIdentifier = {
+        edition: scenarioData.edition,
+        scenario: scenarioData.index,
+        group: scenarioData.group,
+        section: section,
+        index: id - 1
+      };
+      const objective = gameManager.objectiveManager.objectiveDataByObjectiveIdentifier(objectiveIdentifier);
+      if (objective) {
+        const objectiveContainer = gameManager.objectiveManager.addObjective(objective, undefined, objectiveIdentifier);
+        for (let i = 0; i < count; i++) {
+          gameManager.objectiveManager.addObjectiveEntity(objectiveContainer, undefined, undefined, marker);
+        }
+      }
+    });
   }
 
   // room standees without any type are normal
@@ -626,12 +597,7 @@ export class ScenarioManager {
       if (!sectionDataByEdition.has(identifier.edition)) {
         sectionDataByEdition.set(identifier.edition, gameManager.editionManager.sectionData(identifier.edition));
       }
-      const conclusionSection = sectionDataByEdition
-        .get(identifier.edition)!
-        .find(
-          (sectionData) =>
-            sectionData.index === identifier.index && sectionData.edition === identifier.edition && sectionData.group === identifier.group
-        );
+      const conclusionSection = sectionDataByEdition.get(identifier.edition)!.find((sectionData) => sameScenario(sectionData, identifier));
       if (conclusionSection && conclusionSection.edition === edition && conclusionSection.unlocks) {
         conclusionSection.unlocks.forEach((idx) => unlockedSet.add(`${conclusionSection.group ?? ''}:${idx}`));
       }
@@ -755,11 +721,7 @@ export class ScenarioManager {
           (sectionData) =>
             sectionData.group === scenario.group &&
             sectionData.parent === scenario.index &&
-            (allSections ||
-              this.game.sections.find(
-                (section) =>
-                  section.edition === sectionData.edition && section.group === sectionData.group && section.index === sectionData.index
-              ) !== undefined)
+            (allSections || this.game.sections.find((section) => sameScenario(section, sectionData)) !== undefined)
         )
     );
 
@@ -770,11 +732,7 @@ export class ScenarioManager {
           .filter(
             (sectionData) =>
               scenario.additionalSections.includes(sectionData.index) &&
-              (allSections ||
-                this.game.sections.find(
-                  (section) =>
-                    section.edition === sectionData.edition && section.group === sectionData.group && section.index === sectionData.index
-                ) !== undefined)
+              (allSections || this.game.sections.find((section) => sameScenario(section, sectionData)) !== undefined)
           )
       );
     }
@@ -900,11 +858,7 @@ export class ScenarioManager {
             (scenarioData) =>
               scenarioData.random &&
               !this.game.party.manualScenarios.find(
-                (scenarioModel) =>
-                  scenarioModel.index === scenarioData.index &&
-                  scenarioModel.edition === scenarioData.edition &&
-                  scenarioModel.group === scenarioData.group &&
-                  !scenarioModel.custom
+                (scenarioModel) => sameScenario(scenarioModel, scenarioData) && !scenarioModel.custom
               ) &&
               !gameManager.scenarioRequirementsManager.isSuccess(scenarioData)
           )
@@ -925,20 +879,8 @@ export class ScenarioManager {
             (scenarioData) =>
               scenarioData.conclusion &&
               scenarioData.random &&
-              !this.game.party.conclusions.find(
-                (scenarioModel) =>
-                  scenarioModel.index === scenarioData.index &&
-                  scenarioModel.edition === scenarioData.edition &&
-                  scenarioModel.group === scenarioData.group &&
-                  !scenarioModel.custom
-              ) &&
-              !this.game.party.scenarios.find(
-                (scenarioModel) =>
-                  scenarioModel.index === scenarioData.index &&
-                  scenarioModel.edition === scenarioData.edition &&
-                  scenarioModel.group === scenarioData.group &&
-                  !scenarioModel.custom
-              )
+              !this.game.party.conclusions.find((scenarioModel) => sameScenario(scenarioModel, scenarioData) && !scenarioModel.custom) &&
+              !this.game.party.scenarios.find((scenarioModel) => sameScenario(scenarioModel, scenarioData) && !scenarioModel.custom)
           )
       )
       .slice(0, count);
@@ -953,52 +895,61 @@ export class ScenarioManager {
     return [scenario.index, this.scenarioTitle(scenario), scenario.custom ? 'scenario.custom' : 'data.edition.' + scenario.edition];
   }
 
-  addManualScenario(scenarioData: ScenarioData): boolean {
-    const alreadyAvailable = this.scenarioData(scenarioData.edition, false).some(
-      (available) =>
-        available.edition === scenarioData.edition && available.group === scenarioData.group && available.index === scenarioData.index
-    );
+  canAddManualScenario(scenarioData: ScenarioData): boolean {
+    return !this.scenarioData(scenarioData.edition, false).some((available) => sameScenario(available, scenarioData));
+  }
 
-    if (alreadyAvailable) {
+  addManualScenario(scenarioData: ScenarioData): boolean {
+    if (!this.canAddManualScenario(scenarioData)) {
       return false;
     }
 
-    gameManager.stateManager.before('addManualScenario', ...this.scenarioUndoArgs(new Scenario(scenarioData)));
     this.game.party.manualScenarios.push(new GameScenarioModel(scenarioData.index, scenarioData.edition, scenarioData.group));
-    gameManager.stateManager.after();
     return true;
   }
 
-  addManualScenarios(edition: string, group: string | undefined, indices: string[]): string[] {
-    const scenarios = this.scenarioData(edition, true).filter((scenarioData) => scenarioData.group === group);
+  // scenarios of the given indices which can be added and the indices without any scenario
+  manualScenarios(edition: string, group: string | undefined, indices: string[]): { scenarios: ScenarioData[]; failed: string[] } {
+    const available = this.scenarioData(edition, true).filter((scenarioData) => scenarioData.group === group);
+    const scenarios: ScenarioData[] = [];
     const failed: string[] = [];
 
     indices
       .map((index) => index.trim())
       .filter((index) => index.length > 0)
       .forEach((index) => {
-        const exact = scenarios.find((scenarioData) => scenarioData.index === index);
-        if (exact) {
-          this.addManualScenario(exact);
-          return;
-        }
-
+        const exact = available.find((scenarioData) => scenarioData.index === index);
         // expand plain indices (e.g. "23") into their lettered sub-scenario variants (e.g. "23A", "23B")
-        const variants = scenarios.filter(
-          (scenarioData) =>
-            scenarioData.index.substring(0, scenarioData.index.length - 1) === index &&
-            scenarioData.index.substring(scenarioData.index.length - 1).match(/[A-B]/)
-        );
+        const matches = exact
+          ? [exact]
+          : available.filter(
+              (scenarioData) =>
+                scenarioData.index.substring(0, scenarioData.index.length - 1) === index &&
+                scenarioData.index.substring(scenarioData.index.length - 1).match(/[A-B]/)
+            );
 
-        if (variants.length === 0) {
+        if (matches.length === 0) {
           failed.push(index);
           return;
         }
 
-        variants.forEach((scenarioData) => this.addManualScenario(scenarioData));
+        matches
+          .filter((scenarioData) => !scenarios.includes(scenarioData) && this.canAddManualScenario(scenarioData))
+          .forEach((scenarioData) => scenarios.push(scenarioData));
       });
 
-    return failed;
+    return { scenarios, failed };
+  }
+
+  manualScenariosUndoArgs(scenarios: ScenarioData[]): string[] {
+    if (scenarios.length === 1) {
+      return ['addManualScenario', ...this.scenarioUndoArgs(new Scenario(scenarios[0]))];
+    }
+    return [
+      'addManualScenarios',
+      scenarios.map((scenarioData) => '#' + scenarioData.index).join(', '),
+      'data.edition.' + scenarios[0].edition
+    ];
   }
 
   scenarioTitle(scenarioData: ScenarioData | undefined, section: boolean = false): string {
@@ -1027,11 +978,7 @@ export class ScenarioManager {
       return scenarioData;
     }
 
-    const scenarioData = gameManager.editionManager
-      .scenarioData()
-      .find(
-        (scenarioData) => scenarioData.index === model.index && scenarioData.edition === model.edition && scenarioData.group === model.group
-      );
+    const scenarioData = gameManager.editionManager.scenarioData().find((scenarioData) => sameScenario(scenarioData, model));
     if (!scenarioData) {
       console.warn('Invalid scenario data:', model);
       return undefined;
@@ -1045,11 +992,7 @@ export class ScenarioManager {
   }
 
   sectionDataForModel(model: GameScenarioModel): ScenarioData | undefined {
-    const sectionData = gameManager.editionManager
-      .sectionData()
-      .find(
-        (sectionData) => sectionData.index === model.index && sectionData.edition === model.edition && sectionData.group === model.group
-      );
+    const sectionData = gameManager.editionManager.sectionData().find((sectionData) => sameScenario(sectionData, model));
     if (!sectionData) {
       console.warn('Invalid section data:', model);
       return undefined;

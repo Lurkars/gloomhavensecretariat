@@ -454,6 +454,18 @@
             </span>
           </div>
         </div>
+        <div class="line">
+          <div class="hint-container">
+            <label [ngClass]="{ disabled: gameManager.stateManager.permissions }">
+              <input tabclick type="checkbox" [checked]="permissions.settings" (change)="permissions.settings = !permissions.settings" />
+              <span [ghs-label]="'permissions.settings'"></span>
+            </label>
+            <img src="./assets/images/hint.svg" class="hint-trigger ghs-svg" />
+            <span class="hint">
+              <span class="text"><span [ghs-label]="'permissions.settings.hint'"></span></span>
+            </span>
+          </div>
+        </div>
       }
       @if (!gameManager.stateManager.permissions) {
         <div class="line">

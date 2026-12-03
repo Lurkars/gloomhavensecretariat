@@ -6,6 +6,7 @@ import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { BattleGoal } from 'src/app/game/model/data/BattleGoal';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { BattleGoalComponent } from 'src/app/ui/figures/battlegoal/battlegoal';
 import { BattleGoalSetupDialog } from 'src/app/ui/figures/battlegoal/setup/battlegoal-setup';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -40,9 +41,8 @@ export class CharacterBattleGoalsDialog {
   constructor() {
     this.ghsManager.uiChangeEffect(() => {
       this.character =
-        (gameManager.game.figures.find(
-          (figure) => figure instanceof Character && figure.edition === this.character.edition && figure.name === this.character.name
-        ) as Character) || this.character;
+        (gameManager.game.figures.find((figure) => figure instanceof Character && sameIdentifier(figure, this.character)) as Character) ||
+        this.character;
       if (this.character.battleGoal) {
         this.selected = 0;
       } else {

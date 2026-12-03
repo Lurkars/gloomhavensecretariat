@@ -1,6 +1,7 @@
 import { BASE_TYPE, CommandImpl } from 'src/app/game/commands/Command';
 import { findCharacter } from 'src/app/game/commands/CommandHelper';
 import { Character, GameCharacterModel } from 'src/app/game/model/Character';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 
 export class CharacterImportCommand extends CommandImpl {
   id: string = 'character.import';
@@ -12,7 +13,7 @@ export class CharacterImportCommand extends CommandImpl {
         new Character(character, character.level).toModel(),
         JSON.parse(json as string)
       );
-      if (characterModel.name === character.name && characterModel.edition === character.edition) {
+      if (sameIdentifier(characterModel, character)) {
         return characterModel;
       }
     } catch (e) {

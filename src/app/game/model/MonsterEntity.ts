@@ -4,7 +4,13 @@ import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/ap
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
 import { MonsterStat } from 'src/app/game/model/data/MonsterStat';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
-import { Entity, entityConditionsFromModel, EntityValueFunction, extraActionsFromModel } from 'src/app/game/model/Entity';
+import {
+  Entity,
+  entityConditionsFromModel,
+  entityConditionsToModel,
+  EntityValueFunction,
+  extraActionsFromModel
+} from 'src/app/game/model/Entity';
 import { Monster } from 'src/app/game/model/Monster';
 import { SummonState } from 'src/app/game/model/Summon';
 
@@ -73,7 +79,7 @@ export class MonsterEntity implements Entity {
       this.dormant,
       this.health,
       this.maxHealth,
-      this.entityConditions.filter((condition) => !condition.temporary).map((condition) => condition.toModel()),
+      entityConditionsToModel(this.entityConditions),
       this.immunities,
       this.markers,
       this.tags || [],

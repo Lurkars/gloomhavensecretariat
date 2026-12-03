@@ -5,6 +5,7 @@ export interface Command {
   parameters: BASE_TYPE[];
   server: boolean;
   stateless: boolean;
+  checkParameters(): void;
   execute(): void;
   before(): BASE_TYPE[];
 }

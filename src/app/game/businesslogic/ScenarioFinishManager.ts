@@ -6,7 +6,7 @@ import { ItemData } from 'src/app/game/model/data/ItemData';
 import { fullLootDeck, LootType } from 'src/app/game/model/data/Loot';
 import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
 import { PetIdentifier } from 'src/app/game/model/data/PetCard';
-import { ScenarioData, ScenarioFinish, ScenarioRewards } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData, ScenarioFinish, ScenarioRewards } from 'src/app/game/model/data/ScenarioData';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Game } from 'src/app/game/model/Game';
 import { GameScenarioModel, Scenario } from 'src/app/game/model/Scenario';
@@ -985,9 +985,7 @@ export class ScenarioFinishManager {
 
     const conclusion = apply.conclusion;
     if (finish.overlayCustomText && conclusion && rewards && rewards.overlayCustomText) {
-      const conclusionModel = this.game.party.conclusions.find(
-        (model) => model.index === conclusion.index && model.edition === conclusion.edition && model.group === conclusion.group
-      );
+      const conclusionModel = this.game.party.conclusions.find((model) => sameScenario(model, conclusion));
       if (conclusionModel) {
         conclusionModel.custom = finish.overlayCustomText;
       }
@@ -1071,9 +1069,7 @@ export class ScenarioFinishManager {
   }
 
   private conclusionModel(conclusion: ScenarioData): GameScenarioModel | undefined {
-    return this.game.party.conclusions.find(
-      (model) => model.index === conclusion.index && model.edition === conclusion.edition && model.group === conclusion.group
-    );
+    return this.game.party.conclusions.find((model) => sameScenario(model, conclusion));
   }
 
   // the scenario (or its conclusion) was already finished in the campaign
@@ -1112,12 +1108,8 @@ export class ScenarioFinishManager {
     return true;
   }
 
-  private sameScenario(model: GameScenarioModel, scenarioData: ScenarioData): boolean {
-    return model.index === scenarioData.index && model.edition === scenarioData.edition && model.group === scenarioData.group;
-  }
-
   finishedCount(scenarioData: ScenarioData, casual: boolean = false): number {
-    return (casual ? this.game.party.casualScenarios : this.game.party.scenarios).filter((model) => this.sameScenario(model, scenarioData))
+    return (casual ? this.game.party.casualScenarios : this.game.party.scenarios).filter((model) => sameScenario(model, scenarioData))
       .length;
   }
 
@@ -1178,7 +1170,7 @@ export class ScenarioFinishManager {
 
   removeScenarioSuccess(scenarioData: ScenarioData, casual: boolean = false): boolean {
     const scenarios = casual ? this.game.party.casualScenarios : this.game.party.scenarios;
-    const model = scenarios.find((value) => this.sameScenario(value, scenarioData));
+    const model = scenarios.find((value) => sameScenario(value, scenarioData));
     if (!model) {
       return false;
     }
@@ -1537,25 +1529,14 @@ export class ScenarioFinishManager {
     if (
       conclusionSection &&
       !conclusionSection.repeatable &&
-      !this.game.party.conclusions.find(
-        (conclusion) =>
-          conclusion.index === conclusionSection.index &&
-          conclusion.edition === conclusionSection.edition &&
-          conclusion.group === conclusionSection.group
-      )
+      !this.game.party.conclusions.find((conclusion) => sameScenario(conclusion, conclusionSection))
     ) {
       this.game.party.conclusions.push(new GameScenarioModel(conclusionSection.index, conclusionSection.edition, conclusionSection.group));
     }
 
     if (this.game.party.campaignMode && gainRewards) {
       if (scenario.conclusion) {
-        if (
-          !scenario.repeatable &&
-          !this.game.party.conclusions.find(
-            (conclusion) =>
-              conclusion.index === scenario.index && conclusion.edition === scenario.edition && conclusion.group === scenario.group
-          )
-        ) {
+        if (!scenario.repeatable && !this.game.party.conclusions.find((conclusion) => sameScenario(conclusion, scenario))) {
           this.game.party.conclusions.push(new GameScenarioModel(scenario.index, scenario.edition, scenario.group));
         }
       } else if (!scenario.hideIndex && (!rewards || !rewards.repeatScenario)) {

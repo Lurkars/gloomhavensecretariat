@@ -1,5 +1,6 @@
 import { gameManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { Game, GameModel } from 'src/app/game/model/Game';
 import { effectiveRevision, LogEntry } from 'src/app/game/model/LogEntry';
 import { Monster } from 'src/app/game/model/Monster';
@@ -197,23 +198,6 @@ export class StateManager {
     this.lastSaveTimestamp = new Date().getTime();
   }
 
-  saveSettings() {
-    if (
-      gameManager.serverSyncManager.ws &&
-      gameManager.serverSyncManager.ws.readyState === WebSocket.OPEN &&
-      settingsManager.settings.serverCode &&
-      settingsManager.settings.serverSettings
-    ) {
-      const message = {
-        code: settingsManager.settings.serverCode,
-        type: 'settings',
-        payload: settingsManager.settings
-      };
-      if (settingsManager.settings.logServerMessages) console.debug('WS sending settings');
-      gameManager.serverSyncManager.ws.send(JSON.stringify(message));
-    }
-  }
-
   updatePermissions() {
     this.undoPermission = this.hasUndo() && (!this.permissions || !this.updateBlocked) && !this.missingEditions.length;
     this.redoPermission = this.hasRedo() && (!this.permissions || !this.updateBlocked) && !this.missingEditions.length;
@@ -223,9 +207,7 @@ export class StateManager {
       if (figure instanceof Character) {
         this.characterPermissions[figure.name + '|' + figure.edition] =
           !this.permissions ||
-          (this.permissions &&
-            (this.permissions.characters ||
-              this.permissions.character.some((value) => value.name === figure.name && value.edition === figure.edition)));
+          (this.permissions && (this.permissions.characters || this.permissions.character.some((value) => sameIdentifier(value, figure))));
       }
     });
 
@@ -233,9 +215,7 @@ export class StateManager {
       this.game.party.retirements.forEach((model) => {
         this.characterPermissions[model.name + '|' + model.edition] =
           !this.permissions ||
-          (this.permissions &&
-            (this.permissions.characters ||
-              this.permissions.character.some((value) => value.name === model.name && value.edition === model.edition)));
+          (this.permissions && (this.permissions.characters || this.permissions.character.some((value) => sameIdentifier(value, model))));
       });
     }
 
@@ -244,9 +224,7 @@ export class StateManager {
       if (figure instanceof Monster) {
         this.monsterPermissions[figure.name + '|' + figure.edition] =
           !this.permissions ||
-          (this.permissions &&
-            (this.permissions.monsters ||
-              this.permissions.monster.some((value) => value.name === figure.name && value.edition === figure.edition)));
+          (this.permissions && (this.permissions.monsters || this.permissions.monster.some((value) => sameIdentifier(value, figure))));
       }
     });
   }
@@ -289,11 +267,7 @@ export class StateManager {
     this.lastAction = type === 'game-undo' ? 'undo' : type === 'game-redo' ? 'redo' : 'update';
     this.game.revision += revisionChange;
     this.saveLocal();
-    if (
-      gameManager.serverSyncManager.ws &&
-      gameManager.serverSyncManager.ws.readyState === WebSocket.OPEN &&
-      settingsManager.settings.serverCode
-    ) {
+    if (gameManager.serverSyncManager.connected()) {
       window.document.body.classList.add('server-sync');
       const lastEntry: LogEntry | undefined = gameManager.historyManager.log[gameManager.historyManager.log.length - 1];
       let undoInfo: string[] | undefined;
@@ -306,16 +280,12 @@ export class StateManager {
         undoInfo = lastEntry.info;
       }
 
-      const message = {
-        code: settingsManager.settings.serverCode,
-        type: type,
+      gameManager.serverSyncManager.send(type, {
         payload: this.game.toModel(),
         undoinfo: undoInfo,
         revision: revision,
         undolength: undolength
-      };
-      if (settingsManager.settings.logServerMessages) console.debug('WS sending ' + type);
-      gameManager.serverSyncManager.ws.send(JSON.stringify(message));
+      });
     }
 
     if (
@@ -329,13 +299,11 @@ export class StateManager {
     if (timeout && settingsManager.settings.animations) {
       setTimeout(() => {
         gameManager.triggerUiChange(false);
-        window.document.body.classList.remove('working');
-        window.document.body.classList.remove('server-sync');
+        window.document.body.classList.remove('working', 'server-sync');
       }, timeout * settingsManager.settings.animationSpeed);
     } else {
       gameManager.triggerUiChange(false);
-      window.document.body.classList.remove('working');
-      window.document.body.classList.remove('server-sync');
+      window.document.body.classList.remove('working', 'server-sync');
     }
   }
 
@@ -350,8 +318,7 @@ export class StateManager {
         this.autoBackup();
       }, 100);
     } else {
-      window.document.body.classList.add('working');
-      window.document.body.classList.add('server-sync');
+      window.document.body.classList.add('working', 'server-sync');
       try {
         const datadump: any = await storageManager.datadump();
         if (!filename) {
@@ -411,8 +378,7 @@ export class StateManager {
       } catch {
         console.warn('Could not create autobackup');
       }
-      window.document.body.classList.remove('working');
-      window.document.body.classList.remove('server-sync');
+      window.document.body.classList.remove('working', 'server-sync');
     }
   }
 
@@ -455,8 +421,7 @@ export class StateManager {
       storageManager.removeLast('log', gameManager.historyManager.log).catch((error) => console.error('Failed to save log:', error));
     }
     gameManager.historyManager.historyVersion++;
-    window.document.body.classList.remove('working');
-    window.document.body.classList.remove('server-sync');
+    window.document.body.classList.remove('working', 'server-sync');
     this.saveStorage();
     gameManager.triggerUiChange(false);
   }
@@ -559,24 +524,5 @@ export class StateManager {
     this.redos = [];
     gameManager.historyManager.historyVersion++;
     this.saveStorage();
-  }
-
-  savePermissions(code: string, permissions: Permissions | undefined) {
-    if (
-      gameManager.serverSyncManager.ws &&
-      gameManager.serverSyncManager.ws.readyState === WebSocket.OPEN &&
-      settingsManager.settings.serverCode
-    ) {
-      const message = {
-        code: settingsManager.settings.serverCode,
-        type: 'permissions',
-        payload: {
-          permissions: permissions,
-          code: code
-        }
-      };
-      if (settingsManager.settings.logServerMessages) console.debug(`WS sending permissions`);
-      gameManager.serverSyncManager.ws.send(JSON.stringify(message));
-    }
   }
 }

@@ -136,6 +136,40 @@ describe('ScenarioRulesManager', () => {
     });
   });
 
+  describe('addActiveFigureRule', () => {
+    afterEach(() => vi.restoreAllMocks());
+
+    function figureRule(type: 'onTurn' | 'afterTurn'): ScenarioRule {
+      return Object.assign(new ScenarioRule('true'), { figures: [Object.assign(new ScenarioFigureRule(), { type: type })] });
+    }
+
+    it('adds the turn rules of the scenario and the sections for the active figure', () => {
+      const figure = new Character(
+        Object.assign(new CharacterData(), { name: 'brute', edition: 'gh', stats: [new CharacterStat(1, 10)] }),
+        1
+      );
+      const scenario = buildScenario({ rules: [new ScenarioRule('true'), figureRule('onTurn'), figureRule('afterTurn')] });
+      const section = buildScenario({ index: '1.1', rules: [figureRule('afterTurn'), figureRule('onTurn')] });
+      gameManager.game.scenario = scenario;
+      gameManager.game.sections = [section];
+      vi.spyOn(scenarioRulesManager, 'figuresByFigureRule').mockReturnValue([figure]);
+      const addScenarioRule = vi.spyOn(scenarioRulesManager, 'addScenarioRule').mockImplementation(() => undefined);
+
+      scenarioRulesManager.addActiveFigureRule(figure);
+      expect(addScenarioRule.mock.calls.map((call) => [call[0], call[2], call[3]])).toEqual([
+        [scenario, 1, false],
+        [section, 1, true]
+      ]);
+
+      addScenarioRule.mockClear();
+      scenarioRulesManager.addActiveFigureRule(figure, true);
+      expect(addScenarioRule.mock.calls.map((call) => [call[0], call[2], call[3]])).toEqual([
+        [scenario, 2, false],
+        [section, 0, true]
+      ]);
+    });
+  });
+
   describe('sameRuleIdentifier', () => {
     it('compares all fields, index -1 only matches with anyIndex', () => {
       const identifier: ScenarioRuleIdentifier = Object.assign(new ScenarioRuleIdentifier(), {

@@ -6,6 +6,7 @@ import { gameManager, labelManager, settingsManager } from 'src/app/game/busines
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { ghsTextSearch } from 'src/app/ui/helper/Static';
@@ -156,11 +157,11 @@ export class CharacterMenuComponent implements OnInit {
   hasCharacter(characterData: CharacterData) {
     return (
       gameManager.game.figures.some((figure) => {
-        return figure instanceof Character && characterData.name === figure.name && characterData.edition === figure.edition;
+        return figure instanceof Character && sameIdentifier(characterData, figure);
       }) ||
       (gameManager.game.party.availableCharacters &&
         gameManager.game.party.availableCharacters.some((availableCharacter) => {
-          return characterData.name === availableCharacter.name && characterData.edition === availableCharacter.edition;
+          return sameIdentifier(characterData, availableCharacter);
         }))
     );
   }

@@ -5,7 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager } from 'src/app/game/businesslogic/Managers';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { TreasureLabelComponent } from 'src/app/ui/footer/scenario/treasures/label/label';
 import { ScenarioTreasuresDialogComponent } from 'src/app/ui/footer/scenario/treasures/treasures-dialog';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -54,14 +54,8 @@ export class TreasuresDialogComponent implements OnInit {
         (scenarioData) =>
           (!this.data.scenario &&
             (gameManager.scenarioRequirementsManager.isSuccess(scenarioData) ||
-              gameManager.game.party.casualScenarios.find(
-                (value) =>
-                  scenarioData.index === value.index && scenarioData.edition === value.edition && scenarioData.group === value.group
-              ))) ||
-          (this.data.scenario &&
-            scenarioData.edition === this.data.scenario.edition &&
-            scenarioData.index === this.data.scenario.index &&
-            scenarioData.group === this.data.scenario.group)
+              gameManager.game.party.casualScenarios.find((value) => sameScenario(scenarioData, value)))) ||
+          (this.data.scenario && sameScenario(scenarioData, this.data.scenario))
       )
       .forEach((scenarioData) => {
         let treasures: number[] = gameManager.treasureManager

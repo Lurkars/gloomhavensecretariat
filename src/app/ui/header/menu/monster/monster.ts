@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { Monster } from 'src/app/game/model/Monster';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -30,7 +31,7 @@ export class MonsterMenuComponent {
 
   hasMonster(monsterData: MonsterData) {
     return gameManager.game.figures.some((figure) => {
-      return figure instanceof Monster && monsterData.name === figure.name && monsterData.edition === figure.edition;
+      return figure instanceof Monster && sameIdentifier(monsterData, figure);
     });
   }
 

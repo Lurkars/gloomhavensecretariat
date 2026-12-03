@@ -1,5 +1,6 @@
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Game, GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
@@ -36,14 +37,7 @@ export class MonsterAbilityManager {
   }
 
   getSameDeckMonster(monster: Monster): Monster | undefined {
-    return this.game.figures.find(
-      (figure) =>
-        figure instanceof Monster &&
-        (figure.name !== monster.name || figure.edition !== monster.edition) &&
-        gameManager.editionManager.deckData(figure).name === gameManager.editionManager.deckData(monster).name &&
-        gameManager.editionManager.deckData(figure).edition === gameManager.editionManager.deckData(monster).edition &&
-        !figure.drawExtra
-    ) as Monster | undefined;
+    return this.sameDeckMonsters(monster).find((figure) => !sameIdentifier(figure, monster) && !figure.drawExtra);
   }
 
   canSetDrawExtra(monster: Monster, drawExtra: boolean): boolean {
@@ -118,59 +112,31 @@ export class MonsterAbilityManager {
   }
 
   removeAbility(monster: Monster, index: number) {
-    const deckData = gameManager.editionManager.deckData(monster);
-    this.game.figures
-      .filter((figure) => {
-        if (figure instanceof Monster) {
-          const otherDeckData = gameManager.editionManager.deckData(figure);
-          return deckData.name === otherDeckData.name && deckData.edition === otherDeckData.edition;
-        }
-        return false;
-      })
-      .map((figure) => figure as Monster)
-      .forEach((sameDeckMonster) => {
-        sameDeckMonster.abilities.splice(index, 1);
-      });
+    this.sameDeckMonsters(monster).forEach((sameDeckMonster) => {
+      sameDeckMonster.abilities.splice(index, 1);
+    });
   }
 
   restoreAbility(monster: Monster, abilityCard: AbilityCard) {
     const deckData = gameManager.editionManager.deckData(monster);
-    this.game.figures
-      .filter((figure) => {
-        if (figure instanceof Monster) {
-          const otherDeckData = gameManager.editionManager.deckData(figure);
-          return deckData.name === otherDeckData.name && deckData.edition === otherDeckData.edition;
-        }
-        return false;
-      })
-      .map((figure) => figure as Monster)
-      .forEach((sameDeckMonster) => {
-        sameDeckMonster.abilities.unshift(deckData.abilities.indexOf(abilityCard));
-      });
+    this.sameDeckMonsters(monster).forEach((sameDeckMonster) => {
+      sameDeckMonster.abilities.unshift(deckData.abilities.indexOf(abilityCard));
+    });
   }
 
   restoreDefaultAbilities(monster: Monster) {
     const deckData = gameManager.editionManager.deckData(monster);
-    this.game.figures
-      .filter((figure) => {
-        if (figure instanceof Monster) {
-          const otherDeckData = gameManager.editionManager.deckData(figure);
-          return deckData.name === otherDeckData.name && deckData.edition === otherDeckData.edition;
-        }
-        return false;
-      })
-      .map((figure) => figure as Monster)
-      .forEach((sameDeckMonster) => {
-        sameDeckMonster.abilities = deckData.abilities
-          .map((a, index) => index)
-          .filter(
-            (i) =>
-              !deckData.abilities[i].level ||
-              isNaN(+deckData.abilities[i].level) ||
-              EntityValueFunction(deckData.abilities[i].level) <= monster.level
-          );
-        sameDeckMonster.ability = -1;
-      });
+    this.sameDeckMonsters(monster).forEach((sameDeckMonster) => {
+      sameDeckMonster.abilities = deckData.abilities
+        .map((a, index) => index)
+        .filter(
+          (i) =>
+            !deckData.abilities[i].level ||
+            isNaN(+deckData.abilities[i].level) ||
+            EntityValueFunction(deckData.abilities[i].level) <= monster.level
+        );
+      sameDeckMonster.ability = -1;
+    });
   }
 
   shuffleAbilities(monster: Monster, onlyUpcoming: boolean = false) {
@@ -195,15 +161,7 @@ export class MonsterAbilityManager {
     }
 
     const deckData = gameManager.editionManager.deckData(monster);
-    const sameDeckMonsters = this.game.figures
-      .filter((figure) => {
-        if (figure instanceof Monster) {
-          const otherDeckData = gameManager.editionManager.deckData(figure);
-          return deckData.name === otherDeckData.name && deckData.edition === otherDeckData.edition;
-        }
-        return false;
-      })
-      .map((figure) => figure as Monster);
+    const sameDeckMonsters = this.sameDeckMonsters(monster);
 
     const restoreCards: number[] =
       onlyUpcoming && monster.ability > -1
@@ -253,32 +211,23 @@ export class MonsterAbilityManager {
       monster.ability += 1;
     }
 
-    const deckData = gameManager.editionManager.deckData(monster);
-    this.game.figures.forEach((figure) => {
-      if (
-        figure instanceof Monster &&
-        figure !== monster &&
-        gameManager.editionManager.deckData(figure).name === deckData.name &&
-        gameManager.editionManager.deckData(figure).edition === deckData.edition
-      ) {
+    this.sameDeckMonsters(monster)
+      .filter((figure) => figure !== monster)
+      .forEach((figure) => {
         figure.ability = monster.ability;
 
         if (figure.drawExtra) {
           this.drawExtra(figure);
         }
-      }
-    });
+      });
   }
 
-  rpgSameDeck(monster: Monster): Monster[] {
+  // all monsters using the ability deck of the monster, the monster included
+  sameDeckMonsters(monster: Monster): Monster[] {
     const deckData = gameManager.editionManager.deckData(monster);
-    return this.game.figures.filter((figure) => {
-      if (figure instanceof Monster) {
-        const otherDeckData = gameManager.editionManager.deckData(figure);
-        return deckData.name === otherDeckData.name && deckData.edition === otherDeckData.edition;
-      }
-      return false;
-    }) as Monster[];
+    return this.game.figures.filter(
+      (figure) => figure instanceof Monster && sameIdentifier(deckData, gameManager.editionManager.deckData(figure))
+    ) as Monster[];
   }
 
   drawnAbilities(monster: Monster): number {

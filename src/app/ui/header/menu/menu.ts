@@ -8,6 +8,7 @@ import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { ObjectiveData } from 'src/app/game/model/data/ObjectiveData';
 import { GameState } from 'src/app/game/model/Game';
@@ -261,9 +262,7 @@ export class MainMenuComponent implements OnInit {
     return gameManager.editionManager
       .monstersData()
       .every((monsterData) =>
-        gameManager.game.figures.some(
-          (figure) => figure instanceof MonsterData && figure.name === monsterData.name && figure.edition === monsterData.edition
-        )
+        gameManager.game.figures.some((figure) => figure instanceof MonsterData && sameIdentifier(figure, monsterData))
       );
   }
 

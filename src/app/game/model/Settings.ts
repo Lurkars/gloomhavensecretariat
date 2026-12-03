@@ -21,7 +21,7 @@ export class Settings {
   alwaysFhSolo: boolean = false;
   alwaysGh2eImbuement: boolean = false;
   alwaysHazardousTerrain: boolean = false;
-  alwaysLootApplyDialog = false;
+  alwaysLootApplyDialog: boolean = false;
   alwaysLootDeck: boolean = false;
   amAdvantage: boolean = true;
   amAdvantageHouseRule: boolean = false;
@@ -200,12 +200,12 @@ export class Settings {
   serverUrl: string | undefined;
   serverWss: boolean = false;
   showBossMonster: boolean = true;
-  showAllSections = false;
+  showAllSections: boolean = false;
   showExpandedAbilityCard: boolean = false;
   showExpandedStatCard: boolean = false;
   showFullAbilityCard: boolean = false;
   showHiddenMonster: boolean = false;
-  showOnlyUnfinishedScenarios = false;
+  showOnlyUnfinishedScenarios: boolean = false;
   sortFigures: boolean = true;
   soundboardSounds: Sound[] = [];
   spoilers: string[] = [];

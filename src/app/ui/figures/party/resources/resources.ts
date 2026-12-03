@@ -6,6 +6,7 @@ import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { CharacterResources } from 'src/app/game/businesslogic/LootManager';
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { LootType, resourceLootTypes } from 'src/app/game/model/data/Loot';
 import { Party } from 'src/app/game/model/Party';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -105,7 +106,7 @@ export class PartyResourcesDialogComponent implements OnInit {
     return gameManager.game.figures
       .filter((figure) => figure instanceof Character)
       .map((figure) => {
-        const character = this.characters.find((character) => character.edition === figure.edition && character.name === figure.name);
+        const character = this.characters.find((character) => sameIdentifier(character, figure));
         return character
           ? { character: figure, gold: character.progress.gold, experience: character.progress.experience, loot: character.progress.loot }
           : undefined;

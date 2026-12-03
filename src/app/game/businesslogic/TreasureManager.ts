@@ -1,12 +1,12 @@
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { Condition, ConditionName } from 'src/app/game/model/data/Condition';
-import { CountIdentifier, Identifier } from 'src/app/game/model/data/Identifier';
+import { CountIdentifier, Identifier, sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { LootType } from 'src/app/game/model/data/Loot';
 import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
 import { TreasureData, TreasureReward, TreasureRewardType } from 'src/app/game/model/data/RoomData';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { Game } from 'src/app/game/model/Game';
 import { GameScenarioModel, Scenario } from 'src/app/game/model/Scenario';
 
@@ -217,11 +217,7 @@ export class TreasureManager {
               const identifier = new CountIdentifier(item.id, item.edition);
               if (reward.type === TreasureRewardType.item || reward.type === TreasureRewardType.itemFh) {
                 if (settingsManager.settings.characterItems || settingsManager.settings.characterSheet) {
-                  if (
-                    character.progress.items.find(
-                      (existing) => existing.name === identifier.name && existing.edition === identifier.edition
-                    )
-                  ) {
+                  if (character.progress.items.find((existing) => sameIdentifier(existing, identifier))) {
                     const sellValue = gameManager.itemManager.itemSellValue(item);
                     character.progress.gold += sellValue;
                     gameManager.personalQuestManager.trackPersonalQuestProgress(
@@ -272,20 +268,8 @@ export class TreasureManager {
         if (reward.value) {
           const scenario = new GameScenarioModel('' + reward.value, edition);
           if (
-            !this.game.party.manualScenarios.find(
-              (scenarioModel) =>
-                scenarioModel.index === scenario.index &&
-                scenarioModel.edition === scenario.edition &&
-                scenarioModel.group === scenario.group &&
-                !scenarioModel.custom
-            ) &&
-            !this.game.party.scenarios.find(
-              (scenarioModel) =>
-                scenarioModel.index === scenario.index &&
-                scenarioModel.edition === scenario.edition &&
-                scenarioModel.group === scenario.group &&
-                !scenarioModel.custom
-            )
+            !this.game.party.manualScenarios.find((scenarioModel) => sameScenario(scenarioModel, scenario) && !scenarioModel.custom) &&
+            !this.game.party.scenarios.find((scenarioModel) => sameScenario(scenarioModel, scenario) && !scenarioModel.custom)
           ) {
             this.game.party.manualScenarios.push(scenario);
           }

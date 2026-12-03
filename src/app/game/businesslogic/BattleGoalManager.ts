@@ -2,7 +2,7 @@ import { moveItemInArray } from '@angular/cdk/drag-drop';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { BattleGoal } from 'src/app/game/model/data/BattleGoal';
-import { Identifier } from 'src/app/game/model/data/Identifier';
+import { Identifier, sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { Game } from 'src/app/game/model/Game';
 
 export class BattleGoalManager {
@@ -68,9 +68,7 @@ export class BattleGoalManager {
             !filtered ||
             !this.game.filteredBattleGoals ||
             this.game.filteredBattleGoals.length === 0 ||
-            !this.game.filteredBattleGoals.find(
-              (identifier) => battleGoal.edition === identifier.edition && battleGoal.name === identifier.name
-            )
+            !this.game.filteredBattleGoals.find((identifier) => sameIdentifier(battleGoal, identifier))
         )
       )
       .filter(
@@ -111,7 +109,7 @@ export class BattleGoalManager {
             figure instanceof Character &&
             (!characterFilter || figure !== characterFilter) &&
             figure.battleGoals &&
-            figure.battleGoals.find((identifier) => battleGoal.edition === identifier.edition && battleGoal.name === identifier.name)
+            figure.battleGoals.find((identifier) => sameIdentifier(battleGoal, identifier))
         )
     );
   }
@@ -127,9 +125,7 @@ export class BattleGoalManager {
   }
 
   getBattleGoal(identifier: Identifier): BattleGoal | undefined {
-    return this.getBattleGoals(undefined, true).find(
-      (battleGoal) => battleGoal.edition === identifier.edition && battleGoal.name === identifier.name
-    );
+    return this.getBattleGoals(undefined, true).find((battleGoal) => sameIdentifier(battleGoal, identifier));
   }
 
   canSelectBattleGoal(character: Character, index: number): boolean {

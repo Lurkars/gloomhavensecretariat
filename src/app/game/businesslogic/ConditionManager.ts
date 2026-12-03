@@ -999,12 +999,19 @@ export class ConditionManager {
           entityCondition.lastState = entityCondition.state;
           entityCondition.state = EntityConditionState.turn;
           if (entityCondition.name === ConditionName.wound || entityCondition.name === ConditionName.wound_x) {
-            entity.health = entity.health - entityCondition.value - gameManager.specialActionsManager.woundBonus(figure);
-
-            if (
+            const damage = entityCondition.value + gameManager.specialActionsManager.woundBonus(figure);
+            const negated =
               entity instanceof Character &&
-              entity.progress.equippedItems.find((identifier) => identifier.edition === 'cs' && identifier.name === '71')
-            ) {
+              entity.progress.equippedItems.some((identifier) => identifier.edition === 'cs' && identifier.name === '71');
+
+            // ward and brittle react on the damage before it is applied (like EntityManager.changeHealth), within the current state change
+            if (!negated) {
+              this.sufferDamageHighlightConditions(entity, figure, -damage, true);
+            }
+
+            entity.health = entity.health - damage;
+
+            if (negated) {
               entity.health = entity.health + entityCondition.value + 1;
               const heal = new EntityCondition(ConditionName.heal, 1);
               entity.entityConditions.push(heal);
@@ -1016,13 +1023,6 @@ export class ConditionManager {
             entityCondition.highlight = true;
             setTimeout(() => {
               entityCondition.highlight = false;
-              if (
-                !(entity instanceof Character) ||
-                !entity.progress.equippedItems.find((identifier) => identifier.edition === 'cs' && identifier.name === '71')
-              ) {
-                this.sufferDamageHighlightConditions(entity, figure, -entityCondition.value, true);
-                gameManager.entityManager.checkHealth(entity, figure);
-              }
             }, 1000 * settingsManager.settings.animationSpeed);
           }
         }

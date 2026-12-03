@@ -5,6 +5,7 @@ import { Action, ActionType } from 'src/app/game/model/data/Action';
 import { ConditionName } from 'src/app/game/model/data/Condition';
 import { Element } from 'src/app/game/model/data/Element';
 import { Enhancement, EnhancementAction } from 'src/app/game/model/data/Enhancement';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
 import { Game } from 'src/app/game/model/Game';
 
@@ -356,9 +357,8 @@ export class EnhancementsManager {
       return false;
     }
     characterModel.progress.enhancements = enhancements;
-    const current = this.game.figures.find(
-      (figure) => figure instanceof Character && figure.edition === characterModel.edition && figure.name === characterModel.name
-    ) as Character | undefined;
+    const current = this.game.figures.find((figure) => figure instanceof Character && sameIdentifier(figure, characterModel)) as
+      Character | undefined;
     if (current) {
       this.previousEnhancements(current, this.temporary);
     }
@@ -372,9 +372,7 @@ export class EnhancementsManager {
       character.progress.enhancements = [];
     }
     if (!temporary) {
-      const previousCharacters = this.game.party.retirements.filter(
-        (model) => model.edition === character.edition && model.name === character.name
-      );
+      const previousCharacters = this.game.party.retirements.filter((model) => sameIdentifier(model, character));
       previousCharacters.forEach((previousCharacter) => {
         if (previousCharacter && previousCharacter.progress && previousCharacter.progress.enhancements) {
           character.progress.enhancements.push(

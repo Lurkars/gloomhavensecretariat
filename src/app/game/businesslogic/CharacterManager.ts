@@ -5,6 +5,7 @@ import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
 import { Condition, ConditionName } from 'src/app/game/model/data/Condition';
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { LootType } from 'src/app/game/model/data/Loot';
 import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
@@ -133,7 +134,7 @@ export class CharacterManager {
   addCharacter(characterData: CharacterData, level: number) {
     if (
       !this.game.figures.some((figure) => {
-        return figure instanceof Character && figure.name === characterData.name && figure.edition === characterData.edition;
+        return figure instanceof Character && sameIdentifier(figure, characterData);
       })
     ) {
       const character: Character = new Character(characterData, level);

@@ -4,7 +4,7 @@ import { Component, inject } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { Scenario } from 'src/app/game/model/Scenario';
 import { ScenarioRequirementsComponent, ScenarioRequirementsDialogComponent } from 'src/app/ui/figures/party/requirements/requirements';
 import { StatisticsDialogComponent } from 'src/app/ui/figures/party/statistics/statistics-dialog';
@@ -152,10 +152,7 @@ export class ScenarioChartPopupDialog {
         (value) =>
           gameManager.editionManager
             .sectionData(this.scenario.edition)
-            .find(
-              (sectionData) =>
-                sectionData.index === value.index && sectionData.edition === value.edition && sectionData.group === value.group
-            ) as ScenarioData
+            .find((sectionData) => sameScenario(sectionData, value)) as ScenarioData
       )
       .find((conclusionData) => conclusionData.parent === this.scenario.index && conclusionData.group === this.scenario.group);
 

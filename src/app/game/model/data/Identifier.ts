@@ -39,3 +39,10 @@ export class AdditionalIdentifier extends Identifier {
     return this.edition === other.edition && this.marker === other.marker && this.name === other.name && this.type === other.type;
   }
 }
+
+export function sameIdentifier(
+  a: { name?: string; edition?: string } | undefined,
+  b: { name?: string; edition?: string } | undefined
+): boolean {
+  return !!a && !!b && a.name === b.name && a.edition === b.edition;
+}

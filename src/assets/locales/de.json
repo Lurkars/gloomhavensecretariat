@@ -1994,6 +1994,10 @@
     "scenario": {
       "": "Szenario",
       "hint": "Edition, Szenario und Sektionen festlegen"
+    },
+    "settings": {
+      "": "Einstellungen",
+      "hint": "Die auf dem Server gespeicherten gemeinsamen Einstellungen ändern"
     }
   },
   "round": {
@@ -2044,6 +2048,10 @@
         "calendar": {
           "": "Durch Kalendar freigeschaltet",
           "hint": "Dieses Szenario wird durch eine Sektion im Kalendar freigeschaltet."
+        },
+        "event": {
+          "": "Durch Ereignis freigeschaltet",
+          "hint": "Dieses Szenario wird durch eine Ereigniskarte freigeschaltet, die den Ereignisstapeln hinzugefügt wird."
         },
         "exclusive": {
           "": "Exklusiv",
@@ -3517,6 +3525,7 @@
       "addItem": "Gegenstand {1} (%data.edition.{2}%) für {0}",
       "addLootCard": "Beutekarte {1} ({2}) {0} zuweisen",
       "addManualScenario": "Szenario #{0} {1} ({2}) freischalten",
+      "addManualScenarios": "Szenarien {0} ({1}) freischalten",
       "addMarker": {
         "char": "%data.characterIconColored.{2}% {1} Markierung von {0}",
         "monster": "%data.characterIconColored.{3}% {2} Markierung von {1} von {0}",

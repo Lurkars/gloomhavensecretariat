@@ -6,9 +6,11 @@ import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { LabelManager } from 'src/app/game/businesslogic/LabelManager';
 import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { LootType } from 'src/app/game/model/data/Loot';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
+import { sameScenario } from 'src/app/game/model/data/ScenarioData';
 import { StatEffectRule } from 'src/app/game/model/data/ScenarioRule';
 import { Monster } from 'src/app/game/model/Monster';
 import { Scenario } from 'src/app/game/model/Scenario';
@@ -57,10 +59,7 @@ export class ScenarioSetupComponent implements OnInit {
           this.lootConfig.push({ type: lootType, value: this.scenario.lootDeckConfig[lootType] || 0 });
           if (
             lootType === LootType.random_item &&
-            gameManager.game.party.randomItemLooted.find(
-              (model) =>
-                model.edition === this.scenario.edition && model.group === this.scenario.group && model.index === this.scenario.index
-            )
+            gameManager.game.party.randomItemLooted.find((model) => sameScenario(model, this.scenario))
           ) {
             this.lootRandomItem = true;
           }
@@ -90,11 +89,9 @@ export class ScenarioSetupComponent implements OnInit {
         gameManager.scenarioManager
           .openRooms()
           .find((room) => room.initial && room.monster.find((standee) => standee.name.split(':')[0] === monster.name)) ||
-        gameManager.game.figures.some(
-          (figure) => figure instanceof Monster && figure.name === monster.name && figure.edition === monster.edition
-        )
+        gameManager.game.figures.some((figure) => figure instanceof Monster && sameIdentifier(figure, monster))
       ) {
-        if (!this.monsters.find((m) => m.edition === monster.edition && m.name === monster.name)) {
+        if (!this.monsters.find((m) => sameIdentifier(m, monster))) {
           monster.tags = [];
           this.monsters.push(monster);
         }
@@ -114,7 +111,7 @@ export class ScenarioSetupComponent implements OnInit {
             }
           }
 
-          const otherStandee = this.monsters.find((m) => m.name === changedStandee.name && m.edition === changedStandee.edition);
+          const otherStandee = this.monsters.find((m) => sameIdentifier(m, changedStandee));
           if (!otherStandee) {
             this.hasSpoiler = true;
             this.monsters.push(changedStandee);

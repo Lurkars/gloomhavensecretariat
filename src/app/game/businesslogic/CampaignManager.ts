@@ -2,7 +2,7 @@ import { gameManager, settingsManager } from 'src/app/game/businesslogic/Manager
 import { Character } from 'src/app/game/model/Character';
 import { CampaignData, FH_PROSPERITY_STEPS, GH2E_PROSPERITY_STEPS, GH_PROSPERITY_STEPS } from 'src/app/game/model/data/EditionData';
 import { LootType } from 'src/app/game/model/data/Loot';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { Game } from 'src/app/game/model/Game';
 import { Party } from 'src/app/game/model/Party';
@@ -231,9 +231,7 @@ export class CampaignManager {
   }
 
   manualScenario(scenarioData: ScenarioData): GameScenarioModel | undefined {
-    return this.game.party.manualScenarios.find(
-      (model) => model.index === scenarioData.index && model.edition === scenarioData.edition && model.group === scenarioData.group
-    );
+    return this.game.party.manualScenarios.find((model) => sameScenario(model, scenarioData));
   }
 
   // scenarios already available can not be added manually
@@ -241,12 +239,7 @@ export class CampaignManager {
     return (
       !value ||
       !!this.manualScenario(scenarioData) ||
-      !gameManager.scenarioManager
-        .scenarioData(scenarioData.edition, false)
-        .some(
-          (available) =>
-            available.edition === scenarioData.edition && available.group === scenarioData.group && available.index === scenarioData.index
-        )
+      !gameManager.scenarioManager.scenarioData(scenarioData.edition, false).some((available) => sameScenario(available, scenarioData))
     );
   }
 
@@ -544,9 +537,7 @@ export class CampaignManager {
   }
 
   conclusionFinished(sectionData: ScenarioData): boolean {
-    return this.game.party.conclusions.some(
-      (model) => model.edition === sectionData.edition && model.index === sectionData.index && model.group === sectionData.group
-    );
+    return this.game.party.conclusions.some((model) => sameScenario(model, sectionData));
   }
 
   sectionConclusions(
@@ -635,13 +626,7 @@ export class CampaignManager {
   passWeekSections(week: number, edition: string, group: string | undefined = undefined, gainRewards: boolean = true) {
     this.weekSections(week, edition).forEach((section) => {
       const sectionData = this.weekSectionConclusion(section, edition, group);
-      if (
-        sectionData &&
-        !sectionData.repeatable &&
-        this.game.party.conclusions.some(
-          (model) => model.edition === sectionData.edition && model.index === sectionData.index && model.group === sectionData.group
-        )
-      ) {
+      if (sectionData && !sectionData.repeatable && this.game.party.conclusions.some((model) => sameScenario(model, sectionData))) {
         return;
       }
 

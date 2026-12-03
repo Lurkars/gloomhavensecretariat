@@ -11,7 +11,7 @@ import { additionalTownGuardAttackModifier, AttackModifier } from 'src/app/game/
 import { Identifier } from 'src/app/game/model/data/Identifier';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { LootType } from 'src/app/game/model/data/Loot';
-import { ScenarioData, ScenarioFinish, ScenarioRewards } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData, ScenarioFinish, ScenarioRewards } from 'src/app/game/model/data/ScenarioData';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { GameScenarioModel, Scenario } from 'src/app/game/model/Scenario';
 import { BattleGoalComponent } from 'src/app/ui/figures/battlegoal/battlegoal';
@@ -140,15 +140,7 @@ export class ScenarioSummaryComponent {
       this.conclusion = this.scenario;
       this.success = true;
       // repeatable conclusions can be solved again, others only show their rewards once solved
-      if (
-        !this.conclusion.repeatable &&
-        gameManager.game.party.conclusions.find(
-          (conclusion) =>
-            conclusion.index === this.scenario.index &&
-            conclusion.edition === this.scenario.edition &&
-            conclusion.group === this.scenario.group
-        )
-      ) {
+      if (!this.conclusion.repeatable && gameManager.game.party.conclusions.find((conclusion) => sameScenario(conclusion, this.scenario))) {
         this.rewardsOnly = true;
       }
 

@@ -253,7 +253,12 @@ export class ScenarioMenuComponent implements OnInit {
 
   manualScenario(input: HTMLInputElement, group: string | undefined) {
     input.classList.add('error');
-    const failed = gameManager.scenarioManager.addManualScenarios(this.edition, group, input.value.split(','));
+    const { scenarios, failed } = gameManager.scenarioManager.manualScenarios(this.edition, group, input.value.split(','));
+    if (scenarios.length) {
+      gameManager.stateManager.before(...gameManager.scenarioManager.manualScenariosUndoArgs(scenarios));
+      scenarios.forEach((scenarioData) => gameManager.scenarioManager.addManualScenario(scenarioData));
+      gameManager.stateManager.after();
+    }
 
     if (failed.length === 0) {
       input.classList.remove('error');

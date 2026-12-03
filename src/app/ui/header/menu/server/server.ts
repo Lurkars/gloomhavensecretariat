@@ -6,7 +6,7 @@ import { gameManager, settingsManager } from 'src/app/game/businesslogic/Manager
 import { randomUUID } from 'src/app/game/businesslogic/RandomManager';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
-import { Identifier } from 'src/app/game/model/data/Identifier';
+import { Identifier, sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { Monster } from 'src/app/game/model/Monster';
 import { Permissions } from 'src/app/game/model/Permissions';
 import { ServerInfo } from 'src/app/game/model/ServerInfo';
@@ -197,17 +197,12 @@ export class ServerMenuComponent implements OnInit {
   }
 
   hasCharacter(character: Character): boolean {
-    return (
-      this.permissions !== undefined &&
-      this.permissions.character.some((value) => value.name === character.name && value.edition === character.edition)
-    );
+    return this.permissions !== undefined && this.permissions.character.some((value) => sameIdentifier(value, character));
   }
 
   toggleCharacter(character: Character) {
     if (this.permissions) {
-      const value: Identifier | undefined = this.permissions.character.find(
-        (value) => value.name === character.name && value.edition === character.edition
-      );
+      const value: Identifier | undefined = this.permissions.character.find((value) => sameIdentifier(value, character));
       if (value) {
         this.permissions.character.splice(this.permissions.character.indexOf(value), 1);
       } else {
@@ -221,17 +216,12 @@ export class ServerMenuComponent implements OnInit {
   }
 
   hasMonster(monster: Monster): boolean {
-    return (
-      this.permissions !== undefined &&
-      this.permissions.monster.some((value) => value.name === monster.name && value.edition === monster.edition)
-    );
+    return this.permissions !== undefined && this.permissions.monster.some((value) => sameIdentifier(value, monster));
   }
 
   toggleMonster(monster: Monster) {
     if (this.permissions) {
-      const value: Identifier | undefined = this.permissions.monster.find(
-        (value) => value.name === monster.name && value.edition === monster.edition
-      );
+      const value: Identifier | undefined = this.permissions.monster.find((value) => sameIdentifier(value, monster));
       if (value) {
         this.permissions.monster.splice(this.permissions.monster.indexOf(value), 1);
       } else {
@@ -245,7 +235,7 @@ export class ServerMenuComponent implements OnInit {
   }
 
   savePermissions() {
-    gameManager.stateManager.savePermissions(this.code, this.permissions);
+    gameManager.serverSyncManager.sendPermissions(this.code, this.permissions);
     this.code = '';
     this.permissions = new Permissions();
   }

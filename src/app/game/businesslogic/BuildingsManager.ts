@@ -5,7 +5,7 @@ import { BuildingCosts, BuildingData, BuildingRewards, BuildingTrade, SelectReso
 import { herbResourceLootTypes, LootType, materialResourceLootTypes } from 'src/app/game/model/data/Loot';
 import { PersonalQuestAutotrackType } from 'src/app/game/model/data/PersonalQuest';
 import { PetCard, PetIdentifier } from 'src/app/game/model/data/PetCard';
-import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
+import { sameScenario, ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { WorldMapCoordinates } from 'src/app/game/model/data/WorldMap';
 import { Game } from 'src/app/game/model/Game';
 
@@ -187,11 +187,7 @@ export class BuildingsManager {
   }
 
   rewardSection(section: ScenarioData): ScenarioData | undefined {
-    if (
-      this.game.party.conclusions.find(
-        (model) => model.edition === section.edition && model.index === section.index && model.group === section.group
-      )
-    ) {
+    if (this.game.party.conclusions.find((model) => sameScenario(model, section))) {
       return section;
     }
 

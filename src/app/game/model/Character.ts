@@ -8,7 +8,7 @@ import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
 import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/app/game/model/data/Condition';
 import { FigureError, FigureErrorType } from 'src/app/game/model/data/FigureError';
 import { Identifier } from 'src/app/game/model/data/Identifier';
-import { Entity, entityConditionsFromModel, extraActionsFromModel } from 'src/app/game/model/Entity';
+import { Entity, entityConditionsFromModel, entityConditionsToModel, extraActionsFromModel } from 'src/app/game/model/Entity';
 import { Figure } from 'src/app/game/model/Figure';
 import { GameSummonModel, Summon } from 'src/app/game/model/Summon';
 
@@ -31,7 +31,7 @@ export class Character extends CharacterData implements Entity, Figure {
   attackModifierDeckVisible: boolean = false;
   lootCardsVisible: boolean = false;
   itemsVisible: boolean = false;
-  fullview: boolean = false;
+  fullView: boolean = false;
   attackModifierDeck: AttackModifierDeck;
 
   token: number = 0;
@@ -137,7 +137,7 @@ export class Character extends CharacterData implements Entity, Figure {
       this.active,
       this.health,
       this.maxHealth,
-      this.entityConditions.filter((condition) => !condition.temporary).map((condition) => condition.toModel()),
+      entityConditionsToModel(this.entityConditions),
       this.immunities,
       this.markers,
       this.tags || [],
@@ -160,12 +160,12 @@ export class Character extends CharacterData implements Entity, Figure {
       this.battleGoal,
       this.extraActions,
       this.extraActionsPersistent,
-      this.fullview,
+      this.fullView,
       this.abilityCards
     );
   }
 
-  fromModel(model: GameCharacterModel) {
+  fromModel(model: GameCharacterModel, server: boolean = false) {
     this.edition = model.edition;
 
     if (!this.edition) {
@@ -181,7 +181,7 @@ export class Character extends CharacterData implements Entity, Figure {
     this.title = model.title;
 
     if (!this.initiativeVisible || model.initiative <= 0 || this.initiative !== model.initiative) {
-      this.initiativeVisible = model.initiativeVisible;
+      this.initiativeVisible = !!model.initiativeVisible;
     }
 
     if (model.number) {
@@ -263,6 +263,7 @@ export class Character extends CharacterData implements Entity, Figure {
       this.attackModifierDeck.active = model.attackModifierDeck.active;
     }
     gameManager.attackModifierBuildManager.mergeAttackModifierDeck(this.attackModifierDeck, attackModifierDeck);
+
     this.attackModifierDeckVisible = !!model.attackModifierDeckVisible;
     this.lootCardsVisible = !!model.lootCardsVisible;
     this.itemsVisible = !!model.itemsVisible;
@@ -278,8 +279,9 @@ export class Character extends CharacterData implements Entity, Figure {
     this.battleGoals = model.battleGoals || [];
     this.battleGoal = model.battleGoal;
 
-    if (model.fullView) {
-      this.fullview = model.fullView;
+    // the selection of the standalone view is local, the server does not sync it
+    if (!server) {
+      this.fullView = !!model.fullView;
     }
 
     this.extraActions = extraActionsFromModel(model.extraActions);

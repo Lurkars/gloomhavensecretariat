@@ -96,7 +96,7 @@ export abstract class StandaloneCharacterBase implements OnInit {
     if (this.characterParam) {
       this.character = ghsFindCharacterByRouteId(this.characterParam);
     } else {
-      this.character = this.characters.find((character) => character.fullview) || this.characters[0] || undefined;
+      this.character = this.characters.find((character) => character.fullView) || this.characters[0] || undefined;
     }
   }
 
@@ -109,9 +109,9 @@ export abstract class StandaloneCharacterBase implements OnInit {
     if (this.character === character) {
       this.openCharacterSheet();
     } else {
-      this.characters.forEach((char) => (char.fullview = false));
+      this.characters.forEach((char) => (char.fullView = false));
       this.character = character;
-      this.character.fullview = true;
+      this.character.fullView = true;
       gameManager.stateManager.saveLocal();
       this.ghsManager.triggerUiChange();
     }

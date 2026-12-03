@@ -5,7 +5,7 @@ import { AttackModifierDeck, defaultAttackModifierCards, GameAttackModifierDeckM
 import { ChallengeDeck, GameChallengeDeckModel } from 'src/app/game/model/data/Challenges';
 import { ConditionName } from 'src/app/game/model/data/Condition';
 import { defaultElementBoard, ElementModel } from 'src/app/game/model/data/Element';
-import { Identifier } from 'src/app/game/model/data/Identifier';
+import { Identifier, sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { Loot, LootDeck, LootType } from 'src/app/game/model/data/Loot';
 import { ScenarioFinish } from 'src/app/game/model/data/ScenarioData';
 import { ScenarioRule, ScenarioRuleIdentifier } from 'src/app/game/model/data/ScenarioRule';
@@ -161,20 +161,16 @@ export class Game {
     this.entitiesCounter = model.entitiesCounter || [];
 
     model.characters.forEach((value) => {
-      let character = this.figures.find(
-        (figure) => figure instanceof Character && figure.name === value.name && figure.edition === value.edition
-      ) as Character;
+      let character = this.figures.find((figure) => figure instanceof Character && sameIdentifier(figure, value)) as Character;
       if (!character) {
         character = new Character(gameManager.editionManager.getCharacterData(value.name, value.edition), value.level);
         this.figures.push(character);
       }
-      character.fromModel(value);
+      character.fromModel(value, server);
     });
 
     model.monsters.forEach((value) => {
-      let monster = this.figures.find(
-        (figure) => figure instanceof Monster && figure.name === value.name && figure.edition === value.edition
-      ) as Monster;
+      let monster = this.figures.find((figure) => figure instanceof Monster && sameIdentifier(figure, value)) as Monster;
       if (!monster) {
         monster = new Monster(gameManager.editionManager.getMonsterData(value.name, value.edition));
         this.figures.push(monster);

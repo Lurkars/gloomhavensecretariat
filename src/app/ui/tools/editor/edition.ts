@@ -6,6 +6,7 @@ import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { Condition, ConditionName, ConditionType } from 'src/app/game/model/data/Condition';
 import { DeckData } from 'src/app/game/model/data/DeckData';
 import { EditionData } from 'src/app/game/model/data/EditionData';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { HeaderComponent } from 'src/app/ui/header/header';
 import { downloadJson } from 'src/app/ui/helper/Static';
@@ -99,11 +100,7 @@ export class EditionEditorComponent implements OnInit {
           try {
             const character: CharacterData = JSON.parse(reader.result as string);
             if (character) {
-              if (
-                !this.editionData.characters.find(
-                  (characterData) => character.name === characterData.name && character.edition === characterData.edition
-                )
-              ) {
+              if (!this.editionData.characters.find((characterData) => sameIdentifier(character, characterData))) {
                 this.editionData.characters.push(new CharacterData(character));
                 this.editionDataToJson();
               }
@@ -132,11 +129,7 @@ export class EditionEditorComponent implements OnInit {
           try {
             const monster: MonsterData = JSON.parse(reader.result as string);
             if (monster) {
-              if (
-                !this.editionData.monsters.find(
-                  (monsterData) => monster.name === monsterData.name && monster.edition === monsterData.edition
-                )
-              ) {
+              if (!this.editionData.monsters.find((monsterData) => sameIdentifier(monster, monsterData))) {
                 this.editionData.monsters.push(new MonsterData(monster));
                 this.editionDataToJson();
               }
@@ -165,7 +158,7 @@ export class EditionEditorComponent implements OnInit {
           try {
             const deck: DeckData = JSON.parse(reader.result as string);
             if (deck) {
-              if (!this.editionData.decks.find((deckData) => deck.name === deckData.name && deck.edition === deckData.edition)) {
+              if (!this.editionData.decks.find((deckData) => sameIdentifier(deck, deckData))) {
                 this.editionData.decks.push(deck);
                 this.editionDataToJson();
               }

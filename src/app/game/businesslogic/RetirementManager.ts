@@ -2,7 +2,7 @@ import { gameManager, settingsManager } from 'src/app/game/businesslogic/Manager
 import { BuildingModel } from 'src/app/game/model/Building';
 import { Character, GameCharacterModel } from 'src/app/game/model/Character';
 import { BuildingData } from 'src/app/game/model/data/BuildingData';
-import { CountIdentifier } from 'src/app/game/model/data/Identifier';
+import { CountIdentifier, sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { LootType, resourceLootTypes } from 'src/app/game/model/data/Loot';
 import { PersonalQuest } from 'src/app/game/model/data/PersonalQuest';
@@ -73,8 +73,8 @@ export class RetirementManager {
   reactivatable(model: GameCharacterModel): boolean {
     return (
       this.game.party.retirements.includes(model) &&
-      !this.game.figures.some((figure) => figure instanceof Character && figure.name === model.name && figure.edition === model.edition) &&
-      !this.game.party.availableCharacters.some((other) => other.name === model.name && other.edition === model.edition)
+      !this.game.figures.some((figure) => figure instanceof Character && sameIdentifier(figure, model)) &&
+      !this.game.party.availableCharacters.some((other) => sameIdentifier(other, model))
     );
   }
 
@@ -129,9 +129,7 @@ export class RetirementManager {
       retirement.reservedRandomItem = items.pop();
     }
 
-    retirement.alreadyRetired = this.game.party.retirements.some(
-      (retired) => retired.edition === character.edition && retired.name === character.name
-    );
+    retirement.alreadyRetired = this.game.party.retirements.some((retired) => sameIdentifier(retired, character));
     return retirement;
   }
 

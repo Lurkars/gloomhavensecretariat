@@ -261,3 +261,10 @@ export class ScenarioOverlay {
   values: (string | number | boolean)[] = [];
   marker: string = '';
 }
+
+export function sameScenario(
+  a: { edition: string; group?: string; index: string } | undefined,
+  b: { edition: string; group?: string; index: string } | undefined
+): boolean {
+  return !!a && !!b && a.edition === b.edition && a.group === b.group && a.index === b.index;
+}

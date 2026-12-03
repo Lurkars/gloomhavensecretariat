@@ -3,6 +3,7 @@ import { Component } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { BattleGoal } from 'src/app/game/model/data/BattleGoal';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { BattleGoalComponent } from 'src/app/ui/figures/battlegoal/battlegoal';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
@@ -40,16 +41,12 @@ export class BattleGoalSetupDialog {
         (!edition || battleGoal.edition !== edition) &&
         gameManager.battleGoalManager
           .getBattleGoals(true, true)
-          .find((other) => battleGoal.alias && other.edition === battleGoal.alias.edition && other.name === battleGoal.alias.name) !=
-          undefined) ||
+          .find((other) => battleGoal.alias && sameIdentifier(other, battleGoal.alias)) != undefined) ||
       (edition &&
         battleGoal.edition !== edition &&
         gameManager.battleGoalManager
           .getBattleGoals(true, true)
-          .find(
-            (other) =>
-              other.edition === edition && other.alias && battleGoal.edition === other.alias.edition && battleGoal.name === other.alias.name
-          ) !== undefined) ||
+          .find((other) => other.edition === edition && other.alias && sameIdentifier(battleGoal, other.alias)) !== undefined) ||
       false
     );
   }

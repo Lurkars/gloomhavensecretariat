@@ -12,4 +12,5 @@ export class Permissions {
   attackModifiers: boolean = false;
   lootDeck: boolean = false;
   party: boolean = false;
+  settings: boolean = false;
 }

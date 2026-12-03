@@ -7,6 +7,7 @@ import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
+import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { ItemData, ItemFlags, ItemSlot } from 'src/app/game/model/data/ItemData';
 import { LootType, resourceLootTypes } from 'src/app/game/model/data/Loot';
 import { ItemsBrewDialog } from 'src/app/ui/figures/items/brew/brew';
@@ -372,7 +373,7 @@ export class ItemsDialogComponent implements OnInit {
 
     this.specialItems = gameManager.game.party.specialItems.map((value, i, self) => {
       const itemData = gameManager.itemManager.getItem(value.name, value.edition, true) || new ItemData();
-      const count = self.filter((other) => other.edition === value.edition && other.name === value.name).indexOf(value) + 1;
+      const count = self.filter((other) => sameIdentifier(other, value)).indexOf(value) + 1;
       return { item: itemData, count: count };
     });
   }

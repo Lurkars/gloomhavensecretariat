@@ -2,7 +2,13 @@ import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Action } from 'src/app/game/model/data/Action';
 import { ConditionName, EntityCondition, GameEntityConditionModel } from 'src/app/game/model/data/Condition';
 import { SummonData } from 'src/app/game/model/data/SummonData';
-import { Entity, entityConditionsFromModel, EntityValueFunction, extraActionsFromModel } from 'src/app/game/model/Entity';
+import {
+  Entity,
+  entityConditionsFromModel,
+  entityConditionsToModel,
+  EntityValueFunction,
+  extraActionsFromModel
+} from 'src/app/game/model/Entity';
 
 export enum SummonState {
   new = 'new',
@@ -122,7 +128,7 @@ export class Summon implements Entity {
       this.level,
       this.health,
       this.maxHealth,
-      this.entityConditions.filter((condition) => !condition.temporary).map((condition) => condition.toModel()),
+      entityConditionsToModel(this.entityConditions),
       this.immunities,
       this.markers,
       this.tags || [],
