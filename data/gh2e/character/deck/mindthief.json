@@ -32,7 +32,10 @@
           "subActions": [
             {
               "type": "move",
-              "value": 1
+              "value": 1,
+              "enhancementTypes": [
+                "square"
+              ]
             }
           ]
         },
@@ -64,6 +67,9 @@
         {
           "type": "attack",
           "value": 3,
+          "enhancementTypes": [
+            "diamond"
+          ],
           "subActions": [
             {
               "type": "custom",
@@ -81,7 +87,7 @@
               "type": "condition",
               "value": "invisible",
               "enhancementTypes": [
-                "diamond"
+                "diamond_plus"
               ],
               "subActions": [
                 {
@@ -817,6 +823,17 @@
           "type": "custom",
           "value": "%data.custom.gh2e.mindthief.abilities.160.1%",
           "small": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "element",
+              "value": "dark"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomRound": true,
@@ -883,6 +900,9 @@
             {
               "type": "condition",
               "value": "strengthen",
+              "enhancementTypes": [
+                "diamond_plus"
+              ],
               "subActions": [
                 {
                   "type": "specialTarget",
@@ -1251,7 +1271,7 @@
               "type": "condition",
               "value": "invisible",
               "enhancementTypes": [
-                "diamond"
+                "diamond_plus"
               ],
               "subActions": [
                 {
