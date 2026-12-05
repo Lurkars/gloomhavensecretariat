@@ -307,7 +307,93 @@
         "4": "Whenever you short rest, you may %game.element.consume.wild% to %game.card.recover% on spent %game.items.slots.onehand% or %game.items.slots.twohand% item",
         "5": "Once each scenario, during ordering of initiative, after all ability cards have been revealed, %game.element.wild%",
         "6": "Have five active %game.action.custom.fh-infusion% bonuses",
-        "7": "Kill at least four enemies, but never attack"
+        "7": "Kill at least four enemies, but never attack",
+        "8": "When this %game.action.custom.fh-infusion% or another %game.action.custom.fh-infusion% is played, perform:",
+        "abilities": {
+          "185": {
+            "1": "Add %game.action.move.valueSign:1% and %game.action.jump% to all your move abilities."
+          },
+          "187": {
+            "1": "Add %game.condition.wound% and %game.condition.muddle% to all your melee attacks."
+          },
+          "188": {
+            "1": "%game.action.teleport% to any unoccupied hex adjacent to the furthest enemy targeted by the attack ability."
+          },
+          "191": {
+            "1": "Create four 1-hex obstacles in empty hexes within %game.action.range:3%.",
+            "2": "All enemies adjacent to at least two of the created obstacles suffer %game.damage:2%."
+          },
+          "193": {
+            "1": "All enemies adjacent to any hex you enter during this movement suffer %game.damage:1%."
+          },
+          "194": {
+            "1": "%game.action.attack.valueSign:1% for each pair of active %game.action.custom.fh-infusion%.",
+            "2": "%game.action.move.valueSign:1% for each pair of active %game.action.custom.fh-infusion%."
+          },
+          "195": {
+            "1": "All enemies within %game.action.range:3% that target one of your adjacent allies with an attack this round target you with that attack instead, regardless of the attack's range."
+          },
+          "196": {
+            "1": "Whenever you do not have %game.condition.disarm%, gain %game.condition.disarm%.",
+            "2": "This summon is affected by all your active %game.action.custom.fh-infusion%."
+          },
+          "197": {
+            "1": "Grant one of your summons or self:"
+          },
+          "198": {
+            "1": "Add %game.action.target.valueSign:1% for each pair of active %game.action.custom.fh-infusion%."
+          },
+          "199": {
+            "1": "Your current and maximum hit point values are increased by 3. You are immune to %game.condition.curse%."
+          },
+          "200": {
+            "1": "Create one 1-hex obstacle in an empty hex within %game.action.range:5%.",
+            "2": "all enemies adjacent to the created obstacle"
+          },
+          "201": {
+            "1": "Add %game.action.retaliate.valueSign:1% for each pair of active %game.action.custom.fh-infusion%."
+          },
+          "203": {
+            "1": "After an adjacent enemy attacks you, that enemy gains %game.condition.curse%."
+          },
+          "204": {
+            "1": "1 enemy within 4 hexes",
+            "2": "Move any waning element to the strong column."
+          },
+          "205": {
+            "1": "Add %game.condition.regenerate% to all your heal abilities.",
+            "2": "While this card is in your active area this round, your abilities and attack modifier cards treat it as a pair of active %game.action.custom.fh-infusion%."
+          },
+          "207": {
+            "1": "After each of your attack abilities, perform %game.action.move:2%.",
+            "2": "Grant one adjacent ally:"
+          },
+          "208": {
+            "1": "You may target the same enemy multiple times with this ability.",
+            "2": "Add %game.action.attack.valueSign:2% to your next attack ability this round.",
+            "3": "Add %game.action.attack.valueSign:1% instead: "
+          },
+          "209": {
+            "1": "Add %game.action.shield.valueSign:1% for each pair of active %game.action.custom.fh-infusion%."
+          },
+          "210": {
+            "1": "All adjacent enemies suffer %game.damage:1%."
+          },
+          "211": {
+            "1": "Whenever you play an %game.action.custom.fh-infusion%, you may have this summon perform all abilities triggered by that %game.action.custom.fh-infusion% instead of you.",
+            "2": "This summon is affected by all your active %game.action.custom.fh-infusion%."
+          },
+          "212": {
+            "1": "Negate the next %game.damage% you would suffer from a melee attack this round, and the attacker suffers %game.damage:4%."
+          },
+          "213": {
+            "1": "Add %game.action.target.valueSign:1% to all your melee attack abilities."
+          },
+          "214": {
+            "1": "Create one 3-hex obstacle in empty hexes within %game.action.range:4%.",
+            "2": "All enemies adjacent to the created obstacle suffer %game.damage:4% and gain %game.condition.stun%."
+          }
+        }
       },
       "coral": {
         "1": "If you performed a %data.action.custom.fh-tides% action this round, %game.attackmodifier.plus2% instead",
