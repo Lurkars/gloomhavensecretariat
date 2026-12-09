@@ -8,6 +8,12 @@
     "high",
     "over"
   ],
+  "identityColors": [
+    "#00a6ce",
+    "#7ac142",
+    "#edb633",
+    "#ef2947"
+  ],
   "defaultIdentity": 1,
   "handSize": 9,
   "traits": [

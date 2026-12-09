@@ -1084,11 +1084,11 @@
       @case (ActionType.identity) {
         <span
           class="action-identity-box"
-          [ngClass]="['identity-' + identityPosition, action.small ? 'small' : '']"
+          [ngClass]="['identity-' + identityPosition, action.small ? 'small' : '', identityFull ? 'identity-full' : '']"
           [style.--ghs-identity-color]="identityColor"
         >
-          @if (identityIcon) {
-            <span class="action-identity-marker"><img [src]="identityIcon" /></span>
+          @for (identity of identityIcons; track $index) {
+            <span class="action-identity-marker" [style.--ghs-identity-color]="identity.color"><img [src]="identity.icon" /></span>
           }
           <span class="action-identity-content">
             @for (subAction of subActions | trackUUID; track subAction._trackUUID; let index = $index) {

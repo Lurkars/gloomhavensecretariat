@@ -997,6 +997,22 @@
         border-left: 0.1em solid var(--ghs-identity-color);
       }
     }
+
+    // more than two identities (e.g. Drill pressure): all rows share the same width, content aligned after the markers
+    // (only exceptionally long content exceeds it)
+    &.identity-full {
+      width: 100%;
+      min-width: 12.6em;
+
+      .action-identity-content {
+        align-items: flex-start;
+      }
+    }
+  }
+
+  // no space for the common width next to other actions
+  .action-grid[style*='--ghs-grid-columns: 2'] .action-identity-box.identity-full {
+    min-width: 0;
   }
 
   .action-default:has(> .action-concatenation > .subaction-identity) {

@@ -525,7 +525,84 @@
         "4": "Whenever you would gain %game.condition.poison%, you may suffer %game.damage:1% to prevent the condition",
         "5": "Once each scenario, when you would become exhausted, instead gain %game.condition.stun% and %game.condition.invisible%, lose all your cards, %game.card.recover% four lost cards, and then discard the recovered cards",
         "6": "Never attack",
-        "7": "For four consecutive rounds, move the pressure gauge up or down three levels from where is started the round (%game.action.custom.fh-pressure-low% to %game.action.custom.fh-pressure-over%, or vice versa)"
+        "7": "For four consecutive rounds, move the pressure gauge up or down three levels from where is started the round (%game.action.custom.fh-pressure-low% to %game.action.custom.fh-pressure-over%, or vice versa)",
+        "abilities": {
+          "418": {
+            "1": "You may destroy one adjacent obstacle to %game.action.custom.fh-pressure-up%."
+          },
+          "421": {
+            "1": "Whenever you perform an attack ability, you may %game.action.custom.fh-pressure-down% and discard this card to add %game.action.attack.valueSign:2% to one attack and gain %game.card.experience:1%."
+          },
+          "423": {
+            "1": "All adjacent enemies suffer %game.damage:1%"
+          },
+          "424": {
+            "1": "%game.card.recover% up to one level 1 card from your discard pile.",
+            "2": "+1 %game.card.recover%",
+            "3": "Add %game.action.move.valueSign:1% for each pair of cards in your discard pile."
+          },
+          "426": {
+            "1": "At the start of the next round, discard this card to play three cards instead of two, using one as initiative. At least one top and one bottom action must still be performed."
+          },
+          "427": {
+            "1": "On your next %game.action.custom.fh-pressure-up%, %game.action.custom.fh-pressure-up%%game.action.custom.fh-pressure-up% instead.",
+            "2": "On your next %game.action.custom.fh-pressure-down%, %game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down% instead."
+          },
+          "428": {
+            "1": "Spring one trap within %game.action.range:3%, applying its effects to one enemy adjacent to it.",
+            "2": "Control one enemy within %game.action.range:4%:"
+          },
+          "429": {
+            "1": "All adjacent enemies suffer %game.damage:2%."
+          },
+          "430": {
+            "1": "You cannot perform move abilities.",
+            "2": "Add %game.action.attack.valueSign:1% to all your melee attacks this round."
+          },
+          "431": {
+            "1": "Whenever you are attacked by an enemy within %game.action.range:2%, you may %game.action.custom.fh-pressure-down% to cause the attacker to suffer %game.damage:3% immediately after the attack.",
+            "2": "Discard this card when you have %game.action.custom.fh-pressure-low%."
+          },
+          "433": {
+            "1": "%game.action.custom.fh-pressure-up% or %game.action.custom.fh-pressure-down%",
+            "2": "Whenever you are attacked this round, %game.action.custom.fh-pressure-up%."
+          },
+          "435": {
+            "1": "On your next %game.damage:X% effect while adjacent to at least one enemy, one adjacent enemy suffers that %game.damage% instead."
+          },
+          "436": {
+            "1": "Whenever an ally ends their move ability adjacent to you, you may %game.action.custom.fh-pressure-up% to perform:",
+            "2": "Discard this card when you have %game.action.custom.fh-pressure-low%."
+          },
+          "438": {
+            "1": "Whenever you perform a move ability, you may %game.action.custom.fh-pressure-up% and discard this card to add %game.action.move.valueSign:2% and gain %game.card.experience:1%."
+          },
+          "439": {
+            "1": "Add %game.action.pierce.valueSign:1% for each pair of cards in your discard pile."
+          },
+          "440": {
+            "1": "You cannot perform attack abilities.",
+            "2": "At the end of each of your turns, gain %game.condition.brittle%."
+          },
+          "441": {
+            "1": "All adjacent enemies suffer %game.damage:2%.",
+            "2": "Destroy all adjacent obstacles."
+          },
+          "442": {
+            "1": "Control one enemy within %game.action.range:3%:",
+            "2": "controlled enemy",
+            "3": "Treat the next %game.damage% trap you spring during this movement as a %game.action.heal% trap instead, with a %game.action.heal% value equal to the trap's %game.damage% value."
+          },
+          "443": {
+            "1": "All adjacent enemies suffer %game.damage:1%."
+          },
+          "444": {
+            "1": "Play four cards from your lost pile and, for each card, perform either its top or bottom action, activating any one pressure effect on each action regardless of your current pressure.",
+            "2": "You become exhausted.",
+            "3": "Once per turn, when you perform an attack ability, you may %game.action.custom.fh-pressure-down% to add %game.action.attack.valueSign:3% to one attack, or, when you perform a move ability, you may %game.action.custom.fh-pressure-up% to add %game.action.move.valueSign:3%.",
+            "4": "When you have %game.action.custom.fh-pressure-low% or %game.action.custom.fh-pressure-over% at the end of your turn, %game.damage:5% and discard this card."
+          }
+        }
       },
       "fist": {
         "1": "Create one 1-hex icy terrain tile in a featureless hex adjacent to the target",

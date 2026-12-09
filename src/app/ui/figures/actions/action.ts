@@ -145,9 +145,11 @@ export class ActionComponent implements OnInit, OnChanges, AfterViewInit {
   hasAOE: boolean = false;
 
   // identity actions (e.g. Blinkblade fast/slow): first identity aligned start, last aligned end
-  identityIcon: string = '';
+  // several identities separated by '|' (e.g. Drill pressure "0|1") show one marker each
+  identityIcons: { icon: string; color: string }[] = [];
   identityColor: string = '';
   identityPosition: 'start' | 'end' | '' = '';
+  identityFull: boolean = false;
   cardConcat: boolean = false;
 
   statRelative: boolean = false;
@@ -486,16 +488,24 @@ export class ActionComponent implements OnInit, OnChanges, AfterViewInit {
   }
 
   updateIdentity(): void {
-    this.identityIcon = '';
+    this.identityIcons = [];
     this.identityColor = '';
     this.identityPosition = '';
+    this.identityFull = false;
     if (this.action && this.action.type === ActionType.identity && this.character) {
-      const identity = EntityValueFunction(this.action.value);
-      this.identityIcon = gameManager.characterManager.characterIdentityIcon(this.character.name, identity);
-      this.identityColor = gameManager.characterManager.characterIdentityColor(this.character.name, identity);
-      if (identity === 0) {
+      const character = this.character;
+      const identities = ('' + this.action.value).split('|').map((value) => EntityValueFunction(value));
+      this.identityIcons = identities.map((identity) => ({
+        icon: gameManager.characterManager.characterIdentityIcon(character.name, identity),
+        color: gameManager.characterManager.characterIdentityColor(character.name, identity)
+      }));
+      this.identityColor = this.identityIcons[this.identityIcons.length - 1].color;
+      // with more than two identities (e.g. Drill pressure) all identity boxes share the same width
+      if (character.identities.length > 2) {
+        this.identityFull = true;
+      } else if (identities.length === 1 && identities[0] === 0) {
         this.identityPosition = 'start';
-      } else if (identity === this.character.identities.length - 1) {
+      } else if (identities.length === 1 && identities[0] === character.identities.length - 1) {
         this.identityPosition = 'end';
       }
     }
@@ -541,7 +551,9 @@ export class ActionComponent implements OnInit, OnChanges, AfterViewInit {
     this.additionalSubActions = JSON.parse(JSON.stringify(this.action.subActions));
     this.hasAOE =
       this.additionalSubActions.some((subAction, index) => index === 0 && subAction.type === ActionType.area) &&
-      (this.action.type !== ActionType.element || this.action.valueType !== ActionValueType.minus);
+      (this.action.type !== ActionType.element || this.action.valueType !== ActionValueType.minus) &&
+      // an area inside a concatenation (e.g. Drill pressure row) is rendered inline as one of its items
+      this.action.type !== ActionType.concatenation;
     if (this.monster && settingsManager.settings.calculateStats && !this.relative) {
       const newSubActions: Action[] = [];
       const stat = gameManager.monsterManager.getStat(this.monster, this.monster.boss ? MonsterType.boss : MonsterType.normal);
