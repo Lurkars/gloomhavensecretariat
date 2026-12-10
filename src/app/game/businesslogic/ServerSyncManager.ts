@@ -14,6 +14,8 @@ export class ServerSyncManager {
   serverVersion: string = '';
   automaticTheme: boolean = true;
   private pendingMigration: Promise<void> | undefined;
+  // the game code each socket joined with, the code setting can change while connected
+  private wsCodes = new WeakMap<WebSocket, string>();
 
   constructor(game: Game) {
     this.game = game;
@@ -55,12 +57,18 @@ export class ServerSyncManager {
       const protocol = settingsManager.settings.serverWss ? 'wss://' : 'ws://';
       const url = this.buildWsUrl(protocol, settingsManager.settings.serverUrl, settingsManager.settings.serverPort);
       if (settingsManager.settings.logServerMessages) console.debug('WS preparing ' + url);
-      this.ws = new WebSocket(url);
-      this.ws.onmessage = (ev) => this.onMessage(ev);
-      this.ws.onopen = (ev) => this.onOpen(ev);
-      this.ws.onclose = (ev) => this.onClose(ev);
-      this.ws.onerror = (ev) => this.onError(ev);
+      this.setSocket(new WebSocket(url), settingsManager.settings.serverCode);
     }
+  }
+
+  // the socket sends for the code it joins with, changing the code setting needs a reconnect
+  setSocket(ws: WebSocket, code: string) {
+    this.wsCodes.set(ws, code);
+    this.ws = ws;
+    ws.onmessage = (ev) => this.onMessage(ev);
+    ws.onopen = (ev) => this.onOpen(ev);
+    ws.onclose = (ev) => this.onClose(ev);
+    ws.onerror = (ev) => this.onError(ev);
   }
 
   disconnect() {
@@ -353,16 +361,22 @@ export class ServerSyncManager {
   }
 
   connected(ws: WebSocket | undefined = this.ws): ws is WebSocket {
-    return !!ws && ws.readyState === WebSocket.OPEN && !!settingsManager.settings.serverCode;
+    return !!ws && ws.readyState === WebSocket.OPEN && !!this.wsCodes.get(ws);
   }
 
-  // sends a message for the own game code, false if not connected
+  // the game code of the open connection, not the code setting, which can change while connected
+  connectedCode(): string | undefined {
+    const ws = this.ws;
+    return this.connected(ws) ? this.wsCodes.get(ws) : undefined;
+  }
+
+  // sends a message for the game code the socket joined with, false if not connected
   send(type: string, data: Record<string, unknown> = {}, ws: WebSocket | undefined = this.ws): boolean {
     if (!this.connected(ws)) {
       return false;
     }
     if (settingsManager.settings.logServerMessages) console.debug('WS sending ' + type);
-    ws.send(JSON.stringify({ code: settingsManager.settings.serverCode, type: type, ...data }));
+    ws.send(JSON.stringify({ code: this.wsCodes.get(ws), type: type, ...data }));
     return true;
   }
 
