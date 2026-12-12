@@ -1,1 +1,0 @@
-import{d as C,f as v}from"./chunk-DsSMfuTu.js";import"./main-7MCPUNHV.js";export{v as createArchitectureServices};
