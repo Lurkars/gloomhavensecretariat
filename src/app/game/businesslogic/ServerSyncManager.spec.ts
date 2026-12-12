@@ -1,4 +1,5 @@
-import { gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import { commandManager, gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import { createTestCharacter, resetTestGame } from 'src/app/game/commands/commandsTestHelpers';
 import { DATA_VERSION } from 'src/app/game/model/DataVersion';
 import { Game, GameModel } from 'src/app/game/model/Game';
 import { Permissions } from 'src/app/game/model/Permissions';
@@ -117,41 +118,128 @@ describe('ServerSyncManager', () => {
   });
 
   describe('send', () => {
-    afterEach(() => {
+    class FakeWebSocket {
+      static instances: FakeWebSocket[] = [];
+      readyState: number = WebSocket.CONNECTING;
+      sent: { code: string; type: string; [key: string]: unknown }[] = [];
+      onopen: ((ev: unknown) => void) | undefined;
+      onmessage: ((ev: unknown) => void) | undefined;
+      onclose: ((ev: unknown) => void) | undefined;
+      onerror: ((ev: unknown) => void) | undefined;
+
+      constructor(public url: string) {
+        FakeWebSocket.instances.push(this);
+      }
+
+      send(data: string) {
+        this.sent.push(JSON.parse(data));
+      }
+
+      close() {
+        this.readyState = WebSocket.CLOSED;
+      }
+
+      open() {
+        this.readyState = WebSocket.OPEN;
+        this.onopen?.({ target: this });
+      }
+    }
+
+    let server: { url: string | undefined; port: number | undefined; code: string | undefined; settings: boolean };
+
+    beforeEach(() => {
+      server = {
+        url: settingsManager.settings.serverUrl,
+        port: settingsManager.settings.serverPort,
+        code: settingsManager.settings.serverCode,
+        settings: settingsManager.settings.serverSettings
+      };
+      FakeWebSocket.instances = [];
       serverSyncManager.ws = undefined;
-      settingsManager.settings.serverCode = undefined;
+      vi.stubGlobal('WebSocket', Object.assign(FakeWebSocket, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 }));
+      vi.spyOn(gameManager.stateManager, 'saveStorage').mockResolvedValue(undefined);
+      resetTestGame();
+      gameManager.game.figures.push(createTestCharacter(1));
+      settingsManager.settings.serverUrl = 'localhost';
+      settingsManager.settings.serverPort = 8080;
+      settingsManager.settings.serverSettings = false;
     });
 
-    it('sends the message for the own game code only when connected', () => {
-      const send = vi.fn();
-      serverSyncManager.ws = { readyState: WebSocket.OPEN, send: send } as unknown as WebSocket;
+    afterEach(() => {
+      serverSyncManager.disconnect();
+      serverSyncManager.ws = undefined;
+      vi.unstubAllGlobals();
+      settingsManager.settings.serverUrl = server.url;
+      settingsManager.settings.serverPort = server.port;
+      settingsManager.settings.serverCode = server.code;
+      settingsManager.settings.serverSettings = server.settings;
+      resetTestGame();
+    });
+
+    it('sends the message for the game code of the connection only when connected', () => {
       expect(serverSyncManager.send('ping')).toBe(false);
 
       settingsManager.settings.serverCode = 'code';
+      serverSyncManager.connect();
+      const ws = FakeWebSocket.instances[0];
+      expect(serverSyncManager.send('ping')).toBe(false);
+
+      ws.open();
+      ws.sent = [];
       expect(serverSyncManager.send('ping', { payload: 1 })).toBe(true);
-      expect(JSON.parse(send.mock.calls[0][0])).toEqual({ code: 'code', type: 'ping', payload: 1 });
+      expect(ws.sent).toEqual([{ code: 'code', type: 'ping', payload: 1 }]);
     });
 
     it('sends settings of restricted codes only with the settings permission', () => {
-      const serverSettings = settingsManager.settings.serverSettings;
-      const send = vi.fn();
-      serverSyncManager.ws = { readyState: WebSocket.OPEN, send: send } as unknown as WebSocket;
       settingsManager.settings.serverCode = 'code';
       settingsManager.settings.serverSettings = true;
-      try {
-        expect(serverSyncManager.canSendSettings()).toBe(true);
+      serverSyncManager.connect();
+      const ws = FakeWebSocket.instances[0];
+      ws.open();
+      ws.sent = [];
+      gameManager.stateManager.permissions = undefined;
+      expect(serverSyncManager.canSendSettings()).toBe(true);
 
-        gameManager.stateManager.permissions = new Permissions();
-        expect(serverSyncManager.canSendSettings()).toBe(false);
-        serverSyncManager.sendSettings();
-        expect(send).not.toHaveBeenCalled();
+      gameManager.stateManager.permissions = new Permissions();
+      expect(serverSyncManager.canSendSettings()).toBe(false);
+      serverSyncManager.sendSettings();
+      expect(ws.sent).toEqual([]);
 
-        gameManager.stateManager.permissions.settings = true;
-        serverSyncManager.sendSettings();
-        expect(JSON.parse(send.mock.calls[0][0]).type).toBe('settings');
-      } finally {
-        settingsManager.settings.serverSettings = serverSettings;
-      }
+      gameManager.stateManager.permissions.settings = true;
+      serverSyncManager.sendSettings();
+      expect(ws.sent[0].type).toBe('settings');
+    });
+
+    // gloomhavensecretariat#907
+    it('keeps sending for the joined code after the code field changes without reconnecting', () => {
+      settingsManager.settings.serverCode = 'group-p';
+      serverSyncManager.connect();
+      const ws = FakeWebSocket.instances[0];
+      ws.open();
+      expect(ws.sent.map((message) => message.code)).toEqual(['group-p']);
+
+      // the code field of the server menu saves the setting on change, without reconnecting
+      settingsManager.settings.serverCode = 'group-q';
+      commandManager.execute('character.hp', false, 1, -1);
+
+      const games = ws.sent.filter((message) => message.type === 'game');
+      expect(games.length).toBe(1);
+      expect(ws.sent.map((message) => message.code)).not.toContain('group-q');
+      expect(games[0].code).toBe('group-p');
+    });
+
+    it('sends for the new code after reconnecting', () => {
+      settingsManager.settings.serverCode = 'group-p';
+      serverSyncManager.connect();
+      FakeWebSocket.instances[0].open();
+
+      settingsManager.settings.serverCode = 'group-q';
+      serverSyncManager.connect();
+      const ws = FakeWebSocket.instances[1];
+      ws.open();
+      commandManager.execute('character.hp', false, 1, -1);
+      expect(ws.sent.map((message) => message.code)).toEqual(['group-q', 'group-q']);
+      expect(FakeWebSocket.instances[0].sent.length).toBe(1);
     });
   });
 

@@ -420,8 +420,7 @@ describe('StateManager', () => {
 
     it('sends the info of the matching log entry to the server', async () => {
       const send = vi.fn();
-      gameManager.serverSyncManager.ws = { readyState: WebSocket.OPEN, send } as any;
-      settingsManager.settings.serverCode = 'code';
+      gameManager.serverSyncManager.setSocket({ readyState: WebSocket.OPEN, send } as unknown as WebSocket, 'code');
       await change('a');
       await change('b');
       expect(JSON.parse(send.mock.calls[1][0])).toMatchObject({ type: 'game', undoinfo: ['b'] });
@@ -526,8 +525,7 @@ describe('StateManager', () => {
 
     it('syncs the change with a higher revision but without undo info', async () => {
       const send = vi.fn();
-      gameManager.serverSyncManager.ws = { readyState: WebSocket.OPEN, send } as any;
-      settingsManager.settings.serverCode = 'code';
+      gameManager.serverSyncManager.setSocket({ readyState: WebSocket.OPEN, send } as unknown as WebSocket, 'code');
       await change('a');
       stateManager.beforeAutomatic('gameClock.automaticGameClockOut');
       await stateManager.afterAutomatic(0);
@@ -775,6 +773,7 @@ describe('StateManager', () => {
       gameManager.serverSyncManager.permissionBackup = new Permissions();
       const send = vi.fn();
       const ws = { readyState: WebSocket.OPEN, send } as any;
+      gameManager.serverSyncManager.setSocket(ws, 'code1');
       const updateSpy = vi.spyOn(stateManager, 'updatePermissions');
 
       gameManager.serverSyncManager.onOpen({ target: ws } as any);
@@ -794,6 +793,7 @@ describe('StateManager', () => {
       settingsManager.settings.serverSettings = true;
       const send = vi.fn();
       const ws = { readyState: WebSocket.OPEN, send } as any;
+      gameManager.serverSyncManager.setSocket(ws, 'code1');
 
       gameManager.serverSyncManager.onOpen({ target: ws } as any);
 
