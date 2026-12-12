@@ -1323,7 +1323,6 @@ describe('ScenarioManager finish rewards', () => {
     const apply = buildApply();
     const item = Object.assign(new ItemData(), { id: 1, edition: 'gh', count: 2 });
     apply.rewardItems = [item];
-    settingsManager.settings.characterItems = true;
     const addItem = vi.spyOn(gameManager.itemManager, 'grantItem').mockImplementation(() => {});
     vi.spyOn(gameManager.itemManager, 'addItemCount').mockImplementation(() => {});
     gameManager.scenarioFinishManager.applyScenarioFinish(apply);
@@ -1337,7 +1336,6 @@ describe('ScenarioManager finish rewards', () => {
     vi.spyOn(gameManager.itemManager, 'getItem').mockImplementation((id) => ('' + id === '3' ? orb : stone));
     const addItem = vi.spyOn(gameManager.itemManager, 'grantItem').mockImplementation(() => {});
     const addItemCount = vi.spyOn(gameManager.itemManager, 'addItemCount').mockImplementation(() => {});
-    settingsManager.settings.characterItems = true;
     settingsManager.settings.drawRandomItem = true;
     const apply = buildApply(
       {},

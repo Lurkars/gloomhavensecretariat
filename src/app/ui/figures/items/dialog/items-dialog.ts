@@ -20,10 +20,20 @@ import { ItemComponent } from 'src/app/ui/figures/items/item/item';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { ghsDialogClosingHelper, ghsTextSearch } from 'src/app/ui/helper/Static';
+import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
-  imports: [NgClass, FormsModule, GhsLabelDirective, PointerInputDirective, TrackUUIDPipe, ItemComponent, CharacterItemComponent],
+  imports: [
+    NgClass,
+    FormsModule,
+    GhsLabelDirective,
+    GhsTooltipDirective,
+    PointerInputDirective,
+    TrackUUIDPipe,
+    ItemComponent,
+    CharacterItemComponent
+  ],
   selector: 'ghs-items-dialog',
   templateUrl: './items-dialog.html',
   styleUrls: ['./items-dialog.scss']
@@ -491,15 +501,15 @@ export class ItemsDialogComponent implements OnInit {
     }
   }
 
-  buyItem(itemData: ItemData) {
-    if (this.character && gameManager.itemManager.canBuy(itemData, this.character)) {
+  buyItem(itemData: ItemData, force: boolean = false) {
+    if (this.character && gameManager.itemManager.canPurchase(itemData, this.character, force)) {
       gameManager.stateManager.before(
         'buyItem',
         gameManager.characterManager.characterName(this.character, true, true),
         itemData.id,
         itemData.edition
       );
-      gameManager.itemManager.buyItem(itemData, this.character);
+      gameManager.itemManager.buyItem(itemData, this.character, force);
       gameManager.stateManager.after();
       this.update();
     }

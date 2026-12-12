@@ -10,7 +10,7 @@ import { LootType } from 'src/app/game/model/data/Loot';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
 import { Perk } from 'src/app/game/model/data/Perks';
-import { PersonalQuest, PersonalQuestRequirement } from 'src/app/game/model/data/PersonalQuest';
+import { PersonalQuest, PersonalQuestAutotrackType, PersonalQuestRequirement } from 'src/app/game/model/data/PersonalQuest';
 import { SummonData } from 'src/app/game/model/data/SummonData';
 import { GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
@@ -1206,6 +1206,7 @@ describe('CharacterManager party characters and donations', () => {
     expect(brute.progress.donations).toBe(1);
     expect(gameManager.game.party.donations).toBe(1);
     expect(track).toHaveBeenCalledTimes(2);
+    expect(track).toHaveBeenCalledWith(brute, PersonalQuestAutotrackType.donatedGold, undefined, 10);
     expect(characterManager.canDonate(brute)).toBe(false);
     expect(characterManager.donate(brute)).toBe(false);
     expect(brute.progress.gold).toBe(5);

@@ -75,6 +75,25 @@
           }
         </div>
       }
+      @if (
+        !owned &&
+          !craftOnly &&
+          !!character &&
+          !character.tags.includes('new-character') &&
+          gameManager.game.party.campaignMode &&
+          gameManager.fhRules() &&
+          gameManager.itemManager.tradingPost();
+        as tradingPost
+      ) {
+        <div
+          class="shop-purchased"
+          [ghs-label]="'game.items.shop.purchased'"
+          [ghs-label-args]="[
+            gameManager.buildingsManager.operations(tradingPost),
+            gameManager.buildingsManager.operationsLimit(tradingPost)
+          ]"
+        ></div>
+      }
       <div class="filter">
         <div class="slots">
           @for (slot of ItemSlot; track slot) {
@@ -180,9 +199,13 @@
             [ngClass]="{
               disabled:
                 !selected ||
-                (!gameManager.itemManager.canBuy(selected, character) && !gameManager.itemManager.canCraft(selected, character))
+                (!gameManager.itemManager.canPurchase(selected, character) && !gameManager.itemManager.canCraft(selected, character)),
+              forceable: !!selected && !!selected.cost && gameManager.itemManager.canPurchase(selected, character, true)
             }"
-            (click)="selected ? (selected.cost ? buyItem(selected) : craftItem(selected)) : false"
+            [ghs-tooltip]="selected && selected.cost ? 'game.items.buyHint' : ''"
+            ghs-pointer-input
+            (singleClick)="selected ? (selected.cost ? buyItem(selected) : craftItem(selected)) : false"
+            (doubleClick)="selected && selected.cost ? buyItem(selected, true) : false"
             [ghs-label]="'game.items.' + (selected ? (selected.cost ? 'buy' : 'craft') : 'choose')"
             [ghs-label-args]="
               selected

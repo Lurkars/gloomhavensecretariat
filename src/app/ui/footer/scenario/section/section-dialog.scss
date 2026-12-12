@@ -5,6 +5,27 @@
   min-width: calc(var(--ghs-unit) * 40 * var(--ghs-dialog-factor));
   padding: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
 
+  .title {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .forteller {
+    display: flex;
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+
+    .ghs-svg {
+      height: 0.8em;
+      width: auto;
+      filter: var(--ghs-filter-white) var(--ghs-filter-shadow);
+    }
+
+    &:hover .ghs-svg {
+      filter: var(--ghs-filter-gray) var(--ghs-filter-shadow);
+    }
+  }
+
   p {
     display: flex;
     justify-content: center;

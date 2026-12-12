@@ -232,7 +232,7 @@ export class CharacterManager {
     this.game.party.donations += 1;
     character.progress.gold -= costs;
     gameManager.personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.donations);
-    gameManager.personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.donatedGold);
+    gameManager.personalQuestManager.trackPersonalQuestProgress(character, PersonalQuestAutotrackType.donatedGold, undefined, costs);
     return true;
   }
 

@@ -832,9 +832,7 @@ export class ScenarioFinishManager {
 
   private gainFinishItem(item: ItemData | undefined, character: Character) {
     if (item) {
-      if (settingsManager.settings.characterItems) {
-        gameManager.itemManager.grantItem(item, character);
-      }
+      gameManager.itemManager.grantItem(item, character);
       gameManager.itemManager.addItemCount(item);
     }
   }

@@ -1,19 +1,27 @@
 <div class="section-popup">
-  @if (!sectionData.conclusion) {
-    <p
-      [ghs-label]="(sectionData.marker ? 'scenario.section.addMarker' : 'scenario.section.add') + (sectionData.hideIndex ? '' : 'Index')"
-      [ghs-label-args]="[sectionData.index, sectionData.marker || '']"
-    ></p>
-  }
+  <div class="title">
+    @if (!sectionData.conclusion) {
+      <p
+        [ghs-label]="(sectionData.marker ? 'scenario.section.addMarker' : 'scenario.section.add') + (sectionData.hideIndex ? '' : 'Index')"
+        [ghs-label-args]="[sectionData.index, sectionData.marker || '']"
+      ></p>
+    }
 
-  @if (sectionData.conclusion) {
-    <p
-      [ghs-label]="'scenario.section.conclusion'"
-      [ghs-label-args]="[
-        sectionData.name ? gameManager.scenarioManager.scenarioTitle(sectionData, true) : '%scenario.section% #' + sectionData.index
-      ]"
-    ></p>
-  }
+    @if (sectionData.conclusion) {
+      <p
+        [ghs-label]="'scenario.section.conclusion'"
+        [ghs-label-args]="[
+          sectionData.name ? gameManager.scenarioManager.scenarioTitle(sectionData, true) : '%scenario.section% #' + sectionData.index
+        ]"
+      ></p>
+    }
+
+    @if (gameManager.editionManager.fortellerLink(sectionData.edition, sectionData.forteller); as fortellerLink) {
+      <a class="forteller" [href]="fortellerLink" target="_blank" [ghs-label]="'settings.forteller.open'" [ghs-label-attribute]="'title'">
+        <img class="ghs-svg" src="./assets/images/forteller.svg" />
+      </a>
+    }
+  </div>
 
   <div class="buttons">
     <a class="cancel" (click)="close(false)"><span [ghs-label]="'scenario.section.cancel'"></span></a>

@@ -445,6 +445,48 @@ describe('BuildingsManager', () => {
     });
   });
 
+  describe('operations', () => {
+    it('limits trades per outpost phase until the next week, force bypasses without usage', () => {
+      gameManager.game.party.campaignMode = true;
+      const character = buildCharacter(20);
+      gameManager.game.figures = [character];
+      const model = new BuildingModel('mining-camp', 2);
+      gameManager.game.party.buildings = [model];
+      const trade = (gold: number, metal: number) =>
+        new SelectResourceResult([character], [costs({ gold })], costs(), 0, [costs()], costs({ metal }));
+      expect(buildingsManager.applyTrade(model, trade(2, 1))).toBe(true);
+      expect(buildingsManager.operations(model)).toBe(1);
+      expect(buildingsManager.operationsLeft(model)).toBe(1);
+      expect(buildingsManager.canApplyTrade(model, trade(4, 2))).toBe(false);
+      expect(buildingsManager.applyTrade(model, trade(2, 1))).toBe(true);
+      expect(buildingsManager.canApplyTrade(model, trade(2, 1))).toBe(false);
+      expect(buildingsManager.applyTrade(model, trade(4, 2), true)).toBe(true);
+      expect(buildingsManager.operations(model)).toBe(2);
+      gameManager.game.party.weeks++;
+      expect(buildingsManager.operationsLeft(model)).toBe(2);
+    });
+
+    it('limits trained soldiers per outpost phase by the barracks level', () => {
+      gameManager.game.party.campaignMode = true;
+      const character = buildCharacter(9);
+      gameManager.game.figures = [character];
+      gameManager.game.party.loot = { [LootType.hide]: 3 };
+      const barracks = new BuildingModel('barracks', 1);
+      gameManager.game.party.buildings = [barracks];
+      gameManager.game.party.soldiers = 0;
+      const pay = () => new SelectResourceResult([character], [costs({ gold: 3 })], costs({ hide: 1 }));
+      expect(buildingsManager.trainSoldier(pay())).toBe(true);
+      expect(buildingsManager.soldierTrainable()).toBe(false);
+      expect(buildingsManager.canTrainSoldier(pay())).toBe(false);
+      expect(buildingsManager.trainSoldier(undefined, true)).toBe(true);
+      expect(buildingsManager.operations(barracks)).toBe(1);
+      gameManager.game.party.weeks++;
+      expect(buildingsManager.soldierTrainable()).toBe(true);
+      barracks.level = 3;
+      expect(buildingsManager.operationsLimit(barracks)).toBe(2);
+    });
+  });
+
   describe('soldiers', () => {
     it('trains soldiers up to the barracks capacity with 3 gold and 1 material resource', () => {
       gameManager.game.party.campaignMode = true;

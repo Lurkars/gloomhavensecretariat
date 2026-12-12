@@ -254,24 +254,24 @@ export class BuildingsListComponent {
     });
   }
 
-  openTrade(building: Building) {
+  openTrade(building: Building, force: boolean = false) {
     const trade = gameManager.buildingsManager.trade(building.model);
     if (trade) {
       this.dialog
         .open(BuildingUpgradeDialog, {
           panelClass: ['dialog'],
-          data: { building: building, action: 'trade', trade: trade }
+          data: { building: building, action: 'trade', trade: trade, force: force }
         })
         .closed.subscribe({
           next: (result) => {
-            if (result instanceof SelectResourceResult && gameManager.buildingsManager.canApplyTrade(building.model, result)) {
+            if (result instanceof SelectResourceResult && gameManager.buildingsManager.canApplyTrade(building.model, result, force)) {
               gameManager.stateManager.before(
                 'buildingTrade',
                 building.model.name,
                 this.tradeResources([...result.characterSpent, result.fhSupportSpent]),
                 this.tradeResources([...result.characterReceived, result.fhSupportReceived])
               );
-              gameManager.buildingsManager.applyTrade(building.model, result);
+              gameManager.buildingsManager.applyTrade(building.model, result, force);
               gameManager.stateManager.after();
               this.changed.emit();
             }

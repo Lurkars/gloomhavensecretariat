@@ -62,7 +62,13 @@
             building.data.effectNormal[building.model.level ? building.model.level - 1 : 0]
           ) {
             @let trade = gameManager.buildingsManager.trade(building.model);
-            <span class="effect" [ngClass]="{ interactive: !!trade }" (click)="trade && openTrade(building)">
+            <span
+              class="effect"
+              [ngClass]="{ interactive: !!trade }"
+              ghs-pointer-input
+              (singleClick)="trade && openTrade(building)"
+              (doubleClick)="trade && openTrade(building, true)"
+            >
               <span
                 class="icon"
                 [ghs-tooltip]="building.data.effectNormal[building.model.level ? building.model.level - 1 : 0]"

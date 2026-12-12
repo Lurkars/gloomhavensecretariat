@@ -238,7 +238,7 @@ export class CharacterAbilityActionsManager {
     return this.collectSlots(abilityCard, bottom).map((slot) => slot.index);
   }
 
-  // like marked item slots: the character on used slots, on the token slot for tracks with start slot
+  // like marked item slots: the character on used slots, on the token slot for tracks with start slot (none after leaving the last slot)
   slotMarkers(character: Character, index: number): string[] {
     const track = this.slotTrack(character, index);
     if (!track) {
@@ -247,13 +247,14 @@ export class CharacterAbilityActionsManager {
     return track.slots.map((_, i) => ((track.start ? i === track.used : i < track.used) ? character.name : ''));
   }
 
-  // clicked slot like item slots: marks up to the clicked slot or unmarks from it, moves the token of tracks with start slot
+  // clicked slot like item slots: marks up to the clicked slot or unmarks from it,
+  // the token of tracks with start slot advances when clicked, moves to any other clicked slot
   slotTarget(character: Character, index: number, slot: number): number {
     const track = this.slotTrack(character, index);
     if (!track) {
       return -1;
     }
-    return track.start ? slot : track.used <= slot ? slot + 1 : slot;
+    return track.start ? (slot === track.used ? slot + 1 : slot) : track.used <= slot ? slot + 1 : slot;
   }
 
   canSetSlots(character: Character, index: number, used: number): boolean {
@@ -280,7 +281,7 @@ export class CharacterAbilityActionsManager {
     return false;
   }
 
-  // tracks with a start slot (FH, GH2E) move a token, the others fill each slot
+  // tracks with a start slot (FH, GH2E) move a token until it leaves the last slot, the others fill each slot
   slotTrack(character: Character, index: number): AbilityCardSlotTrack | undefined {
     const activeCard = this.activeCard(character, index);
     const abilityCard = this.abilityCard(character, index);
@@ -291,8 +292,7 @@ export class CharacterAbilityActionsManager {
     if (!slots.length) {
       return undefined;
     }
-    const start = slots[0].startsWith('slotStart');
-    return { slots, start, used: activeCard.slots || 0, max: start ? slots.length - 1 : slots.length };
+    return { slots, start: slots[0].startsWith('slotStart'), used: activeCard.slots || 0, max: slots.length };
   }
 
   canUseSlot(character: Character, index: number): boolean {
@@ -300,7 +300,7 @@ export class CharacterAbilityActionsManager {
     return !!track && track.used < track.max;
   }
 
-  // gains the experience of the slot, the card leaves the active area after the last slot, returns whether it got removed
+  // gains the experience of the slot, the card leaves the active area after using the last slot, returns whether it got removed
   useSlot(character: Character, index: number): boolean {
     const track = this.slotTrack(character, index);
     const activeCard = this.activeCard(character, index);
@@ -338,14 +338,10 @@ export class CharacterAbilityActionsManager {
     return true;
   }
 
-  // experience for using slot number `used` (0-based), FH style on leaving a slot or reaching an end slot with experience
+  // experience for using slot number `used` (0-based), FH style when the token leaves the slot
   slotExperience(track: AbilityCardSlotTrack, used: number): number {
-    const xp = (slot: string | undefined) => (slot && slot.includes('Xp') ? EntityValueFunction(slot.split(':')[1] || 1) : 0);
-    if (!track.start) {
-      return xp(track.slots[used]);
-    }
-    const last = track.slots[track.slots.length - 1];
-    return xp(track.slots[used]) + (used + 1 === track.max && last.startsWith('slotEnd') ? xp(last) : 0);
+    const slot = track.slots[used];
+    return slot && slot.includes('Xp') ? EntityValueFunction(slot.split(':')[1] || 1) : 0;
   }
 
   private collectSlots(abilityCard: AbilityCard, bottom: boolean): { value: string; index: string }[] {
@@ -362,7 +358,7 @@ export class CharacterAbilityActionsManager {
     return slots;
   }
 
-  // without an end slot, a token track keeps the card active
+  // without an end slot, a token track keeps the card active after leaving the last slot
   private slotsEnd(track: AbilityCardSlotTrack): boolean {
     return !track.start || track.slots[track.slots.length - 1].startsWith('slotEnd');
   }

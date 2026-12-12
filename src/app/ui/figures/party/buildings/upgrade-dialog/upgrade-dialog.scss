@@ -30,6 +30,11 @@
       }
     }
 
+    .operations {
+      font-family: var(--ghs-font-text);
+      font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-dialog-factor));
+    }
+
     .costs {
       display: flex;
       justify-content: center;

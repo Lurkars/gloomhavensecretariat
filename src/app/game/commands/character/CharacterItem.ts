@@ -66,7 +66,7 @@ export class CharacterItemBuyCommand extends SimpleItemCommandImpl {
   requiredParameters: number = 3;
 
   valid(character: Character, item: ItemData): boolean {
-    return gameManager.itemManager.canBuy(item, character);
+    return gameManager.itemManager.canPurchase(item, character);
   }
 
   apply(character: Character, item: ItemData) {

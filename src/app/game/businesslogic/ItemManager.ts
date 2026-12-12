@@ -1,4 +1,5 @@
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { BuildingModel } from 'src/app/game/model/Building';
 import { Character } from 'src/app/game/model/Character';
 import { Condition, ConditionName, ConditionType, EntityCondition } from 'src/app/game/model/data/Condition';
 import { Element, ElementState } from 'src/app/game/model/data/Element';
@@ -250,6 +251,27 @@ export class ItemManager {
     }
 
     return (item.cost && item.cost + this.pricerModifier() + cost <= character.progress.gold && this.canAdd(item, character)) || false;
+  }
+
+  tradingPost(): BuildingModel | undefined {
+    return this.game.party.buildings.find((model) => model.name === 'trading-post' && model.level > 0 && model.state !== 'wrecked');
+  }
+
+  buyLimitReached(character: Character): boolean {
+    const tradingPost = this.tradingPost();
+    return (
+      gameManager.fhRules() &&
+      !character.tags.includes('new-character') &&
+      !!tradingPost &&
+      gameManager.buildingsManager.operationsLeft(tradingPost) < 1
+    );
+  }
+
+  canPurchase(item: ItemData, character: Character, force: boolean = false): boolean {
+    if (force) {
+      return (!!item.cost && item.cost + this.pricerModifier() <= character.progress.gold && !this.owned(item, character)) || false;
+    }
+    return this.canBuy(item, character) && !this.buyLimitReached(character);
   }
 
   buyingDisabled(warning: boolean = true): boolean {
@@ -530,12 +552,16 @@ export class ItemManager {
     return true;
   }
 
-  buyItem(item: ItemData, character: Character): boolean {
-    if (!this.canBuy(item, character)) {
+  buyItem(item: ItemData, character: Character, force: boolean = false): boolean {
+    if (!this.canPurchase(item, character, force)) {
       return false;
     }
     character.progress.gold -= item.cost + this.pricerModifier();
     this.grantItem(item, character);
+    const tradingPost = this.tradingPost();
+    if (!force && tradingPost && gameManager.fhRules() && !character.tags.includes('new-character')) {
+      gameManager.buildingsManager.addOperations(tradingPost, 1);
+    }
     return true;
   }
 

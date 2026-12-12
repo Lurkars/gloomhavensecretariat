@@ -79,6 +79,13 @@
       }
     }
 
+    .shop-purchased {
+      text-align: center;
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      color: var(--ghs-color-white);
+      margin: 0.5em;
+    }
+
     .shop-disabled {
       display: flex;
       justify-content: center;
@@ -282,6 +289,11 @@
       &.disabled {
         pointer-events: none;
         color: var(--ghs-color-darkgray);
+
+        &.forceable {
+          pointer-events: initial;
+          cursor: initial;
+        }
       }
     }
 

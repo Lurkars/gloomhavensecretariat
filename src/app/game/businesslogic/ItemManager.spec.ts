@@ -294,6 +294,35 @@ describe('ItemManager', () => {
       expect(itemManager.buyingDisabled(false)).toBe(true);
     });
 
+    it('limits purchases per outpost phase by the trading post level, force and new characters bypass without usage', () => {
+      enableFh();
+      const tradingPost = new BuildingModel('trading-post', 1, 'normal');
+      gameManager.game.party.buildings = [tradingPost];
+      gameManager.game.party.unlockedItems = [1, 2, 3, 4].map((id) => new CountIdentifier(id, 'gh', 1));
+      const character = buildCharacter();
+      const newCharacter = buildCharacter('spellweaver');
+      newCharacter.tags.push('new-character');
+      gameManager.game.figures = [character, newCharacter];
+      character.progress.gold = 100;
+      newCharacter.progress.gold = 100;
+
+      expect(itemManager.buyItem(buildItem({ id: 1, cost: 10, count: 1 }), character)).toBe(true);
+      expect(gameManager.buildingsManager.operations(tradingPost)).toBe(1);
+      const item = buildItem({ id: 2, cost: 10, count: 1 });
+      expect(itemManager.canPurchase(item, character)).toBe(false);
+      expect(itemManager.canBuy(item, character)).toBe(true);
+      expect(itemManager.buyItem(item, character)).toBe(false);
+
+      expect(itemManager.buyItem(buildItem({ id: 3, cost: 10, count: 1 }), newCharacter)).toBe(true);
+      expect(itemManager.buyItem(item, character, true)).toBe(true);
+      expect(character.progress.gold).toBe(80);
+      expect(gameManager.buildingsManager.operations(tradingPost)).toBe(1);
+
+      gameManager.game.party.weeks++;
+      expect(itemManager.canPurchase(buildItem({ id: 4, cost: 10, count: 1 }), character)).toBe(true);
+      gameManager.game.party.unlockedItems = [];
+    });
+
     it('craftingDisabled is true only when the craftsman building is wrecked under fh campaign mode', () => {
       enableFh();
       expect(itemManager.craftingDisabled()).toBe(false);

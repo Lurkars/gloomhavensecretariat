@@ -262,6 +262,16 @@ export class CharacterAbilityManager {
     return this.game.state === GameState.next && new Set(sides).size === sides.length;
   }
 
+  // after the first card, the remaining card can only be played with the other half
+  remainingPlay(character: Character): AbilityCardPlay | undefined {
+    const cards = character.abilityCards;
+    if (!cards || !cards.played || cards.selected.length !== 1) {
+      return undefined;
+    }
+    const play = new AbilityCardPlay(cards.selected[0], this.bottomHalf(cards.played) ? 'top' : 'bottom');
+    return this.canPlayCards(character, [play]) ? play : undefined;
+  }
+
   playCards(character: Character, plays: AbilityCardPlay[], force: boolean = false): AbilityCardPile[] | undefined {
     if (!this.canPlayCards(character, plays, force)) {
       return undefined;

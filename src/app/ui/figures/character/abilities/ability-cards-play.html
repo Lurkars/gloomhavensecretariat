@@ -168,8 +168,15 @@
               class="apply"
               [ngClass]="{ disabled: selecting ? !canApplySelection() : !canApplyPlays() }"
               (click)="selecting ? applySelection() : applyPlays()"
-              ><span [ghs-label]="'character.abilities.cards.apply'"></span
-            ></a>
+            >
+              @if (selecting) {
+                <span [ghs-label]="'character.abilities.cards.apply'"></span>
+              } @else if (playArgs.length) {
+                <span [ghs-label]="'character.abilities.cards.playCard'" [ghs-label-args]="playArgs"></span>
+              } @else {
+                <span [ghs-label]="'character.abilities.cards.play'"></span>
+              }
+            </a>
           </div>
         }
       }

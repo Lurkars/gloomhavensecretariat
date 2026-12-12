@@ -69,6 +69,7 @@ export class AbilityCardsPlayComponent implements OnInit {
   emptySlots: number = 0;
   playing: boolean = false;
   plays: AbilityCardPlay[] = [];
+  playArgs: string[] = [];
   defaultTopActions: Action[] = [new Action(ActionType.attack, 2)];
   defaultBottomActions: Action[] = [new Action(ActionType.move, 2)];
   moveTargets: Record<number, MoveTargets> = {};
@@ -97,6 +98,7 @@ export class AbilityCardsPlayComponent implements OnInit {
       (gameManager.characterAbilityManager.handEditable(character) && !gameManager.characterAbilityManager.handComplete(character));
     this.handSelection = gameManager.characterAbilityManager.defaultHand(character);
     this.update();
+    this.choosePlay();
   }
 
   update() {
@@ -215,6 +217,8 @@ export class AbilityCardsPlayComponent implements OnInit {
           this.cardSelections[key] || gameManager.characterAbilityActionsManager.defaultCardActions(this.character(), play.index, bottom);
       });
     this.cardSelections = selections;
+    const play = this.plays[0];
+    this.playArgs = play ? [this.cardLabel(play.index), '%character.abilities.cards.half.' + play.half + '%'] : [];
     Object.keys(this.wildElements)
       .filter((key) => !selections[key])
       .forEach((key) => delete this.wildElements[key]);
@@ -360,6 +364,11 @@ export class AbilityCardsPlayComponent implements OnInit {
   cardName(index: number): string {
     const abilityCard = this.abilityCards[index];
     return abilityCard ? abilityCard.name || '' + (abilityCard.cardId || '') : '';
+  }
+
+  cardLabel(index: number): string {
+    const abilityCard = this.abilityCards[index];
+    return abilityCard && abilityCard.name ? '%data.ability.' + abilityCard.name + '%' : this.cardName(index);
   }
 
   changeHand() {
@@ -535,27 +544,20 @@ export class AbilityCardsPlayComponent implements OnInit {
     );
   }
 
-  // cycles half, default action of the half and nothing, the other card gets the opposite half
+  // cycles half, default action of the half and nothing, cards are played one after another
   clickHalf(index: number, bottom: boolean) {
     if (!this.cards || !this.canSelectHalf(index, bottom)) {
       return;
     }
     const half = this.playedHalf(index, bottom);
-    if (half === 'defaultTop' || half === 'defaultBottom') {
-      this.plays = [];
-      this.updateCardSelections();
-      return;
-    }
-    const plays = [new AbilityCardPlay(index, this.sideHalf(bottom, !!half))];
-    const other = this.cards.selected.find((value) => value !== index);
-    if (other !== undefined) {
-      const otherHalf = this.playedHalf(other, !bottom);
-      const otherPlay = new AbilityCardPlay(other, this.sideHalf(!bottom, otherHalf === 'defaultTop' || otherHalf === 'defaultBottom'));
-      if (gameManager.characterAbilityManager.canPlayCards(this.character(), [...plays, otherPlay])) {
-        plays.push(otherPlay);
-      }
-    }
-    this.plays = plays;
+    this.plays = half === 'defaultTop' || half === 'defaultBottom' ? [] : [new AbilityCardPlay(index, this.sideHalf(bottom, !!half))];
+    this.updateCardSelections();
+  }
+
+  // the remaining card is chosen with its only possible half
+  choosePlay() {
+    const remaining = this.playing && gameManager.characterAbilityManager.remainingPlay(this.character());
+    this.plays = remaining ? [remaining] : [];
     this.updateCardSelections();
   }
 
@@ -609,7 +611,6 @@ export class AbilityCardsPlayComponent implements OnInit {
       );
     });
     gameManager.stateManager.after();
-    this.plays = [];
     this.cardSelections = {};
     this.wildElements = {};
     this.wildAction = undefined;
@@ -617,6 +618,8 @@ export class AbilityCardsPlayComponent implements OnInit {
     this.wildIndex = undefined;
     if (this.cards && !this.cards.selected.length) {
       this.close();
+    } else {
+      this.choosePlay();
     }
   }
 

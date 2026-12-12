@@ -30,6 +30,16 @@
         <span [ghs-label]="'data.buildings.barracks.soldiers'"></span>
       </span>
     }
+    @if (operationsModel) {
+      <span
+        class="operations"
+        [ghs-label]="'party.campaign.sheet.buildings.operations'"
+        [ghs-label-args]="[
+          gameManager.buildingsManager.operations(operationsModel),
+          gameManager.buildingsManager.operationsLimit(operationsModel)
+        ]"
+      ></span>
+    }
 
     @if (!rewardsOnly && !trade) {
       <span class="costs" [ngClass]="{ force: force }">
@@ -129,7 +139,7 @@
     }
   </label>
 
-  @if ((costs.gold || costs.hide || costs.lumber || costs.metal) && !force && !rewardsOnly) {
+  @if ((costs.gold || costs.hide || costs.lumber || costs.metal) && (!force || trade) && !rewardsOnly) {
     <div
       class="table"
       [style.--ghs-summary-columns]="2 + (costs.gold || trade || !settingsManager.settings.fhShareResources ? characters.length : 0)"

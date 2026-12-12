@@ -5,6 +5,8 @@ export class BuildingModel {
   level: number;
   state: 'normal' | 'damaged' | 'wrecked';
   attacked: true | undefined;
+  operations: number | undefined;
+  operationsWeek: number | undefined;
 
   constructor(name: string = '', level: number = 1, state: 'normal' | 'damaged' | 'wrecked' = 'normal') {
     this.name = name;

@@ -215,14 +215,17 @@ describe('CharacterAbilityActionsManager', () => {
     expect(character.experience).toBe(1);
   });
 
-  it('moves the token of start tracks with experience on leaving a slot and reaching the end', () => {
+  it('moves the token of start tracks with experience on leaving a slot, the card leaves with the token leaving the last slot', () => {
     const cards = character.abilityCards!;
     cards.active = [new ActiveAbilityCard(4, false), new ActiveAbilityCard(5, false)];
-    expect(manager.slotTrack(character, 4)!.max).toBe(3);
+    expect(manager.slotTrack(character, 4)!.max).toBe(4);
     expect(manager.useSlot(character, 4)).toBe(false);
     expect(character.experience).toBe(1);
     expect(manager.useSlot(character, 4)).toBe(false);
     expect(character.experience).toBe(1);
+    expect(manager.useSlot(character, 4)).toBe(false);
+    expect(character.experience).toBe(2);
+    expect(manager.slotMarkers(character, 4)).toEqual(['', '', '', 'test-char']);
     expect(manager.useSlot(character, 4)).toBe(true);
     expect(character.experience).toBe(4);
     expect(cards.lost).toEqual([4]);
@@ -230,11 +233,13 @@ describe('CharacterAbilityActionsManager', () => {
     expect(manager.useSlot(character, 5)).toBe(false);
     expect(manager.useSlot(character, 5)).toBe(false);
     expect(character.experience).toBe(5);
+    expect(manager.useSlot(character, 5)).toBe(false);
+    expect(manager.slotMarkers(character, 5)).toEqual(['', '', '']);
     expect(manager.canUseSlot(character, 5)).toBe(false);
     expect(cards.active.map((activeCard) => activeCard.index)).toEqual([5]);
   });
 
-  it('sets slots like item slots', () => {
+  it('sets slots like item slots, the token advances when clicked and moves to other slots', () => {
     const cards = character.abilityCards!;
     cards.active = [new ActiveAbilityCard(3, false), new ActiveAbilityCard(4, false)];
     expect(manager.cardSlotIndices(deck[3], false)).toEqual(['0-0', '0-1', '0-2']);
@@ -249,10 +254,18 @@ describe('CharacterAbilityActionsManager', () => {
     expect(character.experience).toBe(0);
 
     expect(manager.slotMarkers(character, 4)).toEqual(['test-char', '', '', '']);
-    expect(manager.slotTarget(character, 4, 2)).toBe(2);
-    expect(manager.setSlots(character, 4, 2)).toBe(false);
-    expect(manager.slotMarkers(character, 4)).toEqual(['', '', 'test-char', '']);
-    expect(manager.setSlots(character, 4, 3)).toBe(true);
+    expect(manager.slotTarget(character, 4, 0)).toBe(1);
+    expect(manager.slotTarget(character, 4, 3)).toBe(3);
+    expect(manager.setSlots(character, 4, 3)).toBe(false);
+    expect(manager.slotMarkers(character, 4)).toEqual(['', '', '', 'test-char']);
+    expect(character.experience).toBe(2);
+    expect(manager.slotTarget(character, 4, 1)).toBe(1);
+    expect(manager.setSlots(character, 4, 1)).toBe(false);
+    expect(manager.slotMarkers(character, 4)).toEqual(['', 'test-char', '', '']);
+    expect(character.experience).toBe(1);
+    expect(manager.setSlots(character, 4, 3)).toBe(false);
+    expect(manager.slotTarget(character, 4, 3)).toBe(4);
+    expect(manager.setSlots(character, 4, 4)).toBe(true);
     expect(character.experience).toBe(4);
     expect(cards.lost).toEqual([4]);
   });

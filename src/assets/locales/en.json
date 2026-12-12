@@ -116,6 +116,8 @@
           "hand": "Hand",
           "lost": "Lost"
         },
+        "play": "Play",
+        "playCard": "Play '{0}' ({1})",
         "prompt": {
           "cardsSelected": "Initiative {0} - apply to confirm your cards",
           "chooseHand": "Choose your hand: {0}/{1} cards",
@@ -123,8 +125,8 @@
           "longRest": "Long rest: choose a card to lose, then apply",
           "longRestDeclared": "Long rest declared",
           "mustRest": "Less than 2 cards in hand - take a short or long rest",
-          "playCards": "Click the half you play on each card, again for its default action, then apply",
-          "playCardsInteractive": "Click the half you play on each card, again for its default action, toggle highlighted abilities, then apply",
+          "playCards": "Click the half to play next, again for its default action",
+          "playCardsInteractive": "Click the half to play next, again for its default action, toggle highlighted abilities",
           "selectCards": "Choose 2 cards from your hand for this round: {0}/2",
           "selectCardsOrRest": "Choose 2 cards from your hand for this round or declare a long rest: {0}/2"
         },
@@ -1344,6 +1346,7 @@
         "table": "Show Brewing Table"
       },
       "buy": "Buy '{0}' for {1} gold",
+      "buyHint": "Buy item (force with double click)",
       "character": {
         "": "Itemcards for %game.characterIconColored.{0}% {1}",
         "empty": "No Items",
@@ -1388,7 +1391,8 @@
           "craft": "Craft Items for %game.characterIconColored.{0}% {1}"
         },
         "craft": "Craft Items",
-        "craftingDisabled": "Cannot craft items, rebuild '%data.buildings.craftsman%' (34) first"
+        "craftingDisabled": "Cannot craft items, rebuild '%data.buildings.craftsman%' (34) first",
+        "purchased": "Items purchased this Outpost Phase: {0}/{1}"
       },
       "unlock": "Unlock Item",
       "unlocked": "Item unlocked",
@@ -1777,6 +1781,7 @@
             "hint": "Show bonuses (downgrade level with double click)"
           },
           "name": "Name",
+          "operations": "Used this Outpost Phase: {0}/{1}",
           "rebuild": {
             "": "Rebuild",
             "action": "Rebuild",

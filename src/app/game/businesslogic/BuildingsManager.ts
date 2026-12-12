@@ -11,6 +11,10 @@ import { Game } from 'src/app/game/model/Game';
 
 const PAYMENT_MATERIALS = ['lumber', 'metal', 'hide'] as const;
 
+function costType(type: LootType): 'gold' | 'hide' | 'lumber' | 'metal' {
+  return type === LootType.money ? 'gold' : (type as 'hide' | 'lumber' | 'metal');
+}
+
 function emptyCosts(): BuildingCosts {
   return { prosperity: 0, lumber: 0, metal: 0, hide: 0, gold: 0, manual: 0 };
 }
@@ -65,18 +69,52 @@ export class BuildingsManager {
     return undefined;
   }
 
-  canApplyTrade(model: BuildingModel, result: SelectResourceResult): boolean {
+  operations(model: BuildingModel): number {
+    return model.operationsWeek === this.game.party.weeks ? model.operations || 0 : 0;
+  }
+
+  operationsLimit(model: BuildingModel): number {
+    if (model.name === 'barracks') {
+      return model.level > 2 ? 2 : 1;
+    }
+    if (model.name === 'trading-post') {
+      return model.level;
+    }
+    const trade = this.trade(model);
+    return trade ? trade.max : 0;
+  }
+
+  operationsLeft(model: BuildingModel): number {
+    const limit = this.operationsLimit(model);
+    return this.game.party.campaignMode ? Math.max(0, limit - this.operations(model)) : limit;
+  }
+
+  addOperations(model: BuildingModel, value: number) {
+    if (!this.game.party.campaignMode) {
+      return;
+    }
+    model.operations = this.operations(model) + value;
+    model.operationsWeek = this.game.party.weeks;
+  }
+
+  private tradeSpent(result: SelectResourceResult, type: 'gold' | 'hide' | 'lumber' | 'metal'): number {
+    return (
+      ((result.fhSupportSpent && result.fhSupportSpent[type]) || 0) +
+      result.characterSpent.reduce((sum, value) => sum + ((value && value[type]) || 0), 0)
+    );
+  }
+
+  canApplyTrade(model: BuildingModel, result: SelectResourceResult, force: boolean = false): boolean {
+    if (force) {
+      return this.game.party.buildings.includes(model);
+    }
     const trade = this.trade(model);
     if (!trade || !this.game.party.buildings.includes(model) || result.morale || !this.paymentAffordable(result)) {
       return false;
     }
-    const costType = (type: LootType): 'gold' | 'hide' | 'lumber' | 'metal' =>
-      type === LootType.money ? 'gold' : (type as 'hide' | 'lumber' | 'metal');
     const types = ['gold', ...PAYMENT_MATERIALS] as const;
     const received = result.fhSupportReceived || emptyCosts();
-    const spent = (type: 'gold' | 'hide' | 'lumber' | 'metal') =>
-      ((result.fhSupportSpent && result.fhSupportSpent[type]) || 0) +
-      result.characterSpent.reduce((sum, value) => sum + ((value && value[type]) || 0), 0);
+    const spent = (type: 'gold' | 'hide' | 'lumber' | 'metal') => this.tradeSpent(result, type);
     const receivedValues = [received, ...result.characterReceived];
     const gained = (type: 'gold' | 'hide' | 'lumber' | 'metal') =>
       receivedValues.reduce((sum, value) => sum + ((value && value[type]) || 0), 0);
@@ -95,17 +133,21 @@ export class BuildingsManager {
     return (
       Number.isInteger(trades) &&
       trades > 0 &&
-      trades <= trade.max &&
+      trades <= this.operationsLeft(model) &&
       receiveTypes.reduce((sum, type) => sum + gained(type), 0) === trades * trade.receiveAmount &&
       (!trade.distinct || receiveTypes.every((type) => gained(type) <= trade.receiveAmount))
     );
   }
 
-  applyTrade(model: BuildingModel, result: SelectResourceResult): boolean {
-    if (!this.canApplyTrade(model, result)) {
+  applyTrade(model: BuildingModel, result: SelectResourceResult, force: boolean = false): boolean {
+    if (!this.canApplyTrade(model, result, force)) {
       return false;
     }
     gameManager.lootManager.applySelectResources(result);
+    const trade = this.trade(model);
+    if (!force && trade) {
+      this.addOperations(model, this.tradeSpent(result, costType(trade.pay)) / trade.payAmount);
+    }
     return true;
   }
 
@@ -151,16 +193,27 @@ export class BuildingsManager {
     return true;
   }
 
+  barracks(): BuildingModel | undefined {
+    return this.game.party.buildings.find((model) => model.name === 'barracks' && model.level > 0 && model.state === 'normal');
+  }
+
   soldierTrainable(): boolean {
     if (!this.game.party.campaignMode) {
       return true;
     }
-    const barracks = this.game.party.buildings.find((model) => model.name === 'barracks' && model.level > 0 && model.state === 'normal');
+    const barracks = this.barracks();
     const capacity = this.soldierCapacity();
     const characters = this.game.figures.filter((figure) => figure instanceof Character);
     const gold = characters.reduce((sum, character) => sum + character.progress.gold, 0);
     const resources = PAYMENT_MATERIALS.reduce((sum, type) => sum + this.partyResource(type as LootType), 0);
-    return !!barracks && capacity !== undefined && this.game.party.soldiers < capacity && gold >= 3 && resources > 0;
+    return (
+      !!barracks &&
+      this.operationsLeft(barracks) > 0 &&
+      capacity !== undefined &&
+      this.game.party.soldiers < capacity &&
+      gold >= 3 &&
+      resources > 0
+    );
   }
 
   canTrainSoldier(payment: SelectResourceResult | undefined, force: boolean = false): boolean {
@@ -168,9 +221,9 @@ export class BuildingsManager {
       return true;
     }
     if (this.game.party.campaignMode) {
-      const barracks = this.game.party.buildings.find((model) => model.name === 'barracks' && model.level > 0 && model.state === 'normal');
+      const barracks = this.barracks();
       const capacity = this.soldierCapacity();
-      if (!barracks || capacity === undefined || this.game.party.soldiers >= capacity) {
+      if (!barracks || this.operationsLeft(barracks) < 1 || capacity === undefined || this.game.party.soldiers >= capacity) {
         return false;
       }
     }
@@ -183,6 +236,10 @@ export class BuildingsManager {
     }
     this.pay(payment);
     this.game.party.soldiers++;
+    const barracks = this.barracks();
+    if (!force && barracks) {
+      this.addOperations(barracks, 1);
+    }
     return true;
   }
 

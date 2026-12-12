@@ -116,6 +116,8 @@
           "hand": "Hand",
           "lost": "Verloren"
         },
+        "play": "Spielen",
+        "playCard": "'{0}' spielen ({1})",
         "prompt": {
           "cardsSelected": "Initiative {0} - übernehmen, um die Karten zu bestätigen",
           "chooseHand": "Handkarten wählen: {0}/{1} Karten",
@@ -123,8 +125,8 @@
           "longRest": "Lange Rast: eine Karte zum Verlieren wählen, dann übernehmen",
           "longRestDeclared": "Lange Rast angekündigt",
           "mustRest": "Weniger als 2 Handkarten - kurze oder lange Rast machen",
-          "playCards": "Gespielte Hälfte jeder Karte anklicken, erneut für die Standardaktion, dann übernehmen",
-          "playCardsInteractive": "Gespielte Hälfte jeder Karte anklicken, erneut für die Standardaktion, hervorgehobene Fähigkeiten umschalten, dann übernehmen",
+          "playCards": "Als Nächstes gespielte Hälfte anklicken, erneut für die Standardaktion",
+          "playCardsInteractive": "Als Nächstes gespielte Hälfte anklicken, erneut für die Standardaktion, hervorgehobene Fähigkeiten umschalten",
           "selectCards": "2 Handkarten für diese Runde wählen: {0}/2",
           "selectCardsOrRest": "2 Handkarten für diese Runde wählen oder eine lange Rast ankündigen: {0}/2"
         },
@@ -1344,6 +1346,7 @@
         "table": "Alchemietabelle anzeigen"
       },
       "buy": "'{0}' für {1} Gold kaufen",
+      "buyHint": "Gegenstand kaufen (Erzwingen mit Doppelklick)",
       "character": {
         "": "Gegenstandskarten für %game.characterIconColored.{0}% {1}",
         "empty": "Keine Gegenstände",
@@ -1388,7 +1391,8 @@
           "craft": "Gegenstände für %game.characterIconColored.{0}% {1} anfertigen"
         },
         "craft": "Gegenstände anfertigen",
-        "craftingDisabled": "Anfertigen von Gegenständen nicht möglich, erst '%data.buildings.craftsman%' (34) wiederaufbauen"
+        "craftingDisabled": "Anfertigen von Gegenständen nicht möglich, erst '%data.buildings.craftsman%' (34) wiederaufbauen",
+        "purchased": "In dieser Außenpostenphase gekaufte Gegenstände: {0}/{1}"
       },
       "unlock": "Gegenstand freischalten",
       "unlocked": "Gegenstand freigeschaltet",
@@ -1777,6 +1781,7 @@
             "hint": "Boni anzeigen (Stufe abrüsten mit Doppelklick)"
           },
           "name": "Name",
+          "operations": "In dieser Außenpostenphase genutzt: {0}/{1}",
           "rebuild": {
             "": "Wiederaufbauen",
             "action": "Wiederaufbauen",

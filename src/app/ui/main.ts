@@ -256,11 +256,13 @@ export class MainComponent implements OnInit {
         AndroidFullscreen.enable();
       }
     } else if (this.swUpdate.isEnabled || this.isAppDevMode()) {
-      document.body.addEventListener('click', () => {
+      document.body.addEventListener('click', (event) => {
         if (
           settingsManager.settings.fullscreen &&
           (this.swUpdate.isEnabled || this.isAppDevMode()) &&
-          !document.body.classList.contains('fullscreen')
+          !document.body.classList.contains('fullscreen') &&
+          !document.fullscreenElement &&
+          !(event.target instanceof Element && event.target.closest('a[target="_blank"]'))
         ) {
           if (!!document.body.requestFullscreen) {
             document.body.requestFullscreen();

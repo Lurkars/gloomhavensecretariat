@@ -5,6 +5,7 @@ import { FormsModule } from '@angular/forms';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { BuildingModel } from 'src/app/game/model/Building';
 import { Character } from 'src/app/game/model/Character';
 import {
   BuildingCosts,
@@ -61,6 +62,7 @@ export class BuildingUpgradeDialog implements OnInit {
   characterReceived: BuildingCosts[] = [];
   fhSupportReceived: BuildingCosts = { gold: 0, hide: 0, lumber: 0, metal: 0, prosperity: 0, manual: 0 };
   tradeInitialReceived: Partial<Record<string, number>> = {};
+  operationsModel: BuildingModel | undefined;
 
   data: {
     costs: BuildingCosts | undefined;
@@ -79,6 +81,13 @@ export class BuildingUpgradeDialog implements OnInit {
     this.force = this.data.force || false;
     this.rewardsOnly = this.action === 'rewards';
     this.trade = this.action === 'trade' ? this.data.trade : undefined;
+    if (!this.force && gameManager.game.party.campaignMode) {
+      this.operationsModel = this.trade
+        ? this.building?.model
+        : this.action === 'soldiers'
+          ? gameManager.buildingsManager.barracks()
+          : undefined;
+    }
     this.discount =
       !this.trade &&
       gameManager.game.party.buildings.find(
@@ -156,7 +165,8 @@ export class BuildingUpgradeDialog implements OnInit {
           ? this.characters.reduce((sum, character) => sum + (character.progress.gold || 0), 0)
           : (gameManager.game.party.loot[trade.pay] || 0) +
             this.characters.reduce((sum, character) => sum + (character.progress.loot[trade.pay] || 0), 0);
-      this.tradeMax = Math.min(trade.max, Math.floor(available / trade.payAmount));
+      const left = this.force || !this.building ? trade.max : gameManager.buildingsManager.operationsLeft(this.building.model);
+      this.tradeMax = Math.min(left, Math.floor(available / trade.payAmount));
       this.initTrade(trade);
     }
   }
@@ -223,7 +233,11 @@ export class BuildingUpgradeDialog implements OnInit {
   }
 
   ngOnInit(): void {
-    if (this.force && (this.repair || !settingsManager.settings.applyBuildingRewards || !gameManager.game.party.campaignMode)) {
+    if (
+      this.force &&
+      !this.trade &&
+      (this.repair || !settingsManager.settings.applyBuildingRewards || !gameManager.game.party.campaignMode)
+    ) {
       this.dialogRef.close(true);
     }
   }
@@ -319,11 +333,11 @@ export class BuildingUpgradeDialog implements OnInit {
   }
 
   confirm(morale: boolean = false) {
-    if (this.force) {
+    if (this.force && !this.trade) {
       ghsDialogClosingHelper(this.dialogRef, true);
     } else if (morale) {
       ghsDialogClosingHelper(this.dialogRef, new SelectResourceResult(this.characters, this.characterSpent, this.fhSupportSpent, 1));
-    } else if (this.trade ? this.tradeComplete : this.paymentComplete()) {
+    } else if (this.force || (this.trade ? this.tradeComplete : this.paymentComplete())) {
       ghsDialogClosingHelper(
         this.dialogRef,
         new SelectResourceResult(

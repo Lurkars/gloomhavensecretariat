@@ -255,6 +255,7 @@ describe('CharacterAbilityManager', () => {
       cards.selected = [0, 1];
       gameManager.game.state = GameState.next;
       expect(characterAbilityManager.canPlayCards(character, [])).toBe(false);
+      expect(characterAbilityManager.remainingPlay(character)).toBeUndefined();
       expect(characterAbilityManager.canPlayCards(character, [new AbilityCardPlay(0, 'top'), new AbilityCardPlay(1, 'defaultTop')])).toBe(
         false
       );
@@ -263,7 +264,9 @@ describe('CharacterAbilityManager', () => {
       );
       expect(characterAbilityManager.playCards(character, [new AbilityCardPlay(0, 'bottom')])).toEqual(['discard']);
       expect(characterAbilityManager.canPlayCards(character, [new AbilityCardPlay(1, 'defaultBottom')])).toBe(false);
+      expect(characterAbilityManager.remainingPlay(character)).toEqual(new AbilityCardPlay(1, 'top'));
       expect(characterAbilityManager.playCards(character, [new AbilityCardPlay(1, 'top')])).toEqual(['lost']);
+      expect(characterAbilityManager.remainingPlay(character)).toBeUndefined();
       cards.selected = [0, 2];
       cards.played = undefined;
       expect(
