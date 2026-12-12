@@ -8,24 +8,71 @@
       "cardId": 185,
       "level": 1,
       "initiative": 28,
+      "lost": true,
       "actions": [
         {
+          "type": "box",
+          "value": "%data.customAction:fh-infusion% INFUSION: %game.element.consume.air% %game.element.consume.wild%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.185.1%",
+              "small": true
+            }
+          ]
+        },
+        {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.astral.8%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 3
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 4,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "air",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 2,
+      "persistent": true
     },
     {
       "name": "Bounty of the Earth",
@@ -34,70 +81,276 @@
       "initiative": 23,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "shield",
+          "value": 2,
+          "subActions": [
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "shield",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "element",
+                          "value": "earth",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
+      "bottomLost": true,
       "bottomActions": [
         {
+          "type": "box",
+          "value": "%data.customAction:fh-infusion% INFUSION: %game.element.consume.earth% %game.element.consume.wild%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "retaliate",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "range",
+                  "value": 2,
+                  "small": true
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.astral.8%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "heal",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "specialTarget",
+                  "value": "self",
+                  "small": true
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "round": true,
+      "bottomXp": 2,
+      "bottomPersistent": true
     },
     {
-      "name": "Caress of the night",
+      "name": "Caress of the Night",
       "cardId": 187,
       "level": 1,
       "initiative": 87,
+      "lost": true,
       "actions": [
         {
+          "type": "box",
+          "value": "%data.customAction:fh-infusion% INFUSION: %game.element.consume.dark% %game.element.consume.wild%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.187.1%",
+              "small": true
+            }
+          ]
+        },
+        {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.astral.8%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "strengthen",
+              "subActions": [
+                {
+                  "type": "specialTarget",
+                  "value": "self",
+                  "small": true
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "attack",
+          "value": 3,
+          "subActions": [
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "element",
+                          "value": "dark",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 2,
+      "persistent": true
     },
     {
       "name": "Formless Bladestorm",
       "cardId": 188,
       "level": 1,
       "initiative": 33,
+      "lost": true,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "attack",
+          "value": 3,
+          "subActions": [
+            {
+              "type": "area",
+              "value": "(0,0,active)|(1,0,target)|(2,0,target)|(3,0,target)"
+            },
+            {
+              "type": "pierce",
+              "value": 2,
+              "small": true
+            }
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.188.1%",
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "air:dark"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
+          ]
+        },
+        {
+          "type": "pull",
+          "value": 2,
+          "subActions": [
+            {
+              "type": "range",
+              "value": 3,
+              "small": true
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "pull",
+                          "value": 1,
+                          "valueType": "subtract",
+                          "small": true
+                        },
+                        {
+                          "type": "range",
+                          "value": 1,
+                          "valueType": "subtract",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "air",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 1
     },
     {
       "name": "Emerald Edge",
@@ -106,22 +359,71 @@
       "initiative": 70,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "box",
+          "value": "! %game.element.consume.earth% %game.element.consume.dark%:",
+          "small": true
+        },
+        {
+          "type": "attack",
+          "value": 5
+        },
+        {
+          "type": "condition",
+          "value": "ward",
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "self",
+              "small": true
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "heal",
+          "value": 2,
+          "subActions": [
+            {
+              "type": "target",
+              "value": 2,
+              "small": true
+            },
+            {
+              "type": "range",
+              "value": 2,
+              "small": true
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "target",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "earth",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 1
     },
     {
       "name": "Torrential Cleave",
@@ -130,22 +432,80 @@
       "initiative": 83,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "box",
+          "value": "! %game.element.consume.air% %game.element.consume.earth%:",
+          "small": true
+        },
+        {
+          "type": "attack",
+          "value": 4,
+          "subActions": [
+            {
+              "type": "area",
+              "value": "(0,1,target)|(1,0,target)|(1,1,active)|(2,0,enhance)",
+              "enhancementTypes": [
+                "hex"
+              ]
+            },
+            {
+              "type": "push",
+              "value": 2,
+              "small": true,
+              "enhancementTypes": [
+                "square"
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "move",
+          "value": 3,
+          "subActions": [
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "earth",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "condition",
+          "value": "immobilize",
+          "subActions": [
+            {
+              "type": "area",
+              "value": "(0,1,target)|(1,0,target)|(1,1,active)|(2,0,enhance)",
+              "enhancementTypes": [
+                "hex"
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 1
     },
     {
       "name": "Onyx Shards",
@@ -154,22 +514,74 @@
       "initiative": 20,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "condition",
+          "value": "disarm",
           "enhancementTypes": [
-            "any"
+            "diamond"
+          ],
+          "subActions": [
+            {
+              "type": "range",
+              "value": 4,
+              "small": true,
+              "enhancementTypes": [
+                "square"
+              ]
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "range",
+                      "value": 2,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "dark",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
+      "bottomLost": true,
       "bottomActions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
-          ]
+          "value": "%data.custom.fh.astral.abilities.191.1%",
+          "small": true
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.191.2%",
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "earth:dark"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "bottomXp": 1
     },
     {
       "name": "Unstoppable Impulse",
@@ -178,22 +590,82 @@
       "initiative": 56,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 4,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "dark",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "box",
+          "value": "! %game.element.consume.air% %game.element.consume.dark%:",
+          "small": true
+        },
+        {
+          "type": "push",
+          "value": 2,
+          "subActions": [
+            {
+              "type": "range",
+              "value": 1,
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "push",
+          "value": 2,
+          "subActions": [
+            {
+              "type": "range",
+              "value": 1,
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
           ]
         }
-      ]
+      ],
+      "bottomXp": 1
     },
     {
       "name": "Slashing Cyclone",
@@ -202,22 +674,84 @@
       "initiative": 14,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "enemiesAdjacent",
+              "small": true
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "element",
+                          "value": "air",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
+      "bottomLost": true,
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 5,
           "enhancementTypes": [
-            "any"
+            "circle"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.193.1%",
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "air:earth"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "bottomXp": 1
     },
     {
       "name": "Rising Momentum",
@@ -226,19 +760,69 @@
       "initiative": 25,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 3,
+              "enhancementTypes": [
+                "square"
+              ]
+            },
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.194.1%",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "earth",
+                  "valueType": "minus",
+                  "small": true,
+                  "subActions": [
+                    {
+                      "type": "element",
+                      "value": "earth"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "move",
+              "value": 3,
+              "enhancementTypes": [
+                "square"
+              ]
+            },
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.194.2%",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "air",
+                  "valueType": "minus",
+                  "small": true,
+                  "subActions": [
+                    {
+                      "type": "element",
+                      "value": "air"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
@@ -250,22 +834,36 @@
       "initiative": 12,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
+          ]
+        },
+        {
+          "type": "shield",
+          "value": 1,
+          "enhancementTypes": [
+            "square"
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 1,
           "enhancementTypes": [
-            "any"
+            "circle"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.195.1%",
+          "small": true
         }
-      ]
+      ],
+      "round": true,
+      "bottomRound": true
     },
     {
       "name": "Imbue with Life",
@@ -274,22 +872,154 @@
       "initiative": 42,
       "actions": [
         {
+          "type": "box",
+          "value": "! %game.element.consume.earth%:",
+          "small": true
+        },
+        {
+          "type": "summon",
+          "value": "summonData",
+          "valueObject": {
+            "name": "animated-claymore",
+            "thumbnail": true,
+            "edition": "fh",
+            "health": 2,
+            "attack": 3,
+            "movement": 3,
+            "enhancements": [
+              "heal"
+            ],
+            "action": {
+              "type": "shield",
+              "value": 1
+            }
+          },
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.196.1%",
+              "small": true
+            }
+          ]
+        },
+        {
           "type": "custom",
-          "value": "%character.abilities.wip%",
+          "value": "%data.custom.fh.astral.abilities.196.2%",
+          "small": true
+        }
+      ],
+      "bottomLost": true,
+      "bottomActions": [
+        {
+          "type": "heal",
+          "value": 7,
           "enhancementTypes": [
-            "any"
+            "diamond_plus"
+          ],
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "self",
+              "small": true
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 2,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "element",
+                          "value": "air",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 2,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "element",
+                          "value": "earth",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 2,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "dark",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
-      "bottomActions": [
-        {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
-          ]
-        }
-      ]
+      "persistent": true
     },
     {
       "name": "Battle Prowess",
@@ -298,20 +1028,81 @@
       "initiative": 78,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grant",
+          "value": "%data.custom.fh.astral.abilities.197.1%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 3,
+              "enhancementTypes": [
+                "square"
+              ],
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "dark",
+                  "valueType": "minus",
+                  "subActions": [
+                    {
+                      "type": "element",
+                      "value": "dark"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
+      "bottomLost": true,
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "move",
+          "value": 2,
+          "subActions": [
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "element",
+                          "value": "wild",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "loot",
+          "value": 2
         }
       ]
     },
@@ -322,22 +1113,52 @@
       "initiative": 17,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "brittle",
+              "subActions": [
+                {
+                  "type": "range",
+                  "value": 1,
+                  "small": true
+                }
+              ]
+            },
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.198.1%",
+              "small": true
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "concatenation",
+          "value": ",",
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "regenerate"
+            },
+            {
+              "type": "condition",
+              "value": "ward",
+              "subActions": [
+                {
+                  "type": "specialTarget",
+                  "value": "self",
+                  "small": true
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 1
     },
     {
       "name": "Veil of Protection",
@@ -346,22 +1167,92 @@
       "initiative": 47,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "heal",
+          "value": 5,
+          "subActions": [
+            {
+              "type": "range",
+              "value": 3,
+              "small": true,
+              "enhancementTypes": [
+                "square"
+              ]
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 2,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "element",
+                          "value": "earth",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
+      "bottomLost": true,
       "bottomActions": [
         {
+          "type": "box",
+          "value": "%data.customAction:fh-infusion% INFUSION: %game.element.consume.earth% %game.element.consume.dark%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.199.1%",
+              "small": true
+            }
+          ]
+        },
+        {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.astral.8%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "ward",
+              "subActions": [
+                {
+                  "type": "specialTarget",
+                  "value": "self",
+                  "small": true
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "bottomXp": 2,
+      "bottomPersistent": true
     },
     {
       "name": "Remote Impact",
@@ -370,22 +1261,83 @@
       "initiative": 72,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "area",
+              "value": "(0,1,target)|(0,2,enhance)|(1,0,target)|(1,1,blank)|(2,0,target)|(2,2,active)|(3,0,enhance)",
+              "enhancementTypes": [
+                "hex",
+                "hex"
+              ]
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "subActions": [
+                    {
+                      "type": "custom",
+                      "value": "-1 %game.action.attack%: ",
+                      "small": true
+                    },
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "push",
+                          "value": 1,
+                          "small": true
+                        },
+                        {
+                          "type": "element",
+                          "value": "air",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
+          "type": "box",
+          "value": "! %game.element.consume.earth% %game.element.consume.air%:",
+          "small": true
+        },
+        {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.astral.abilities.200.1%",
+          "small": true
+        },
+        {
+          "type": "condition",
+          "value": "immobilize",
+          "subActions": [
+            {
+              "type": "target",
+              "value": "%data.custom.fh.astral.abilities.200.2%",
+              "small": true
+            }
           ]
         }
-      ]
+      ],
+      "bottomXp": 1
     },
     {
       "name": "Reinforced Riposte",
@@ -394,22 +1346,67 @@
       "initiative": 18,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "retaliate",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "range",
+                  "value": 2,
+                  "small": true
+                }
+              ]
+            },
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.201.1%",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "dark",
+                  "valueType": "minus",
+                  "small": true,
+                  "subActions": [
+                    {
+                      "type": "element",
+                      "value": "dark"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "condition",
+          "value": "wound",
+          "subActions": [
+            {
+              "type": "range",
+              "value": 1,
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
           ]
         }
-      ]
+      ],
+      "round": true
     },
     {
       "name": "Guide the Flow",
@@ -418,19 +1415,103 @@
       "initiative": 35,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "element",
+              "value": "air",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "dark"
+                }
+              ]
+            },
+            {
+              "type": "element",
+              "value": "earth",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "air"
+                }
+              ]
+            },
+            {
+              "type": "element",
+              "value": "dark",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "earth"
+                },
+                {
+                  "type": "card",
+                  "value": "experience:1"
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "element",
+              "value": "air",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "earth"
+                }
+              ]
+            },
+            {
+              "type": "element",
+              "value": "earth",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "dark"
+                }
+              ]
+            },
+            {
+              "type": "element",
+              "value": "dark",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "air"
+                },
+                {
+                  "type": "card",
+                  "value": "experience:1"
+                }
+              ]
+            }
           ]
         }
       ]
@@ -440,24 +1521,129 @@
       "cardId": 203,
       "level": 4,
       "initiative": 85,
+      "lost": true,
       "actions": [
         {
+          "type": "box",
+          "value": "%data.customAction:fh-infusion% INFUSION: %game.element.consume.air% %game.element.consume.dark%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.203.1%",
+              "small": true
+            }
+          ]
+        },
+        {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.astral.8%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "disarm",
+              "subActions": [
+                {
+                  "type": "range",
+                  "value": 1,
+                  "small": true
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "pull",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "target",
+              "value": 2,
+              "small": true
+            },
+            {
+              "type": "range",
+              "value": 3,
+              "small": true,
+              "enhancementTypes": [
+                "square"
+              ]
+            },
+            {
+              "type": "condition",
+              "value": "muddle",
+              "small": true
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "pull",
+                          "value": 1,
+                          "valueType": "subtract",
+                          "small": true
+                        },
+                        {
+                          "type": "range",
+                          "value": 1,
+                          "valueType": "subtract",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "air",
+                      "small": true
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "target",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "dark",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 2,
+      "persistent": true
     },
     {
       "name": "Desperate Throw",
@@ -466,20 +1652,82 @@
       "initiative": 16,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 5,
           "enhancementTypes": [
-            "any"
+            "diamond"
+          ],
+          "subActions": [
+            {
+              "type": "target",
+              "value": "%data.custom.fh.astral.abilities.204.1%",
+              "small": true
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "earth",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "disarm",
+              "small": true,
+              "enhancementTypes": [
+                "diamond_plus"
+              ],
+              "subActions": [
+                {
+                  "type": "specialTarget",
+                  "value": "self",
+                  "small": true
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
           ]
+        },
+        {
+          "type": "loot",
+          "value": 1
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.204.2%",
+          "small": true
         }
       ]
     },
@@ -490,22 +1738,54 @@
       "initiative": 30,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "box",
+          "value": "%data.customAction:fh-infusion% INFUSION: %game.element.consume.earth%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.205.1%",
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "heal",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "ally",
+              "small": true
+            },
+            {
+              "type": "range",
+              "value": 3,
+              "small": true
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "circle"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.205.2%",
+          "small": true
         }
-      ]
+      ],
+      "xp": 1,
+      "round": true,
+      "bottomRound": true
     },
     {
       "name": "Obsidian Spear",
@@ -514,46 +1794,216 @@
       "initiative": 84,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 4,
+              "enhancementTypes": [
+                "diamond"
+              ],
+              "subActions": [
+                {
+                  "type": "boxFhSubActions",
+                  "subActions": [
+                    {
+                      "type": "grid",
+                      "subActions": [
+                        {
+                          "type": "custom",
+                          "value": "-1 %game.action.attack%: ",
+                          "small": true
+                        },
+                        {
+                          "type": "concatenation",
+                          "value": ",",
+                          "subActions": [
+                            {
+                              "type": "pull",
+                              "value": 1,
+                              "small": true
+                            },
+                            {
+                              "type": "element",
+                              "value": "dark",
+                              "small": true
+                            },
+                            {
+                              "type": "card",
+                              "value": "experience:1",
+                              "small": true
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "area",
+              "value": "(0,0,active)|(1,0,blank)|(2,0,target)|(3,0,target)|(4,0,enhance)",
+              "enhancementTypes": [
+                "hex"
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "box",
+          "value": "! %game.element.consume.earth% %game.element.consume.dark%:",
+          "small": true
+        },
+        {
+          "type": "attack",
+          "value": 4,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "range",
+              "value": 3,
+              "small": true,
+              "enhancementTypes": [
+                "square"
+              ]
+            },
+            {
+              "type": "condition",
+              "value": "stun",
+              "small": true
+            }
           ]
         }
-      ]
+      ],
+      "bottomXp": 1
     },
     {
       "name": "Propulsive Tailwind",
       "cardId": 207,
       "level": 6,
       "initiative": 91,
+      "lost": true,
       "actions": [
         {
+          "type": "box",
+          "value": "%data.customAction:fh-infusion% INFUSION: %game.element.consume.air% %game.element.consume.earth%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.207.1%",
+              "small": true
+            }
+          ]
+        },
+        {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.astral.8%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "push",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "range",
+                  "value": 1,
+                  "small": true
+                },
+                {
+                  "type": "condition",
+                  "value": "immobilize",
+                  "small": true
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "move",
+          "value": 4,
+          "subActions": [
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "earth",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grant",
+          "value": "%data.custom.fh.astral.abilities.207.2%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "move",
+              "value": 3,
+              "enhancementTypes": [
+                "square"
+              ],
+              "subActions": [
+                {
+                  "type": "boxFhSubActions",
+                  "subActions": [
+                    {
+                      "type": "grid",
+                      "value": 3,
+                      "subActions": [
+                        {
+                          "type": "move",
+                          "value": 1,
+                          "valueType": "subtract",
+                          "small": true
+                        },
+                        {
+                          "type": "custom",
+                          "value": ": "
+                        },
+                        {
+                          "type": "element",
+                          "value": "air",
+                          "small": true
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 2,
+      "persistent": true
     },
     {
       "name": "Gale Barrage",
@@ -562,22 +2012,88 @@
       "initiative": 44,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "box",
+          "value": "! %game.element.consume.air% %game.element.consume.dark%:",
+          "small": true
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "target",
+                  "value": 3,
+                  "small": true
+                },
+                {
+                  "type": "pierce",
+                  "value": 2,
+                  "small": true,
+                  "enhancementTypes": [
+                    "square"
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.208.1%",
+              "small": true
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 1,
           "enhancementTypes": [
-            "any"
+            "square"
+          ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.208.2%",
+          "small": true
+        },
+        {
+          "type": "boxFhSubActions",
+          "subActions": [
+            {
+              "type": "grid",
+              "subActions": [
+                {
+                  "type": "custom",
+                  "value": "%data.custom.fh.astral.abilities.208.3%",
+                  "small": true
+                },
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "element",
+                      "value": "air",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 1,
+      "bottomRound": true
     },
     {
       "name": "Diamondization",
@@ -586,70 +2102,237 @@
       "initiative": 10,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "shield",
+              "value": 1,
+              "enhancementTypes": [
+                "square"
+              ]
+            },
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.209.1%",
+              "small": true
+            }
           ]
+        },
+        {
+          "type": "condition",
+          "value": "ward",
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "self",
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "earth:dark"
+            }
+          ],
+          "noDivider": true
         }
       ],
+      "bottomLost": true,
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "concatenation",
+          "value": ",",
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "wound"
+            },
+            {
+              "type": "condition",
+              "value": "immobilize",
+              "subActions": [
+                {
+                  "type": "area",
+                  "value": "(0,1,target)|(0,2,target)|(0,3,target)|(1,0,target)|(1,1,target)|(1,2,target)|(1,3,target)|(1,4,target)|(2,2,target)"
+                },
+                {
+                  "type": "range",
+                  "value": 2,
+                  "small": true
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "earth:dark"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "round": true,
+      "bottomXp": 1
     },
     {
       "name": "Malachite Shockwave",
       "cardId": 210,
       "level": 7,
       "initiative": 68,
+      "lost": true,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 4,
           "enhancementTypes": [
-            "any"
+            "diamond"
+          ],
+          "subActions": [
+            {
+              "type": "area",
+              "value": "(1,1,blank)|(1,2,active)|(2,0,target)|(2,1,target)|(2,2,blank)|(3,2,target)"
+            },
+            {
+              "type": "condition",
+              "value": "stun",
+              "small": true
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "earth:dark"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 4,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "elementHalf",
+                      "value": "earth:dark"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.210.1%",
+          "small": true
         }
-      ]
+      ],
+      "xp": 1
     },
     {
       "name": "Untether the Shackles",
       "cardId": 211,
       "level": 8,
       "initiative": 61,
+      "lost": true,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "summon",
+          "value": "summonData",
+          "valueObject": {
+            "name": "spiritbound-falchion",
+            "thumbnail": true,
+            "edition": "fh",
+            "health": 6,
+            "attack": 4,
+            "movement": 3,
+            "flying": true,
+            "enhancements": [
+              "heal",
+              "move"
+            ],
+            "action": {
+              "type": "shield",
+              "value": 1
+            }
+          },
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.211.1%"
+            }
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.211.2%",
+          "small": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 5,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "jump",
+              "small": true
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "air:dark"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "xp": 1,
+      "persistent": true
     },
     {
       "name": "Swift Pivot",
@@ -659,45 +2342,195 @@
       "actions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
-          ]
+          "value": "%data.custom.fh.astral.abilities.212.1%",
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "air:earth"
+            }
+          ],
+          "noDivider": true
         }
       ],
+      "bottomLost": true,
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
           ]
+        },
+        {
+          "type": "attack",
+          "value": 4,
+          "enhancementTypes": [
+            "diamond"
+          ],
+          "subActions": [
+            {
+              "type": "area",
+              "value": "(0,0,target)|(0,1,target)|(0,2,active)|(1,2,target)|(1,3,enhance)",
+              "enhancementTypes": [
+                "hex"
+              ]
+            }
+          ]
+        },
+        {
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "air:earth"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "xp": 1,
+      "round": true,
+      "bottomXp": 1
     },
     {
       "name": "Ancient Rites of Power",
       "cardId": 213,
       "level": 9,
       "initiative": 94,
+      "lost": true,
       "actions": [
         {
+          "type": "box",
+          "value": "%data.customAction:fh-infusion% INFUSION: %game.element.consume.air% %game.element.consume.earth% %game.element.consume.dark%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.astral.abilities.213.1%",
+              "small": true
+            }
+          ]
+        },
+        {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.astral.8%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "bless",
+              "subActions": [
+                {
+                  "type": "specialTarget",
+                  "value": "self",
+                  "small": true
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "heal",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "diamond_plus"
+          ],
+          "subActions": [
+            {
+              "type": "target",
+              "value": 3,
+              "small": true
+            },
+            {
+              "type": "range",
+              "value": 3,
+              "small": true
+            },
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "dark",
+                      "small": true
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "target",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "earth",
+                      "small": true
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "range",
+                      "value": 2,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "element",
+                      "value": "air",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 2,
+      "persistent": true
     },
     {
       "name": "Sky-Splitting Strike",
@@ -706,22 +2539,93 @@
       "initiative": 50,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 6,
           "enhancementTypes": [
-            "any"
+            "diamond"
+          ],
+          "subActions": [
+            {
+              "type": "element",
+              "value": "air",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "pierce",
+                  "value": 5
+                },
+                {
+                  "type": "card",
+                  "value": "experience:1"
+                }
+              ]
+            },
+            {
+              "type": "element",
+              "value": "earth",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "attack",
+                  "value": 1,
+                  "valueType": "add"
+                },
+                {
+                  "type": "condition",
+                  "value": "wound"
+                }
+              ]
+            },
+            {
+              "type": "element",
+              "value": "dark",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "condition",
+                  "value": "disarm"
+                }
+              ]
+            }
           ]
         }
       ],
+      "bottomLost": true,
       "bottomActions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
-          ]
+          "value": "%data.custom.fh.astral.abilities.214.1%",
+          "small": true
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.astral.abilities.214.2%",
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "element",
+              "value": "air"
+            },
+            {
+              "type": "element",
+              "value": "earth"
+            },
+            {
+              "type": "element",
+              "value": "dark"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "bottomXp": 1
     }
   ]
 }

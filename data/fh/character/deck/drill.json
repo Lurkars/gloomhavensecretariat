@@ -10,22 +10,151 @@
       "initiative": 17,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "shield",
+          "value": 1
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "shield",
+                      "value": 2,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "shield",
+                      "value": 1,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "element",
+              "value": "ice"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "square"
           ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "custom",
+                  "value": "%game.action.custom.fh-pressure-up%"
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "element",
+              "value": "fire"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "round": true
     },
     {
       "name": "Ancient Drill",
@@ -34,20 +163,116 @@
       "initiative": 90,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "diamond"
+          ],
+          "subActions": [
+            {
+              "type": "pierce",
+              "value": 1,
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 2,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "pierce",
+                      "value": 3,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "pierce",
+                      "value": 2,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "circle"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.418.1%",
+          "small": true
         }
       ]
     },
@@ -58,19 +283,100 @@
       "initiative": 22,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "push",
+              "value": 2,
+              "small": true
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "element",
+              "value": "fire"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ],
+          "subActions": [
+            {
+              "type": "jump",
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 3,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "move",
+                  "value": 1,
+                  "valueType": "add",
+                  "small": true
+                }
+              ]
+            }
           ]
         }
       ]
@@ -80,24 +386,171 @@
       "cardId": 420,
       "level": 1,
       "initiative": 83,
+      "lost": true,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "attack",
+          "value": 4,
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "stun",
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "target",
+                      "value": 1,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "condition",
+                      "value": "wound",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "condition",
+                      "value": "wound",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "heal",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ],
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "self",
+              "small": true
+            }
           ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "heal",
+                  "value": 1,
+                  "valueType": "add",
+                  "small": true
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 2,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-up%"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "xp": 1
     },
     {
       "name": "Steel Piston",
@@ -106,43 +559,206 @@
       "initiative": 40,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "diamond"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.421.1%",
+          "small": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 3
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 2
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "persistent": true
     },
     {
-      "name": "Pressure Build Up",
+      "name": "Pressure Build-Up",
       "cardId": 422,
       "level": 1,
       "initiative": 20,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "diamond"
+          ],
+          "subActions": [
+            {
+              "type": "element",
+              "value": "ice",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "attack",
+                  "value": 2,
+                  "valueType": "add"
+                },
+                {
+                  "type": "card",
+                  "value": "experience:1"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-up%"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": "",
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "shield",
+                          "value": 1
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "round",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "move",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ],
+          "subActions": [
+            {
+              "type": "element",
+              "value": "fire",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "forceBox",
+                  "small": true,
+                  "subActions": [
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ],
+                  "noDivider": true
+                }
+              ]
+            }
           ]
         }
       ]
@@ -154,19 +770,168 @@
       "initiative": 29,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 4,
           "enhancementTypes": [
-            "any"
+            "square"
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "area",
+                      "value": "(0,0,target)|(0,1,active)|(1,0,target)|(1,1,target)"
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "area",
+                      "value": "(0,1,active)|(1,0,target)|(1,1,target)"
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 4,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "custom",
+                      "value": "%data.custom.fh.drill.abilities.423.1%",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 1,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "allies",
+                          "small": true
+                        },
+                        {
+                          "type": "range",
+                          "value": 1,
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
@@ -179,19 +944,72 @@
       "actions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.drill.abilities.424.1%",
+          "small": true
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "ice",
+                  "valueType": "minus",
+                  "small": true,
+                  "subActions": [
+                    {
+                      "type": "custom",
+                      "value": "%data.custom.fh.drill.abilities.424.2%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "custom",
+                      "value": "%data.custom.fh.drill.abilities.424.2%",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "circle"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.424.3%",
+          "small": true
         }
       ]
     },
@@ -202,20 +1020,145 @@
       "initiative": 25,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 2,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "fire",
+                  "valueType": "minus",
+                  "small": true,
+                  "subActions": [
+                    {
+                      "type": "condition",
+                      "value": "wound"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "identity",
+                  "value": 1,
+                  "subActions": [
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ],
+                  "noDivider": true
+                },
+                {
+                  "type": "identity",
+                  "value": 0,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        },
+                        {
+                          "type": "custom",
+                          "value": "%game.action.custom.fh-pressure-up%"
+                        }
+                      ]
+                    }
+                  ],
+                  "noDivider": true
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-up%"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "move",
+          "value": 2
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "element",
+              "value": "ice"
+            }
+          ],
+          "noDivider": true
         }
       ]
     },
@@ -227,21 +1170,58 @@
       "actions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.drill.abilities.426.1%",
+          "small": true
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "custom",
+                  "value": "%game.action.custom.fh-pressure-up%"
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
-          ]
+          "type": "move",
+          "value": 1
+        },
+        {
+          "type": "loot",
+          "value": 1
         }
-      ]
+      ],
+      "persistent": true
     },
     {
       "name": "Recursion",
@@ -250,22 +1230,42 @@
       "initiative": 50,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "square"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.427.1%",
+          "small": true
+        },
+        {
+          "type": "card",
+          "value": "slotStart"
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "square"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.427.2%",
+          "small": true
+        },
+        {
+          "type": "card",
+          "value": "slotStart"
         }
-      ]
+      ],
+      "persistent": true,
+      "bottomPersistent": true
     },
     {
       "name": "Curious Gear",
@@ -275,21 +1275,63 @@
       "actions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
-          ]
+          "value": "%data.custom.fh.drill.abilities.428.1%",
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-up%"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.drill.abilities.428.2%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "move",
+              "value": 1
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 1,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "xp": 1
     },
     {
       "name": "Release Valve",
@@ -299,18 +1341,103 @@
       "actions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.drill.abilities.429.1%",
+          "small": true
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "custom",
+                  "value": "%game.action.custom.fh-pressure-down%"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-down%"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 3,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
@@ -322,22 +1449,79 @@
       "initiative": 18,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "shield",
+          "value": 1
+        },
+        {
+          "type": "forceBox",
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.drill.abilities.430.1%",
+              "small": true
+            }
+          ],
+          "noDivider": true
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": "0|1",
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "condition",
+                      "value": "regenerate",
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
-          ]
+          "value": "%data.custom.fh.drill.abilities.430.2%",
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-up%"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "persistent": true,
+      "bottomRound": true
     },
     {
       "name": "Stress Vents",
@@ -347,21 +1531,115 @@
       "actions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
-          ]
+          "value": "%data.custom.fh.drill.abilities.431.1%",
+          "small": true
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.431.2%",
+          "small": true,
+          "noDivider": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-up%"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "retaliate",
+              "value": 1
+            },
+            {
+              "type": "grid",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "identity",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "retaliate",
+                          "value": 2,
+                          "valueType": "add",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        },
+                        {
+                          "type": "damage",
+                          "value": 1,
+                          "small": true,
+                          "subActions": [
+                            {
+                              "type": "specialTarget",
+                              "value": "self",
+                              "small": true
+                            }
+                          ]
+                        },
+                        {
+                          "type": "custom",
+                          "value": "%game.action.custom.fh-pressure-down%"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "identity",
+                  "value": 2,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "retaliate",
+                          "value": 1,
+                          "valueType": "add",
+                          "small": true
+                        },
+                        {
+                          "type": "custom",
+                          "value": "%game.action.custom.fh-pressure-down%"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "persistent": true,
+      "bottomRound": true
     },
     {
       "name": "Electrical Discharge",
@@ -370,20 +1648,150 @@
       "initiative": 26,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 2,
           "enhancementTypes": [
-            "any"
+            "diamond"
+          ],
+          "subActions": [
+            {
+              "type": "condition",
+              "value": "stun",
+              "small": true
+            }
           ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 3,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 2,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-down%"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 4,
           "enhancementTypes": [
-            "any"
+            "circle"
           ]
+        },
+        {
+          "type": "condition",
+          "value": "stun",
+          "subActions": [
+            {
+              "type": "range",
+              "value": 1,
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": "1|2|3",
+              "subActions": [
+                {
+                  "type": "condition",
+                  "value": "stun",
+                  "subActions": [
+                    {
+                      "type": "specialTarget",
+                      "value": "self",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-down%"
+            }
+          ],
+          "noDivider": true
         }
       ]
     },
@@ -392,24 +1800,121 @@
       "cardId": 433,
       "level": 4,
       "initiative": 23,
+      "lost": true,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 9,
           "enhancementTypes": [
-            "any"
+            "diamond"
+          ],
+          "subActions": [
+            {
+              "type": "boxFhSubActions",
+              "subActions": [
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%data.custom.fh.drill.abilities.433.1%",
+                      "small": true
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%data.custom.fh.drill.abilities.433.1%",
+                      "small": true
+                    }
+                  ]
+                },
+                {
+                  "type": "grid",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "subtract",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": ": "
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%data.custom.fh.drill.abilities.433.1%",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 1,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ],
+          "subActions": [
+            {
+              "type": "element",
+              "value": "fire",
+              "valueType": "minus",
+              "small": true,
+              "subActions": [
+                {
+                  "type": "move",
+                  "value": 2,
+                  "valueType": "add"
+                },
+                {
+                  "type": "card",
+                  "value": "experience:1"
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.433.2%",
+          "small": true
         }
-      ]
+      ],
+      "xp": 2,
+      "bottomRound": true
     },
     {
       "name": "Magnetic Field",
@@ -418,19 +1923,135 @@
       "initiative": 21,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "diamond"
+          ]
+        },
+        {
+          "type": "loot",
+          "value": 1
+        },
+        {
+          "type": "element",
+          "value": "ice",
+          "valueType": "minus",
+          "small": true,
+          "subActions": [
+            {
+              "type": "heal",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "specialTarget",
+                  "value": "self",
+                  "small": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 3,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "pull",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "all",
+              "small": true
+            },
+            {
+              "type": "range",
+              "value": 5,
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "pull",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "all",
+              "small": true
+            },
+            {
+              "type": "range",
+              "value": 2,
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": "",
+                  "subActions": [
+                    {
+                      "type": "shield",
+                      "value": 1
+                    },
+                    {
+                      "type": "custom",
+                      "value": " "
+                    },
+                    {
+                      "type": "card",
+                      "value": "round"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
@@ -442,22 +2063,101 @@
       "initiative": 37,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 5,
+              "enhancementTypes": [
+                "diamond"
+              ],
+              "subActions": [
+                {
+                  "type": "condition",
+                  "value": "poison",
+                  "small": true
+                }
+              ]
+            },
+            {
+              "type": "grid",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "identity",
+                  "value": 2,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "attack",
+                          "value": 1,
+                          "valueType": "subtract",
+                          "small": true
+                        },
+                        {
+                          "type": "custom",
+                          "value": "%game.action.custom.fh-pressure-up%"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "identity",
+                  "value": 1,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "attack",
+                          "value": 1,
+                          "valueType": "subtract",
+                          "small": true
+                        },
+                        {
+                          "type": "custom",
+                          "value": "%game.action.custom.fh-pressure-down%"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.drill.abilities.435.1%",
+              "small": true
+            },
+            {
+              "type": "card",
+              "value": "slotStart"
+            }
           ]
         }
-      ]
+      ],
+      "bottomPersistent": true
     },
     {
       "name": "Heat Conduction",
@@ -466,22 +2166,134 @@
       "initiative": 11,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "retaliate",
+                      "value": 3
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "shield",
+              "value": 1,
+              "enhancementTypes": [
+                "square"
+              ]
+            },
+            {
+              "type": "grid",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "identity",
+                  "value": 0,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "shield",
+                          "value": 2,
+                          "valueType": "add",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        },
+                        {
+                          "type": "custom",
+                          "value": "%game.action.custom.fh-pressure-up%"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "element",
+              "value": "ice"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.drill.abilities.436.1%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "heal",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "specialTarget",
+                  "value": "self",
+                  "small": true
+                }
+              ]
+            }
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.436.2%",
+          "small": true,
+          "noDivider": true
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-down%"
+            }
+          ],
+          "noDivider": true
         }
-      ]
+      ],
+      "round": true,
+      "bottomXp": 1,
+      "bottomPersistent": true
     },
     {
       "name": "Scalding Blast",
@@ -490,20 +2302,141 @@
       "initiative": 45,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 5
+            },
+            {
+              "type": "grid",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "identity",
+                  "value": 3,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "target",
+                          "value": 2,
+                          "valueType": "add",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        },
+                        {
+                          "type": "damage",
+                          "value": 2,
+                          "small": true,
+                          "subActions": [
+                            {
+                              "type": "specialTarget",
+                              "value": "self",
+                              "small": true
+                            }
+                          ]
+                        },
+                        {
+                          "type": "custom",
+                          "value": "%game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down%"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "identity",
+                  "value": 2,
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "target",
+                          "value": 1,
+                          "valueType": "add",
+                          "small": true
+                        },
+                        {
+                          "type": "card",
+                          "value": "experience:1",
+                          "small": true
+                        },
+                        {
+                          "type": "damage",
+                          "value": 1,
+                          "small": true,
+                          "subActions": [
+                            {
+                              "type": "specialTarget",
+                              "value": "self",
+                              "small": true
+                            }
+                          ]
+                        },
+                        {
+                          "type": "custom",
+                          "value": "%game.action.custom.fh-pressure-down%"
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "type": "identity",
+                  "value": 1,
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 1,
+                      "valueType": "add",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "pierce",
+              "value": 2,
+              "small": true
+            }
           ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-up%"
+            },
+            {
+              "type": "element",
+              "value": "fire"
+            }
+          ],
+          "noDivider": true
         }
       ]
     },
@@ -514,22 +2447,126 @@
       "initiative": 71,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "heal",
+          "value": 5,
           "enhancementTypes": [
-            "any"
+            "diamond_plus"
+          ],
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "self",
+              "small": true
+            }
           ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "condition",
+                      "value": "wound",
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "all",
+                          "small": true
+                        },
+                        {
+                          "type": "range",
+                          "value": 1,
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "condition",
+                      "value": "regenerate",
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "allies",
+                          "small": true
+                        },
+                        {
+                          "type": "range",
+                          "value": 1,
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "elementHalf",
+              "value": "fire:ice"
+            }
+          ],
+          "noDivider": true
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "circle"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.438.1%",
+          "small": true
         }
-      ]
+      ],
+      "bottomPersistent": true
     },
     {
       "name": "Heated Drill",
@@ -538,19 +2575,143 @@
       "initiative": 80,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 4,
+              "enhancementTypes": [
+                "diamond"
+              ],
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "fire",
+                  "valueType": "minus",
+                  "small": true,
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 2,
+                      "valueType": "add"
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "pierce",
+                      "value": 4,
+                      "small": true
+                    },
+                    {
+                      "type": "condition",
+                      "value": "wound",
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "pierce",
+                      "value": 2,
+                      "small": true
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "move",
+                  "value": 3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 3,
+              "enhancementTypes": [
+                "diamond"
+              ],
+              "subActions": [
+                {
+                  "type": "pierce",
+                  "value": 1,
+                  "small": true
+                }
+              ]
+            },
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.drill.abilities.439.1%",
+              "small": true
+            }
           ]
         }
       ]
@@ -562,22 +2723,161 @@
       "initiative": 19,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "shield",
+          "value": 2
+        },
+        {
+          "type": "forceBox",
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.drill.abilities.440.1%",
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.drill.abilities.440.2%",
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 4,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "move",
+              "value": 2
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "move",
+                  "value": 1,
+                  "valueType": "add",
+                  "small": true
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 2,
+                      "valueType": "add",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "element",
+                      "value": "ice",
+                      "valueType": "minus",
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "condition",
+                          "value": "brittle",
+                          "subActions": [
+                            {
+                              "type": "range",
+                              "value": 1,
+                              "small": true
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
-      ]
+      ],
+      "persistent": true
     },
     {
       "name": "Piston Barrage",
@@ -586,20 +2886,124 @@
       "initiative": 33,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "attack",
+          "value": 4,
           "enhancementTypes": [
-            "any"
+            "circle"
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "grid",
+                      "value": 1,
+                      "subActions": [
+                        {
+                          "type": "attack",
+                          "value": 3
+                        },
+                        {
+                          "type": "attack",
+                          "value": 3
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 1,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 3
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "move",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "circle"
           ]
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.441.1%",
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.drill.abilities.441.2%",
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "forceBox",
+          "small": true,
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%game.action.custom.fh-pressure-up%"
+            }
+          ],
+          "noDivider": true
         }
       ]
     },
@@ -611,18 +3015,134 @@
       "actions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.drill.abilities.442.1%",
+          "small": true,
+          "subActions": [
+            {
+              "type": "attack",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "condition",
+                  "value": "stun",
+                  "small": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "condition",
+                      "value": "stun",
+                      "subActions": [
+                        {
+                          "type": "target",
+                          "value": "%data.custom.fh.drill.abilities.442.2%",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "card",
+                      "value": "experience:1",
+                      "small": true
+                    },
+                    {
+                      "type": "damage",
+                      "value": 2,
+                      "small": true,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "move",
+              "value": 4,
+              "enhancementTypes": [
+                "circle"
+              ]
+            },
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.drill.abilities.442.3%",
+              "small": true
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "ice",
+                  "valueType": "minus",
+                  "small": true,
+                  "subActions": [
+                    {
+                      "type": "card",
+                      "value": "experience:1"
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "element",
+                  "value": "fire",
+                  "valueType": "minus",
+                  "small": true,
+                  "subActions": [
+                    {
+                      "type": "card",
+                      "value": "experience:1"
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
@@ -634,19 +3154,204 @@
       "initiative": 79,
       "actions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
+          "type": "pull",
+          "value": 3,
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "all",
+              "small": true
+            },
+            {
+              "type": "range",
+              "value": 4,
+              "small": true
+            }
+          ]
+        },
+        {
+          "type": "element",
+          "value": "fire",
+          "valueType": "minus",
+          "small": true,
+          "subActions": [
+            {
+              "type": "concatenation",
+              "value": "",
+              "subActions": [
+                {
+                  "type": "custom",
+                  "value": "%data.custom.fh.drill.abilities.443.1%"
+                },
+                {
+                  "type": "forceBox",
+                  "subActions": [
+                    {
+                      "type": "element",
+                      "value": "ice"
+                    }
+                  ],
+                  "noDivider": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "element",
+          "value": "ice",
+          "valueType": "minus",
+          "small": true,
+          "subActions": [
+            {
+              "type": "concatenation",
+              "value": "",
+              "subActions": [
+                {
+                  "type": "custom",
+                  "value": "%data.custom.fh.drill.abilities.443.1%"
+                },
+                {
+                  "type": "forceBox",
+                  "subActions": [
+                    {
+                      "type": "element",
+                      "value": "fire"
+                    }
+                  ],
+                  "noDivider": true
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "push",
+          "value": 3,
           "enhancementTypes": [
-            "any"
+            "square"
+          ],
+          "subActions": [
+            {
+              "type": "specialTarget",
+              "value": "all",
+              "small": true
+            },
+            {
+              "type": "range",
+              "value": 2,
+              "small": true
+            }
           ]
         }
       ],
       "bottomActions": [
         {
-          "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "type": "grid",
+          "value": 1,
+          "subActions": [
+            {
+              "type": "identity",
+              "value": 3,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "attack",
+                      "value": 5
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 2,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "move",
+                      "value": 5
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-down%%game.action.custom.fh-pressure-down%"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 1,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": "",
+                  "subActions": [
+                    {
+                      "type": "concatenation",
+                      "value": ",",
+                      "subActions": [
+                        {
+                          "type": "shield",
+                          "value": 2
+                        },
+                        {
+                          "type": "custom",
+                          "value": "%game.action.custom.fh-pressure-up%%game.action.custom.fh-pressure-up%"
+                        }
+                      ]
+                    },
+                    {
+                      "type": "forceBox",
+                      "subActions": [
+                        {
+                          "type": "card",
+                          "value": "round"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "type": "identity",
+              "value": 0,
+              "subActions": [
+                {
+                  "type": "concatenation",
+                  "value": ",",
+                  "subActions": [
+                    {
+                      "type": "heal",
+                      "value": 6,
+                      "subActions": [
+                        {
+                          "type": "specialTarget",
+                          "value": "self",
+                          "small": true
+                        }
+                      ]
+                    },
+                    {
+                      "type": "custom",
+                      "value": "%game.action.custom.fh-pressure-up%%game.action.custom.fh-pressure-up%%game.action.custom.fh-pressure-up%"
+                    }
+                  ]
+                }
+              ]
+            }
           ]
         }
       ]
@@ -656,24 +3361,38 @@
       "cardId": 444,
       "level": 9,
       "initiative": 10,
+      "lost": true,
+      "loss": true,
       "actions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
+          "value": "%data.custom.fh.drill.abilities.444.1%",
+          "small": true
+        },
+        {
+          "type": "forceBox",
+          "subActions": [
+            {
+              "type": "custom",
+              "value": "%data.custom.fh.drill.abilities.444.2%",
+              "small": true
+            }
           ]
         }
       ],
       "bottomActions": [
         {
           "type": "custom",
-          "value": "%character.abilities.wip%",
-          "enhancementTypes": [
-            "any"
-          ]
+          "value": "%data.custom.fh.drill.abilities.444.3%",
+          "small": true
+        },
+        {
+          "type": "custom",
+          "value": "%data.custom.fh.drill.abilities.444.4%",
+          "small": true
         }
-      ]
+      ],
+      "bottomPersistent": true
     }
   ]
 }
