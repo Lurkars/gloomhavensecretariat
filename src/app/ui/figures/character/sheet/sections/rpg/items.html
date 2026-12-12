@@ -12,9 +12,9 @@
       <span class="equip">
         <span class="checkbox" [ngClass]="{ checked: item.equipped }" (click)="setItem(i, 'equipped', !item.equipped)"></span>
       </span>
-      <input [value]="item.slot" (change)="setItem(i, 'slot', $any($event.target).value)" />
-      <input [value]="item.name" (change)="setItem(i, 'name', $any($event.target).value)" />
-      <input [value]="item.initiative" (change)="setItem(i, 'initiative', $any($event.target).value)" />
+      <input type="text" [value]="item.slot" (change)="setItem(i, 'slot', $any($event.target).value)" />
+      <input type="text" [value]="item.name" (change)="setItem(i, 'name', $any($event.target).value)" />
+      <input type="text" [value]="item.initiative" (change)="setItem(i, 'initiative', $any($event.target).value)" />
       <span class="effect">
         <a
           class="state"
@@ -24,7 +24,7 @@
           (click)="setItem(i, 'spent', !item.spent)"
           ><img src="./assets/images/action/custom/fh-hourglass.svg"
         /></a>
-        <input [value]="item.effect" (change)="setItem(i, 'effect', $any($event.target).value)" />
+        <input type="text" [value]="item.effect" (change)="setItem(i, 'effect', $any($event.target).value)" />
       </span>
     </div>
   }

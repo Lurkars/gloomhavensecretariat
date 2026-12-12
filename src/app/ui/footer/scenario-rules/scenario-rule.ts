@@ -17,6 +17,7 @@ import { Entity, EntityValueFunction } from 'src/app/game/model/Entity';
 import { Monster } from 'src/app/game/model/Monster';
 import { MonsterEntity } from 'src/app/game/model/MonsterEntity';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
+import { escapeHtml } from 'src/app/game/util/text';
 import { ElementIconComponent } from 'src/app/ui/header/element/element-icon';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
@@ -136,12 +137,12 @@ export class ScenarioRuleComponent implements OnInit {
             if (figure instanceof Character) {
               return (
                 labelManager.getLabel('%game.characterIconColored.' + figure.name + '%') +
-                gameManager.characterManager.characterName(figure)
+                escapeHtml(gameManager.characterManager.characterName(figure))
               );
             }
             if (figure instanceof ObjectiveContainer) {
               return (
-                (figure.title || labelManager.getLabel('data.objective.' + figure.name)) +
+                ((figure.title && escapeHtml(figure.title)) || labelManager.getLabel('data.objective.' + figure.name)) +
                 (figure.marker ? ' %game.mapMarker.' + figure.marker + '%' : '') +
                 (figureRule.identifier && figureRule.identifier.marker ? ' %game.mapMarker.' + figureRule.identifier.marker + '%' : '')
               );
@@ -178,12 +179,13 @@ export class ScenarioRuleComponent implements OnInit {
       .map((figure) => {
         if (figure instanceof Character) {
           return (
-            labelManager.getLabel('%game.characterIconColored.' + figure.name + '%') + gameManager.characterManager.characterName(figure)
+            labelManager.getLabel('%game.characterIconColored.' + figure.name + '%') +
+            escapeHtml(gameManager.characterManager.characterName(figure))
           );
         }
         if (figure instanceof ObjectiveContainer) {
           return (
-            (figure.title || labelManager.getLabel('data.objective.' + figure.name)) +
+            ((figure.title && escapeHtml(figure.title)) || labelManager.getLabel('data.objective.' + figure.name)) +
             (figure.marker ? ' %game.mapMarker.' + figure.marker + '%' : '') +
             (identifier.marker ? ' %game.mapMarker.' + identifier.marker + '%' : '')
           );

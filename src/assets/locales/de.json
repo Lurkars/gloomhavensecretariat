@@ -2719,6 +2719,10 @@
       "": "Immer Angriffsmodifikatordeck für Verbündete",
       "hint": "Das Angriffsmodifikatordeck für Verbündete immer anzeigen"
     },
+    "alwaysEnableEnhancements": {
+      "": "Verbesserungen immer aktivieren",
+      "hint": "Alle Voraussetzungen für Fertigkeitsverbesserungen ignorieren, sodass sie immer verfügbar sind."
+    },
     "alwaysFhAdvantage": {
       "": "Immer Frosthaven Vor-/Nachteil Regeln",
       "hint": "Immer Frosthaven Regel für das Ziehen von Angriffsmodifikatoren mit Vor- und Nachteil anwenden (Für Frosthaven automatisch immer aktiviert)"

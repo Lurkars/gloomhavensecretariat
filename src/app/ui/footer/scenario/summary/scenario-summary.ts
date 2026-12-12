@@ -14,6 +14,7 @@ import { LootType } from 'src/app/game/model/data/Loot';
 import { sameScenario, ScenarioData, ScenarioFinish, ScenarioRewards } from 'src/app/game/model/data/ScenarioData';
 import { EntityValueFunction } from 'src/app/game/model/Entity';
 import { GameScenarioModel, Scenario } from 'src/app/game/model/Scenario';
+import { escapeHtml } from 'src/app/game/util/text';
 import { BattleGoalComponent } from 'src/app/ui/figures/battlegoal/battlegoal';
 import { CharacterBattleGoalsDialog } from 'src/app/ui/figures/battlegoal/dialog/battlegoal-dialog';
 import { ChallengeCardComponent } from 'src/app/ui/figures/challenges/challenge-card';
@@ -357,7 +358,7 @@ export class ScenarioSummaryComponent {
       const personalQuest = gameManager.personalQuestManager.personalQuestByCard(figure.edition, figure.progress.personalQuest);
       return !!personalQuest && (personalQuest.cardId === cardId || personalQuest.altId === cardId);
     }) as Character | undefined;
-    return character ? ' (' + gameManager.characterManager.characterName(character, false, true) + ')' : '';
+    return character ? ' (' + escapeHtml(gameManager.characterManager.characterName(character, false, true)) + ')' : '';
   }
 
   hasRewards(): boolean {

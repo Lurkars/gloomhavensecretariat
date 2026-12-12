@@ -350,8 +350,8 @@
           [ghs-label-args]="[
             brewed.id,
             brewed.edition,
-            (!!character && gameManager.characterManager.characterName(character, true)) || '',
-            selectedCharacter !== character ? gameManager.characterManager.characterName(selectedCharacter, true) : ''
+            (!!character && escapeHtml(gameManager.characterManager.characterName(character, true))) || '',
+            selectedCharacter !== character ? escapeHtml(gameManager.characterManager.characterName(selectedCharacter, true)) : ''
           ]"
         ></span>
       </div>
@@ -399,7 +399,7 @@
         (doubleClick)="brew(true)"
         ><span
           [ghs-label]="'game.items.brewing.brew' + (selectedCharacter !== character ? 'For' : '')"
-          [ghs-label-args]="[selectedCharacter ? gameManager.characterManager.characterName(selectedCharacter, true) : '']"
+          [ghs-label-args]="[selectedCharacter ? escapeHtml(gameManager.characterManager.characterName(selectedCharacter, true)) : '']"
         ></span
       ></a>
     </div>

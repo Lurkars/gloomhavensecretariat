@@ -11,6 +11,7 @@
           <div class="dialog-container">
             <label><span [ghs-label]="'editor.deck.name'"></span></label>
             <input
+              type="text"
               [(ngModel)]="deckData.name"
               [ghs-label]="'editor.deck.name'"
               [ghs-label-attribute]="'placeholder'"
@@ -20,6 +21,7 @@
 
             <label><span [ghs-label]="'editor.deck.edition'"></span></label>
             <input
+              type="text"
               [(ngModel)]="deckData.edition"
               [ghs-label]="'editor.deck.edition'"
               [ghs-label-attribute]="'placeholder'"
@@ -57,6 +59,7 @@
                 }"
               >
                 <input
+                  type="text"
                   class="name"
                   [(ngModel)]="abilityCard.name"
                   (change)="deckDataToJson()"
@@ -67,6 +70,7 @@
                 <span class="level">
                   @if (deckData.character || (!!abilityCard.bottomActions && abilityCard.bottomActions.length > 0)) {
                     <input
+                      type="text"
                       class="text"
                       [ngModel]="abilityCard.level"
                       (ngModelChange)="abilityCard.level = valueChange($event)"

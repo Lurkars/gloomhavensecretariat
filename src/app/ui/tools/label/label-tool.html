@@ -2,7 +2,7 @@
   <ghs-header [standalone]="true"></ghs-header>
 
   <div class="menu">
-    <input [(ngModel)]="filter" (input)="update()" placeholder="Filter labels..." />
+    <input type="text" [(ngModel)]="filter" (input)="update()" placeholder="Filter labels..." />
     <select [(ngModel)]="locale" (ngModelChange)="changeLocale($event)">
       @for (l of settingsManager.locales; track l) {
         <option [value]="l">{{ l }}</option>

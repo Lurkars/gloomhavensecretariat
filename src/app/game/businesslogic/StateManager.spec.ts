@@ -612,6 +612,10 @@ describe('StateManager', () => {
   });
 
   describe('onMessage', () => {
+    beforeEach(() => {
+      gameManager.serverSyncManager.gameReceived = false;
+    });
+
     it('applies an incoming "game" payload, saves locally and clears any prior server error', () => {
       gameManager.serverSyncManager.automaticTheme = false; // skip the edition-driven theme-detection branch
       gameManager.serverSyncManager.serverError = 'previous error';
@@ -672,9 +676,21 @@ describe('StateManager', () => {
       const redoSpy = vi.spyOn(stateManager, 'redo').mockImplementation(() => {});
       vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-      gameManager.serverSyncManager.onMessage({ data: JSON.stringify({ type: 'error', message: 'invalid revision for Y' }) });
+      gameManager.serverSyncManager.onMessage({ data: JSON.stringify({ type: 'error', message: 'Permission(s) missing for Y' }) });
 
       expect(redoSpy).toHaveBeenCalledWith(false);
+    });
+
+    it('requests the game instead of reverting on "invalid revision", the server games already replaced the change', () => {
+      stateManager.lastAction = 'update';
+      const undoSpy = vi.spyOn(stateManager, 'undo').mockImplementation(() => {});
+      const sendSpy = vi.spyOn(gameManager.serverSyncManager, 'send').mockReturnValue(true);
+      vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      gameManager.serverSyncManager.onMessage({ data: JSON.stringify({ type: 'error', message: 'invalid revision' }) });
+
+      expect(undoSpy).not.toHaveBeenCalled();
+      expect(sendSpy).toHaveBeenCalledWith('request-game');
     });
 
     it('requests a game-update via after() on "requestUpdate"', () => {
@@ -1027,6 +1043,35 @@ describe('StateManager saveStorage regressions', () => {
 
     expect(stores).toEqual(['undo']);
     expect(stateManager.storageBlocked).toBe(true);
+  });
+
+  it('appends a new undo snapshot instead of rewriting the stores', async () => {
+    const db = storageManager.db;
+    storageManager.db = {} as any;
+    const writeArray = vi.spyOn(storageManager, 'writeArray').mockResolvedValue(undefined);
+    const append = vi.spyOn(storageManager, 'append').mockResolvedValue(undefined);
+    const trim = vi.spyOn(storageManager, 'trim').mockResolvedValue(undefined);
+    const clear = vi.spyOn(storageManager, 'clear').mockResolvedValue(undefined);
+    vi.spyOn(gameManager.historyManager, 'addLog').mockImplementation(() => undefined);
+    const maxUndo = settingsManager.settings.maxUndo;
+    settingsManager.settings.maxUndo = 2;
+    try {
+      stateManager.undos = [{ revision: 1 } as any, { revision: 2 } as any];
+      stateManager.redos = [{ revision: 5 } as any];
+
+      stateManager.addToUndo(['test']);
+      await vi.waitFor(() => expect(clear).toHaveBeenCalledWith('redo'));
+
+      expect(writeArray).not.toHaveBeenCalled();
+      expect(append).toHaveBeenCalledTimes(1);
+      expect(append.mock.calls[0][0]).toBe('undo');
+      expect(append.mock.calls[0][1]).toBe(stateManager.undos[1]);
+      expect(trim).toHaveBeenCalledWith('undo', 2, []);
+      expect(stateManager.undos.length).toBe(2);
+    } finally {
+      settingsManager.settings.maxUndo = maxUndo;
+      storageManager.db = db;
+    }
   });
 
   it('does not save while storage is blocked on purpose', async () => {

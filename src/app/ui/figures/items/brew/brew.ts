@@ -7,6 +7,7 @@ import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { LootType } from 'src/app/game/model/data/Loot';
+import { escapeHtml } from 'src/app/game/util/text';
 import { ItemDialogComponent } from 'src/app/ui/figures/items/dialog/item-dialog';
 import { ItemComponent } from 'src/app/ui/figures/items/item/item';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -27,6 +28,7 @@ export class ItemsBrewDialog implements OnInit {
   private dialog = inject(Dialog);
 
   gameManager: GameManager = gameManager;
+  escapeHtml = escapeHtml;
   settingsManager: SettingsManager = settingsManager;
   herbs: LootType[] = [
     LootType.flamefruit,

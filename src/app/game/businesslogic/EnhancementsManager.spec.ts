@@ -1,4 +1,4 @@
-import { gameManager } from 'src/app/game/businesslogic/Managers';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { BuildingModel } from 'src/app/game/model/Building';
 import { Character } from 'src/app/game/model/Character';
 import { Action, ActionType } from 'src/app/game/model/data/Action';
@@ -27,6 +27,15 @@ describe('EnhancementsManager', () => {
       vi.restoreAllMocks();
       gameManager.game.party.buildings = [];
       gameManager.game.party.globalAchievementsList = [];
+      settingsManager.settings.alwaysEnableEnhancements = false;
+    });
+
+    it('is always available with alwaysEnableEnhancements', () => {
+      vi.spyOn(gameManager.editionManager, 'currentEdition').mockReturnValue('fh');
+      vi.spyOn(gameManager, 'fhRules').mockReturnValue(true);
+      expect(enhancementsManager.enhancementsAvailable()).toBe(false);
+      settingsManager.settings.alwaysEnableEnhancements = true;
+      expect(enhancementsManager.enhancementsAvailable()).toBe(true);
     });
 
     it('needs a built enhancer with FH rules', () => {

@@ -288,7 +288,7 @@ export class EnhancementsManager {
   }
 
   enhancementsAvailable(): boolean {
-    if (!gameManager.editionManager.currentEdition()) {
+    if (settingsManager.settings.alwaysEnableEnhancements || !gameManager.editionManager.currentEdition()) {
       return true;
     }
     if (gameManager.fhRules()) {

@@ -2719,6 +2719,10 @@
       "": "Always Attack Modifier Deck for allies",
       "hint": "Always show the Attack Modifier Deck for allies"
     },
+    "alwaysEnableEnhancements": {
+      "": "Always enable Enhancements",
+      "hint": "Ignore all requirements for enhancements, so they are always available."
+    },
     "alwaysFhAdvantage": {
       "": "Always Frosthaven Advantage/Disadvantage Rules",
       "hint": "Always apply Frosthaven rules for drawing Attack Modifier with Advantage or Disadvantage (Automatic enabled when playing Frosthaven)"

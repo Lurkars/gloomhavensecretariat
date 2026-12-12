@@ -7,6 +7,7 @@ import { gameManager, settingsManager } from 'src/app/game/businesslogic/Manager
 import { Character } from 'src/app/game/model/Character';
 import { BattleGoal } from 'src/app/game/model/data/BattleGoal';
 import { sameIdentifier } from 'src/app/game/model/data/Identifier';
+import { escapeHtml } from 'src/app/game/util/text';
 import { BattleGoalComponent } from 'src/app/ui/figures/battlegoal/battlegoal';
 import { BattleGoalSetupDialog } from 'src/app/ui/figures/battlegoal/setup/battlegoal-setup';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -26,6 +27,7 @@ export class CharacterBattleGoalsDialog {
   private ghsManager = inject(GhsManager);
 
   gameManager: GameManager = gameManager;
+  escapeHtml = escapeHtml;
   battleGoals: BattleGoal[] = [];
   revealed: number[] = [];
   character: Character;

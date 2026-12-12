@@ -1628,7 +1628,7 @@
     @if (!!figure && gameManager.isObjectiveContainer(figure)) {
       @let objective = gameManager.toObjectiveContainer(figure);
       <div class="objective-container" [ngClass]="{ column: objectiveOnly || !objective.escort }">
-        <input class="title" [value]="objective.title || ''" (change)="objectiveTitle = $any($event.target).value" />
+        <input type="text" class="title" [value]="objective.title || ''" (change)="objectiveTitle = $any($event.target).value" />
         <div class="decks">
           @for (deck of amDecks; track deck) {
             <span class="deck" [ngClass]="{ active: objective.amDeck === deck }" (click)="objectiveHelper.toggleAMDeck(deck)">

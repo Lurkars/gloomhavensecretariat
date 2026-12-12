@@ -5,7 +5,7 @@
       <div class="faction">
         <label class="faction-name"
           ><span class="box-label"><span [ghs-label]="'character.progress.rpg.faction'"></span>:</span>
-          <input [value]="faction.name" (change)="setName(i, $event)"
+          <input type="text" [value]="faction.name" (change)="setName(i, $event)"
         /></label>
         <div class="tiers">
           <div class="track">

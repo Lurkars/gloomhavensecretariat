@@ -3,6 +3,6 @@
   @if (multiline()) {
     <textarea [value]="rpg[field()]" (change)="setText($event)"></textarea>
   } @else {
-    <input [value]="rpg[field()]" (change)="setText($event)" />
+    <input type="text" [value]="rpg[field()]" (change)="setText($event)" />
   }
 </label>

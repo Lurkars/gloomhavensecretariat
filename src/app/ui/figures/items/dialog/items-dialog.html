@@ -7,7 +7,7 @@
         <span
           class="title"
           [ghs-label]="craftOnly || buyOnly ? 'game.items.shop.character' + (craftOnly ? '.craft' : '.buy') : 'game.items.character'"
-          [ghs-label-args]="[character.name, gameManager.characterManager.characterName(character)]"
+          [ghs-label-args]="[character.name, escapeHtml(gameManager.characterManager.characterName(character))]"
         ></span>
       }
 

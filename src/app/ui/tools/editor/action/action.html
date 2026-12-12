@@ -127,13 +127,13 @@
       @if (!!summon) {
         <div class="summon-form">
           <ghs-action-summon [action]="action" [additional]="true" [character]="character" [cardId]="cardId()"></ghs-action-summon>
-          <input class="summon-name" [(ngModel)]="summon.name" (change)="changeSummon()" />
+          <input type="text" class="summon-name" [(ngModel)]="summon.name" (change)="changeSummon()" />
           <div class="grid">
             <span class="item">
-              <input class="summon-health" [(ngModel)]="summon.health" (change)="changeSummon()" />
+              <input type="text" class="summon-health" [(ngModel)]="summon.health" (change)="changeSummon()" />
             </span>
             <span class="item">
-              <input class="summon-movement" [(ngModel)]="summon.movement" (change)="changeSummon()" />
+              <input type="text" class="summon-movement" [(ngModel)]="summon.movement" (change)="changeSummon()" />
             </span>
             <a (click)="editSummonAction()">
               @if (!summon.action) {
@@ -141,10 +141,10 @@
               }
             </a>
             <span class="item">
-              <input class="summon-attack" [(ngModel)]="summon.attack" (change)="changeSummon()" />
+              <input type="text" class="summon-attack" [(ngModel)]="summon.attack" (change)="changeSummon()" />
             </span>
             <span class="item">
-              <input class="summon-range" [(ngModel)]="summon.range" (change)="changeSummon()" />
+              <input type="text" class="summon-range" [(ngModel)]="summon.range" (change)="changeSummon()" />
             </span>
             <a (click)="editSummonAdditionalAction()">
               @if (!summon.additionalAction) {

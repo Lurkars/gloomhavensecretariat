@@ -10,6 +10,7 @@ import { Character } from 'src/app/game/model/Character';
 import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { ItemData, ItemFlags, ItemSlot } from 'src/app/game/model/data/ItemData';
 import { LootType, resourceLootTypes } from 'src/app/game/model/data/Loot';
+import { escapeHtml } from 'src/app/game/util/text';
 import { ItemsBrewDialog } from 'src/app/ui/figures/items/brew/brew';
 import { CharacterItemComponent } from 'src/app/ui/figures/items/character/item-character';
 import { ItemDistillDialogComponent } from 'src/app/ui/figures/items/character/item-distill';
@@ -33,6 +34,7 @@ export class ItemsDialogComponent implements OnInit {
   private ghsManager = inject(GhsManager);
 
   gameManager: GameManager = gameManager;
+  escapeHtml = escapeHtml;
   settingsManager: SettingsManager = settingsManager;
 
   edition: string | undefined;

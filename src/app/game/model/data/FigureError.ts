@@ -1,3 +1,5 @@
+import { escapeHtml } from 'src/app/game/util/text';
+
 export enum FigureErrorType {
   deck = 'deck',
   monsterEdition = 'monsterEdition',
@@ -12,6 +14,6 @@ export class FigureError {
 
   constructor(type: FigureErrorType, ...args: string[]) {
     this.type = type;
-    this.args = args;
+    this.args = args.map((arg) => escapeHtml('' + arg));
   }
 }

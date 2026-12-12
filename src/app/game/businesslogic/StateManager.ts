@@ -43,7 +43,9 @@ export class StateManager {
   missingEditions: string[] = [];
   private missingEditionsModel: GameModel | undefined;
   private storageSaving: boolean = false;
-  private storagePending: boolean = false;
+  private storageFull: boolean = false;
+  private storageUndoAppends: { snapshot: GameModel; keep: number }[] = [];
+  private storageRedoClear: boolean = false;
   autoBackupTimeout: any = null;
 
   ready: boolean = false;
@@ -140,29 +142,69 @@ export class StateManager {
   }
 
   async saveStorage() {
+    this.clearPendingStorage();
+    this.storageFull = true;
+    await this.processStorage();
+  }
+
+  private saveUndoSnapshot(snapshot: GameModel, keep: number, clearRedo: boolean) {
+    if (!storageManager.db) {
+      this.saveStorage();
+      return;
+    }
+    this.storageUndoAppends.push({ snapshot: snapshot, keep: keep });
+    this.storageRedoClear = this.storageRedoClear || clearRedo;
+    this.processStorage();
+  }
+
+  private clearPendingStorage() {
+    this.storageFull = false;
+    this.storageUndoAppends = [];
+    this.storageRedoClear = false;
+  }
+
+  private async processStorage() {
     if (this.storageBlocked || this.missingEditions.length) {
+      this.clearPendingStorage();
       return;
     }
     if (this.storageSaving) {
-      // the running save writes the latest state again
-      this.storagePending = true;
       return;
     }
     this.storageSaving = true;
     try {
-      do {
-        this.storagePending = false;
-        await storageManager.writeArray('undo', this.undos);
-        if (this.storageBlocked) {
-          break;
+      while (!this.storageBlocked && (this.storageFull || this.storageUndoAppends.length || this.storageRedoClear)) {
+        if (this.storageFull) {
+          this.clearPendingStorage();
+          const redos = [...this.redos];
+          await storageManager.writeArray('undo', [...this.undos]);
+          if (this.storageBlocked) {
+            break;
+          }
+          await storageManager.writeArray('redo', redos);
+        } else {
+          const appends = this.storageUndoAppends;
+          const clearRedo = this.storageRedoClear;
+          this.storageUndoAppends = [];
+          this.storageRedoClear = false;
+          for (const append of appends) {
+            await storageManager.append('undo', append.snapshot, []);
+          }
+          if (appends.length) {
+            await storageManager.trim('undo', appends[appends.length - 1].keep, []);
+          }
+          if (clearRedo) {
+            await storageManager.clear('redo');
+          }
         }
-        await storageManager.writeArray('redo', this.redos);
-      } while (this.storagePending && !this.storageBlocked);
+      }
     } catch (error) {
       console.error('Failed to save undo/redo storage:', error);
       throw error;
     } finally {
-      this.storagePending = false;
+      if (this.storageBlocked) {
+        this.clearPendingStorage();
+      }
       this.storageSaving = false;
     }
   }
@@ -263,8 +305,10 @@ export class StateManager {
   ) {
     gameManager.randomManager.endChange();
     this.undoRevert = undefined;
-    // set synchronously, a server error for this message must be able to revert it in the right direction
     this.lastAction = type === 'game-undo' ? 'undo' : type === 'game-redo' ? 'redo' : 'update';
+    if (type !== 'game-update') {
+      gameManager.serverSyncManager.gameReceived = false;
+    }
     this.game.revision += revisionChange;
     this.saveLocal();
     if (gameManager.serverSyncManager.connected()) {
@@ -383,7 +427,8 @@ export class StateManager {
   }
 
   addToUndo(info: string[]) {
-    this.undos.push(this.game.toModel());
+    const snapshot = this.game.toModel();
+    this.undos.push(snapshot);
     const maxUndos = storageManager.db ? settingsManager.settings.maxUndo : Math.min(settingsManager.settings.maxUndo, 50);
     const trimmed = this.undos.length > maxUndos ? this.undos.splice(0, this.undos.length - maxUndos) : [];
     this.undoRevert = { redos: this.redos, trimmed: trimmed };
@@ -392,12 +437,12 @@ export class StateManager {
       storageManager.addBackup(this.redos[0]);
     }
 
+    const clearRedo = this.redos.length > 0;
     this.redos = [];
 
-    // the snapshot has the effective revision of the current game, which links the entry to it
     gameManager.historyManager.addLog(gameManager.historyManager.createLog('update', info, info.length > 0 && info[0] === 'serverSync'));
 
-    this.saveStorage();
+    this.saveUndoSnapshot(snapshot, this.undos.length, clearRedo);
   }
 
   revertLastUndo() {

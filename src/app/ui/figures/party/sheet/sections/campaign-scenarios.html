@@ -137,6 +137,7 @@
     @if (scenarioEditions.length === 1) {
       <div class="scenario unlock">
         <input
+          type="text"
           #unlockScenarioIndex
           [ghs-label]="'party.campaign.scenarios.index'"
           [ghs-label-attribute]="'placeholder'"
@@ -144,6 +145,7 @@
           (keyup.enter)="unlockScenario(unlockScenarioIndex, unlockScenarioGroup, edition)"
         />
         <input
+          type="text"
           #unlockScenarioGroup
           [ghs-label]="'party.campaign.scenarios.group'"
           [ghs-label-attribute]="'placeholder'"

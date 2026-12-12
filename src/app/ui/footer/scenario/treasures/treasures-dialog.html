@@ -72,7 +72,7 @@
         <span
           [ghs-label]="'game.loot.lootTreasure'"
           [ghs-label-args]="[
-            character.title || '%data.character.' + character.edition + '.' + character.name + '%',
+            (character.title && escapeHtml(character.title)) || '%data.character.' + character.edition + '.' + character.name + '%',
             ('' + treasures[treasureIndex]).startsWith('G') || +treasures[treasureIndex] >= 0 ? treasures[treasureIndex] : '\'???\''
           ]"
         ></span>
@@ -84,7 +84,9 @@
       <p>
         <span
           [ghs-label]="'game.loot.lootTreasure.selectTreasure'"
-          [ghs-label-args]="[character.title || '%data.character.' + character.edition + '.' + character.name + '%']"
+          [ghs-label-args]="[
+            (character.title && escapeHtml(character.title)) || '%data.character.' + character.edition + '.' + character.name + '%'
+          ]"
         ></span>
       </p>
     }
@@ -110,7 +112,9 @@
       <p>
         <span
           [ghs-label]="'game.loot.lootTreasure.looted'"
-          [ghs-label-args]="[character.title || '%data.character.' + character.edition + '.' + character.name + '%']"
+          [ghs-label-args]="[
+            (character.title && escapeHtml(character.title)) || '%data.character.' + character.edition + '.' + character.name + '%'
+          ]"
         ></span>
       </p>
       @if (treasures[treasureIndex] === 'G') {

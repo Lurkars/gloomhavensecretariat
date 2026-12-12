@@ -1,6 +1,7 @@
 import { gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
 import { Game, GameModel } from 'src/app/game/model/Game';
 import { effectiveRevision, LogEntry, LogEntryType } from 'src/app/game/model/LogEntry';
+import { escapeHtml } from 'src/app/game/util/text';
 
 export type HistoryInfo = {
   undo: (LogEntry | undefined)[];
@@ -192,7 +193,8 @@ export class HistoryManager {
 
   /** label key and arguments of a log entry, server infos get resolved into a single argument */
   displayInfo(entry: LogEntry | undefined, hideInitiative: boolean = true): string[] {
-    const info = entry && entry.info;
+    // infos contain user text (e.g. names, notes) and infos of other clients, they get rendered as labels
+    const info = entry && entry.info && entry.info.map((value) => escapeHtml('' + value));
     if (!info || !info.length) {
       return [];
     }

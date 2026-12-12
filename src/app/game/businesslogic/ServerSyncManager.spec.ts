@@ -1,4 +1,4 @@
-import { gameManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import { gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
 import { DATA_VERSION } from 'src/app/game/model/DataVersion';
 import { Game, GameModel } from 'src/app/game/model/Game';
 import { Permissions } from 'src/app/game/model/Permissions';
@@ -161,5 +161,95 @@ describe('ServerSyncManager', () => {
     serverSyncManager.onMessage(messageEvent({ type: 'game-redo', payload: model }));
     expect(fromModel).toHaveBeenCalledTimes(2);
     expect(fromModel.mock.calls.every((call: any[]) => call[1] === true)).toBe(true);
+  });
+});
+
+describe('ServerSyncManager rejected updates', () => {
+  const serverSyncManager = gameManager.serverSyncManager;
+  let sent: { type: string; revision: number | undefined; round: number | undefined }[];
+
+  function serverGame(revision: number, round: number): GameModel {
+    const model = JSON.parse(JSON.stringify(new Game().toModel()));
+    model.revision = revision;
+    model.revisionOffset = 0;
+    model.round = round;
+    return model;
+  }
+
+  async function localChange(round: number) {
+    gameManager.stateManager.before('setRound', '' + round);
+    gameManager.game.round = round;
+    await gameManager.stateManager.after(0);
+  }
+
+  beforeEach(() => {
+    vi.spyOn(storageManager, 'writeGameModel').mockResolvedValue(undefined);
+    vi.spyOn(storageManager, 'writeArray').mockResolvedValue(undefined);
+    vi.spyOn(storageManager, 'write').mockResolvedValue(undefined);
+    vi.spyOn(storageManager, 'append').mockResolvedValue(undefined);
+    vi.spyOn(storageManager, 'removeLast').mockResolvedValue(undefined);
+    vi.spyOn(storageManager, 'trim').mockResolvedValue(undefined);
+    vi.spyOn(storageManager, 'clear').mockResolvedValue(undefined);
+    vi.spyOn(storageManager, 'addBackup').mockImplementation(() => undefined as any);
+    vi.spyOn(gameManager, 'triggerUiChange').mockImplementation(() => undefined);
+    vi.spyOn(serverSyncManager, 'connected').mockReturnValue(true);
+    sent = [];
+    vi.spyOn(WebSocket.prototype, 'send').mockImplementation(function (data: any) {
+      const message = JSON.parse(data);
+      sent.push({ type: message.type, revision: message.payload?.revision, round: message.payload?.round });
+    });
+    serverSyncManager.ws = Object.create(WebSocket.prototype);
+    gameManager.game.fromModel(serverGame(10, 1));
+    gameManager.stateManager.undos = [];
+    gameManager.stateManager.redos = [];
+    gameManager.stateManager.permissions = undefined;
+    gameManager.historyManager.log = [];
+    serverSyncManager.automaticTheme = false;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    serverSyncManager.ws = undefined;
+    document.body.className = '';
+  });
+
+  it('keeps the newer games of the server and requests the game on a stale update', async () => {
+    await localChange(50);
+    serverSyncManager.onMessage(messageEvent({ type: 'game', payload: serverGame(11, 2), undoinfo: ['nextRound', '1'] }));
+    serverSyncManager.onMessage(messageEvent({ type: 'game', payload: serverGame(12, 3), undoinfo: ['nextRound', '2'] }));
+    serverSyncManager.onMessage(messageEvent({ type: 'error', message: 'invalid revision' }));
+
+    expect(gameManager.game.round).toBe(3);
+    expect(gameManager.game.revision).toBe(12);
+    expect(sent.map((message) => message.type)).toEqual(['game', 'request-game']);
+  });
+
+  it('keeps the newer games of the server without undo info', async () => {
+    await localChange(50);
+    serverSyncManager.onMessage(messageEvent({ type: 'game', payload: serverGame(11, 2) }));
+    serverSyncManager.onMessage(messageEvent({ type: 'game', payload: serverGame(12, 3) }));
+    serverSyncManager.onMessage(messageEvent({ type: 'error', message: 'invalid revision' }));
+
+    expect(gameManager.game.round).toBe(3);
+  });
+
+  it('renders undo infos of other clients as text', () => {
+    const label = labelManager.label;
+    labelManager.label = { state: { info: { setTitle: 'Title {0}' } } };
+    try {
+      serverSyncManager.onMessage(messageEvent({ type: 'game', payload: serverGame(11, 2), undoinfo: ['setTitle', '<img onerror="x">'] }));
+      const entry = gameManager.historyManager.log[gameManager.historyManager.log.length - 1];
+      expect(gameManager.historyManager.displayInfo(entry)).toEqual(['serverSync', 'Title &lt;img onerror="x"&gt;']);
+    } finally {
+      labelManager.label = label;
+    }
+  });
+
+  it('reverts a change without permission if no game was received in the meantime', async () => {
+    await localChange(50);
+    serverSyncManager.onMessage(messageEvent({ type: 'error', message: 'Permission(s) missing: round' }));
+
+    expect(gameManager.game.round).toBe(1);
+    expect(sent.map((message) => message.type)).toEqual(['game']);
   });
 });

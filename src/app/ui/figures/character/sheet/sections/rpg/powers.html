@@ -59,17 +59,17 @@
         }
       </span>
       <span class="name">
-        <input [value]="power.name" (change)="setPower(i, 'name', $any($event.target).value)" />
+        <input type="text" [value]="power.name" (change)="setPower(i, 'name', $any($event.target).value)" />
         @if (talents) {
           <span class="talent-type">{{ talentType(i) }}</span>
         }
       </span>
-      <input class="init" [value]="power.initiative" (change)="setPower(i, 'initiative', $any($event.target).value)" />
+      <input type="text" class="init" [value]="power.initiative" (change)="setPower(i, 'initiative', $any($event.target).value)" />
       @if (!talents) {
-        <input class="bonus" [value]="power.bonus" (change)="setPower(i, 'bonus', $any($event.target).value)" />
+        <input type="text" class="bonus" [value]="power.bonus" (change)="setPower(i, 'bonus', $any($event.target).value)" />
       }
-      <input class="primary" [value]="power.primary" (change)="setPower(i, 'primary', $any($event.target).value)" />
-      <input class="secondary" [value]="power.secondary" (change)="setPower(i, 'secondary', $any($event.target).value)" />
+      <input type="text" class="primary" [value]="power.primary" (change)="setPower(i, 'primary', $any($event.target).value)" />
+      <input type="text" class="secondary" [value]="power.secondary" (change)="setPower(i, 'secondary', $any($event.target).value)" />
     </div>
   }
 </div>

@@ -6,6 +6,7 @@ import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { effectiveRevision, LogEntry } from 'src/app/game/model/LogEntry';
+import { escapeHtml } from 'src/app/game/util/text';
 import { AutoscrollDirective } from 'src/app/ui/helper/autoscroll';
 import { InViewportDirective } from 'src/app/ui/helper/in-viewport';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -152,7 +153,7 @@ export class UndoDialogComponent implements OnInit {
       return '';
     }
     const party = gameManager.game.parties.find((party) => party.id === entry.party);
-    return (party && party.name) || '%party% ' + entry.party;
+    return (party && party.name && escapeHtml(party.name)) || '%party% ' + entry.party;
   }
 
   toggleAllParties() {

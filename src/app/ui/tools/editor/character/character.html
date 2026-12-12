@@ -12,6 +12,7 @@
             <div class="dialog-container">
               <label><span [ghs-label]="'editor.character.data.name'"></span></label>
               <input
+                type="text"
                 [(ngModel)]="characterData.name"
                 [ghs-label]="'editor.character.data.name'"
                 [ghs-label-attribute]="'placeholder'"
@@ -21,6 +22,7 @@
 
               <label><span [ghs-label]="'edition'"></span></label>
               <input
+                type="text"
                 [(ngModel)]="characterData.edition"
                 [ghs-label]="'edition'"
                 [ghs-label-attribute]="'placeholder'"
@@ -43,6 +45,7 @@
 
               <label><span [ghs-label]="'editor.character.data.deck'"></span></label>
               <input
+                type="text"
                 [(ngModel)]="characterData.deck"
                 [ghs-label]="'editor.character.data.deck'"
                 [ghs-label-attribute]="'placeholder'"
@@ -72,7 +75,7 @@
                   @for (stat of characterData.stats; track stat) {
                     <span>{{ stat.level }}</span>
                     @if (hpIndex !== -1) {
-                      <input disabled [(ngModel)]="stat.health" />
+                      <input type="text" disabled [(ngModel)]="stat.health" />
                     }
                     @if (hpIndex === -1) {
                       <input type="number" [(ngModel)]="stat.health" />

@@ -6,7 +6,7 @@
     <span
       class="title"
       [ghs-label]="'game.loot.random_item.draw'"
-      [ghs-label-args]="[character.name, gameManager.characterManager.characterName(character)]"
+      [ghs-label-args]="[character.name, escapeHtml(gameManager.characterManager.characterName(character))]"
     ></span>
 
     <div class="item" [ngClass]="{ autosell: autoSell }">

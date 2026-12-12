@@ -16,6 +16,7 @@ export class Settings {
   addAllMonsters: boolean = false;
   allyAttackModifierDeck: boolean = true;
   alwaysAllyAttackModifierDeck: boolean = false;
+  alwaysEnableEnhancements: boolean = false;
   alwaysFhAdvantage: boolean = false;
   alwaysFhEnhancements: boolean = false;
   alwaysFhSolo: boolean = false;

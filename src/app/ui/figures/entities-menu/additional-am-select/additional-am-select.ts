@@ -5,6 +5,7 @@ import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { AttackModifierType } from 'src/app/game/model/data/AttackModifier';
+import { escapeHtml } from 'src/app/game/util/text';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { ghsDialogClosingHelper, ghsDialogConfirmKey } from 'src/app/ui/helper/Static';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
@@ -20,6 +21,7 @@ export class AdditionalAMSelectDialogComponent {
   private dialog = inject(Dialog);
 
   gameManager: GameManager = gameManager;
+  escapeHtml = escapeHtml;
   selected: number = 0;
   characters: Character[];
   type: AttackModifierType;

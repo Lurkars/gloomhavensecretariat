@@ -13,6 +13,7 @@ export class ServerSyncManager {
   connectionTries: number = 0;
   serverVersion: string = '';
   automaticTheme: boolean = true;
+  gameReceived: boolean = false;
   private pendingMigration: Promise<void> | undefined;
 
   constructor(game: Game) {
@@ -202,6 +203,7 @@ export class ServerSyncManager {
   }
 
   onGameMessage(message: any) {
+    this.gameReceived = true;
     this.syncStart();
     const gameModel: GameModel = message.payload as GameModel;
 
@@ -235,6 +237,7 @@ export class ServerSyncManager {
 
   // undo (or redo) of another client, the own undo and redo stacks follow it
   onGameHistoryMessage(message: any, undo: boolean) {
+    this.gameReceived = true;
     this.syncStart();
     const gameModel: GameModel = message.payload as GameModel;
     gameManager.historyManager.addServerLog(undo ? 'undo' : 'redo', gameModel, message);
@@ -302,7 +305,9 @@ export class ServerSyncManager {
   onErrorMessage(message: any, ev: any) {
     console.warn('[GHS] Error: ', message);
     const text: string = message.message || '';
-    if (text.startsWith('Permission(s) missing') || text.startsWith('invalid revision')) {
+    if (text.startsWith('invalid revision') || (text.startsWith('Permission(s) missing') && this.gameReceived)) {
+      this.send('request-game');
+    } else if (text.startsWith('Permission(s) missing')) {
       if (gameManager.stateManager.lastAction === 'redo' || gameManager.stateManager.lastAction === 'update') {
         gameManager.stateManager.undo(false);
       } else if (gameManager.stateManager.lastAction === 'undo') {

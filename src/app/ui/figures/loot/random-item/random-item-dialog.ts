@@ -6,6 +6,7 @@ import { gameManager, settingsManager } from 'src/app/game/businesslogic/Manager
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { ItemData } from 'src/app/game/model/data/ItemData';
+import { escapeHtml } from 'src/app/game/util/text';
 import { openEventRandomItemDialog } from 'src/app/ui/figures/entities-menu/random-item/random-item-dialog';
 import { ItemDialogComponent } from 'src/app/ui/figures/items/dialog/item-dialog';
 import { ItemComponent } from 'src/app/ui/figures/items/item/item';
@@ -57,6 +58,7 @@ export class LootRandomItemDialogComponent {
 
   settingsManager: SettingsManager = settingsManager;
   gameManager: GameManager = gameManager;
+  escapeHtml = escapeHtml;
   item: ItemData;
   character: Character;
   autoSell: boolean = false;

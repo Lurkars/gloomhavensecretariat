@@ -3,7 +3,7 @@
     <div
       class="header"
       [ghs-label]="character.battleGoal ? 'game.battleGoals.chosen' : 'game.battleGoals.choose'"
-      [ghs-label-args]="[character.name, gameManager.characterManager.characterName(character)]"
+      [ghs-label-args]="[character.name, escapeHtml(gameManager.characterManager.characterName(character))]"
     ></div>
     <div class="battle-goals">
       @for (battleGoal of battleGoals | trackUUID; track battleGoal._trackUUID; let index = $index) {

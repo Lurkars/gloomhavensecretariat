@@ -141,10 +141,30 @@ let mainActivity = fs.readFileSync(mainActivityPath, 'utf-8');
 if (mainActivity.includes('AndroidFullscreenPlugin')) {
   console.log('Skipped:  MainActivity.java (already patched)');
 } else {
-  mainActivity = mainActivity.replace(
-    /public class MainActivity extends BridgeActivity \{\s*\}/,
-    'import android.os.Bundle;\nimport android.webkit.WebSettings;\n\npublic class MainActivity extends BridgeActivity {\n\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(AndroidFullscreenPlugin.class);\n        super.onCreate(savedInstanceState);\n        WebSettings webSettings = getBridge().getWebView().getSettings();\n        webSettings.setMinimumFontSize(1);\n        webSettings.setMinimumLogicalFontSize(1);\n    }\n}'
-  );
+  const webSettings =
+    '        WebSettings webSettings = getBridge().getWebView().getSettings();\n        webSettings.setMinimumFontSize(1);\n        webSettings.setMinimumLogicalFontSize(1);\n';
+  const superOnCreate = /^([ \t]*)super\.onCreate\(savedInstanceState\);\n/m;
+  const emptyClass = /public class MainActivity extends BridgeActivity \{\s*\}/;
+
+  if (superOnCreate.test(mainActivity)) {
+    // Capacitor 9+ template already overrides onCreate
+    mainActivity = mainActivity.replace(
+      superOnCreate,
+      `$1registerPlugin(AndroidFullscreenPlugin.class);\n$1super.onCreate(savedInstanceState);\n${webSettings}`
+    );
+    const imports = ['android.os.Bundle', 'android.webkit.WebSettings'].filter((i) => !mainActivity.includes(`import ${i};`));
+    if (imports.length) {
+      mainActivity = mainActivity.replace(/(package [^;]+;\n)/, `$1\n${imports.map((i) => `import ${i};`).join('\n')}\n`);
+    }
+  } else if (emptyClass.test(mainActivity)) {
+    mainActivity = mainActivity.replace(
+      emptyClass,
+      `import android.os.Bundle;\nimport android.webkit.WebSettings;\n\npublic class MainActivity extends BridgeActivity {\n\n    @Override\n    public void onCreate(Bundle savedInstanceState) {\n        registerPlugin(AndroidFullscreenPlugin.class);\n        super.onCreate(savedInstanceState);\n${webSettings}    }\n}`
+    );
+  } else {
+    console.error(`Unknown MainActivity.java layout, cannot register AndroidFullscreenPlugin: ${mainActivityPath}`);
+    process.exit(1);
+  }
   fs.writeFileSync(mainActivityPath, mainActivity);
   console.log(`Patched:  ${mainActivityPath}`);
 }

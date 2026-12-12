@@ -10,6 +10,11 @@ const config: CapacitorConfig = {
   appId: 'de.champonthis.ghs',
   appName: 'Gloomhaven Secretariat',
   webDir: 'dist/gloomhavensecretariat',
+  plugins: {
+    SystemBars: {
+      insetsHandling: 'css'
+    }
+  },
   ...localConfig
 };
 

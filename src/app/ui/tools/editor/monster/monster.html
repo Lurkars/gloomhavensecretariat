@@ -12,6 +12,7 @@
             <div class="dialog-container">
               <label><span [ghs-label]="'edition'"></span></label>
               <input
+                type="text"
                 [(ngModel)]="monsterData.edition"
                 [ghs-label]="'edition'"
                 [ghs-label-attribute]="'placeholder'"
@@ -21,6 +22,7 @@
 
               <label><span [ghs-label]="'editor.monster.stats.deck'"></span></label>
               <input
+                type="text"
                 [(ngModel)]="monsterData.deck"
                 [ghs-label]="'editor.monster.stats.deck'"
                 [ghs-label-attribute]="'placeholder'"
@@ -68,10 +70,17 @@
               @if (level !== -1) {
                 <div class="stats-input">
                   <ghs-monster-stats class="stats-editor" [monster]="getMonsterForLevel(level)" [noClick]="true"> </ghs-monster-stats>
-                  <input class="name" [(ngModel)]="monsterData.name" (change)="monsterDataToJson()" (keyup)="monsterDataToJson()" />
+                  <input
+                    type="text"
+                    class="name"
+                    [(ngModel)]="monsterData.name"
+                    (change)="monsterDataToJson()"
+                    (keyup)="monsterDataToJson()"
+                  />
                   @if (!monsterData.boss) {
                     <div class="stats">
                       <input
+                        type="text"
                         class="stat end"
                         [ngModel]="statsForType(MonsterType.normal, level).health"
                         (ngModelChange)="statsForType(MonsterType.normal, level).health = valueChange($event)"
@@ -79,6 +88,7 @@
                         (keyup)="monsterDataToJson()"
                       />
                       <input
+                        type="text"
                         class="stat start"
                         [ngModel]="statsForType(MonsterType.elite, level).health"
                         (ngModelChange)="statsForType(MonsterType.elite, level).health = valueChange($event)"
@@ -100,6 +110,7 @@
                         (keyup)="monsterDataToJson()"
                       />
                       <input
+                        type="text"
                         class="stat end"
                         [ngModel]="statsForType(MonsterType.normal, level).attack"
                         (ngModelChange)="statsForType(MonsterType.normal, level).attack = valueChange($event)"
@@ -107,6 +118,7 @@
                         (keyup)="monsterDataToJson()"
                       />
                       <input
+                        type="text"
                         class="stat start"
                         [ngModel]="statsForType(MonsterType.elite, level).attack"
                         (ngModelChange)="statsForType(MonsterType.elite, level).attack = valueChange($event)"
@@ -132,6 +144,7 @@
                   @if (monsterData.boss) {
                     <div class="stats boss">
                       <input
+                        type="text"
                         class="stat end"
                         [ngModel]="statsForType(MonsterType.boss, level).health"
                         (ngModelChange)="statsForType(MonsterType.boss, level).health = valueChange($event)"
@@ -146,6 +159,7 @@
                         (keyup)="monsterDataToJson()"
                       />
                       <input
+                        type="text"
                         class="stat end"
                         [ngModel]="statsForType(MonsterType.boss, level).attack"
                         (ngModelChange)="statsForType(MonsterType.boss, level).attack = valueChange($event)"
