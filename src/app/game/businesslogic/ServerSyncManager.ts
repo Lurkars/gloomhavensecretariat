@@ -66,8 +66,9 @@ export class ServerSyncManager {
     this.ws = ws;
     ws.onmessage = (ev) => this.onMessage(ev);
     ws.onopen = (ev) => this.onOpen(ev);
-    ws.onclose = (ev) => this.onClose(ev);
-    ws.onerror = (ev) => this.onError(ev);
+    // a replaced socket closes late, after the new one may be connected already
+    ws.onclose = (ev) => ws === this.ws && this.onClose(ev);
+    ws.onerror = (ev) => ws === this.ws && this.onError(ev);
   }
 
   disconnect() {
@@ -117,6 +118,7 @@ export class ServerSyncManager {
       ]);
       const ctx = new MigrationContext(gameManager.editionManager.editionData, { events: settingsManager.settings.events });
       message.payload = migrateGame(message.payload, ctx);
+      message.migrated = true;
       if (ctx.changes.length) {
         console.info('Migrated game from server', ctx.changes);
       }
@@ -143,6 +145,12 @@ export class ServerSyncManager {
           break;
         case 'game-redo':
           this.onGameHistoryMessage(message, false);
+          break;
+        case 'game-patch-ack':
+          if (!gameManager.patchSyncManager.acknowledged(message.seq, message.revision)) {
+            this.send('request-game');
+          }
+          this.serverError = '';
           break;
         case 'game-update':
           const gameUpdate: GameModel = message.payload as GameModel;
@@ -211,14 +219,18 @@ export class ServerSyncManager {
   onGameMessage(message: any) {
     this.gameReceived = true;
     this.syncStart();
-    const gameModel: GameModel = message.payload as GameModel;
+    const patchSync = gameManager.patchSyncManager;
+    patchSync.start(message);
+    const rejected = message.rejected && message.seq !== undefined ? patchSync.rejected(message.seq) : undefined;
+    const gameModel: GameModel = patchSync.received(message.payload as GameModel, !!message.migrated);
 
     if (this.automaticTheme && !!gameModel.edition) {
       this.automaticTheme = false;
       settingsManager.automaticTheme(gameModel.edition, this.game.edition);
     }
 
-    if (this.game.revision > gameModel.revision) {
+    // a rejection answers an own change, so the own revision may be ahead
+    if (!message.rejected && this.game.revision > gameModel.revision) {
       gameManager.stateManager.before();
       storageManager.addBackup(this.game.toModel());
       console.warn('An older revision was loaded from server, created a backup of previous state.');
@@ -235,17 +247,35 @@ export class ServerSyncManager {
     }
 
     this.game.fromModel(gameModel, true);
+    patchSync.applied();
+
+    let rebased = false;
+    if (rejected && message.reason !== 'permission') {
+      const rebase = patchSync.rebase(rejected);
+      if (rebase) {
+        this.game.fromModel(rebase.model, true);
+        patchSync.applied();
+        if (rebase.message) {
+          this.send(rebase.message.type, rebase.message);
+        }
+        rebased = true;
+      }
+    }
+
     gameManager.stateManager.saveLocal();
     gameManager.triggerUiChange(true);
     this.syncEnd();
-    this.serverError = '';
+    if (message.rejected && !rebased) {
+      console.warn('[GHS] Last change was rejected by server, applied current server state.');
+    }
+    this.serverError = message.rejected && !rebased ? 'server.rejected' : '';
   }
 
   // undo (or redo) of another client, the own undo and redo stacks follow it
   onGameHistoryMessage(message: any, undo: boolean) {
     this.gameReceived = true;
     this.syncStart();
-    const gameModel: GameModel = message.payload as GameModel;
+    const gameModel: GameModel = gameManager.patchSyncManager.received(message.payload as GameModel, !!message.migrated);
     gameManager.historyManager.addServerLog(undo ? 'undo' : 'redo', gameModel, message);
 
     const stateManager = gameManager.stateManager;
@@ -278,6 +308,7 @@ export class ServerSyncManager {
     }
 
     this.game.fromModel(gameModel, true);
+    gameManager.patchSyncManager.applied();
     stateManager.saveLocal();
     stateManager.saveStorage();
     gameManager.triggerUiChange(true);
@@ -311,7 +342,12 @@ export class ServerSyncManager {
   onErrorMessage(message: any, ev: any) {
     console.warn('[GHS] Error: ', message);
     const text: string = message.message || '';
-    if (text.startsWith('invalid revision') || (text.startsWith('Permission(s) missing') && this.gameReceived)) {
+    // own patches without answer may or may not be applied, the server game tells
+    const resync = gameManager.patchSyncManager.pendingCount() > 0;
+    if (resync) {
+      gameManager.patchSyncManager.resync();
+    }
+    if (resync || text.startsWith('invalid revision') || (text.startsWith('Permission(s) missing') && this.gameReceived)) {
       this.send('request-game');
     } else if (text.startsWith('Permission(s) missing')) {
       if (gameManager.stateManager.lastAction === 'redo' || gameManager.stateManager.lastAction === 'update') {
@@ -335,6 +371,7 @@ export class ServerSyncManager {
       this.connectionTries = 0;
       gameManager.stateManager.updateBlocked = false;
       gameManager.stateManager.permissions = this.permissionBackup;
+      gameManager.patchSyncManager.connecting();
       this.send('request-game', { payload: this.game.toModel() }, ws);
       if (settingsManager.settings.serverSettings) {
         this.send('request-settings', {}, ws);
@@ -356,6 +393,7 @@ export class ServerSyncManager {
 
   private onDisconnect() {
     this.game.server = false;
+    gameManager.patchSyncManager.disconnected();
     gameManager.stateManager.updateBlocked = true;
     this.serverVersion = '';
     gameManager.stateManager.permissions = new Permissions();

@@ -28,6 +28,7 @@ import { MonsterAbilityManager } from 'src/app/game/businesslogic/MonsterAbility
 import { MonsterManager } from 'src/app/game/businesslogic/MonsterManager';
 import { ObjectiveManager } from 'src/app/game/businesslogic/ObjectiveManager';
 import { OutpostAttackManager } from 'src/app/game/businesslogic/OutpostAttackManager';
+import { PatchSyncManager } from 'src/app/game/businesslogic/PatchSyncManager';
 import { PersonalQuestManager } from 'src/app/game/businesslogic/PersonalQuestManager';
 import { RandomManager } from 'src/app/game/businesslogic/RandomManager';
 import { RetirementManager } from 'src/app/game/businesslogic/RetirementManager';
@@ -70,6 +71,7 @@ export class GameManager {
   elementManager: ElementManager;
   stateManager: StateManager;
   serverSyncManager: ServerSyncManager;
+  patchSyncManager: PatchSyncManager;
   historyManager: HistoryManager;
   entityManager: EntityManager;
   conditionManager: ConditionManager;
@@ -127,6 +129,7 @@ export class GameManager {
     this.randomManager = new RandomManager(this.game);
     this.stateManager = new StateManager(this.game);
     this.serverSyncManager = new ServerSyncManager(this.game);
+    this.patchSyncManager = new PatchSyncManager(this.game);
     this.historyManager = new HistoryManager(this.game);
     this.entityManager = new EntityManager(this.game);
     this.conditionManager = new ConditionManager(this.game);

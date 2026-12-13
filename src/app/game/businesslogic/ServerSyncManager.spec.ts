@@ -321,6 +321,19 @@ describe('ServerSyncManager rejected updates', () => {
     expect(gameManager.game.round).toBe(3);
   });
 
+  it('applies the server state of a crossed update and shows the rejection until the next game', async () => {
+    await localChange(50);
+    serverSyncManager.onMessage(messageEvent({ type: 'game', payload: serverGame(11, 2), undoinfo: ['nextRound', '1'] }));
+    serverSyncManager.onMessage(messageEvent({ type: 'game', payload: serverGame(11, 2), rejected: true }));
+
+    expect(gameManager.game.round).toBe(2);
+    expect(gameManager.game.revision).toBe(11);
+    expect(serverSyncManager.serverError).toBe('server.rejected');
+
+    serverSyncManager.onMessage(messageEvent({ type: 'game', payload: serverGame(12, 3), undoinfo: ['nextRound', '2'] }));
+    expect(serverSyncManager.serverError).toBe('');
+  });
+
   it('renders undo infos of other clients as text', () => {
     const label = labelManager.label;
     labelManager.label = { state: { info: { setTitle: 'Title {0}' } } };

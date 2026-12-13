@@ -25,3 +25,42 @@ jobs:
         run: npm run lint
       - name: check formatting
         run: npm run format:check
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Checkout ghs-server
+        uses: actions/checkout@v5
+        with:
+          repository: Lurkars/ghs-server
+          path: ghs-server
+      - name: JDK 17
+        uses: actions/setup-java@v5
+        with:
+          java-version: '17'
+          distribution: temurin
+          cache: maven
+          cache-dependency-path: ghs-server/pom.xml
+      - name: build ghs-server
+        run: |
+          mvn --batch-mode -f ghs-server/pom.xml package -Dmaven.test.skip
+          echo "GHS_SERVER_JAR=$(ls "$PWD"/ghs-server/target/ghs-server-v*.jar | head -1)" >> "$GITHUB_ENV"
+      - name: Node 24.x
+        uses: actions/setup-node@v5
+        with:
+          node-version: 24.x
+          cache: npm
+      - name: npm ci and playwright
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: multi-user tests
+        run: npm run e2e
+      - name: upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: test-results/
+          if-no-files-found: ignore

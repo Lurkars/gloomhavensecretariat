@@ -1,4 +1,5 @@
 import { gameManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import type { PatchKind } from 'src/app/game/businesslogic/PatchSyncManager';
 import { Character } from 'src/app/game/model/Character';
 import { sameIdentifier } from 'src/app/game/model/data/Identifier';
 import { Game, GameModel } from 'src/app/game/model/Game';
@@ -324,12 +325,17 @@ export class StateManager {
         undoInfo = lastEntry.info;
       }
 
-      gameManager.serverSyncManager.send(type, {
-        payload: this.game.toModel(),
-        undoinfo: undoInfo,
-        revision: revision,
-        undolength: undolength
-      });
+      const data = { undoinfo: undoInfo, revision: revision, undolength: undolength };
+      const patchMessage = type !== 'game-update' ? gameManager.patchSyncManager.createMessage(type as PatchKind, data) : undefined;
+      if (patchMessage) {
+        gameManager.serverSyncManager.send(patchMessage.type, patchMessage);
+      } else if (patchMessage === undefined) {
+        gameManager.serverSyncManager.send(type, { payload: this.game.toModel(), ...data });
+        if (type !== 'game-update' && gameManager.patchSyncManager.enabled) {
+          // the mirror of the server game is rebuilt from the answer
+          gameManager.serverSyncManager.send('request-game');
+        }
+      }
     }
 
     if (
