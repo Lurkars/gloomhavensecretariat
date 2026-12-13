@@ -2656,6 +2656,7 @@
     "pingExternal": "externer Server-Ping: {0}s",
     "port": "Port",
     "reconnect": "Neu Verbinden",
+    "rejected": "Deine letzte Änderung wurde nicht übernommen, weil gleichzeitig jemand anderes das Spiel geändert hat.",
     "settings": {
       "": "Einstellungen synchronisieren",
       "hint": "Synchronisiert neben dem Spiel auch die Einstellungen zwischen allen Clients die dies aktiviert haben. Einige Einstellungen die nur die Anzeige oder die Oberfläche betreffen werden allerdings <b>nicht</b> synchronisiert."

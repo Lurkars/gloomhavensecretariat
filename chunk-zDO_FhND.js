@@ -1,1 +1,0 @@
-import{c as w,s as C}from"./chunk-DG7E98eH.js";import"./main-TY42SOOY.js";export{w as createEventModelingServices};

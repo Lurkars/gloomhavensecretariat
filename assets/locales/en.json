@@ -2656,6 +2656,7 @@
     "pingExternal": "external Server Ping: {0}s",
     "port": "Port",
     "reconnect": "Reconnect",
+    "rejected": "Your last change was not applied, because another player changed the game at the same time.",
     "settings": {
       "": "Synchronize Settings",
       "hint": "Synchronize besides the game also the settings for all clients using this option. Certainly, <b>not</b> all settings will be synced, like some options for visuals or the interface."

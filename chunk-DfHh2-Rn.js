@@ -1,4 +1,0 @@
-import{a}from"./chunk-BXvBtQoj.js";import{j as l}from"./chunk-DG7E98eH.js";import{ct as wl}from"./chunk-DpSRlfP8.js";import{t as N}from"./chunk-DxtRY8Xq.js";import{n as o}from"./chunk-DJiPQ8Tm.js";import"./main-TY42SOOY.js";var g={parse:o(async e=>{let t=await l(`info`,e);N.debug(t)},`parse`)};var m={version:`12.4.1`};var w={parser:g,db:{getVersion:o(()=>m.version,`getVersion`)},renderer:{draw:o((e,t,p)=>{N.debug(`rendering info diagram
-`+e);let o=a(t);wl(o,100,400,!0),o.append(`g`).append(`text`).attr(`x`,100).attr(`y`,40).attr(`class`,`version`).attr(`font-size`,32).style(`text-anchor`,`middle`).text(`v${p}`)},`draw`)}};export{w as diagram};
-//# debugId=45386fe9-358f-53a2-877f-63e82e3769d1
-//# sourceMappingURL=chunk-DfHh2-Rn.js.map
