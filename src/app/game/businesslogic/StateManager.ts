@@ -8,7 +8,7 @@ import { Monster } from 'src/app/game/model/Monster';
 import { Permissions } from 'src/app/game/model/Permissions';
 import { downloadJson } from 'src/app/ui/helper/Static';
 
-/** log entries describing the undo/redo snapshots, `undo` aligned with `undos`, `redo[0]` describes the next redo (last of `redos`) */
+export const UNDO_LOCK = 750;
 
 export class StateManager {
   game: Game;
@@ -34,6 +34,10 @@ export class StateManager {
 
   undoPermission: boolean = false;
   redoPermission: boolean = false;
+  undoLockStart: number = 0;
+  undoLockEnd: number = 0;
+  undoLocks: number = 0;
+  private undoLockTimeout: any;
   characterPermissions: Record<string, boolean> = {};
   monsterPermissions: Record<string, boolean> = {};
 
@@ -242,8 +246,10 @@ export class StateManager {
   }
 
   updatePermissions() {
-    this.undoPermission = this.hasUndo() && (!this.permissions || !this.updateBlocked) && !this.missingEditions.length;
-    this.redoPermission = this.hasRedo() && (!this.permissions || !this.updateBlocked) && !this.missingEditions.length;
+    this.undoPermission =
+      this.hasUndo() && (!this.permissions || !this.updateBlocked) && !this.missingEditions.length && !this.undoLocked();
+    this.redoPermission =
+      this.hasRedo() && (!this.permissions || !this.updateBlocked) && !this.missingEditions.length && !this.undoLocked();
     this.characterPermissions = {};
 
     this.game.figures.forEach((figure) => {
@@ -481,12 +487,36 @@ export class StateManager {
     return this.undos.length > 0;
   }
 
+  lockUndo(duration: number = UNDO_LOCK) {
+    this.undoLockStart = Date.now();
+    this.undoLockEnd = this.undoLockStart + duration;
+    this.undoLocks++;
+    clearTimeout(this.undoLockTimeout);
+    this.undoLockTimeout = setTimeout(() => {
+      this.updatePermissions();
+      gameManager.triggerUiChange(false);
+    }, duration);
+    this.updatePermissions();
+  }
+
+  undoLocked(): boolean {
+    return Date.now() < this.undoLockEnd;
+  }
+
+  canUndo(undolength: number = 1): boolean {
+    return undolength > 0 && undolength <= this.undos.length && !this.missingEditions.length && !this.undoLocked();
+  }
+
+  canRedo(redolength: number = 1): boolean {
+    return redolength > 0 && redolength <= this.redos.length && !this.missingEditions.length && !this.undoLocked();
+  }
+
   undo(sync: boolean = true) {
     this.fixedUndo(1, sync);
   }
 
   fixedUndo(undolength: number, sync: boolean = true) {
-    if (undolength > 0 && undolength <= this.undos.length && !this.missingEditions.length) {
+    if (sync ? this.canUndo(undolength) : undolength > 0 && undolength <= this.undos.length && !this.missingEditions.length) {
       window.document.body.classList.add('working');
       const entry = gameManager.historyManager.history().undo[this.undos.length - 1];
       gameManager.historyManager.addLog(
@@ -530,7 +560,7 @@ export class StateManager {
   }
 
   fixedRedo(redolength: number, sync: boolean = true) {
-    if (redolength > 0 && redolength <= this.redos.length && !this.missingEditions.length) {
+    if (sync ? this.canRedo(redolength) : redolength > 0 && redolength <= this.redos.length && !this.missingEditions.length) {
       window.document.body.classList.add('working');
       const entry = gameManager.historyManager.history().redo[redolength - 1];
       gameManager.historyManager.addLog(

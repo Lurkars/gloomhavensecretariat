@@ -367,6 +367,28 @@ body {
   }
 }
 
+.ghs-lock {
+  pointer-events: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-position: left bottom;
+  background-size: 0 calc(var(--ghs-unit) * 0.25);
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+
+@keyframes ghs-lock-0 {
+  to {
+    background-size: 100% calc(var(--ghs-unit) * 0.25);
+  }
+}
+
+@keyframes ghs-lock-1 {
+  to {
+    background-size: 100% calc(var(--ghs-unit) * 0.25);
+  }
+}
+
 @keyframes ghs-spinning {
   from {
     transform: rotate(0deg);

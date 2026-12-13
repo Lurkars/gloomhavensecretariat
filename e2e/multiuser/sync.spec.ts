@@ -145,6 +145,37 @@ test('two players undoing at the same moment undo one change', async ({ browser 
   expect(await b.serverError()).toBe('');
 });
 
+test("undo waits a moment after another player's change, until the player could see it", async ({ browser }) => {
+  const { code, clients, start } = await party(browser);
+  const [a, b] = clients;
+  await a.damage('Brute', 2);
+  await settle(a, b);
+  await a.page.locator('ghs-header .menu-button').click();
+  const undo = a.page.locator('ghs-main-menu .state.undo');
+  await expect(undo).not.toHaveClass(/ghs-lock/);
+
+  // A is about to undo the damage to the Brute, when B's change arrives
+  a.holdIncoming();
+  await b.damage('Spellweaver', 3);
+  await b.flush();
+  await a.releaseIncoming();
+  const sent = a.sentUpdates();
+  await undo.click({ force: true });
+  await a.page.keyboard.press('Control+z');
+  await a.page.waitForTimeout(100);
+  expect(a.sentUpdates(), 'the undo is held back').toBe(sent);
+  await expect(undo).toHaveClass(/ghs-lock/);
+
+  await expect(undo, 'free again').not.toHaveClass(/ghs-lock/, { timeout: 2_000 });
+  await expect(undo, "undo now shows B's change").toContainText('-3');
+  await a.undo();
+  await settle(a, b);
+
+  const server = await expectSynced(code, a, b);
+  expect(health(server, 'spellweaver'), "B's change is undone").toBe(health(start, 'spellweaver'));
+  expect(health(server, 'brute'), "A's change stays").toBe(health(start, 'brute')! - 2);
+});
+
 test('a new round crossing a damage change keeps both', async ({ browser }) => {
   const { code, clients, start } = await party(browser);
   const [a, b] = clients;

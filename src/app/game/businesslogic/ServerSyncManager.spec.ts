@@ -31,12 +31,14 @@ describe('ServerSyncManager', () => {
     gameManager.stateManager.undos = [];
     gameManager.stateManager.redos = [];
     gameManager.stateManager.permissions = undefined;
+    gameManager.stateManager.undoLockEnd = 0;
     serverSyncManager.automaticTheme = false;
   });
 
   afterEach(() => {
     vi.restoreAllMocks();
     gameManager.stateManager.permissions = undefined;
+    gameManager.stateManager.undoLockEnd = 0;
     document.body.className = '';
   });
 
@@ -107,6 +109,23 @@ describe('ServerSyncManager', () => {
       serverSyncManager.onMessage(messageEvent({ type: 'game-redo', payload: snapshot(3), revision: 3 }));
       expect(revisions(gameManager.stateManager.redos)).toEqual([4]);
       expect(revisions(gameManager.stateManager.undos)).toEqual([1, 2]);
+    });
+
+    it('locks undo and redo when another client changes what they do', () => {
+      gameManager.stateManager.undos = [snapshot(1), snapshot(2), snapshot(3)];
+      serverSyncManager.onMessage(messageEvent({ type: 'game-undo', payload: snapshot(2), revision: 2 }));
+      expect(gameManager.stateManager.undoLocked()).toBe(true);
+    });
+
+    it('locks undo and redo for a change of another client', () => {
+      serverSyncManager.onMessage(messageEvent({ type: 'game', payload: snapshot(5), undoinfo: ['changeHP', '-2'] }));
+      expect(gameManager.stateManager.undos.length).toBe(1);
+      expect(gameManager.stateManager.undoLocked()).toBe(true);
+    });
+
+    it('does not lock for a game that leaves undo and redo as they are', () => {
+      serverSyncManager.onMessage(messageEvent({ type: 'game', payload: snapshot(4) }));
+      expect(gameManager.stateManager.undoLocked()).toBe(false);
     });
 
     it('keeps snapshots beyond the revision', () => {

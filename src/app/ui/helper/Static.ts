@@ -273,3 +273,15 @@ export function ghsRemoveDeadEntities(entities: { entity: Entity; figure: Figure
     }
   }, 1500 * settingsManager.settings.animationSpeed);
 }
+
+export function ghsUndoLockStyle(): Record<string, string> | null {
+  const stateManager = gameManager.stateManager;
+  if (!stateManager.undoLocked()) {
+    return null;
+  }
+  return {
+    'animation-name': 'ghs-lock-' + (stateManager.undoLocks % 2),
+    'animation-duration': stateManager.undoLockEnd - stateManager.undoLockStart + 'ms',
+    'animation-delay': stateManager.undoLockStart - Date.now() + 'ms'
+  };
+}

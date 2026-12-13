@@ -10,6 +10,7 @@ import { escapeHtml } from 'src/app/game/util/text';
 import { AutoscrollDirective } from 'src/app/ui/helper/autoscroll';
 import { InViewportDirective } from 'src/app/ui/helper/in-viewport';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
+import { ghsUndoLockStyle } from 'src/app/ui/helper/Static';
 import { TabClickDirective } from 'src/app/ui/helper/tabclick';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 
@@ -37,6 +38,7 @@ export class UndoDialogComponent implements OnInit {
   private ghsManager = inject(GhsManager);
 
   gameManager: GameManager = gameManager;
+  undoLockStyle = ghsUndoLockStyle;
   settingsManager: SettingsManager = settingsManager;
   timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 

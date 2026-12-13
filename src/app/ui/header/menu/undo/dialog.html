@@ -9,6 +9,8 @@
           (undoOffset && gameManager.stateManager.gameOffsetWarning) ||
           gameManager.stateManager.undos.length === 0
       }"
+      [class.ghs-lock]="gameManager.stateManager.undoLocked() && gameManager.stateManager.undos.length > 0"
+      [style]="undoLockStyle()"
       (click)="gameManager.stateManager.undo()"
       ><span [ghs-label]="'state.undo'"></span
     ></a>
@@ -17,6 +19,8 @@
       tabclick
       class="state redo"
       [ngClass]="{ disabled: !gameManager.stateManager.redoPermission || gameManager.stateManager.redos.length === 0 }"
+      [class.ghs-lock]="gameManager.stateManager.undoLocked() && gameManager.stateManager.redos.length > 0"
+      [style]="undoLockStyle()"
       (click)="gameManager.stateManager.redo()"
       ><span [ghs-label]="'state.redo'"></span
     ></a>

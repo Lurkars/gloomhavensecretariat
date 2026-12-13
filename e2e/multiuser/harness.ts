@@ -192,8 +192,15 @@ export class Client {
     });
   }
 
+  // like a player, waits until undo is free again: it stays locked for a moment after another player's change
   async undo() {
+    await expect.poll(() => this.undoLocked(), { message: `${this.name}: undo stays locked`, intervals: [50, 100] }).toBe(false);
     await this.sending('undo', () => this.page.keyboard.press('Control+z'));
+  }
+
+  // released clients have no lock
+  async undoLocked(): Promise<boolean> {
+    return this.page.evaluate(() => !!(window as any).gameManager.stateManager.undoLocked?.());
   }
 
   // the footer button: draw abilities or next round

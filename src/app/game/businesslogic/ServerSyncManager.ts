@@ -138,13 +138,13 @@ export class ServerSyncManager {
       if (settingsManager.settings.logServerMessages) console.debug('WS received ' + message.type, ev);
       switch (message.type) {
         case 'game':
-          this.onGameMessage(message);
+          this.lockingUndo(() => this.onGameMessage(message));
           break;
         case 'game-undo':
-          this.onGameHistoryMessage(message, true);
+          this.lockingUndo(() => this.onGameHistoryMessage(message, true));
           break;
         case 'game-redo':
-          this.onGameHistoryMessage(message, false);
+          this.lockingUndo(() => this.onGameHistoryMessage(message, false));
           break;
         case 'game-patch-ack':
           if (!gameManager.patchSyncManager.acknowledged(message.seq, message.revision)) {
@@ -214,6 +214,16 @@ export class ServerSyncManager {
     setTimeout(() => {
       window.document.body.classList.remove(...(working ? ['working', 'server-sync'] : ['server-sync']));
     }, 1);
+  }
+
+  private lockingUndo(handle: () => void) {
+    const stateManager = gameManager.stateManager;
+    const top = () => [stateManager.undos.length, stateManager.redos.length, stateManager.undos.at(-1), stateManager.redos.at(-1)];
+    const before = top();
+    handle();
+    if (top().some((value, index) => value !== before[index])) {
+      stateManager.lockUndo();
+    }
   }
 
   onGameMessage(message: any) {

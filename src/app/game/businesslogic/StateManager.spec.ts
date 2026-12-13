@@ -42,6 +42,7 @@ describe('StateManager', () => {
     stateManager.permissions = undefined;
     stateManager.updateBlocked = false;
     stateManager.lastAction = 'update';
+    stateManager.undoLockEnd = 0;
     document.body.className = '';
   });
 
@@ -219,6 +220,63 @@ describe('StateManager', () => {
       stateManager.clearRedos();
       expect(stateManager.redos.length).toEqual(0);
       expect(stateManager.hasRedo()).toBe(false);
+    });
+  });
+
+  describe('undo lock', () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function checkpoints() {
+      gameManager.game.party.location = 'first-location';
+      stateManager.before('checkpoint');
+      gameManager.game.party.location = 'second-location';
+      stateManager.before('checkpoint');
+      gameManager.game.party.location = 'third-location';
+      stateManager.undo(false);
+    }
+
+    it('holds back undo and redo of the player until the lock ends', () => {
+      vi.useFakeTimers();
+      checkpoints();
+      stateManager.lockUndo(1000);
+
+      expect(stateManager.canUndo()).toBe(false);
+      expect(stateManager.canRedo()).toBe(false);
+      expect(stateManager.undoPermission).toBe(false);
+      expect(stateManager.redoPermission).toBe(false);
+      stateManager.undo();
+      stateManager.redo();
+      stateManager.fixedUndo(1);
+      expect(gameManager.game.party.location).toBe('second-location');
+
+      vi.advanceTimersByTime(1000);
+      expect(stateManager.canUndo()).toBe(true);
+      expect(stateManager.undoPermission).toBe(true);
+      expect(stateManager.redoPermission).toBe(true);
+      expect(gameManager.triggerUiChange).toHaveBeenCalled();
+    });
+
+    it('extends the lock with each new lock', () => {
+      vi.useFakeTimers();
+      checkpoints();
+      stateManager.lockUndo(1000);
+      vi.advanceTimersByTime(800);
+      stateManager.lockUndo(1000);
+      vi.advanceTimersByTime(800);
+      expect(stateManager.canUndo()).toBe(false);
+      vi.advanceTimersByTime(200);
+      expect(stateManager.canUndo()).toBe(true);
+    });
+
+    it('still reverts an own change the server refused', () => {
+      checkpoints();
+      stateManager.lockUndo(1000);
+      stateManager.undo(false);
+      expect(gameManager.game.party.location).toBe('first-location');
+      stateManager.redo(false);
+      expect(gameManager.game.party.location).toBe('second-location');
     });
   });
 
