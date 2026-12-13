@@ -168,4 +168,25 @@ describe('GamePatch', () => {
     });
     expect(createGamePatch(base, update).patch).toEqual([]);
   });
+
+  it('does not test display state the server does not keep', () => {
+    const server = change(base, (model) =>
+      model.characters.forEach((character: any) => {
+        delete character.initiativeVisible;
+        delete character.fullView;
+      })
+    );
+    const update = change(base, (model) => {
+      model.characters[0].initiative = 10;
+      model.characters[0].initiativeVisible = true;
+      model.characters[0].fullView = true;
+    });
+    const { patch, conflicts } = createGamePatch(base, update, server);
+    expect(conflicts).toEqual([]);
+    expect(patch.filter((operation) => operation.op !== 'test' || !operation.path.match(/^\/characters\/0\/(edition|name)$/))).toEqual([
+      { op: 'test', path: '/characters/0/initiative', value: 0 },
+      { op: 'replace', path: '/characters/0/initiative', value: 10 }
+    ]);
+    expect(() => applyPatch(server, patch)).not.toThrow();
+  });
 });

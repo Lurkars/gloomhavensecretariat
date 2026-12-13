@@ -214,6 +214,8 @@ export class Client {
   private async closeDialog() {
     await this.page.keyboard.press('Escape');
     await expect(this.page.locator('ghs-entities-menu-dialog')).toHaveCount(0);
+    // keyboard shortcuts stay blocked for 250ms after a dialog closed
+    await this.page.waitForTimeout(300);
   }
 
   // waits until the change left the page

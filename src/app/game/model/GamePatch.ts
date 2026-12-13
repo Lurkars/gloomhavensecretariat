@@ -4,7 +4,16 @@ import { createPatch, PatchConfig, PatchResult } from 'src/app/game/util/patch';
 const conditions = [['name']];
 
 export const gamePatchConfig: PatchConfig = {
-  ignore: [['revision'], ['revisionOffset'], ['playSeconds'], ['server'], ['serverPing']],
+  // display state of each client, the server does not keep it
+  ignore: [
+    ['revision'],
+    ['revisionOffset'],
+    ['playSeconds'],
+    ['server'],
+    ['serverPing'],
+    ['characters', '*', 'initiativeVisible'],
+    ['characters', '*', 'fullView']
+  ],
   untested: [['seed']],
   atomic: [
     ['monsterAttackModifierDeck'],

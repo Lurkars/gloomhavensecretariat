@@ -170,6 +170,7 @@ test('crossing draws of the same modifier deck draw one card', async ({ browser 
   const [a, b] = clients;
   await a.act('figure.initiative', BRUTE, 10);
   await a.act('figure.initiative', SPELLWEAVER, 20);
+  await settle(a, b);
   await a.next();
   // the first draw only reveals the deck of the active character
   await a.drawModifier();

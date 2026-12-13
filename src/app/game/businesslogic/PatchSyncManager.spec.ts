@@ -134,6 +134,19 @@ describe('PatchSyncManager', () => {
     expect(sent.length).toBe(1);
   });
 
+  it('keeps an unanswered change on screen when a rejection arrives before its own', async () => {
+    connect();
+    await localChange(() => (gameManager.game.level = 3));
+    await localChange(() => (gameManager.game.solo = true));
+    // the server game lacks a field both patches expect, so the server rejects both
+    const server = serverGame(10, (model) => (model.solo = undefined));
+    serverSyncManager.onMessage(messageEvent({ type: 'game', payload: server, rejected: true, seq: 1, reason: 'conflict' }));
+
+    expect(gameManager.game.level).toBe(3);
+    expect(gameManager.game.solo).toBe(true);
+    expect(serverSyncManager.serverError).toBe('');
+  });
+
   it('shows the rejection of a conflicting change', async () => {
     connect();
     await localChange(() => (gameManager.game.level = 3));

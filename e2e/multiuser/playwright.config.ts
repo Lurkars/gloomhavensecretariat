@@ -49,7 +49,8 @@ export default defineConfig({
       command: `bash e2e/multiuser/start-release-client.sh ${RELEASE_CLIENT_PORT} ${CLIENT_RELEASE}`,
       cwd: '../..',
       url: `http://localhost:${RELEASE_CLIENT_PORT}`,
-      timeout: 120_000,
+      // the first run downloads the release (~280 MB)
+      timeout: 600_000,
       reuseExistingServer: reuse,
       stdout: 'ignore',
       stderr: 'ignore'

@@ -81,8 +81,13 @@ export class PatchSyncManager {
       try {
         return applyPatch(model, entry.patch);
       } catch {
-        // the server rejects this patch too, its answer tries the rebase
-        return model;
+        // the server rejects this patch too and its answer sends the rebased patch, until then the change stays on screen
+        const result = createPatch(entry.base, entry.update, model, gamePatchConfig);
+        try {
+          return result.conflicts.length ? model : applyPatch(model, result.patch);
+        } catch {
+          return model;
+        }
       }
     }, this.server);
     const model = JSON.parse(JSON.stringify(this.optimistic));
