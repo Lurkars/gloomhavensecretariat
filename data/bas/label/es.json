@@ -5,5 +5,8 @@
         "1": "Paquete"
       }
     }
+  },
+  "monster": {
+    "giant-scorpion": "Escorpión gigante"
   }
 }

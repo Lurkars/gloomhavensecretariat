@@ -4,12 +4,20 @@
     "forceUpdate": "최신버전으로 업데이트",
     "ip": "글룸헤이븐과 관련된 모든 속성, 이미지, 텍스트는 {0}의 소유입니다.",
     "license": "{0} 라이센스.",
-    "sourceCode": "소스 코드",
-    "support": "개발 지원",
+    "sourceCode": {
+      "": "소스 코드",
+      "author": "소스 코드 원본"
+    },
+    "support": {
+      "": "개발 지원"
+    },
     "version": {
       "latest": "최신",
       "unknown": "최신 버전입니다",
-      "update": "최신 버전: <a target=\"_blank\" href=\"{1}\">{0}</a>"
+      "update": {
+        "": "최신 버전 <a target=\"_blank\" href=\"{1}\">{0}</a>",
+        "apk": "안드로이드 APK 다운로드 <a target=\"_blank\" href=\"{0}\">{1}</a>"
+      }
     }
   },
   "and": "및",
@@ -80,6 +88,18 @@
   "character": {
     "": "캐릭터",
     "abilities": {
+      "cards": {
+        "active": "활성화",
+        "apply": "적용",
+        "continue": "계속",
+        "declareLongRest": "긴 휴식",
+        "disable": {
+          "": "비활성화",
+          "hint": "이 캐릭터의 능력 카드를 비활성화하려면 더블 클릭하세요"
+        },
+        "discard": "버린 카드 ({0})",
+        "editDeck": "덱 편집"
+      },
       "currentDeck": "덱",
       "deckWarning": "덱에 카드가 너무 많아서 카드를 선택할 수 없습니다!",
       "enhancements": {
@@ -523,6 +543,10 @@
         "all": "모두 선택",
         "none": "선택 모두 취소"
       }
+    },
+    "migrate": {
+      "newEvent": "새로운 이벤트 효과 메뉴로 돌아가기!",
+      "oldEvent": "이전 이벤트 효과 메뉴로 되돌아가기"
     }
   },
   "errata": "오류",
@@ -774,6 +798,9 @@
         "": "파열",
         "hint": "%game.conditionIcon.rupture% 파열: 이동 시%game.damage:1%점을 입는다. 치료를 받으면 제거."
       },
+      "safeguard": {
+        "hint": "%game.conditionIcon.safeguard% 보호: 다음 부정적 상태를 방지한 후, 해당 효과를 제거합니다."
+      },
       "strengthen": {
         "": "강화",
         "hint": "%game.conditionIcon.strengthen% 강화: 모든 공격에 이익을 적용. 다음 차례 끝에 제거."
@@ -858,7 +885,7 @@
         "moraleGT": "사기 > {0}",
         "moraleLT": "사기 < {0}",
         "otherwise": "그 외의 경우",
-        "payCollectiveGold": "파티에서 합하여 금화 총 {0}개를 모아서 지불",
+        "payCollectiveGold": "공동으로 금화 {0}개 잃음",
         "payCollectiveGoldConditional": {
           "connector": "또는",
           "prefix": "지불",
@@ -880,11 +907,16 @@
         "removeCard": "이벤트 카드 제거",
         "removeDrawn": "뽑은 카드 제거",
         "removeSelection": "결과 값 재설정",
+        "reset": "덱 초기화",
         "resolved": "해결된 이벤트 보기",
         "setup": "이벤트 덱 설정",
         "show": "모든 이벤트 카드 보기",
         "shuffle": "이벤트 카드 덱 섞기",
         "upcoming": "덱 구성 ({0})"
+      },
+      "distribution": {
+        "apply": "적용",
+        "spend": "지불"
       },
       "effects": {
         "additionally": "추가",
@@ -898,13 +930,13 @@
           "connector": "또는",
           "prefix": "선택"
         },
-        "collectiveGold": "파티에서 합하여 금화를 총 {0}개 획득.",
+        "collectiveGold": "공동으로 금화 {0}개 획득.",
         "collectiveGoldAdditional": "각자 {0} 골드 획득.",
-        "collectiveGoldOther": "공동으로 {0| 골드 획득.",
-        "collectiveItem": "파티에서 합하여 \"%data.items.{1}-{0}%\" (아이템 {0}) 총 {2}개 획득.",
+        "collectiveGoldOther": "공동으로 {0} 골드 획득.",
+        "collectiveItem": "공동으로 \"%data.items.{1}-{0}%\" (아이템 {0}) 총 {2}개 획득.",
         "collectiveResource": "공동으로 %game.resource.{1}% {0}개 획득.",
         "collectiveResourceType": "공동으로 %game.loot.{1}% {0}개 획득.",
-        "consumeCollectiveItem": "파티에서 합하여 %game.itemSlot:{1}% 아이템 총 {0}개 소비.",
+        "consumeCollectiveItem": "공동으로 %game.itemSlot:{1}% 아이템 총 {0}개 소비.",
         "consumeItem": "각자 %game.itemSlot:{1}% 아이템 {0}개 소비.",
         "discard": {
           "": "{0}장의 카드를 버립니다.",
@@ -945,10 +977,11 @@
         "itemDesign": "\"%data.items.{1}-{0}%\" 도안 (아이템 {0}) 획득.",
         "loseBattleGoal": "각자 %game.checkmark% {0}개 잃음.",
         "loseCollectiveExperience": "공동으로 경험치 {0}을 잃습니다.",
-        "loseCollectiveGold": "파티에서 합하여 금화를 총 {0}개 잃음.",
+        "loseCollectiveGold": "공동으로 금화 {0}개 잃음.",
         "loseCollectiveResource": "공동으로 %game.resource.{1}% {0}개를 잃습니다.",
         "loseCollectiveResourceAny": "공동으로 자원 {0}을 잃습니다.",
         "loseGold": "각자 금화 {0}개 잃음.",
+        "loseGoldOne": "캐릭터 하나가 금화 {0}개 잃음.",
         "loseMorale": "사기 {0}점 하락.",
         "loseProsperity": "번영도 {0}점 잃음.",
         "loseReputation": "평판 {0}점 잃음.",
@@ -963,7 +996,11 @@
         "prosperity": "번영도 {0}점 획득.",
         "randomItemDesign": "무작위 아이템 도안 획득.",
         "reputation": "평판 {0}점 획득.",
-        "scenarioCondition": "모두 %game.condition.{0}% 상태로 시나리오 시작.",
+        "scenarioCondition": {
+          "": "각 캐릭터가 {0} 상태 획득.",
+          "fh": "각 캐릭터가 {0} 상태 획득."
+        },
+        "scenarioConditionOne": "캐릭터 하나가%game.condition.{0}%상태 획득.",
         "scenarioDamage": "모두 피해 {0}점을 받고 시나리오 시작.",
         "scenarioSingleMinus1": "%game.card.minus1% {0}장을 공격 보정 덱에 섞어 넣고 시나리오 시작.",
         "townGuardDeckCards": "마을 경비대 덱에 %game.number.{1}% %game.townGuardAM:{0}% 카드를 추가합니다.",
@@ -1882,7 +1919,7 @@
         "drawAbility": "{0}의 다른 능력 카드 뽑기",
         "gainCondition": "{0}에게 %game.condition.{1}% 상태 추가",
         "heal": "{0}의 {2} %game.action.heal%",
-        "loseCondition": "{0}의 %game.condition.{1}% 상태 해제",
+        "loseCondition": "{0}의 %game.condition.{1}% 상태 제거",
         "permanentCondition": "{0}의 영구 %game.condition.{1}% 획득",
         "remove": "{0} 제거",
         "scenarioEffect": "(시나리오 효과)",
@@ -2717,11 +2754,11 @@
     },
     "scenarioRules": {
       "": "시나리오 규칙 보기",
-      "hint": "시나리오 특별 규칙을 팝업창으로 보여줍니다."
+      "hint": "시나리오 특별 규칙을 팝업창으로 보여줍니다"
     },
     "scenarioRulesAutoapply": {
       "": "시나리오 규칙 자동 적용",
-      "hint": "확인 없이 자동으로 시나리오 규칙을 바로 적용합니다."
+      "hint": "확인 없이 자동으로 시나리오 규칙을 바로 적용합니다"
     },
     "scenarioStats": {
       "": "시나리오 통계",
