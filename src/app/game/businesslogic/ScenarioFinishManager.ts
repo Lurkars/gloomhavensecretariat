@@ -1640,6 +1640,18 @@ export class ScenarioFinishManager {
         this.game.scenario = undefined;
         this.game.sections = [];
         gameManager.roundManager.resetScenario();
+        // City events are optional when returning to town. Offer one after a
+        // normal campaign finish, but not when continuing a linked scenario.
+        if (
+          !linked &&
+          this.game.party.campaignMode &&
+          settingsManager.settings.partySheet &&
+          settingsManager.settings.events &&
+          settingsManager.settings.eventsDraw &&
+          this.game.party.eventDecks['city']?.length
+        ) {
+          this.game.eventDraw = 'city';
+        }
       }
     }
   }
