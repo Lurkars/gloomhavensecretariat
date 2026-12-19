@@ -1,4 +1,15 @@
 {
+  "ability": {
+    "Accelerated Power": "Potere Accelerato",
+    "Calculated Strike": "Colpo Calcolato",
+    "Greed": "Avidità",
+    "Hasty Assault": "Assalto Affrettato",
+    "Lingering Strength": "Forza Persistente",
+    "Nothing Special": "Niente di Speciale",
+    "Noxious Blade": "Lama Tossica",
+    "Rancid Arrow": "Freccia Rancida",
+    "Rapid Bolts": "Dardi Rapidi"
+  },
   "character": {
     "jotl": {
       "demolitionist": {
@@ -15,6 +26,7 @@
   },
   "monster": {
     "black-imp": "Imp Nero",
+    "chaos-demon": "Demone del Caos",
     "giant-viper": "Vipera Gigante",
     "living-corpse": "Cadavere Vivente",
     "living-spirit": "Spirito Vivente",

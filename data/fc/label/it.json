@@ -1,1 +1,17 @@
-{}
+{
+  "ability": {
+    "Anguish and Salvation": "Angoscia e salvezza"
+  },
+  "character": {
+    "fc": {
+      "diviner": "Divinatore"
+    }
+  },
+  "custom": {
+    "fc": {
+      "flowChartGroup": {
+        "diviner": "Divinatore"
+      }
+    }
+  }
+}

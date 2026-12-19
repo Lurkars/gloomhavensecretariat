@@ -11,9 +11,11 @@
     "bb": "Buttons & Bugs"
   },
   "monster": {
+    "bandit-archer": "Bandito Arciere",
     "bandit-guard": "Bandito Guardia",
     "earth-demon": "Demone della Terra",
     "flame-demon": "Demone della Fiamma",
+    "frost-demon": "Demone del Gelo",
     "wind-demon": "Demone del Vento"
   }
 }
