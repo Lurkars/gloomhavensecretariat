@@ -1,1 +1,0 @@
-import{d as C,f as v}from"./chunk-CG71TARU.js";import"./main-5PMDLIRE.js";export{v as createArchitectureServices};

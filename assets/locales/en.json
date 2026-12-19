@@ -489,6 +489,12 @@
       "custom": "Additional Edition Data",
       "disable": "Disable Edition",
       "enable": "Enable Edition",
+      "pending": {
+        "": "Additional Edition Data was not loaded, see Data Management",
+        "accept": "Load Edition Data",
+        "dismiss": "Ignore Edition Data",
+        "hint": "Additional Edition Data from these URLs comes from the server or an import and was not loaded yet. Edition Data can contain scripts, only load it from sources you trust."
+      },
       "remove": "Remove Edition Data"
     },
     "exportDataDump": "Export Data Dump",
@@ -3387,7 +3393,7 @@
     },
     "serverExportCode": {
       "": "Export Server Code",
-      "hint": "Include the Server Code in Exports of Settings and Data Dump"
+      "hint": "Include the Server Code and the credentials of the backup Upload Url in Exports of Settings and Data Dump"
     },
     "showExpandedAbilityCard": {
       "": "Show expanded ability cards",

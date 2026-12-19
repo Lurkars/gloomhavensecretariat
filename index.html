@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en" data-beasties-container>
-  <head>
+<html lang="en" data-beasties-container="">
+  <head><meta http-equiv="Content-Security-Policy" content="script-src 'strict-dynamic' 'sha256-HHFCYwJ3yO+dcYilkLVXsjRaC8tiJirBmzQHf9I22XA=' 'sha256-LMY6wYoFV9I4wWzxaq1N/dTpl4iurQktw706UCHK3vM=' https: 'unsafe-inline';object-src 'none';base-uri 'self';">
     <meta charset="utf-8">
     <title>Gloomhaven Secretariat</title>
     <base href="/gloomhavensecretariat/">
     <meta name="description" content="Gloomhaven Secretariat is a companion app for Gloomhaven / Frosthaven based board games.">
     <meta name="keywords" content="Gloomhaven, Frosthaven, Helper, Companion, App, Helper App, Companion App, Jaws of the Lion, Forgotten Circles, Crimson Scales, Trail of Ashes, GH, FH, FC, JOTL, CS, TOA">
     <meta name="application-name" content="Gloomhaven Secretariat">
-    <meta name="application-version" content="1.5.0">
+    <meta name="application-version" content="1.5.1">
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no">
     <link rel="icon" type="image/x-icon" href="./favicon.ico">
     <link rel="apple-touch-icon" href="assets/icons/icon-192x192.png">
@@ -19,5 +19,22 @@
   <body>
     <app-root></app-root>
     <noscript>Please enable JavaScript to continue using this application.</noscript>
-  <script src="main-5PMDLIRE.js" type="module"></script><script>document.querySelectorAll('link[data-beasties-media]').forEach(function(l){l.media=l.getAttribute('data-beasties-media');l.removeAttribute('data-beasties-media')})</script></body>
+  <script>(() => {
+  const scripts = [['main-RR6DW5MF.js', "module", false, false, null, null]];
+  scripts.forEach(function(scriptUrl) {
+    const s = document.createElement('script');
+    s.src = scriptUrl[0];
+    s.type = scriptUrl[1];
+    s.async = scriptUrl[2];
+    s.defer = scriptUrl[3];
+    if (scriptUrl[4]) {
+      s.integrity = scriptUrl[4];
+    }
+    if (scriptUrl[5]) {
+      s.crossOrigin = scriptUrl[5];
+    }
+    document.lastElementChild.appendChild(s);
+  });
+})();
+</script><script>document.querySelectorAll('link[data-beasties-media]').forEach(function(l){l.media=l.getAttribute('data-beasties-media');l.removeAttribute('data-beasties-media')})</script></body>
 </html>

@@ -1,1 +1,0 @@
-import{a as me,i as he,n as De,o as v,r as Pe,s as z,t as $}from"./chunk-BjsGwdd4.js";import"./main-5PMDLIRE.js";export{me as detectType,De as migrate,Pe as migrateBrowserStorage,he as migrateCharacter,$ as migrateDataDump,v as migrateGame,z as migrateSettings};

@@ -489,6 +489,12 @@
       "custom": "Zusätzliche Editionsdaten",
       "disable": "Edition deaktivieren",
       "enable": "Edition aktivieren",
+      "pending": {
+        "": "Zusätzliche Editionsdaten wurden nicht geladen, siehe Daten verwalten",
+        "accept": "Editionsdaten laden",
+        "dismiss": "Editionsdaten ignorieren",
+        "hint": "Zusätzliche Editionsdaten von diesen URLs stammen vom Server oder aus einem Import und wurden noch nicht geladen. Editionsdaten können Skripte enthalten, lade sie nur aus vertrauenswürdigen Quellen."
+      },
       "remove": "Editionsdaten entfernen"
     },
     "exportDataDump": "Datenauszug exportieren",
@@ -3387,7 +3393,7 @@
     },
     "serverExportCode": {
       "": "Spielcode exportieren",
-      "hint": "Export von Eintellungen oder Datenauszug beinhaltet den Spielcode"
+      "hint": "Export von Einstellungen oder Datenauszug beinhaltet den Spielcode und die Zugangsdaten der Backup Upload Url"
     },
     "showExpandedAbilityCard": {
       "": "Alle Fertigkeiten auf Fertigkeitskarten anzeigen",
