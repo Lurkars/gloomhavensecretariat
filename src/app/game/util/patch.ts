@@ -339,14 +339,17 @@ export function createPatch(base: any, update: any, target: any, config: PatchCo
   return new PatchBuilder(config).build(base, update, target);
 }
 
-export function applyPatch<T>(document: T, patch: PatchOperation[]): T {
-  const result: any = { root: JSON.parse(JSON.stringify(document)) };
+export function applyPatch<T>(document: T, patch: PatchOperation[], inPlace: boolean = false): T {
+  const result: any = { root: inPlace ? document : JSON.parse(JSON.stringify(document)) };
   patch.forEach((operation) => {
     const tokens = operation.path === '' ? [] : operation.path.substring(1).split('/').map(unescapeToken);
+    if (tokens.includes('__proto__')) {
+      throw new PatchError('invalid path: ' + operation.path);
+    }
     const parentTokens = ['root', ...tokens];
     const key = parentTokens.pop()!;
     const parent = parentTokens.reduce((current, token) => {
-      if (current === null || typeof current !== 'object' || !(token in current)) {
+      if (current === null || typeof current !== 'object' || !Object.hasOwn(current, token)) {
         throw new PatchError('path not found: ' + operation.path);
       }
       return current[token];
@@ -358,7 +361,7 @@ export function applyPatch<T>(document: T, patch: PatchOperation[]): T {
     if (Array.isArray(parent) && (!/^(0|[1-9][0-9]*|-)$/.test(key) || index > parent.length)) {
       throw new PatchError('invalid index: ' + operation.path);
     }
-    const exists = Array.isArray(parent) ? index < parent.length : key in parent;
+    const exists = Array.isArray(parent) ? index < parent.length : Object.hasOwn(parent, key);
     switch (operation.op) {
       case 'test':
         if (!exists || !deepEqual(parent[key], operation.value)) {

@@ -6,7 +6,6 @@ import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager } from 'src/app/game/businesslogic/Managers';
 import { Character } from 'src/app/game/model/Character';
 import { Scenario } from 'src/app/game/model/Scenario';
-import { escapeHtml } from 'src/app/game/util/text';
 import { TreasureLabelComponent } from 'src/app/ui/footer/scenario/treasures/label/label';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
@@ -24,7 +23,6 @@ export class ScenarioTreasuresDialogComponent implements OnInit {
   private dialogRef = inject(DialogRef);
 
   gameManager: GameManager = gameManager;
-  escapeHtml = escapeHtml;
 
   scenario: Scenario | undefined;
   characters: Character[] = [];

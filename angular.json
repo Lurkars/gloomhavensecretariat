@@ -72,6 +72,9 @@
                 }
               ],
               "optimization": true,
+              "security": {
+                "autoCsp": true
+              },
               "outputHashing": "all",
               "sourceMap": {
                 "scripts": true

@@ -178,6 +178,7 @@ export class Settings {
   monsterInitativeRange: boolean = false;
   moveElements: boolean = true;
   partySheet: boolean = true;
+  pendingEditionDataUrls: string[] = [];
   passiveSummons: boolean = true;
   pinchZoom: boolean = true;
   pressDoubleClick: boolean = true;
@@ -275,9 +276,11 @@ export const localSettings: string[] = [
   'dragValuesInitiative',
   'dragValuesLoot',
   'dragValuesXp',
+  'editionDataUrls',
   'entitiesMenu',
   'errata',
   'eventsDrawReminder',
+  'excludeEditionDataUrls',
   'fhBrewGrid',
   'fhStyle',
   'fontsize',
@@ -296,6 +299,7 @@ export const localSettings: string[] = [
   'initiativeRoundConfirm',
   'keyboardShortcuts',
   'logServerMessages',
+  'pendingEditionDataUrls',
   'pinchZoom',
   'portraitMode',
   'pressDoubleClick',

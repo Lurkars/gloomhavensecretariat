@@ -15,6 +15,9 @@ export type PendingPatch = {
 
 export type PatchMessage = Record<string, unknown> & { type: 'game-patch'; seq: number; payload: PatchOperation[] };
 
+// the server answers larger patches with an error, the whole game is smaller anyway
+export const MAX_PATCH_OPERATIONS = 5000;
+
 // Sends changes as JSON Patches built against a mirror of the server's game. Full games from the server are
 // rebased with the own patches the server did not answer yet, so the own changes stay on screen until answered.
 export class PatchSyncManager {
@@ -103,11 +106,11 @@ export class PatchSyncManager {
   }
 
   // returns undefined if the change has to be sent as whole game
-  createMessage(kind: PatchKind, data: Record<string, unknown>): PatchMessage | undefined | false {
+  createMessage(kind: PatchKind, data: Record<string, unknown>, model?: GameModel): PatchMessage | undefined | false {
     if (!this.enabled || !this.server || !this.local) {
       return undefined;
     }
-    const update = plainModel(this.game.toModel());
+    const update = plainModel(model || this.game.toModel());
     const result = createPatch(this.local, update, this.optimistic, gamePatchConfig);
     if (result.conflicts.length) {
       console.warn('[GHS] Local game differs from server game, sending whole game.', result.conflicts);
@@ -118,13 +121,22 @@ export class PatchSyncManager {
       this.local = update;
       return false;
     }
+    if (result.patch.length > MAX_PATCH_OPERATIONS) {
+      this.reset();
+      return undefined;
+    }
     return this.add(kind, this.local, update, result.patch, data);
   }
 
   private add(kind: PatchKind, base: any, update: any, patch: PatchOperation[], data: Record<string, unknown>): PatchMessage {
     this.seq++;
     this.pending.push({ seq: this.seq, kind, base, update, patch, data });
-    this.optimistic = applyPatch(this.optimistic, patch);
+    try {
+      this.optimistic = applyPatch(this.optimistic, patch, this.optimistic !== this.server);
+    } catch (e) {
+      this.reset();
+      throw e;
+    }
     this.local = update;
     return {
       ...data,
@@ -146,7 +158,7 @@ export class PatchSyncManager {
     }
     const [entry] = this.pending.splice(0, index + 1).slice(-1);
     try {
-      this.server = applyPatch(this.server, entry.patch);
+      this.server = applyPatch(this.server, entry.patch, this.server !== this.optimistic);
       this.server.revision = revision;
     } catch {
       this.reset();

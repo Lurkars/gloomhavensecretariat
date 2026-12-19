@@ -10,9 +10,7 @@
           <span class="total-rounds">&nbsp;({{ totalRounds() }})</span>
         }
       </span>
-      @if (settingsManager.settings.roundClock && !!gameManager.game.scenario) {
-        <span class="time">{{ currentTime }}</span>
-      }
+      <ghs-play-time class="time" [visible]="settingsManager.settings.roundClock && !!gameManager.game.scenario"></ghs-play-time>
       <span #button></span>
     </div>
   </div>

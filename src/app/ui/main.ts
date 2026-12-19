@@ -1,7 +1,8 @@
 import { Dialog, DialogRef } from '@angular/cdk/dialog';
 import { CdkDragDrop, CdkDragRelease, CdkDragStart, DragDropModule, moveItemInArray } from '@angular/cdk/drag-drop';
 import { NgClass } from '@angular/common';
-import { afterNextRender, ChangeDetectorRef, Component, ElementRef, inject, Injector, isDevMode, OnInit } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, Injector, isDevMode, OnInit } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { SwUpdate } from '@angular/service-worker';
 import { App } from '@capacitor/app';
 import { Capacitor } from '@capacitor/core';
@@ -58,6 +59,7 @@ export class MainComponent implements OnInit {
   private dialog = inject(Dialog);
   private pointerInputService = inject(PointerInputService);
   private ghsManager = inject(GhsManager);
+  private destroyRef = inject(DestroyRef);
 
   private cdr = inject(ChangeDetectorRef);
   private injector = inject(Injector);
@@ -153,7 +155,7 @@ export class MainComponent implements OnInit {
       }
     });
 
-    this.swUpdate.versionUpdates.subscribe((evt) => {
+    this.swUpdate.versionUpdates.pipe(takeUntilDestroyed()).subscribe((evt) => {
       this.loading = false;
       if (evt.type === 'VERSION_READY') {
         gameManager.stateManager.hasUpdate = true;
@@ -164,7 +166,7 @@ export class MainComponent implements OnInit {
       this.cdr.markForCheck();
     });
 
-    this.swUpdate.unrecoverable.subscribe(() => {
+    this.swUpdate.unrecoverable.pipe(takeUntilDestroyed()).subscribe(() => {
       this.loading = false;
       this.cdr.markForCheck();
     });
@@ -172,9 +174,10 @@ export class MainComponent implements OnInit {
     if (this.swUpdate.isEnabled) {
       this.swUpdate.checkForUpdate();
       // check for PWA update every 30s
-      setInterval(() => {
+      const updateInterval = setInterval(() => {
         this.swUpdate.checkForUpdate();
       }, 30000);
+      this.destroyRef.onDestroy(() => clearInterval(updateInterval));
     } else {
       this.loading = false;
     }
@@ -187,21 +190,26 @@ export class MainComponent implements OnInit {
       });
     }
 
-    setInterval(() => {
+    const cancelLoadingTimeout = setTimeout(() => {
       this.cancelLoading = true;
       this.cdr.markForCheck();
     }, 10000);
+    this.destroyRef.onDestroy(() => {
+      clearTimeout(cancelLoadingTimeout);
+      clearInterval(this.serverPingInterval);
+      this.standeeDialogSubscription?.unsubscribe();
+    });
 
-    window.addEventListener('beforeinstallprompt', (e) => {
+    this.listen(window, 'beforeinstallprompt', (e) => {
       e.preventDefault();
       gameManager.stateManager.installPrompt = e;
     });
 
-    window.addEventListener('appinstalled', () => {
+    this.listen(window, 'appinstalled', () => {
       gameManager.stateManager.installPrompt = null;
     });
 
-    window.addEventListener('visibilitychange', async () => {
+    this.listen(window, 'visibilitychange', async () => {
       if (
         document.visibilityState === 'hidden' &&
         settingsManager.settings.gameClock &&
@@ -212,7 +220,7 @@ export class MainComponent implements OnInit {
       }
     });
 
-    window.addEventListener('blur', async () => {
+    this.listen(window, 'blur', async () => {
       if (
         settingsManager.settings.gameClock &&
         settingsManager.settings.automaticGameClock &&
@@ -256,7 +264,7 @@ export class MainComponent implements OnInit {
         AndroidFullscreen.enable();
       }
     } else if (this.swUpdate.isEnabled || this.isAppDevMode()) {
-      document.body.addEventListener('click', (event) => {
+      this.listen(document.body, 'click', (event) => {
         if (
           settingsManager.settings.fullscreen &&
           (this.swUpdate.isEnabled || this.isAppDevMode()) &&
@@ -274,18 +282,16 @@ export class MainComponent implements OnInit {
       });
     }
 
-    window.addEventListener('resize', () => {
+    this.listen(window, 'resize', () => {
       this.calcColumns();
     });
 
-    window.addEventListener('fullscreenchange', () => {
+    this.listen(window, 'fullscreenchange', () => {
       this.calcColumns();
     });
 
-    window.addEventListener('focus', () => {
-      if (settingsManager.settings.serverAutoconnect && gameManager.serverSyncManager.wsState() !== WebSocket.OPEN) {
-        gameManager.serverSyncManager.connect();
-      }
+    this.listen(window, 'focus', () => {
+      gameManager.serverSyncManager.autoConnect();
 
       if (
         settingsManager.settings.gameClock &&
@@ -296,12 +302,13 @@ export class MainComponent implements OnInit {
       }
     });
 
-    if (Capacitor.isNativePlatform()) {
-      App.addListener('appStateChange', ({ isActive }) => {
-        if (isActive && settingsManager.settings.serverAutoconnect && gameManager.serverSyncManager.wsState() !== WebSocket.OPEN) {
-          gameManager.serverSyncManager.connect();
+    if (Capacitor.isNativePlatform() && !this.destroyRef.destroyed) {
+      const appStateListener = App.addListener('appStateChange', ({ isActive }) => {
+        if (isActive) {
+          gameManager.serverSyncManager.autoConnect();
         }
       });
+      this.destroyRef.onDestroy(() => appStateListener.then((listener) => listener.remove()));
     }
 
     if (settingsManager.settings.wakeLock && 'wakeLock' in navigator) {
@@ -313,7 +320,7 @@ export class MainComponent implements OnInit {
         console.error(e);
       }
 
-      document.addEventListener('visibilitychange', async () => {
+      this.listen(document, 'visibilitychange', async () => {
         if (gameManager.stateManager.wakeLock !== null && document.visibilityState === 'visible') {
           gameManager.stateManager.wakeLock = await navigator.wakeLock.request('screen');
         }
@@ -321,6 +328,14 @@ export class MainComponent implements OnInit {
     }
 
     this.debugTesting();
+  }
+
+  private listen(target: EventTarget, type: string, listener: (event: any) => void) {
+    if (this.destroyRef.destroyed) {
+      return;
+    }
+    target.addEventListener(type, listener);
+    this.destroyRef.onDestroy(() => target.removeEventListener(type, listener));
   }
 
   reload() {

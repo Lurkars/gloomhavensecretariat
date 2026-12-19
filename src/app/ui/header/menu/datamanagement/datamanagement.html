@@ -408,6 +408,34 @@
           ></span>
         </span>
       </div>
+      @if (settingsManager.settings.pendingEditionDataUrls.length) {
+        <div class="line">
+          <span class="pending-hint" [ghs-label]="'datamanagement.editionDataUrls.pending.hint'"></span>
+        </div>
+        <div class="line editions">
+          @for (editionDataUrl of settingsManager.settings.pendingEditionDataUrls; track editionDataUrl) {
+            <span class="pending-edition">
+              <img class="pending-warning" src="./assets/images/warning.svg" />
+              <span class="url">{{ editionDataUrl }}</span>
+              <span class="spacer"></span>
+              <img
+                class="pending-action accept"
+                src="./assets/images/check.svg"
+                (click)="acceptEditionDataUrl(editionDataUrl)"
+                [ghs-label]="'datamanagement.editionDataUrls.pending.accept'"
+                [ghs-label-attribute]="'title'"
+              />
+              <img
+                class="pending-action dismiss"
+                src="./assets/images/close.svg"
+                (click)="dismissEditionDataUrl(editionDataUrl)"
+                [ghs-label]="'datamanagement.editionDataUrls.pending.dismiss'"
+                [ghs-label-attribute]="'title'"
+              />
+            </span>
+          }
+        </div>
+      }
       <div class="line editions" cdkDropList (cdkDropListDropped)="drop($event)">
         @for (editionData of gameManager.editionManager.editionData | trackUUID; track editionData._trackUUID) {
           <a class="edition" cdkDrag>

@@ -73,6 +73,20 @@ export class DatamanagementMenuComponent implements OnInit {
     }
   }
 
+  async acceptEditionDataUrl(editionDataUrl: string) {
+    if (settingsManager.settings.pendingEditionDataUrls.includes(editionDataUrl)) {
+      const success = await gameManager.editionManager.addEditionDataUrl(editionDataUrl);
+      if (success) {
+        this.settingsManager.addEdition(success.edition);
+        this.ghsManager.triggerUiChange();
+      }
+    }
+  }
+
+  dismissEditionDataUrl(editionDataUrl: string) {
+    gameManager.editionManager.dismissPendingEditionDataUrl(editionDataUrl);
+  }
+
   async toggleEdition(editionData: EditionData) {
     if (this.settingsManager.settings.editions.includes(editionData.edition)) {
       this.settingsManager.removeEdition(editionData.edition);
@@ -275,10 +289,7 @@ export class DatamanagementMenuComponent implements OnInit {
     try {
       const settings = await storageManager.read<Settings>('settings', 'default');
       if (settings) {
-        if (!settingsManager.settings.serverExportCode) {
-          settings['serverCode'] = '';
-        }
-        downloadJson(settings, 'ghs-settings.json');
+        downloadJson(storageManager.exportableSettings(settings), 'ghs-settings.json');
       }
     } catch {
       console.warn('No settings found');
@@ -286,6 +297,7 @@ export class DatamanagementMenuComponent implements OnInit {
   }
 
   async importSettings(settings: Settings) {
+    gameManager.editionManager.importEditionDataUrls(settings);
     settingsManager.settings = settings;
     await settingsManager.applyInitial();
     await storageManager.write('settings', 'default', settingsManager.settings);
@@ -319,6 +331,9 @@ export class DatamanagementMenuComponent implements OnInit {
         await storageManager.write('game', 'default', data[origKey]);
         success = true;
       } else if (key === 'settings') {
+        if (data[origKey] && typeof data[origKey] === 'object') {
+          gameManager.editionManager.importEditionDataUrls(data[origKey]);
+        }
         await storageManager.write('settings', 'default', data[origKey]);
       } else if (key === 'undo') {
         await storageManager.writeArray('undo', data[origKey]);

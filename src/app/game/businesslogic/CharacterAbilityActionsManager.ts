@@ -312,7 +312,7 @@ export class CharacterAbilityActionsManager {
       gameManager.characterManager.changeExperience(character, xp);
     }
     activeCard.slots = track.used + 1;
-    if (activeCard.slots === track.max && this.slotsEnd(track)) {
+    if (activeCard.slots === track.max) {
       gameManager.characterAbilityManager.removeActiveCard(character, index);
       return true;
     }
@@ -356,11 +356,6 @@ export class CharacterAbilityActionsManager {
       });
     collect(this.halfActions(abilityCard, bottom), this.actionPrefix(bottom));
     return slots;
-  }
-
-  // without an end slot, a token track keeps the card active after leaving the last slot
-  private slotsEnd(track: AbilityCardSlotTrack): boolean {
-    return !track.start || track.slots[track.slots.length - 1].startsWith('slotEnd');
   }
 
   private applyCardSpecificAction(

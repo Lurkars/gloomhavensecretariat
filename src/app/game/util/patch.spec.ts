@@ -256,4 +256,19 @@ describe('applyPatch', () => {
   it('escapes and unescapes keys', () => {
     expect(applyPatch({ 'a/b': { '~c': 1 } }, [{ op: 'replace', path: '/a~1b/~0c', value: 2 }])).toEqual({ 'a/b': { '~c': 2 } });
   });
+
+  it('changes the document in place if asked to', () => {
+    const base = doc();
+    const result = applyPatch(base, [{ op: 'replace', path: '/name', value: 'x' }], true);
+    expect(result).toBe(base);
+    expect(base.name).toBe('x');
+  });
+
+  it('does not reach prototypes', () => {
+    expect(() => applyPatch({}, [{ op: 'add', path: '/__proto__/polluted', value: 1 }])).toThrow(PatchError);
+    expect(() => applyPatch({}, [{ op: 'add', path: '/constructor/prototype/polluted', value: 1 }])).toThrow(PatchError);
+    expect(() => applyPatch({ a: {} }, [{ op: 'add', path: '/a/__proto__', value: { polluted: 1 } }])).toThrow(PatchError);
+    expect(() => applyPatch({}, [{ op: 'remove', path: '/toString' }])).toThrow(PatchError);
+    expect(({} as any).polluted).toBeUndefined();
+  });
 });

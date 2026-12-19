@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain } = require('electron');
+const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
 const path = require('path');
 
@@ -9,6 +9,12 @@ let updateDownloaded = false;
 function send(channel, ...args) {
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.webContents.send(channel, ...args);
+  }
+}
+
+function openExternal(url) {
+  if (/^https?:\/\//i.test(url)) {
+    shell.openExternal(url).catch(() => {});
   }
 }
 
@@ -26,6 +32,17 @@ function createWindow() {
   });
 
   mainWindow.loadFile('./dist/gloomhavensecretariat/index.html');
+
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    openExternal(url);
+    return { action: 'deny' };
+  });
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    if (!url.startsWith('file:')) {
+      event.preventDefault();
+      openExternal(url);
+    }
+  });
 
   // Clear cache to ensure old Service Worker is removed, but keep localStorage/IndexedDB
   mainWindow.webContents.session.clearCache();

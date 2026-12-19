@@ -1,4 +1,4 @@
-import { settingsManager } from 'src/app/game/businesslogic/Managers';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { isCurrentData } from 'src/app/game/model/DataVersion';
 import { GameModel } from 'src/app/game/model/Game';
 
@@ -398,14 +398,20 @@ export class StorageManager {
       }
     }
 
-    if (!settingsManager.settings.serverExportCode) {
-      const settings = datadump['settings'] || datadump['ghs-settings'];
-      if (settings) {
-        settings['serverCode'] = '';
-      }
-    }
+    this.exportableSettings(datadump['settings'] || datadump['ghs-settings']);
+    datadump['errorLog'] = gameManager.stateManager.errorLog;
 
     return Promise.resolve(datadump);
+  }
+
+  exportableSettings(settings: any): any {
+    if (settings && typeof settings === 'object' && !settingsManager.settings.serverExportCode) {
+      settings['serverCode'] = '';
+      if (settings['autoBackupUrl']) {
+        settings['autoBackupUrl'] = { ...settings['autoBackupUrl'], password: undefined, authorization: undefined };
+      }
+    }
+    return settings;
   }
 
   // data of older versions, which has to be migrated

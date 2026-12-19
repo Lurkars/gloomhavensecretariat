@@ -4,7 +4,7 @@ import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, ElementRef, inject, OnInit, viewChild } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
-import { gameManager, settingsManager, soundboardManager } from 'src/app/game/businesslogic/Managers';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { Character } from 'src/app/game/model/Character';
 import { GameState } from 'src/app/game/model/Game';
@@ -16,6 +16,7 @@ import { LootDeckChange, LootDeckComponent } from 'src/app/ui/figures/loot/loot-
 import { openPendingWeekSections } from 'src/app/ui/figures/party/week-sections/week-sections';
 import { HintDialogComponent } from 'src/app/ui/footer/hint-dialog/hint-dialog';
 import { LevelComponent } from 'src/app/ui/footer/level/level';
+import { PlayTimeComponent } from 'src/app/ui/footer/play-time/play-time';
 import { ScenarioRulesComponent } from 'src/app/ui/footer/scenario-rules/scenario-rules';
 import { ScenarioComponent } from 'src/app/ui/footer/scenario/scenario';
 import { openScenarioFinish } from 'src/app/ui/footer/scenario/summary/scenario-finish';
@@ -32,6 +33,7 @@ import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
     GhsTooltipDirective,
     TabClickDirective,
     LevelComponent,
+    PlayTimeComponent,
     ScenarioComponent,
     ScenarioRulesComponent,
     AttackModifierDeckComponent,
@@ -62,7 +64,6 @@ export class FooterComponent implements OnInit {
   gameManager: GameManager = gameManager;
   settingsManager: SettingsManager = settingsManager;
   GameState = GameState;
-  currentTime: string = '';
   hasAllyAttackModifierDeck: boolean = false;
   lootDeckEnabeld: boolean = false;
   activeCharacter: Character | undefined;
@@ -92,46 +93,6 @@ export class FooterComponent implements OnInit {
     this.lootDeckEnabeld = settingsManager.settings.lootDeck && Object.keys(gameManager.game.lootDeck.cards).length > 0;
 
     this.isDisabled = this.disabled();
-
-    setInterval(() => {
-      gameManager.game.playSeconds++;
-      let seconds = gameManager.game.playSeconds;
-      this.currentTime = '';
-      if (seconds / 3600 >= 1) {
-        this.currentTime += Math.floor(seconds / 3600) + 'h ';
-        seconds = seconds % 3600;
-      }
-
-      if (seconds / 60 >= 1) {
-        this.currentTime +=
-          (this.currentTime && this.currentTime && Math.floor(seconds / 60) < 10 ? '0' : '') + Math.floor(seconds / 60) + 'm ';
-        seconds = seconds % 60;
-      }
-      this.currentTime += (this.currentTime && seconds < 10 ? '0' : '') + Math.floor(seconds) + 's';
-
-      // store every 30 seconds
-      if (new Date().getTime() / 1000 - gameManager.stateManager.lastSaveTimestamp / 1000 > 30) {
-        gameManager.stateManager.saveLocal();
-      }
-
-      if (
-        gameManager.lootManager.easter &&
-        !!gameManager.game.scenario &&
-        gameManager.game.state === GameState.draw &&
-        !gameManager.roundManager.firstRound &&
-        gameManager.game.playSeconds >= 300
-      ) {
-        const waitingSteps = [300, 600, 840, 1020, 1140, 1200];
-        if (
-          waitingSteps.includes(gameManager.game.playSeconds) ||
-          (gameManager.game.playSeconds > waitingSteps[waitingSteps.length - 1] && gameManager.game.playSeconds % 60 === 0)
-        ) {
-          soundboardManager.play('waiting');
-        }
-      }
-
-      this.cdr.detectChanges();
-    }, 1000);
 
     setTimeout(() => {
       const monsterDeck = this.monsterDeck();

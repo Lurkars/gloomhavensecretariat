@@ -20,13 +20,13 @@ Playwright starts (or reuses, if they already run):
 
 - the current ghs-server on port 8099: `GHS_SERVER_JAR`, otherwise the newest local build in `../ghs-server/target`, otherwise
   the latest release
-- the released ghs-server (`GHS_SERVER_RELEASE`, see `env.ts`) on port 8098
+- the released ghs-server (`GHS_SERVER_RELEASE`, default: the latest release) on port 8098
 - `ng serve` on port 4321
-- the released web client (`GHS_CLIENT_RELEASE`, see `env.ts`) on port 4322
+- the released web client (`GHS_CLIENT_RELEASE`, default: the latest release) on port 4322
 
 Both servers run with a fresh temp home folder. Releases are downloaded once into `node_modules/.cache`. Java 17+, `python3` and
-`unzip` are required, the browser is installed with `npx playwright install chromium`. Bump the release versions in `env.ts` after
-a release.
+`unzip` are required, the browser is installed with `npx playwright install chromium`. Offline, the newest downloaded release is
+used. Set e.g. `GHS_CLIENT_RELEASE=v1.4.0` to test an older release.
 
 `GHS_SERVER_PORT`, `GHS_RELEASE_SERVER_PORT`, `GHS_CLIENT_PORT`, `GHS_RELEASE_CLIENT_PORT` and `GHS_BROWSER_CHANNEL` change the
 defaults. On failure, traces are kept in `test-results/` (`npx playwright show-trace <trace.zip>`).

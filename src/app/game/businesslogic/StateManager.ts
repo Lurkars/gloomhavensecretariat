@@ -9,6 +9,8 @@ import { Permissions } from 'src/app/game/model/Permissions';
 import { downloadJson } from 'src/app/ui/helper/Static';
 
 export const UNDO_LOCK = 750;
+export const MAX_ERROR_LOG = 100;
+export const MAX_ERROR_LOG_LENGTH = 10000;
 
 export class StateManager {
   game: Game;
@@ -58,6 +60,19 @@ export class StateManager {
   constructor(game: Game) {
     this.game = game;
     this.lastSaveTimestamp = new Date().getTime();
+  }
+
+  logError(error: any) {
+    // errors are exported as JSON, which drops their message and stack
+    if (error instanceof Error) {
+      error = error.stack && error.stack.includes(error.message) ? error.stack : [error.toString(), error.stack].filter(Boolean).join('\n');
+    }
+    this.errorLog.push(
+      typeof error === 'string' && error.length > MAX_ERROR_LOG_LENGTH ? error.substring(0, MAX_ERROR_LOG_LENGTH) + '...' : error
+    );
+    if (this.errorLog.length > MAX_ERROR_LOG) {
+      this.errorLog.splice(0, this.errorLog.length - MAX_ERROR_LOG);
+    }
   }
 
   async init(tool: boolean = false) {
@@ -237,12 +252,14 @@ export class StateManager {
     gameManager.historyManager.historyVersion++;
   }
 
-  saveLocal() {
+  saveLocal(): GameModel | undefined {
     if (this.missingEditions.length) {
-      return;
+      return undefined;
     }
-    storageManager.writeGameModel(this.game.toModel());
+    const model = this.game.toModel();
+    storageManager.writeGameModel(model);
     this.lastSaveTimestamp = new Date().getTime();
+    return model;
   }
 
   updatePermissions() {
@@ -317,7 +334,7 @@ export class StateManager {
       gameManager.serverSyncManager.gameReceived = false;
     }
     this.game.revision += revisionChange;
-    this.saveLocal();
+    const model = this.saveLocal();
     if (gameManager.serverSyncManager.connected()) {
       window.document.body.classList.add('server-sync');
       const lastEntry: LogEntry | undefined = gameManager.historyManager.log[gameManager.historyManager.log.length - 1];
@@ -332,12 +349,18 @@ export class StateManager {
       }
 
       const data = { undoinfo: undoInfo, revision: revision, undolength: undolength };
-      const patchMessage = type !== 'game-update' ? gameManager.patchSyncManager.createMessage(type as PatchKind, data) : undefined;
-      if (patchMessage) {
+      const patchMessage = type !== 'game-update' ? gameManager.patchSyncManager.createMessage(type as PatchKind, data, model) : undefined;
+      if (type === 'game-update') {
+        // the server only takes the play time of game updates
+        gameManager.serverSyncManager.send(type, {
+          payload: { revision: this.game.revision, playSeconds: this.game.playSeconds },
+          ...data
+        });
+      } else if (patchMessage) {
         gameManager.serverSyncManager.send(patchMessage.type, patchMessage);
       } else if (patchMessage === undefined) {
-        gameManager.serverSyncManager.send(type, { payload: this.game.toModel(), ...data });
-        if (type !== 'game-update' && gameManager.patchSyncManager.enabled) {
+        gameManager.serverSyncManager.send(type, { payload: model || this.game.toModel(), ...data });
+        if (gameManager.patchSyncManager.enabled) {
           // the mirror of the server game is rebuilt from the answer
           gameManager.serverSyncManager.send('request-game');
         }
@@ -347,6 +370,7 @@ export class StateManager {
     if (
       autoBackup ||
       (settingsManager.settings.autoBackup > 0 &&
+        revisionChange !== 0 &&
         (this.game.revision + this.game.revisionOffset) % settingsManager.settings.autoBackup === 0)
     ) {
       await this.autoBackup();

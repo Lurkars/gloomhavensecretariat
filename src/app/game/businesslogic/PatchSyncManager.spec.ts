@@ -1,5 +1,7 @@
 import { gameManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import { MAX_PATCH_OPERATIONS } from 'src/app/game/businesslogic/PatchSyncManager';
 import { Game, GameModel } from 'src/app/game/model/Game';
+import { AdditionalIdentifier } from 'src/app/game/model/data/Identifier';
 
 function messageEvent(message: any): any {
   return { data: JSON.stringify(message) };
@@ -81,6 +83,17 @@ describe('PatchSyncManager', () => {
     ]);
   });
 
+  it('sends changes with too many operations as whole game', async () => {
+    connect();
+    await localChange(() => {
+      for (let i = 0; i <= MAX_PATCH_OPERATIONS; i++) {
+        gameManager.game.entitiesCounter.push({ identifier: new AdditionalIdentifier('m' + i, 'gh', 'monster'), total: 1, killed: 0 });
+      }
+    });
+    expect(sent.map((message) => message.type)).toEqual(['game', 'request-game']);
+    expect(lastSent().payload).toBeUndefined();
+  });
+
   it('sends whole games to servers without patches', async () => {
     connect([]);
     await localChange(() => (gameManager.game.level = 3));
@@ -106,6 +119,22 @@ describe('PatchSyncManager', () => {
     expect(lastSent().payload).toEqual([
       { op: 'test', path: '/level', value: 3 },
       { op: 'replace', path: '/level', value: 4 }
+    ]);
+  });
+
+  it('keeps the server game unchanged until own changes are answered', async () => {
+    connect();
+    await localChange(() => (gameManager.game.level = 3));
+    await localChange(() => (gameManager.game.level = 4));
+
+    serverSyncManager.onMessage(messageEvent({ type: 'game-patch-ack', seq: 1, revision: 11 }));
+    serverSyncManager.onMessage(messageEvent({ type: 'game-patch-ack', seq: 2, revision: 12 }));
+    expect(sent.map((message) => message.type)).toEqual(['game-patch', 'game-patch']);
+
+    await localChange(() => (gameManager.game.level = 5));
+    expect(lastSent().payload).toEqual([
+      { op: 'test', path: '/level', value: 4 },
+      { op: 'replace', path: '/level', value: 5 }
     ]);
   });
 

@@ -86,7 +86,8 @@ function abilities(): AbilityCard[] {
         new Action(ActionType.element, Element.wild, ActionValueType.minus)
       ],
       bottomActions: [new Action(ActionType.element, Element.air + ':' + Element.wild)]
-    })
+    }),
+    Object.assign(new AbilityCard(), { cardId: 9, persistent: true, actions: [slots('slotStart')] })
   ];
 }
 
@@ -233,10 +234,19 @@ describe('CharacterAbilityActionsManager', () => {
     expect(manager.useSlot(character, 5)).toBe(false);
     expect(manager.useSlot(character, 5)).toBe(false);
     expect(character.experience).toBe(5);
-    expect(manager.useSlot(character, 5)).toBe(false);
-    expect(manager.slotMarkers(character, 5)).toEqual(['', '', '']);
-    expect(manager.canUseSlot(character, 5)).toBe(false);
-    expect(cards.active.map((activeCard) => activeCard.index)).toEqual([5]);
+    expect(manager.useSlot(character, 5)).toBe(true);
+    expect(cards.active).toEqual([]);
+    expect(cards.discard).toEqual([5]);
+  });
+
+  it('removes single slot cards when the token leaves the slot', () => {
+    const cards = character.abilityCards!;
+    cards.active = [new ActiveAbilityCard(8, false)];
+    expect(manager.slotMarkers(character, 8)).toEqual(['test-char']);
+    expect(manager.slotTarget(character, 8, 0)).toBe(1);
+    expect(manager.setSlots(character, 8, 1)).toBe(true);
+    expect(cards.active).toEqual([]);
+    expect(cards.discard).toEqual([8]);
   });
 
   it('sets slots like item slots, the token advances when clicked and moves to other slots', () => {

@@ -15,7 +15,7 @@ export class GhsErrorHandler extends ErrorHandler {
   private dialog = inject(Dialog);
 
   override handleError(error: Error) {
-    gameManager.stateManager.errorLog.push(error);
+    gameManager.stateManager.logError(error);
     super.handleError(error);
 
     if (window.document.body.classList.contains('working') || window.document.body.classList.contains('server-sync')) {

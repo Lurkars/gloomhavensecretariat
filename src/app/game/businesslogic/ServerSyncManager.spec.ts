@@ -229,6 +229,72 @@ describe('ServerSyncManager', () => {
       expect(ws.sent[0].type).toBe('settings');
     });
 
+    it('does not send local settings like the server code or backup credentials', () => {
+      const settings = settingsManager.settings;
+      const autoBackupUrl = settings.autoBackupUrl;
+      const editionDataUrls = settings.editionDataUrls;
+      try {
+        settings.serverCode = 'code';
+        settings.serverSettings = true;
+        settings.autoBackupUrl = {
+          url: 'https://backup',
+          method: 'POST',
+          fileUpload: false,
+          username: 'user',
+          password: 'secret',
+          authorization: 'token'
+        };
+        settings.editionDataUrls = ['https://custom'];
+        serverSyncManager.connect();
+        const ws = FakeWebSocket.instances[0];
+        ws.open();
+        ws.sent = [];
+        gameManager.stateManager.permissions = undefined;
+
+        serverSyncManager.sendSettings();
+        const payload = ws.sent[0]['payload'] as Record<string, unknown>;
+        expect(payload['serverCode']).toBeUndefined();
+        expect(payload['autoBackupUrl']).toBeUndefined();
+        expect(payload['zoom']).toBeUndefined();
+        expect(payload['pendingEditionDataUrls']).toBeUndefined();
+        expect(payload['editionDataUrls']).toEqual(['https://custom']);
+        expect(payload['excludeEditionDataUrls']).toBeDefined();
+        expect(payload['locale']).toBe(settings.locale);
+        expect(settings.serverCode).toBe('code');
+        expect(settings.autoBackupUrl!.password).toBe('secret');
+      } finally {
+        settings.autoBackupUrl = autoBackupUrl;
+        settings.editionDataUrls = editionDataUrls;
+      }
+    });
+
+    it('does not reconnect automatically with a code the server rejected', () => {
+      const autoconnect = settingsManager.settings.serverAutoconnect;
+      try {
+        settingsManager.settings.serverAutoconnect = true;
+        settingsManager.settings.serverCode = 'wrong';
+        serverSyncManager.connect();
+        const ws = FakeWebSocket.instances[0];
+        ws.open();
+        ws.onmessage!({ target: ws, data: JSON.stringify({ type: 'error', message: "Invalid game code 'wrong'" }) });
+        expect(ws.readyState).toBe(WebSocket.CLOSED);
+
+        serverSyncManager.sendPing();
+        serverSyncManager.autoConnect();
+        expect(FakeWebSocket.instances.length).toBe(1);
+
+        settingsManager.settings.serverCode = 'other';
+        serverSyncManager.autoConnect();
+        expect(FakeWebSocket.instances.length).toBe(2);
+
+        settingsManager.settings.serverCode = 'wrong';
+        serverSyncManager.connect();
+        expect(FakeWebSocket.instances.length).toBe(3);
+      } finally {
+        settingsManager.settings.serverAutoconnect = autoconnect;
+      }
+    });
+
     // gloomhavensecretariat#907
     it('keeps sending for the joined code after the code field changes without reconnecting', () => {
       settingsManager.settings.serverCode = 'group-p';
@@ -268,6 +334,36 @@ describe('ServerSyncManager', () => {
     serverSyncManager.onMessage(messageEvent({ type: 'game-redo', payload: model }));
     expect(fromModel).toHaveBeenCalledTimes(2);
     expect(fromModel.mock.calls.every((call: any[]) => call[1] === true)).toBe(true);
+  });
+
+  it('keeps edition data urls of server settings local and does not load them', async () => {
+    const settings = settingsManager.settings;
+    const serverSettings = settings.serverSettings;
+    const editionDataUrls = settings.editionDataUrls;
+    const excludeEditionDataUrls = settings.excludeEditionDataUrls;
+    const loadEditionData = vi.spyOn(gameManager.editionManager, 'loadEditionData').mockResolvedValue(undefined);
+    vi.spyOn(storageManager, 'write').mockResolvedValue(undefined);
+    try {
+      settings.serverSettings = true;
+      settings.editionDataUrls = ['./assets/data/gh.json'];
+      settings.excludeEditionDataUrls = ['https://excluded'];
+      const payload = JSON.parse(JSON.stringify(settings));
+      payload.editionDataUrls = ['https://custom', './assets/data/gh.json', 'https://excluded', 'https://custom', 1];
+      payload.excludeEditionDataUrls = [];
+
+      serverSyncManager.onMessage(messageEvent({ type: 'settings', payload }));
+
+      await vi.waitFor(() => expect(settingsManager.settings.pendingEditionDataUrls).toEqual(['https://custom']));
+      expect(settingsManager.settings.editionDataUrls).toEqual(['./assets/data/gh.json']);
+      expect(settingsManager.settings.excludeEditionDataUrls).toEqual(['https://excluded']);
+      expect(loadEditionData).not.toHaveBeenCalled();
+    } finally {
+      settingsManager.settings = settings;
+      settings.serverSettings = serverSettings;
+      settings.editionDataUrls = editionDataUrls;
+      settings.excludeEditionDataUrls = excludeEditionDataUrls;
+      settingsManager.settings.pendingEditionDataUrls = [];
+    }
   });
 });
 

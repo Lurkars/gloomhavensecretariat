@@ -12,7 +12,7 @@ import { MonsterEntity } from 'src/app/game/model/MonsterEntity';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 import { ObjectiveEntity } from 'src/app/game/model/ObjectiveEntity';
 import { Summon, SummonColor } from 'src/app/game/model/Summon';
-import { applyPlaceholder, GhsLabelDirective } from 'src/app/ui/helper/label';
+import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { ghsDialogClosingHelper, ghsDialogConfirmKey } from 'src/app/ui/helper/Static';
 import { TabClickDirective } from 'src/app/ui/helper/tabclick';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
@@ -44,12 +44,11 @@ export function trapTargetArgs(entity: Entity, figure: Figure): (string | number
   return titleInfo;
 }
 
+// placeholders stay, the label is stored as undo info
 export function trapTargetLabel(entity: Entity, figure: Figure): string {
-  return applyPlaceholder(
-    labelManager.getLabel(
-      'entities.title.' + trapTargetType(entity),
-      trapTargetArgs(entity, figure).map((value) => '' + value)
-    )
+  return labelManager.getLabel(
+    'entities.title.' + trapTargetType(entity),
+    trapTargetArgs(entity, figure).map((value) => '' + value)
   );
 }
 

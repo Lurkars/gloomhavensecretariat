@@ -1,8 +1,11 @@
+import { isDevMode } from '@angular/core';
 import { settingsManager } from 'src/app/game/businesslogic/Managers';
 import { EditionData } from 'src/app/game/model/data/EditionData';
+import { escapeHtml } from 'src/app/game/util/text';
 
 export class LabelManager {
   label: any = {};
+  trustedData: Set<string> = new Set();
 
   loadDataLabel(value: EditionData) {
     if (!this.label.data) {
@@ -157,13 +160,13 @@ export class LabelManager {
   ): string {
     key += '';
     if (!from) {
-      return empty ? this.emptyLabel(key, args) : path && key ? this.getLabel(key) : key || '';
+      return empty ? this.emptyLabel(key, args) : path && key ? this.getLabel(key) : this.text(key || '');
     } else if (from[key]) {
       if (typeof from[key] === 'object') {
         if (from[key]['']) {
           return this.insertLabelArguments(from[key][''], args, argLabel);
         }
-        return empty ? this.emptyLabel(key, args) : path && key ? this.getLabel(key) : key || '';
+        return empty ? this.emptyLabel(key, args) : path && key ? this.getLabel(key) : this.text(key || '');
       }
       return this.insertLabelArguments(from[key], args, argLabel);
     } else {
@@ -171,7 +174,7 @@ export class LabelManager {
         const match = key.match(/(.+)\-(scenario|section)\-(.+)/);
         if (match) {
           key = match[1];
-          return this.insertLabelArguments(from[key], args, argLabel) + ' #' + match[3];
+          return this.insertLabelArguments(from[key], args, argLabel) + ' #' + this.text(match[3]);
         }
       }
 
@@ -182,11 +185,22 @@ export class LabelManager {
       }
     }
 
-    return empty ? this.emptyLabel(key, args) : path && key ? this.getLabel(key) : key || '';
+    return empty ? this.emptyLabel(key, args) : path && key ? this.getLabel(key) : this.text(key || '');
+  }
+
+  // no label (e.g. user text of synced games), its HTML is kept only if it is a string of the edition data
+  private text(value: string): string {
+    if (!/[<>]/.test(value) || this.trustedData.has(value)) {
+      return value;
+    }
+    if (isDevMode()) {
+      console.warn('[GHS] escaped unknown label:', value);
+    }
+    return escapeHtml(value);
   }
 
   emptyLabel(key: string, args: string[]): string {
-    return key + (args && args.length > 0 ? ' &#91;' + args + '&#93;' : '');
+    return this.text(key) + (args && args.length > 0 ? ' &#91;' + args + '&#93;' : '');
   }
 
   labelExists(key: string, includeObject: boolean = false, from: any = this.label): boolean {
@@ -213,5 +227,22 @@ export class LabelManager {
       }
     }
     return label;
+  }
+
+  // strings of edition data can contain HTML (e.g. scenario notes), they are used as labels
+  trustEditionData(value: unknown, root: boolean = true) {
+    if (typeof value === 'string') {
+      if (/[<>]/.test(value)) {
+        this.trustedData.add(value);
+      }
+    } else if (Array.isArray(value)) {
+      value.forEach((item) => this.trustEditionData(item, false));
+    } else if (value && typeof value === 'object') {
+      for (const [key, item] of Object.entries(value)) {
+        if (!root || !['label', 'labelSpoiler', 'labelEvents'].includes(key)) {
+          this.trustEditionData(item, false);
+        }
+      }
+    }
   }
 }

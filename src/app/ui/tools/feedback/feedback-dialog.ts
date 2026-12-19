@@ -39,7 +39,11 @@ export class FeedbackDialogComponent {
 
   constructor() {
     if (!!this.error) {
-      this.automaticText = labelManager.getLabel('tools.feedback.reportIssue.errorText', [this.error.message, this.error.stack || '']);
+      this.automaticText = labelManager.getLabel(
+        'tools.feedback.reportIssue.errorText',
+        [this.error.message, this.error.stack || ''],
+        false
+      );
       this.issueTypes.push('automatic');
       this.issueType = 'automatic';
     }

@@ -1,4 +1,5 @@
 import { commandManager, gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
+import { MAX_ERROR_LOG, MAX_ERROR_LOG_LENGTH } from 'src/app/game/businesslogic/StateManager';
 import { Character } from 'src/app/game/model/Character';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { CharacterStat } from 'src/app/game/model/data/CharacterStat';
@@ -488,6 +489,31 @@ describe('StateManager', () => {
       expect(JSON.parse(send.mock.calls[3][0])).toMatchObject({ type: 'game-redo', undoinfo: ['b'] });
     });
 
+    it('sends only revision and play time for game updates', async () => {
+      const send = vi.fn();
+      gameManager.serverSyncManager.setSocket({ readyState: WebSocket.OPEN, send } as unknown as WebSocket, 'code');
+      await change('a');
+      gameManager.game.playSeconds = 42;
+      await stateManager.after(1, false, 0, 'game-update');
+      const message = JSON.parse(send.mock.calls[send.mock.calls.length - 1][0]);
+      expect(message.type).toBe('game-update');
+      expect(message.payload).toEqual({ revision: gameManager.game.revision, playSeconds: 42 });
+    });
+
+    it('does not back up on game updates', async () => {
+      const autoBackup = settingsManager.settings.autoBackup;
+      const backup = vi.spyOn(stateManager, 'autoBackup').mockResolvedValue(undefined);
+      try {
+        settingsManager.settings.autoBackup = 1;
+        await stateManager.after(1, false, 0, 'game-update');
+        expect(backup).not.toHaveBeenCalled();
+        await change('a');
+        expect(backup).toHaveBeenCalledTimes(1);
+      } finally {
+        settingsManager.settings.autoBackup = autoBackup;
+      }
+    });
+
     it('logs an undo received from the server', async () => {
       await change('a');
       await change('b');
@@ -693,6 +719,29 @@ describe('StateManager', () => {
       expect(stateManager.errorLog).toContain('not-json');
       expect(gameManager.serverSyncManager.serverError).toBe('not-json');
       expect(errorSpy).toHaveBeenCalled();
+    });
+
+    it('keeps only the latest errors and truncates long messages', () => {
+      stateManager.errorLog = [];
+      for (let i = 0; i < MAX_ERROR_LOG + 5; i++) {
+        stateManager.logError('error ' + i);
+      }
+      expect(stateManager.errorLog.length).toBe(MAX_ERROR_LOG);
+      expect(stateManager.errorLog[0]).toBe('error 5');
+
+      stateManager.logError('x'.repeat(MAX_ERROR_LOG_LENGTH * 2));
+      expect(stateManager.errorLog[MAX_ERROR_LOG - 1].length).toBe(MAX_ERROR_LOG_LENGTH + 3);
+      stateManager.errorLog = [];
+    });
+
+    it('keeps message and stack of errors for the export', () => {
+      stateManager.errorLog = [];
+      stateManager.logError(new Error('boom'));
+      const exported = JSON.parse(JSON.stringify(stateManager.errorLog));
+      expect(typeof exported[0]).toBe('string');
+      expect(exported[0]).toContain('boom');
+      expect(exported[0]).toContain('StateManager.spec');
+      stateManager.errorLog = [];
     });
 
     it('applies a "permissions" payload and refreshes derived permission state', () => {

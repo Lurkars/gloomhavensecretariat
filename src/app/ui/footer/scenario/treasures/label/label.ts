@@ -1,7 +1,7 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { Component, OnInit, ViewEncapsulation, inject, input } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
-import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { ItemData } from 'src/app/game/model/data/ItemData';
 import { TreasureData, TreasureReward, TreasureRewardType } from 'src/app/game/model/data/RoomData';
 import { ItemDialogComponent } from 'src/app/ui/figures/items/dialog/item-dialog';
@@ -182,12 +182,12 @@ export class TreasureLabelComponent implements OnInit {
                 '%game.item% ' + (itemEdition === this.edition ? item.id : item.id + ' [%data.edition.' + item.edition + '%]')
               );
             }
-            itemNameValues.push('"' + labelManager.getLabel('data.items.' + item.edition + '-' + item.id) + '"');
+            itemNameValues.push('"%data.items.' + item.edition + '-' + item.id + '%"');
           } else {
             console.warn(
               "Invalid Item '" + itemId + "' (Edition " + itemEdition + ") on treasure '" + this.index + "' for Edition " + this.edition
             );
-            itemNameValues.push('<img class="icon ghs-svg" src="./assets/images/warning.svg"> %item% ' + itemId);
+            itemNameValues.push('%game.warning% %item% ' + itemId);
           }
         });
 
@@ -210,19 +210,14 @@ export class TreasureLabelComponent implements OnInit {
           return [this.labelPrefix + reward.type, scenarioData.index, gameManager.scenarioManager.scenarioTitle(scenarioData)];
         } else {
           console.warn("Invalid Scenario '" + value + "' on treasure '" + this.index + "' for Edition " + this.edition);
-          return [this.labelPrefix + reward.type, value, '<img class="icon ghs-svg" src="./assets/images/warning.svg"> %scenario%'];
+          return [this.labelPrefix + reward.type, value, '%game.warning% %scenario%'];
         }
       case TreasureRewardType.event:
         const eventType = value.split('-')[0];
         const eventValue = value.split('-')[1];
         return [this.labelPrefix + reward.type + '.' + eventType, '' + eventValue];
       case TreasureRewardType.resource:
-        const resources = value
-          .split('+')
-          .map(
-            (resource) =>
-              resource.split('-')[1] + '<img class="icon ghs-svg" src="./assets/images/fh/loot/' + resource.split('-')[0] + '.svg">'
-          );
+        const resources = value.split('+').map((resource) => resource.split('-')[1] + '%game.resource.' + resource.split('-')[0] + '%');
         let resourceValue = resources[0];
         if (resources.length > 1) {
           resourceValue = resources.slice(0, -1).join(',');

@@ -82,11 +82,7 @@ export abstract class StandaloneCharacterBase implements OnInit {
     this.update();
     this.ghsManager.triggerUiChange();
 
-    const onFocus = () => {
-      if (settingsManager.settings.serverAutoconnect && gameManager.serverSyncManager.wsState() !== WebSocket.OPEN) {
-        gameManager.serverSyncManager.connect();
-      }
-    };
+    const onFocus = () => gameManager.serverSyncManager.autoConnect();
     window.addEventListener('focus', onFocus);
     this.destroyRef.onDestroy(() => window.removeEventListener('focus', onFocus));
   }

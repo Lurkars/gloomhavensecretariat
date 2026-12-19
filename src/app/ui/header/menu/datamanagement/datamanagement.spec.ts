@@ -1,9 +1,10 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
 import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { EditionData } from 'src/app/game/model/data/EditionData';
 import { GameModel } from 'src/app/game/model/Game';
+import { Settings } from 'src/app/game/model/Settings';
 import { DatamanagementMenuComponent } from 'src/app/ui/header/menu/datamanagement/datamanagement';
 
 // DatamanagementMenuComponent's ngOnInit()/export*()/toggleEdition()'s load-editionData branch and
@@ -119,6 +120,91 @@ describe('DatamanagementMenuComponent', () => {
       settingsManager.settings.editionDataUrls = ['a'];
       component.removeEditionDataUrl('');
       expect(settingsManager.settings.editionDataUrls).toEqual(['a']);
+    });
+  });
+
+  describe('pending edition data urls', () => {
+    afterEach(() => {
+      settingsManager.settings.pendingEditionDataUrls = [];
+      vi.restoreAllMocks();
+    });
+
+    it('loads a pending url only after it got accepted', async () => {
+      const component = createComponent();
+      const editionData = Object.assign(new EditionData('custom', [], [], [], [], [], []), { url: 'https://custom' });
+      const loadEditionData = vi.spyOn(gameManager.editionManager, 'loadEditionData').mockResolvedValue(editionData);
+      vi.spyOn(settingsManager, 'storeSettings').mockImplementation(() => undefined);
+      gameManager.editionManager.setPendingEditionDataUrls(['https://custom']);
+      expect(loadEditionData).not.toHaveBeenCalled();
+
+      await component.acceptEditionDataUrl('https://other');
+      expect(loadEditionData).not.toHaveBeenCalled();
+
+      await component.acceptEditionDataUrl('https://custom');
+      expect(loadEditionData).toHaveBeenCalledWith('https://custom');
+      expect(settingsManager.settings.editionDataUrls).toEqual(['https://custom']);
+      expect(settingsManager.settings.editions).toContain('custom');
+      expect(settingsManager.settings.pendingEditionDataUrls).toEqual([]);
+    });
+
+    it('excludes a dismissed url', () => {
+      const component = createComponent();
+      const excludeEditionDataUrls = settingsManager.settings.excludeEditionDataUrls;
+      vi.spyOn(settingsManager, 'storeSettings').mockImplementation(() => undefined);
+      settingsManager.settings.excludeEditionDataUrls = [];
+      try {
+        gameManager.editionManager.setPendingEditionDataUrls(['https://custom']);
+        component.dismissEditionDataUrl('https://custom');
+        expect(settingsManager.settings.pendingEditionDataUrls).toEqual([]);
+        expect(settingsManager.settings.excludeEditionDataUrls).toEqual(['https://custom']);
+
+        gameManager.editionManager.setPendingEditionDataUrls(['https://custom']);
+        expect(settingsManager.settings.pendingEditionDataUrls).toEqual([]);
+      } finally {
+        settingsManager.settings.excludeEditionDataUrls = excludeEditionDataUrls;
+      }
+    });
+
+    it('lists edition data urls of imported settings as pending', async () => {
+      const component = createComponent();
+      const settings = settingsManager.settings;
+      vi.spyOn(settingsManager, 'applyInitial').mockResolvedValue(undefined);
+      vi.spyOn(storageManager, 'write').mockResolvedValue(undefined);
+      const loadEditionData = vi.spyOn(gameManager.editionManager, 'loadEditionData');
+      settings.editionDataUrls = ['./assets/data/gh.json'];
+      try {
+        const imported = Object.assign(new Settings(), {
+          editionDataUrls: ['./assets/data/gh.json', 'https://custom'],
+          excludeEditionDataUrls: []
+        });
+        await component.importSettings(imported);
+        expect(settingsManager.settings.editionDataUrls).toEqual(['./assets/data/gh.json']);
+        expect(settingsManager.settings.excludeEditionDataUrls).toEqual(settings.excludeEditionDataUrls);
+        expect(settingsManager.settings.pendingEditionDataUrls).toEqual(['https://custom']);
+        expect(loadEditionData).not.toHaveBeenCalled();
+      } finally {
+        settingsManager.settings = settings;
+      }
+    });
+
+    it('lists edition data urls of imported data dumps as pending', async () => {
+      const component = createComponent();
+      const write = vi.spyOn(storageManager, 'write').mockResolvedValue(undefined);
+      vi.spyOn(storageManager, 'clear').mockResolvedValue(undefined);
+      settingsManager.settings.editionDataUrls = ['./assets/data/gh.json'];
+
+      await component.importDataDump({
+        settings: { editionDataUrls: ['https://custom'], excludeEditionDataUrls: [], pendingEditionDataUrls: ['https://pending'] }
+      });
+      expect(write).toHaveBeenCalledWith(
+        'settings',
+        'default',
+        expect.objectContaining({
+          editionDataUrls: ['./assets/data/gh.json'],
+          excludeEditionDataUrls: settingsManager.settings.excludeEditionDataUrls,
+          pendingEditionDataUrls: ['https://custom', 'https://pending']
+        })
+      );
     });
   });
 

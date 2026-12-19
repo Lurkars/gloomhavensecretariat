@@ -11,6 +11,7 @@ import {
 } from 'src/app/game/model/data/AttackModifier';
 import { Condition, ConditionType } from 'src/app/game/model/data/Condition';
 import { EntityValueFunction, EntityValueRegex } from 'src/app/game/model/Entity';
+import { escapeHtml } from 'src/app/game/util/text';
 import { ghsValueSign } from 'src/app/ui/helper/Static';
 
 export const ghsLabelRegex = /%([\w\s.,:+()|[\]{}$\/\\\-\u200B]+)%/;
@@ -350,6 +351,8 @@ export const applyPlaceholder = function (
       } else if (type === 'loot' && split.length === 4) {
         image = '<img  src="./assets/images/' + split[3] + '-player.svg" class="icon">';
         replace = '<span class="placeholder-player">' + image + '</span>';
+      } else if (type === 'warning') {
+        replace = '<img class="icon ghs-svg" src="./assets/images/warning.svg">';
       } else if (type === 'resource' && split.length === 3) {
         image = '<img  src="./assets/images/fh/loot/' + split[2] + '.svg" class="icon ghs-svg">';
         replace = '<span class="placeholder-resource">' + image + '</span>';
@@ -416,7 +419,9 @@ export const applyPlaceholder = function (
           (conclusion) => conclusion.index === index && conclusion.edition === edition && conclusion.group === group && conclusion.custom
         );
         if (conclusionModel) {
-          replace = '<span class="placeholder-overlay-custom-text">' + conclusionModel.custom + '</span>';
+          // user text, placeholders in it must not get applied (could reference itself)
+          replace =
+            '<span class="placeholder-overlay-custom-text">' + escapeHtml(conclusionModel.custom).replaceAll('%', '&#37;') + '</span>';
         } else {
           replace = '___________________';
         }
@@ -437,10 +442,11 @@ export const applyPlaceholder = function (
           .splice(1)
           .map((arg) => applyPlaceholder(labelManager.getLabel(arg), placeholder, relative));
         if (value) {
-          labelArgs = [value, ...labelArgs];
+          labelArgs = [labelManager.getLabel(value), ...labelArgs];
         }
         labelArgs.push(...placeholder);
-        replace = labelManager.getLabel(label.split(':')[0], labelArgs) + image;
+        // the arguments are resolved already
+        replace = labelManager.getLabel(label.split(':')[0], labelArgs, false) + image;
       }
 
       return replace;

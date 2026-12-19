@@ -14,6 +14,7 @@ import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { Figure } from 'src/app/game/model/Figure';
 import { Game, GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
+import { Settings } from 'src/app/game/model/Settings';
 
 export class EditionManager {
   defaultEditionDataUrls: string[] = [
@@ -487,6 +488,12 @@ export class EditionManager {
 
   cleanEditionData() {
     this.editionData = [];
+    labelManager.trustedData.clear();
+  }
+
+  private trustEditionData() {
+    labelManager.trustedData.clear();
+    this.editionData.forEach((editionData) => labelManager.trustEditionData(editionData));
   }
 
   async loadEditionData(url: string, force: boolean = false): Promise<EditionData | undefined> {
@@ -508,6 +515,7 @@ export class EditionManager {
 
           if (force) {
             this.editionData = this.editionData.filter((editionData) => editionData.url !== url);
+            this.trustEditionData();
           }
 
           value.characters = value.characters || [];
@@ -623,6 +631,7 @@ export class EditionManager {
 
           this.failedEditionDataUrls = this.failedEditionDataUrls.filter((failedUrl) => failedUrl !== url);
           this.editionData.push(value);
+          labelManager.trustEditionData(value);
           this.editionData.sort((a, b) => {
             return settingsManager.settings.editionDataUrls.indexOf(a.url) - settingsManager.settings.editionDataUrls.indexOf(b.url);
           });
@@ -679,6 +688,9 @@ export class EditionManager {
             1
           );
         }
+        settingsManager.settings.pendingEditionDataUrls = settingsManager.settings.pendingEditionDataUrls.filter(
+          (pending) => pending !== editionDataUrl
+        );
         settingsManager.storeSettings();
         return success;
       }
@@ -687,9 +699,42 @@ export class EditionManager {
     return undefined;
   }
 
+  // synced or imported edition data can contain any labels (HTML), so it only gets loaded after the user accepted it
+  setPendingEditionDataUrls(editionDataUrls: unknown) {
+    const urls: unknown[] = Array.isArray(editionDataUrls) ? editionDataUrls : [];
+    settingsManager.settings.pendingEditionDataUrls = urls.filter(
+      (editionDataUrl, index): editionDataUrl is string =>
+        typeof editionDataUrl === 'string' &&
+        !!editionDataUrl &&
+        urls.indexOf(editionDataUrl) === index &&
+        !settingsManager.settings.editionDataUrls.includes(editionDataUrl) &&
+        !settingsManager.settings.excludeEditionDataUrls.includes(editionDataUrl)
+    );
+  }
+
+  importEditionDataUrls(settings: Partial<Settings>) {
+    const imported: unknown[] = [settings.editionDataUrls, settings.pendingEditionDataUrls].flatMap((urls) =>
+      Array.isArray(urls) ? urls : []
+    );
+    this.setPendingEditionDataUrls([...settingsManager.settings.pendingEditionDataUrls, ...imported]);
+    settings.editionDataUrls = [...settingsManager.settings.editionDataUrls];
+    settings.excludeEditionDataUrls = [...settingsManager.settings.excludeEditionDataUrls];
+    settings.pendingEditionDataUrls = [...settingsManager.settings.pendingEditionDataUrls];
+  }
+
+  dismissPendingEditionDataUrl(editionDataUrl: string) {
+    const pendingEditionDataUrls = settingsManager.settings.pendingEditionDataUrls;
+    if (pendingEditionDataUrls.includes(editionDataUrl)) {
+      settingsManager.settings.pendingEditionDataUrls = pendingEditionDataUrls.filter((pending) => pending !== editionDataUrl);
+      settingsManager.settings.excludeEditionDataUrls.push(editionDataUrl);
+      settingsManager.storeSettings();
+    }
+  }
+
   async removeEditionDataUrl(editionDataUrl: string) {
     if (settingsManager.settings.editionDataUrls.includes(editionDataUrl)) {
       this.editionData = this.editionData.filter((editionData) => editionData.url !== editionDataUrl);
+      this.trustEditionData();
       settingsManager.settings.editionDataUrls.splice(settingsManager.settings.editionDataUrls.indexOf(editionDataUrl), 1);
       if (this.defaultEditionDataUrls.includes(editionDataUrl)) {
         settingsManager.settings.excludeEditionDataUrls.push(editionDataUrl);

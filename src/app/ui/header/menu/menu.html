@@ -8,6 +8,11 @@
               <img src="./assets/images/warning.svg" /> <span [ghs-label]="'state.missing'" [ghs-label-args]="[undoOffset]"></span
             ></span>
           }
+          @if (settingsManager.settings.pendingEditionDataUrls.length) {
+            <span class="warning" (click)="setActive(SubMenu.datamanagement)">
+              <img src="./assets/images/warning.svg" /> <span [ghs-label]="'datamanagement.editionDataUrls.pending'"></span>
+            </span>
+          }
           <a
             tabclick
             class="state undo"

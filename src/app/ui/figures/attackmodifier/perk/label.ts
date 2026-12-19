@@ -36,11 +36,15 @@ export class PerkLabelComponent implements OnInit {
     if (perk.cards) {
       perk.cards.forEach((card) => {
         cardLabel.push(
-          labelManager.getLabel('game.attackModifiers.perks.cardLabel', [
-            'game.attackModifiers.perks.cards.' + card.count,
-            this.attackModifierHtml(card.attackModifier),
-            card.count > 1 ? 'game.attackModifiers.perks.cards' : 'game.attackModifiers.perks.card'
-          ])
+          labelManager.getLabel(
+            'game.attackModifiers.perks.cardLabel',
+            [
+              labelManager.getLabel('game.attackModifiers.perks.cards.' + card.count),
+              this.attackModifierHtml(card.attackModifier),
+              labelManager.getLabel(card.count > 1 ? 'game.attackModifiers.perks.cards' : 'game.attackModifiers.perks.card')
+            ],
+            false
+          )
         );
       });
 
@@ -55,7 +59,7 @@ export class PerkLabelComponent implements OnInit {
               if (!multiLabel) {
                 multiLabel = cardLabel[i];
               } else {
-                multiLabel = labelManager.getLabel('game.attackModifiers.perks.additional', [cardLabel[i], multiLabel]);
+                multiLabel = labelManager.getLabel('game.attackModifiers.perks.additional', [cardLabel[i], multiLabel], false);
               }
             }
             label.push(multiLabel);
@@ -71,7 +75,7 @@ export class PerkLabelComponent implements OnInit {
               if (!multiLabel) {
                 multiLabel = cardLabel[i];
               } else {
-                multiLabel = labelManager.getLabel('game.attackModifiers.perks.additional', [cardLabel[i], multiLabel]);
+                multiLabel = labelManager.getLabel('game.attackModifiers.perks.additional', [cardLabel[i], multiLabel], false);
               }
             }
             label.push(multiLabel);
@@ -83,14 +87,14 @@ export class PerkLabelComponent implements OnInit {
       } else if (cardLabel.length < 3) {
         cardLabel.forEach((value, index, self) => {
           if (index % 2 === 0 && index < self.length - 1) {
-            label.push(labelManager.getLabel('game.attackModifiers.perks.additional', [value, cardLabel[index + 1]]));
+            label.push(labelManager.getLabel('game.attackModifiers.perks.additional', [value, cardLabel[index + 1]], false));
           }
         });
       } else if (cardLabel.length < 4) {
         cardLabel.forEach((value, index, self) => {
           if (index % 2 === 0 && index < self.length - 2) {
             label.push(
-              labelManager.getLabel('game.attackModifiers.perks.additionalTwo', [value, cardLabel[index + 1], cardLabel[index + 2]])
+              labelManager.getLabel('game.attackModifiers.perks.additionalTwo', [value, cardLabel[index + 1], cardLabel[index + 2]], false)
             );
           }
         });

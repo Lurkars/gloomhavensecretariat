@@ -101,13 +101,14 @@ export class HeaderComponent implements OnInit {
       settingsManager.settings.animations ? 1500 * settingsManager.settings.animationSpeed : 0
     );
 
-    setInterval(() => {
+    const syncStateInterval = setInterval(() => {
       this.wsState = gameManager.serverSyncManager.wsState();
       this.syncing = window.document.body.classList.contains('server-sync');
       this.cdr.markForCheck();
     }, 500);
 
     this.destroyRef.onDestroy(() => {
+      clearInterval(syncStateInterval);
       if (this.gameClockInterval) {
         clearInterval(this.gameClockInterval);
       }

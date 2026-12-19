@@ -5,6 +5,8 @@ import { effectiveRevision } from 'src/app/game/model/LogEntry';
 import { Permissions } from 'src/app/game/model/Permissions';
 import { localSettings, Settings } from 'src/app/game/model/Settings';
 
+const sharedLocalSettings = ['editionDataUrls', 'excludeEditionDataUrls'];
+
 export class ServerSyncManager {
   game: Game;
   ws: WebSocket | undefined;
@@ -16,6 +18,7 @@ export class ServerSyncManager {
   gameReceived: boolean = false;
   private pendingMigration: Promise<void> | undefined;
   private wsCodes = new WeakMap<WebSocket, string>();
+  private rejectedCode: string | undefined;
 
   constructor(game: Game) {
     this.game = game;
@@ -199,7 +202,7 @@ export class ServerSyncManager {
   }
 
   onMessageError(ev: any, e: unknown) {
-    gameManager.stateManager.errorLog.push(ev.data);
+    gameManager.stateManager.logError(ev.data);
     this.serverError = ev.data;
     console.error('[GHS] ' + ev.data, e);
     window.document.body.classList.remove('working', 'server-sync');
@@ -228,6 +231,7 @@ export class ServerSyncManager {
 
   onGameMessage(message: any) {
     this.gameReceived = true;
+    this.rejectedCode = undefined;
     this.syncStart();
     const patchSync = gameManager.patchSyncManager;
     patchSync.start(message);
@@ -334,6 +338,7 @@ export class ServerSyncManager {
         this.sendSettings();
       } else {
         const settings: Settings = message.payload as Settings;
+        gameManager.editionManager.setPendingEditionDataUrls(settings.editionDataUrls);
         // keep local
         localSettings.forEach((setting) => {
           settings[setting] = settingsManager.settings[setting];
@@ -367,6 +372,7 @@ export class ServerSyncManager {
       }
     }
     if (text.startsWith('Invalid game code')) {
+      this.rejectedCode = (ev.target && this.wsCodes.get(ev.target)) || settingsManager.settings.serverCode;
       console.warn('Disconnect...');
       ev.target?.close();
     }
@@ -444,7 +450,13 @@ export class ServerSyncManager {
 
   sendSettings() {
     if (this.canSendSettings()) {
-      this.send('settings', { payload: settingsManager.settings });
+      const payload: Settings = { ...settingsManager.settings };
+      localSettings
+        .filter((setting) => !sharedLocalSettings.includes(setting))
+        .forEach((setting) => {
+          delete payload[setting];
+        });
+      this.send('settings', { payload });
     }
   }
 
@@ -454,10 +466,20 @@ export class ServerSyncManager {
 
   sendPing() {
     if (settingsManager.settings.serverUrl && settingsManager.settings.serverPort && settingsManager.settings.serverCode) {
-      if (!this.send('ping')) {
+      if (!this.send('ping') && this.reconnectAllowed()) {
         this.connect();
       }
     }
+  }
+
+  autoConnect() {
+    if (settingsManager.settings.serverAutoconnect && this.wsState() !== WebSocket.OPEN && this.reconnectAllowed()) {
+      this.connect();
+    }
+  }
+
+  private reconnectAllowed(): boolean {
+    return !this.rejectedCode || this.rejectedCode !== settingsManager.settings.serverCode;
   }
 
   wsState(): number {
