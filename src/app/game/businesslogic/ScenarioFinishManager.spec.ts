@@ -32,6 +32,64 @@ describe('ScenarioFinishManager', () => {
     expect(manager.closeFinish()).toBe(false);
   });
 
+  describe('city events after a scenario', () => {
+    const originalSettings = {
+      partySheet: settingsManager.settings.partySheet,
+      events: settingsManager.settings.events,
+      eventsDraw: settingsManager.settings.eventsDraw
+    };
+
+    beforeEach(() => {
+      settingsManager.settings.partySheet = true;
+      settingsManager.settings.events = true;
+      settingsManager.settings.eventsDraw = true;
+      gameManager.game.party.campaignMode = true;
+      gameManager.game.party.eventDecks['city'] = ['1'];
+    });
+
+    afterEach(() => Object.assign(settingsManager.settings, originalSettings));
+
+    it.each([true, false])('offers a city event after a normal finish (success: %s)', (success) => {
+      manager.finishScenario(gameManager.game.scenario, success, undefined, false, false, false, false);
+
+      expect(gameManager.game.scenario).toBeUndefined();
+      expect(gameManager.game.eventDraw).toBe('city');
+    });
+
+    it.each(['partySheet', 'events', 'eventsDraw'] as const)('does not offer an event when %s is disabled', (setting) => {
+      settingsManager.settings[setting] = false;
+      manager.finishScenario(gameManager.game.scenario, false, undefined, false, false, false, false);
+      expect(gameManager.game.eventDraw).toBeUndefined();
+    });
+
+    it('does not offer an event in free play or with an empty city deck', () => {
+      gameManager.game.party.campaignMode = false;
+      manager.finishScenario(gameManager.game.scenario, false, undefined, false, false, false, false);
+      expect(gameManager.game.eventDraw).toBeUndefined();
+
+      gameManager.game.scenario = new Scenario(Object.assign(new ScenarioData(), { index: '1', edition: 'test' }));
+      gameManager.game.party.campaignMode = true;
+      gameManager.game.party.eventDecks['city'] = [];
+      manager.finishScenario(gameManager.game.scenario, false, undefined, false, false, false, false);
+      expect(gameManager.game.eventDraw).toBeUndefined();
+    });
+
+    it('does not offer an event when continuing a linked scenario or finishing an internal conclusion', () => {
+      manager.finishScenario(gameManager.game.scenario, false, undefined, false, true, false, false);
+      expect(gameManager.game.eventDraw).toBeUndefined();
+
+      gameManager.game.scenario = new Scenario(Object.assign(new ScenarioData(), { index: '1', edition: 'test' }));
+      manager.finishScenario(gameManager.game.scenario, false, undefined, false, false, false, false, true);
+      expect(gameManager.game.eventDraw).toBeUndefined();
+    });
+
+    it('does not offer an event when restarting', () => {
+      vi.spyOn(gameManager.scenarioManager, 'setScenario').mockImplementation(() => {});
+      manager.finishScenario(gameManager.game.scenario, false, undefined, true, false, false, false);
+      expect(gameManager.game.eventDraw).toBeUndefined();
+    });
+  });
+
   it('snaps battle goal checks to the checks of the selected battle goal', () => {
     const character = createTestCharacter(1);
     settingsManager.settings.battleGoals = true;
