@@ -7,13 +7,13 @@
       <span class="thumbnail">
         @if (!fhStyle) {
           <img
-            [src]="summonData.thumbnailUrl || './assets/images/summons/thumbnail/' + summonData.edition + '-' + summonData.name + '.png'"
+            [src]="summonData.thumbnailUrl || './assets/images/summons/thumbnail/' + summonData.edition + '-' + summonData.name + '.webp'"
           />
         }
         @if (fhStyle) {
           <span class="thumbnail-border">
             <img
-              [src]="summonData.thumbnailUrl || './assets/images/summons/thumbnail/' + summonData.edition + '-' + summonData.name + '.png'"
+              [src]="summonData.thumbnailUrl || './assets/images/summons/thumbnail/' + summonData.edition + '-' + summonData.name + '.webp'"
             />
           </span>
         }

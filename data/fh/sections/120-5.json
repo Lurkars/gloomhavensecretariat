@@ -11,7 +11,7 @@
   "conclusion": true,
   "named": true,
   "rewards": {
-    "custom": "%data.section.rewards.fh.120-5%",
-    "morale": 2
+    "morale": 2,
+    "skipEvent": true
   }
 }

@@ -63,14 +63,14 @@
   border-radius: calc(var(--ghs-unit) * 0.5);
   background-color: var(--ghs-character-color);
   background-image:
-    url('../../../../../assets/images/character/char-mat-short.png'), url('../../../../../assets/images/character/char-mat-short.png');
+    url('../../../../../assets/images/character/char-mat-short.webp'), url('../../../../../assets/images/character/char-mat-short.webp');
   background-blend-mode: multiply, overlay;
   background-size: 100% 100%;
   filter: var(--ghs-filter-outline);
 
   &.off {
     background-color: var(--ghs-color-gray);
-    background-image: url('../../../../../assets/images/character/char-mat-short.png');
+    background-image: url('../../../../../assets/images/character/char-mat-short.webp');
     background-blend-mode: multiply;
   }
 
@@ -79,7 +79,7 @@
   }
 
   &.modern {
-    background-image: url('../../../../../assets/images/modern/character/char-mat_modern.png');
+    background-image: url('../../../../../assets/images/modern/character/char-mat_modern.webp');
     background-blend-mode: hard-light;
     filter: none;
 

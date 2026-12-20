@@ -31,7 +31,7 @@
       font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
       flex-direction: row;
       justify-content: flex-end;
-      background-image: url('../../../../../assets/images/dialog_background.png');
+      background-image: url('../../../../../assets/images/dialog_background.webp');
       position: sticky;
       left: 0;
       z-index: 1;
@@ -157,7 +157,7 @@
   // Theme-specific sticky header backgrounds
   &.fh {
     .table .head-col {
-      background-image: url('../../../../../assets/images/fh/dialog_background_fh.png');
+      background-image: url('../../../../../assets/images/fh/dialog_background_fh.webp');
     }
 
     &.light .table .head-col {
@@ -167,7 +167,7 @@
 
   &.modern {
     .table .head-col {
-      background-image: url('../../../../../assets/images/modern/dialog_background_modern.png');
+      background-image: url('../../../../../assets/images/modern/dialog_background_modern.webp');
     }
 
     &.light .table .head-col {

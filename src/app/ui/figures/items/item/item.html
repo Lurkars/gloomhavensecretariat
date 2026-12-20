@@ -45,7 +45,7 @@
                 (idNumber && +item.id < 10 ? '0' : '') +
                 item.id +
                 (item.backArtwork ? '-back' : '') +
-                '.png'
+                '.webp'
               "
             />
           }
@@ -120,7 +120,7 @@
               (idNumber && +item.id < 10 ? '0' : '') +
               item.id +
               (item.specialFh ? item.specialFh[fhSpecialCount] : '') +
-              '.png'
+              '.webp'
             "
           />
         }
@@ -247,7 +247,10 @@
         @if (item.minusOne) {
           <div class="minus-one">
             <span class="card-icon small">
-              <img class="icon" [src]="'./assets/images' + (fhStyle || bb ? '/fh/attackmodifier/icons/minus1.png' : '/items/minus1.svg')" />
+              <img
+                class="icon"
+                [src]="'./assets/images' + (fhStyle || bb ? '/fh/attackmodifier/icons/minus1.webp' : '/items/minus1.svg')"
+              />
             </span>
             <span class="value">x{{ item.minusOne }}</span>
           </div>

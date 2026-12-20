@@ -13,6 +13,7 @@
     "items": [
       "218"
     ],
-    "custom": "%data.section.rewards.fh.162-5%"
+    "custom": "%data.section.rewards.fh.162-5%",
+    "skipEvent": true
   }
 }

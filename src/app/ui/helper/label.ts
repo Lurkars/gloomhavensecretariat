@@ -216,7 +216,7 @@ export const applyPlaceholder = function (
         const cardOverlay = '<img class="card-overlay" src="./assets/images/action/card/overlay/' + card + '.svg">';
         replace = '<span class="placeholder-effect placeholder-card">' + image + cardOverlay + cardValue + '</span>';
       } else if (type === 'attackmodifier' && split.length === 3 && split[2] !== 'rolling' && split[2] !== 'target') {
-        image = '<img  src="./assets/images' + (fh ? '/fh' : '') + '/attackmodifier/icons/' + split[2] + '.png" class="icon">';
+        image = '<img  src="./assets/images' + (fh ? '/fh' : '') + '/attackmodifier/icons/' + split[2] + '.webp" class="icon">';
         replace = '<span class="placeholder-attackmodifier">' + image + '</span>';
       } else if (type === 'attackmodifier' && split.length === 3 && (split[2] === 'rolling' || split[2] === 'target')) {
         image = '<img  src="./assets/images/attackmodifier/' + split[2] + '.svg" class="icon">';
@@ -231,7 +231,7 @@ export const applyPlaceholder = function (
           let amImage =
             '<span class="townguard-attackmodifier"><img src="./assets/images/fh/attackmodifier/icons/' +
             townGuardAM.valueType +
-            '.png" class="icon"><span class="value">' +
+            '.webp" class="icon"><span class="value">' +
             (townGuardAM.value >= 0 ? '+' : '') +
             townGuardAM.value +
             '</span></span>';
@@ -239,7 +239,7 @@ export const applyPlaceholder = function (
             amImage =
               '<span class="townguard-attackmodifier"><img src="./assets/images/fh/attackmodifier/icons/' +
               townGuardAM.type +
-              '.png" class="icon"></span>';
+              '.webp" class="icon"></span>';
           }
           const rollingImage = townGuardAM.rolling ? '<img  src="./assets/images/attackmodifier/rolling.svg" class="icon">' : '';
           replace = '<span class="placeholder-townguard-attackmodifier">' + effectImage + amImage + rollingImage + '</span>';

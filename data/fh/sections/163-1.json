@@ -14,6 +14,7 @@
     "items": [
       "216"
     ],
-    "custom": "%data.section.rewards.fh.163-1%"
+    "custom": "%data.section.rewards.fh.163-1%",
+    "skipEvent": true
   }
 }

@@ -57,7 +57,7 @@
   @if (customAction) {
     <div class="card-properties">
       <a class="summon" (click)="toggleSpecial('summon')" [ngClass]="{ enabled: special === 'summon' }">
-        <img src="./assets/images/summons/red.png" />
+        <img src="./assets/images/summons/red.webp" />
       </a>
       @if (gameManager.enhancementsManager.fh) {
         <a class="lost" (click)="toggleSpecial('lost')" [ngClass]="{ enabled: special === 'lost' }">

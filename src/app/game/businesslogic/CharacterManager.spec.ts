@@ -122,12 +122,12 @@ describe('CharacterManager', () => {
 
     it('falls back to thumbnail filename', () => {
       const data = buildCharacterData({ thumbnail: 'my-thumb' });
-      expect(characterManager.characterThumbnail(data)).toEqual('./assets/images/character/thumbnail/my-thumb.png');
+      expect(characterManager.characterThumbnail(data)).toEqual('./assets/images/character/thumbnail/my-thumb.webp');
     });
 
     it('falls back to edition-name when neither is set', () => {
       const data = buildCharacterData({ edition: 'gh', name: 'brute' });
-      expect(characterManager.characterThumbnail(data)).toEqual('./assets/images/character/thumbnail/gh-brute.png');
+      expect(characterManager.characterThumbnail(data)).toEqual('./assets/images/character/thumbnail/gh-brute.webp');
     });
   });
 

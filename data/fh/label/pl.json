@@ -2184,7 +2184,6 @@
       "fh": {
         "035-3": "Po dobraniu, przeczytaj dowolny z podanych numerów sekcji.",
         "056-3": "Ręcznie (%wip%): Dodaj dowolny z poniższych przedmiotów, które odblokowałeś w \"Zapomnianych Kręgach\", do dostępnej puli zaopatrzenia:<br>154, 155, 157 oraz 163.",
-        "094-4": "W tym tygodniu nie rozpatruj wydarzenia posterunku.",
         "096-3": "Zadanie \"Zagrożenie z Głębin\" ukończone",
         "126-1": "<b>%wip%!</b> zastosuj ręcznie:<br>Wspólnie zyskaj 6 dowolnych zasobów materiałowych.",
         "128-2": "Otwórz \"Księgę Zagadek\" na pierwszej stronie",
@@ -2201,7 +2200,6 @@
         "160-2": "Po dobraniu, przeczytaj dowolny z podanych numerów sekcji.",
         "161-1": "Możecie teraz rozgrywać scenariusze z wymogiem %game.fhIcon:climbing-gear%.",
         "165-4": "Zobacz \"Księgę Sekcji\"",
-        "168-2": "W tym tygodniu nie rozpatruj wydarzenia posterunku.",
         "169-2": "Możecie teraz rozgrywać scenariusze z wymogiem %game.fhIcon:sled%.",
         "169-3": "Otwórz \"Księgę Zagadek\" na pierwszej stronie",
         "171-5": "Wspólnie zyskaj 10 sztuk złota za każdy niesiony żeton",

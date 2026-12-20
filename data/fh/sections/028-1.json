@@ -18,9 +18,9 @@
   ],
   "rewards": {
     "experience": 10,
-    "custom": "%data.section.rewards.fh.028-1%",
     "calendarSection": [
       "178.1-3"
-    ]
+    ],
+    "skipEvent": true
   }
 }

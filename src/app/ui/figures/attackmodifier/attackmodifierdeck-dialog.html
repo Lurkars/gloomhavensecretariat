@@ -103,7 +103,7 @@
             </a>
           </span>
           <span class="item" [ghs-label]="'game.attackModifiers.types.minus1'" [ghs-label-attribute]="'title'">
-            <img src="./assets/images/attackmodifier/icons/minus1.png" />
+            <img src="./assets/images/attackmodifier/icons/minus1.webp" />
             <span class="badge minus1-count">{{ countAttackModifier(AttackModifierType.minus1extra) }}</span>
             @if (gameManager.attackModifierManager.countExtraMinus1() > 15) {
               <span class="warning">
@@ -135,7 +135,7 @@
               </a>
             </span>
             <span class="item" [ghs-label]="'game.attackModifiers.types.empower'" [ghs-label-attribute]="'title'">
-              <img src="./assets/images/attackmodifier/icons/empower.png" />
+              <img src="./assets/images/attackmodifier/icons/empower.webp" />
               <span class="badge">{{ countUpcomingAdditional(AttackModifierType.empower, empowerChar) }}</span>
               <span class="badge badge-character-icon">
                 <img [src]="empowerChar.iconUrl" />
@@ -158,7 +158,7 @@
               </a>
             </span>
             <span class="item" [ghs-label]="'game.attackModifiers.types.enfeeble'" [ghs-label-attribute]="'title'">
-              <img src="./assets/images/attackmodifier/icons/enfeeble.png" />
+              <img src="./assets/images/attackmodifier/icons/enfeeble.webp" />
               <span class="badge">{{ countUpcomingAdditional(AttackModifierType.enfeeble, enfeebleChar) }}</span>
               <span class="badge badge-character-icon">
                 <img [src]="enfeebleChar.iconUrl" />
@@ -180,7 +180,7 @@
         <div class="insert-menu">
           <a class="icon-button" (click)="newFirst(type)"><img class="ghs-svg" src="./assets/images/plus.svg" /></a>
           <a class="icon-button" (click)="changeType(true)"><img class="ghs-svg" src="./assets/images/left.svg" /></a>
-          <span class="attack-modifier"><img src="./assets/images/attackmodifier/{{ type }}.png" /></span>
+          <span class="attack-modifier"><img src="./assets/images/attackmodifier/{{ type }}.webp" /></span>
           <a class="icon-button" (click)="changeType()"><img class="ghs-svg" src="./assets/images/right.svg" /></a>
           <a class="icon-button" (click)="newShuffle(type)"><img class="ghs-svg" src="./assets/images/shuffle.svg" /></a>
         </div>

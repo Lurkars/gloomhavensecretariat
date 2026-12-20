@@ -117,10 +117,10 @@ export class CharacterManager {
     }
 
     if (characterData.thumbnail) {
-      return './assets/images/character/thumbnail/' + characterData.thumbnail + '.png';
+      return './assets/images/character/thumbnail/' + characterData.thumbnail + '.webp';
     }
 
-    return './assets/images/character/thumbnail/' + characterData.edition + '-' + characterData.name + '.png';
+    return './assets/images/character/thumbnail/' + characterData.edition + '-' + characterData.name + '.webp';
   }
 
   characterCount(figuresOnly: boolean = false): number {

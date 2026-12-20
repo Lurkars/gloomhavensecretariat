@@ -11,6 +11,7 @@
   "conclusion": true,
   "named": true,
   "rewards": {
-    "custom": "%data.section.rewards.fh.022-3%"
+    "custom": "%data.section.rewards.fh.022-3%",
+    "skipEvent": true
   }
 }

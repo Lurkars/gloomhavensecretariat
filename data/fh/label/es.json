@@ -1772,7 +1772,6 @@
     "rewards": {
       "fh": {
         "056-3": "Manual (%wip%): Añade los que desees de los siguientes objetos que ya tienes desbloqueándose en <i>Circulos Olvifsfos</i> a los objetos disponibles:<br>154, 155, 157, y 163.",
-        "094-4": "No resuelvas un evento de Puesto Fronterizo esta semana.",
         "096-3": "Misión “La amenaza de las profundidades” completada",
         "126-1": "<b>%wip%!</b> Añade de forma manual:<br>Obtén 6 recursos materiales de forma colectiva.",
         "128-2": "Abre el libro de puzzles por la primera página",
@@ -1788,7 +1787,6 @@
         "155-4": "Desbloquea la misión personal 23. Cualquier personaje puede abandonar todo progreso en su Misión Personal actual para quedársela ahora, de lo contrario agrégala al mazo de Misiones Personales.",
         "161-1": "Ya puedes jugar a los escenarios con el requisito %game.fhIcon:climbing-gear%.",
         "165-4": "Mira el Libro de Secciones",
-        "168-2": "No resuelvas un evento de Puesto Fronterizo esta semana.",
         "169-2": "Ahora ya puedes jugar a escenarios con el requisito %game.fhIcon:sled%.",
         "169-3": "Abre el libro de puzzles por la primera página",
         "171-5": "Obtén 10 de oro colectivo por cada ficha transportada",

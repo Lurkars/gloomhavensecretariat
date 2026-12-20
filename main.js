@@ -1,5 +1,6 @@
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const { autoUpdater } = require('electron-updater');
+const fs = require('fs');
 const path = require('path');
 
 let mainWindow;
@@ -18,6 +19,21 @@ function openExternal(url) {
   }
 }
 
+// Remove the Service Worker of old versions once, but keep localStorage/IndexedDB
+async function clearLegacyServiceWorker(session) {
+  const marker = path.join(app.getPath('userData'), 'service-worker-cleared');
+  if (fs.existsSync(marker)) {
+    return;
+  }
+  try {
+    await session.clearCache();
+    await session.clearStorageData({ storages: ['serviceworkers', 'cachestorage'] });
+    fs.writeFileSync(marker, '');
+  } catch (e) {
+    console.error(e);
+  }
+}
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1200,
@@ -31,7 +47,11 @@ function createWindow() {
     }
   });
 
-  mainWindow.loadFile('./dist/gloomhavensecretariat/index.html');
+  clearLegacyServiceWorker(mainWindow.webContents.session).then(() => {
+    if (mainWindow) {
+      mainWindow.loadFile('./dist/gloomhavensecretariat/index.html');
+    }
+  });
 
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
     openExternal(url);
@@ -42,12 +62,6 @@ function createWindow() {
       event.preventDefault();
       openExternal(url);
     }
-  });
-
-  // Clear cache to ensure old Service Worker is removed, but keep localStorage/IndexedDB
-  mainWindow.webContents.session.clearCache();
-  mainWindow.webContents.session.clearStorageData({
-    storages: ['serviceworkers', 'cachestorage']
   });
 
   // Re-announce an already downloaded update after (re)loads, as the renderer state is lost on reload

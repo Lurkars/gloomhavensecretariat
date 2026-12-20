@@ -30,7 +30,7 @@
       position: absolute;
       width: 100%;
       height: 100%;
-      background-image: url('../../../../../../assets/images/scenario/random/monster/random-monster-card-front.png');
+      background-image: url('../../../../../../assets/images/scenario/random/monster/random-monster-card-front.webp');
       background-position: center;
       background-size: 100% auto;
       background-repeat: no-repeat;
@@ -60,7 +60,7 @@
       align-items: center;
       border: 0.1em solid var(--ghs-color-brown);
       border-radius: 100%;
-      background-image: url('../../../../../../assets/images/scenario/random/monster/random-monster-card-front.png');
+      background-image: url('../../../../../../assets/images/scenario/random/monster/random-monster-card-front.webp');
       background-position: center;
 
       img {
@@ -422,7 +422,7 @@
     background-position: center;
     background-size: 100% auto;
     background-repeat: no-repeat;
-    background-image: url('../../../../../../assets/images/scenario/random/monster/random-monster-card-back.png');
+    background-image: url('../../../../../../assets/images/scenario/random/monster/random-monster-card-back.webp');
     z-index: 1;
   }
 }

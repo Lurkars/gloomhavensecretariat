@@ -50,7 +50,7 @@
   </div>
 
   <span class="toggle-ally" [ngClass]="{ 'is-ally': monster.isAlly, 'is-allied': monster.isAllied, bb: monster.editionRules === 'bb' }"
-    ><img [src]="monster.editionRules === 'bb' ? './assets/images/bb/monster.svg' : './assets/images/monster/enemy.png'"
+    ><img [src]="monster.editionRules === 'bb' ? './assets/images/bb/monster.svg' : './assets/images/monster/enemy.webp'"
   /></span>
 
   @if (monster.boss || monster.editionRules === 'bb') {

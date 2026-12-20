@@ -17,6 +17,7 @@
         "type": "hide",
         "value": 4
       }
-    ]
+    ],
+    "skipEvent": true
   }
 }

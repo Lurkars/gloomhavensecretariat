@@ -16,7 +16,7 @@
     "elite": 4
   },
   "extendWorldMap": "gh",
-  "logoUrl": "./assets/images/logos/fc.png",
+  "logoUrl": "./assets/images/logos/fc.webp",
   "treasureOffset": 75,
   "type": "addon",
   "extends": [

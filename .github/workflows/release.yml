@@ -83,7 +83,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
       - name: Build Angular app
-        run: npm run build
+        run: npm run build -- --configuration production,android
       - name: Add Capacitor Android platform
         run: npx cap add android || echo "Android platform already exists"
       - name: Generate Android assets

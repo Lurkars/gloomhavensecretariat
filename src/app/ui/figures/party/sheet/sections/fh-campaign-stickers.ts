@@ -97,7 +97,7 @@ export class PartySheetFhCampaignStickersComponent extends PartySheetSection {
     }
 
     if (total === 1) {
-      return './assets/images/fh/party/campaign-stickers/' + sticker + '.png';
+      return './assets/images/fh/party/campaign-stickers/' + sticker + '.webp';
     } else if (total > 1) {
       const mappedSticker = this.party.campaignStickers.map((sticker, index) => {
         return { sticker: sticker.toLowerCase().replaceAll(' ', '-'), origIndex: index };
@@ -109,7 +109,7 @@ export class PartySheetFhCampaignStickersComponent extends PartySheetSection {
         })
         .find((value) => value.origIndex === stickerIndex);
       if (mapped) {
-        return './assets/images/fh/party/campaign-stickers/' + sticker + '-' + mapped.index + '.png';
+        return './assets/images/fh/party/campaign-stickers/' + sticker + '-' + mapped.index + '.webp';
       }
     }
     return undefined;

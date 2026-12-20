@@ -18,7 +18,7 @@
   --ghs-ability-color: var(--ghs-color-white);
 
   .front {
-    background-image: url('../../../../../assets/images/items/item-front.png');
+    background-image: url('../../../../../assets/images/items/item-front.webp');
     background-size: 100% 100%;
     background-position: center center;
     background-repeat: no-repeat;
@@ -31,7 +31,7 @@
       left: 0;
       width: 100%;
       height: 100%;
-      mask-image: url('../../../../../assets/images/items/item-front-mask.png');
+      mask-image: url('../../../../../assets/images/items/item-front-mask.webp');
       mask-size: 100% 100%;
       mask-position: center center;
       mask-repeat: no-repeat;
@@ -349,12 +349,12 @@
     }
 
     &.card-back {
-      background-image: url('../../../../../assets/images/items/item-front-flipped.png') !important;
+      background-image: url('../../../../../assets/images/items/item-front-flipped.webp') !important;
     }
   }
 
   .back {
-    background-image: url('../../../../../assets/images/items/item-back.png');
+    background-image: url('../../../../../assets/images/items/item-back.webp');
     background-size: 100% 100%;
     background-position: center center;
     background-repeat: no-repeat;
@@ -402,20 +402,20 @@
 
   &.random {
     .front {
-      background-image: url('../../../../../assets/images/items/item-random-front.png');
+      background-image: url('../../../../../assets/images/items/item-random-front.webp');
     }
 
     .back {
-      background-image: url('../../../../../assets/images/items/item-random-back.png');
+      background-image: url('../../../../../assets/images/items/item-random-back.webp');
     }
   }
 
   &.fh {
     .front {
-      background-image: url('../../../../../assets/images/fh/items/item-front-fh.png');
+      background-image: url('../../../../../assets/images/fh/items/item-front-fh.webp');
 
       .artwork {
-        mask-image: url('../../../../../assets/images/fh/items/item-front-mask-fh.png');
+        mask-image: url('../../../../../assets/images/fh/items/item-front-mask-fh.webp');
       }
 
       .name {
@@ -452,7 +452,7 @@
       .costs {
         top: 35%;
         left: 69.5%;
-        background-image: url('../../../../../assets/images/fh/items/costs.png');
+        background-image: url('../../../../../assets/images/fh/items/costs.webp');
         background-size: contain;
         background-repeat: no-repeat;
         width: 28%;
@@ -526,12 +526,12 @@
       }
 
       &.card-back {
-        background-image: url('../../../../../assets/images/fh/items/item-front-fh.png') !important;
+        background-image: url('../../../../../assets/images/fh/items/item-front-fh.webp') !important;
       }
     }
 
     .back {
-      background-image: url('../../../../../assets/images/fh/items/item-back-fh.png');
+      background-image: url('../../../../../assets/images/fh/items/item-back-fh.webp');
 
       .id {
         transform: rotate(-90deg);
@@ -546,20 +546,20 @@
 
     &.random {
       .front {
-        background-image: url('../../../../../assets/images/fh/items/item-random-front-fh.png');
+        background-image: url('../../../../../assets/images/fh/items/item-random-front-fh.webp');
       }
 
       .back {
-        background-image: url('../../../../../assets/images/fh/items/item-random-back-fh.png');
+        background-image: url('../../../../../assets/images/fh/items/item-random-back-fh.webp');
       }
     }
 
     &.craft {
       .front {
-        background-image: url('../../../../../assets/images/fh/items/item-craft-front-fh.png');
+        background-image: url('../../../../../assets/images/fh/items/item-craft-front-fh.webp');
 
         .artwork {
-          mask-image: url('../../../../../assets/images/fh/items/item-craft-front-mask-fh.png');
+          mask-image: url('../../../../../assets/images/fh/items/item-craft-front-mask-fh.webp');
         }
 
         &.card-back {
@@ -571,7 +571,7 @@
 
       &.random {
         .front {
-          background-image: url('../../../../../assets/images/fh/items/item-craft-random-front-fh.png');
+          background-image: url('../../../../../assets/images/fh/items/item-craft-random-front-fh.webp');
         }
       }
     }
@@ -579,7 +579,7 @@
 
   &.bb {
     .front {
-      background-image: url('../../../../../assets/images/bb/items/item-front-bb.png');
+      background-image: url('../../../../../assets/images/bb/items/item-front-bb.webp');
 
       .name {
         font-family: var(--ghs-font-fh-title) !important;
@@ -624,10 +624,10 @@
 
   &.special-fh {
     .front {
-      background-image: url('../../../../../assets/images/fh/items/item-front-special-fh.png');
+      background-image: url('../../../../../assets/images/fh/items/item-front-special-fh.webp');
 
       .artwork {
-        mask-image: url('../../../../../assets/images/fh/items/item-front-mask-special-fh.png');
+        mask-image: url('../../../../../assets/images/fh/items/item-front-mask-special-fh.webp');
       }
 
       .count {

@@ -21,7 +21,7 @@ ghs-attackmodifier {
     background-position: center;
     background-size: 100% auto;
     background-repeat: no-repeat;
-    background-image: url('../../../../assets/images/attackmodifier/am-back.png');
+    background-image: url('../../../../assets/images/attackmodifier/am-back.webp');
     border-radius: 5%;
   }
 
@@ -69,7 +69,7 @@ ghs-attackmodifier {
       }
 
       &.multiple {
-        background-image: url('../../../../assets/images/attackmodifier/am-front.png');
+        background-image: url('../../../../assets/images/attackmodifier/am-front.webp');
         background-size: 100%;
 
         &.multiple-mixed-element {
@@ -407,7 +407,7 @@ ghs-attackmodifier {
     background-position: center;
     background-size: 100% auto;
     background-repeat: no-repeat;
-    background-image: url('../../../../assets/images/attackmodifier/am-character-icon.png');
+    background-image: url('../../../../assets/images/attackmodifier/am-character-icon.webp');
 
     img {
       filter: grayscale(100%) brightness(100) contrast(100%);
@@ -433,7 +433,7 @@ ghs-attackmodifier {
     background-position: center;
     background-size: 100% auto;
     background-repeat: no-repeat;
-    background-image: url('../../../../assets/images/attackmodifier/am-shuffle-icon.png');
+    background-image: url('../../../../assets/images/attackmodifier/am-shuffle-icon.webp');
 
     img {
       filter: var(--ghs-filter-white);
@@ -488,7 +488,7 @@ ghs-attackmodifier {
     background-position: center;
     background-size: 100% auto;
     background-repeat: no-repeat;
-    background-image: url('../../../../assets/images/attackmodifier/am-town-guard-icon.png');
+    background-image: url('../../../../assets/images/attackmodifier/am-town-guard-icon.webp');
 
     img {
       filter: var(--ghs-filter-white) var(--ghs-filter-shadow);
@@ -654,7 +654,7 @@ ghs-attackmodifier {
 
   &.town-guard {
     .back {
-      background-image: url('../../../../assets/images/attackmodifier/town-guard/back.png');
+      background-image: url('../../../../assets/images/attackmodifier/town-guard/back.webp');
     }
 
     .front .am-value.effects {

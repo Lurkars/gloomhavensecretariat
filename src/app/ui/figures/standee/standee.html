@@ -33,7 +33,7 @@
             [style.background-image]="
               gameManager.toSummon(entity).thumbnailUrl
                 ? 'url(' + gameManager.toSummon(entity).thumbnailUrl + ')'
-                : 'url(/assets/images/summons/thumbnail/' + gameManager.toSummon(entity).thumbnail + '.png)'
+                : 'url(./assets/images/summons/thumbnail/' + gameManager.toSummon(entity).thumbnail + '.webp)'
             "
           ></div>
         }
@@ -45,7 +45,7 @@
       @if (gameManager.isSummon(entity)) {
         <span class="summon-state" [ngClass]="summonStateClasses">
           @if (gameManager.toSummon(entity).color !== SummonColor.fh) {
-            <img src="./assets/images/summons/{{ gameManager.toSummon(entity).color }}.png" />
+            <img src="./assets/images/summons/{{ gameManager.toSummon(entity).color }}.webp" />
           }
           <span class="summon-number">
             @if (gameManager.toSummon(entity).number === 0) {
@@ -191,7 +191,7 @@
         @if (gameManager.isMonsterEntity(entity) && gameManager.toMonsterEntity(entity).summon !== SummonState.false) {
           <span class="summon-container" [ngClass]="{ center: entity.entityConditions.length % 2 === 0 }">
             <span class="summon" [ngClass]="monsterSummonClasses">
-              <img src="./assets/images/summons/{{ gameManager.toMonster(figure).summonColor }}.png" />
+              <img src="./assets/images/summons/{{ gameManager.toMonster(figure).summonColor }}.webp" />
             </span>
           </span>
         }

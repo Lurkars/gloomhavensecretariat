@@ -1,84 +1,43 @@
 @font-face {
   font-family: 'pirataone';
-  src: url('assets/fonts/PirataOne-Gloomhaven.eot');
-  src:
-    url('assets/fonts/PirataOne-Gloomhaven.woff') format('woff'),
-    url('assets/fonts/PirataOne-Gloomhaven.ttf') format('truetype'),
-    url('assets/fonts/PirataOne-Gloomhaven.svg') format('svg');
+  src: url('fonts/PirataOne-Gloomhaven.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'majallab';
-  src: url('assets/fonts/majallab.eot');
-  src:
-    url('assets/fonts/majallab.woff') format('woff'),
-    url('assets/fonts/majallab.ttf') format('truetype'),
-    url('assets/fonts/majallab.svg') format('svg');
+  src: url('fonts/majallab.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'nyala';
-  src: url('assets/fonts/nyala.eot');
-  src:
-    url('assets/fonts/nyala.woff') format('woff'),
-    url('assets/fonts/nyala.ttf') format('truetype'),
-    url('assets/fonts/nyala.svg') format('svg');
+  src: url('fonts/nyala.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'hightower';
-  src: url('assets/fonts/HighTower.eot');
-  src:
-    url('assets/fonts/HighTower.woff') format('woff'),
-    url('assets/fonts/HighTower.ttf') format('truetype'),
-    url('assets/fonts/HighTower.svg') format('svg');
+  src: url('fonts/HighTower.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'germaniaone';
-  src: url('assets/fonts/germaniaone.eot');
-  src:
-    url('assets/fonts/germaniaone.woff') format('woff'),
-    url('assets/fonts/germaniaone.ttf') format('truetype'),
-    url('assets/fonts/germaniaone.svg') format('svg');
+  src: url('fonts/germaniaone.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'markazi';
-  src: url('assets/fonts/markazi.eot');
-  src:
-    url('assets/fonts/markazi.woff') format('woff'),
-    url('assets/fonts/markazi.ttf') format('truetype'),
-    url('assets/fonts/markazi.svg') format('svg');
-}
-
-@font-face {
-  font-family: 'majallab';
-  src: url('assets/fonts/majallab.eot');
-  src:
-    url('assets/fonts/majallab.woff') format('woff'),
-    url('assets/fonts/majallab.ttf') format('truetype'),
-    url('assets/fonts/majallab.svg') format('svg');
+  src: url('fonts/markazi.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'moyenage';
   size-adjust: 85%;
-  src: url('assets/fonts/Moyenage.eot');
-  src:
-    url('assets/fonts/Moyenage.woff') format('woff'),
-    url('assets/fonts/Moyenage.ttf') format('truetype'),
-    url('assets/fonts/Moyenage.svg') format('svg');
+  src: url('fonts/Moyenage.woff2') format('woff2');
 }
 
 @font-face {
   font-family: 'kurale';
   size-adjust: 75%;
-  src: url('assets/fonts/Kurale.eot');
-  src:
-    url('assets/fonts/Kurale.woff') format('woff'),
-    url('assets/fonts/Kurale.ttf') format('truetype'),
-    url('assets/fonts/Kurale.svg') format('svg');
+  src: url('fonts/Kurale.woff2') format('woff2');
 }
 
 @import '@angular/cdk/overlay-prebuilt.css';
@@ -928,9 +887,9 @@ ghs-pointer-input {
     border-radius: calc(var(--ghs-unit) * 0.5);
     padding: calc(var(--ghs-unit) * 2);
     background-color: var(--ghs-color-black);
-    background-image: url('assets/images/dialog_background.png');
+    background-image: url('assets/images/dialog_background.webp');
     background-size: cover;
-    border-image-source: url('assets/images/dialog_border.png');
+    border-image-source: url('assets/images/dialog_border.webp');
     border-image-slice: calc(var(--ghs-factor) / var(--ghs-text-factor) / var(--ghs-text-factor));
     border-image-outset: calc(var(--ghs-unit) * 1);
     border-image-width: calc(var(--ghs-unit) * 6);
@@ -1025,12 +984,12 @@ ghs-pointer-input {
 }
 
 .fullscreen-backdrop {
-  background-image: url('assets/images/bg.jpg');
+  background-image: url('assets/images/bg.webp');
   background-size: cover;
 }
 
 .fh .fullscreen-backdrop {
-  background-image: url('assets/images/fh/bg.jpg');
+  background-image: url('assets/images/fh/bg.webp');
 }
 
 .disable-animation * {
@@ -1423,7 +1382,7 @@ input[type='radio'] {
     background-position: center;
     background-size: 100% auto;
     background-repeat: no-repeat;
-    background-image: url('assets/images/attackmodifier/am-character-icon.png');
+    background-image: url('assets/images/attackmodifier/am-character-icon.webp');
     margin: 0 0.2em;
     overflow: hidden;
 
@@ -1484,7 +1443,7 @@ input[type='radio'] {
     justify-content: center;
     align-items: center;
     vertical-align: sub;
-    background-image: url('assets/images/character/token.png');
+    background-image: url('assets/images/character/token.webp');
     background-size: 100%;
 
     &::before {
@@ -2152,7 +2111,7 @@ input[type='radio'] {
     height: 1.6em;
     width: 1.6em;
     margin: 0 0.2em;
-    background-image: url('assets/images/fh/character/token.png');
+    background-image: url('assets/images/fh/character/token.webp');
 
     &::before {
       top: 0.2em;
@@ -2192,11 +2151,11 @@ input[type='radio'] {
   .dialog,
   .dialog-invert {
     &.dialog .cdk-dialog-container {
-      background-image: url('assets/images/fh/dialog_background_fh.png');
+      background-image: url('assets/images/fh/dialog_background_fh.webp');
     }
 
     .cdk-dialog-container {
-      border-image-source: url('assets/images/fh/dialog_border_fh.png');
+      border-image-source: url('assets/images/fh/dialog_border_fh.webp');
     }
   }
 
@@ -2223,7 +2182,7 @@ input[type='radio'] {
     }
 
     &.dialog .cdk-dialog-container {
-      background-image: url('assets/images/modern/dialog_background_modern.png');
+      background-image: url('assets/images/modern/dialog_background_modern.webp');
     }
 
     &.dialog-invert .cdk-dialog-container {

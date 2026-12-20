@@ -21,7 +21,7 @@
   ],
   "edition": "cs",
   "newAmStyle": true,
-  "logoUrl": "./assets/images/logos/cs.png",
+  "logoUrl": "./assets/images/logos/cs.webp",
   "type": "extension",
   "extends": [
     "gh",

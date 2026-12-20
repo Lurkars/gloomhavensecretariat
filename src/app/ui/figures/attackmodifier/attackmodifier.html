@@ -28,7 +28,7 @@
                     attackModifier.effects.length === 0)
                     ? attackModifier.type
                     : 'am-front') +
-                  '.png'
+                  '.webp'
                 "
               />
             </div>
@@ -101,26 +101,26 @@
           }
           @if (csOak) {
             <div class="type cs-oak">
-              <img src="./assets/images/attackmodifier/cs-oak.png" />
+              <img src="./assets/images/attackmodifier/cs-oak.webp" />
             </div>
           }
           @if (imbue && (!attackModifier.effects || attackModifier.effects.length === 0)) {
             <div class="type imbue">
-              <img [src]="'./assets/images/attackmodifier/' + attackModifier.valueType + attackModifier.value + '.png'" />
+              <img [src]="'./assets/images/attackmodifier/' + attackModifier.valueType + attackModifier.value + '.webp'" />
             </div>
           }
           @if (attackModifier.type === AttackModifierType.empower) {
             <div class="type empower">
-              <img src="./assets/images/attackmodifier/empower.png" />
+              <img src="./assets/images/attackmodifier/empower.webp" />
             </div>
           }
           @if (attackModifier.type === AttackModifierType.enfeeble) {
             <div class="type enfeeble">
-              <img src="./assets/images/attackmodifier/enfeeble.png" />
+              <img src="./assets/images/attackmodifier/enfeeble.webp" />
             </div>
           }
-          <img class="overlay custom" src="./assets/images/attackmodifier/overlays/custom.png" />
-          <img class="overlay custom-fh" src="./assets/images/attackmodifier/overlays/custom-fh.png" />
+          <img class="overlay custom" src="./assets/images/attackmodifier/overlays/custom.webp" />
+          <img class="overlay custom-fh" src="./assets/images/attackmodifier/overlays/custom-fh.webp" />
           @if (
             attackModifier.effects &&
             attackModifier.effects.length > 0 &&
@@ -136,7 +136,7 @@
             <img
               class="overlay"
               [ngClass]="{ side: newStyle }"
-              [src]="'./assets/images/attackmodifier/' + (newStyle ? 'icons/' : 'overlays/') + attackModifier.type + '.png'"
+              [src]="'./assets/images/attackmodifier/' + (newStyle ? 'icons/' : 'overlays/') + attackModifier.type + '.webp'"
             />
           }
           @if (
@@ -153,7 +153,7 @@
                 (newStyle ? 'icons/' : 'overlays/') +
                 attackModifier.valueType +
                 attackModifier.value +
-                '.png'
+                '.webp'
               "
             />
           }
@@ -247,7 +247,7 @@
               [src]="
                 './assets/images/attackmodifier/town-guard/' +
                 (attackModifier.type === AttackModifierType.townguard ? attackModifier.valueType : attackModifier.type) +
-                '.png'
+                '.webp'
               "
             />
           </div>

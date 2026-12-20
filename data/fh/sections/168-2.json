@@ -23,6 +23,6 @@
         "height": 288
       }
     },
-    "custom": "%data.section.rewards.fh.168-2%"
+    "skipEvent": true
   }
 }

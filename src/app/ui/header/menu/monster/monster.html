@@ -60,7 +60,7 @@
               @if (isSpoiled(monsterData)) {
                 <a tabclick (click)="addMonster(monsterData)">
                   @if (monsterData.boss) {
-                    <span class="boss-icon"><img src="./assets/images/monster/enemy.png" /></span>
+                    <span class="boss-icon"><img src="./assets/images/monster/enemy.webp" /></span>
                   }
                   <span [ghs-label]="'data.monster.' + monsterData.name"></span>
                   @if (monsterData.hidden) {

@@ -40,7 +40,14 @@
             "assets": [
               "src/.htaccess",
               "src/favicon.ico",
-              "src/assets",
+              {
+                "glob": "**/*",
+                "input": "src/assets",
+                "output": "assets",
+                "ignore": [
+                  "artwork/events/debug/**"
+                ]
+              },
               "src/manifest.webmanifest",
               "src/ghs-settings-default.json"
             ],
@@ -95,12 +102,25 @@
                   "replace": "src/environments/environment.ts",
                   "with": "src/environments/environment.electron.ts"
                 }
-              ]
+              ],
+              "sourceMap": false,
+              "serviceWorker": false
+            },
+            "android": {
+              "sourceMap": false,
+              "serviceWorker": false
             },
             "development": {
               "optimization": false,
               "extractLicenses": false,
-              "sourceMap": true
+              "sourceMap": true,
+              "assets": [
+                "src/.htaccess",
+                "src/favicon.ico",
+                "src/assets",
+                "src/manifest.webmanifest",
+                "src/ghs-settings-default.json"
+              ]
             }
           },
           "defaultConfiguration": "production"

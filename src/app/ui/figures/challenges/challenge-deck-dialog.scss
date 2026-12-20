@@ -125,7 +125,7 @@
       .title {
         position: sticky;
         top: 0;
-        background-image: url('../../../../assets/images/dialog_background.png');
+        background-image: url('../../../../assets/images/dialog_background.webp');
         display: none;
         justify-content: center;
         align-items: center;
@@ -281,7 +281,7 @@
       .finished,
       .removed {
         .title {
-          background-image: url('../../../../assets/images/fh/dialog_background_fh.png');
+          background-image: url('../../../../assets/images/fh/dialog_background_fh.webp');
         }
       }
     }
@@ -292,7 +292,7 @@
       .finished,
       .removed {
         .title {
-          background-image: url('../../../../assets/images/modern/dialog_background_modern.png');
+          background-image: url('../../../../assets/images/modern/dialog_background_modern.webp');
         }
       }
     }

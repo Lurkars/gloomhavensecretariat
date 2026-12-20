@@ -111,7 +111,7 @@
                 >
                   <span class="summon-state" [ngClass]="{ fh: summon.color === SummonColor.fh }">
                     @if (summon.color !== SummonColor.fh) {
-                      <img src="./assets/images/summons/{{ summon.color }}.png" />
+                      <img src="./assets/images/summons/{{ summon.color }}.webp" />
                     }
                     <span class="summon-number">
                       @if (summon.number === 0) {
@@ -128,7 +128,7 @@
                       [style.background-image]="
                         summon.thumbnailUrl
                           ? 'url(' + summon.thumbnailUrl + ')'
-                          : 'url(/assets/images/summons/thumbnail/' + summon.thumbnail + '.png)'
+                          : 'url(./assets/images/summons/thumbnail/' + summon.thumbnail + '.webp)'
                       "
                     ></div>
                   }
@@ -169,7 +169,7 @@
                   >
                     <span class="summon-state" [ngClass]="{ fh: summon.color === SummonColor.fh }">
                       @if (summon.color !== SummonColor.fh) {
-                        <img src="./assets/images/summons/{{ summon.color }}.png" />
+                        <img src="./assets/images/summons/{{ summon.color }}.webp" />
                       }
                       <span class="summon-number">
                         @if (summon.number === 0) {
@@ -186,7 +186,7 @@
                         [style.background-image]="
                           summon.thumbnailUrl
                             ? 'url(' + summon.thumbnailUrl + ')'
-                            : 'url(/assets/images/summons/thumbnail/' + summon.thumbnail + '.png)'
+                            : 'url(./assets/images/summons/thumbnail/' + summon.thumbnail + '.webp)'
                         "
                       ></div>
                     }
@@ -1036,7 +1036,7 @@
                     tabclick
                     (click)="monsterHelper.toggleSummon()"
                   >
-                    <img [src]="'./assets/images/summons/' + monster.summonColor + '.png'" />
+                    <img [src]="'./assets/images/summons/' + monster.summonColor + '.webp'" />
                   </a>
                 }
 
@@ -1053,7 +1053,7 @@
                     (click)="characterHelper.toggleSummonStatus()"
                   >
                     @if (summon.color !== SummonColor.fh) {
-                      <img [src]="'./assets/images/summons/' + summon.color + '.png'" />
+                      <img [src]="'./assets/images/summons/' + summon.color + '.webp'" />
                     }
                     @if (summon.color === SummonColor.fh) {
                       <span class="summon-number">

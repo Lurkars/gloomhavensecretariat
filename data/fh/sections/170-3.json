@@ -18,6 +18,7 @@
         "section": "5.1",
         "hint": "%data.section.rewards.fh.170-3-calendar%"
       }
-    ]
+    ],
+    "skipEvent": true
   }
 }

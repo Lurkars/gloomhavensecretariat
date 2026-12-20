@@ -339,7 +339,7 @@
           }
         }
         @case (AttackModifierEffectType.changeType) {
-          <img class="overlay" [src]="'./assets/images/attackmodifier/overlays/replace/' + effect.value + '.png'" />
+          <img class="overlay" [src]="'./assets/images/attackmodifier/overlays/replace/' + effect.value + '.webp'" />
           @if (effect.effects) {
             <div class="sub-effects">
               @for (subEffect of effect.effects | trackUUID; track subEffect._trackUUID) {

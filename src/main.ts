@@ -3,6 +3,7 @@ import { ErrorHandler, provideZonelessChangeDetection } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideRouter, Routes, UrlMatcher, UrlSegment } from '@angular/router';
 import { provideServiceWorker } from '@angular/service-worker';
+import { Capacitor } from '@capacitor/core';
 import { AppComponent } from 'src/app/app.component';
 import { initManagers } from 'src/app/game/businesslogic/ManagersInit';
 import { MainComponent } from 'src/app/ui/main';
@@ -82,12 +83,19 @@ const routes: Routes = [
 
 initManagers();
 
+if (Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {
+  navigator.serviceWorker.getRegistrations().then((registrations) => registrations.forEach((registration) => registration.unregister()));
+  if ('caches' in window) {
+    caches.keys().then((keys) => keys.filter((key) => key.startsWith('ngsw:')).forEach((key) => caches.delete(key)));
+  }
+}
+
 bootstrapApplication(AppComponent, {
   providers: [
     provideZonelessChangeDetection(),
     provideRouter(routes),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: environment.production && !environment.electron,
+      enabled: environment.production && !environment.electron && !Capacitor.isNativePlatform(),
       registrationStrategy: 'registerImmediately'
     }),
     {

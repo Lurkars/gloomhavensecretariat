@@ -333,7 +333,7 @@
           (singleClick)="toggleLootCardsVisible()"
           [ngClass]="{ disabled: character.lootCardsVisible }"
         >
-          <img src="./assets/images/fh/loot-token.png" />
+          <img src="./assets/images/fh/loot-token.webp" />
           <span class="badge">{{ character.lootCards.length }}</span>
         </div>
       }
@@ -349,7 +349,7 @@
             active: settingsManager.settings.characterAttackModifierDeckActiveBottom && character.attackModifierDeckVisible
           }"
         >
-          <img src="./assets/images/attackmodifier/icon.png" />
+          <img src="./assets/images/attackmodifier/icon.webp" />
         </span>
       }
       @if (
@@ -384,8 +384,8 @@
           <img
             [src]="
               settingsManager.settings.fhStyle
-                ? './assets/images/fh/battlegoals/battle-goal-back-fh.png'
-                : './assets/images/battlegoals/battle-goal-back.png'
+                ? './assets/images/fh/battlegoals/battle-goal-back-fh.webp'
+                : './assets/images/battlegoals/battle-goal-back.webp'
             "
           />
           @if (battleGoalSelected) {
@@ -404,7 +404,7 @@
           [ngClass]="{ bb: bb }"
         >
           <img
-            [src]="settingsManager.settings.fhStyle ? './assets/images/fh/items/item-back-fh.png' : './assets/images/items/item-back.png'"
+            [src]="settingsManager.settings.fhStyle ? './assets/images/fh/items/item-back-fh.webp' : './assets/images/items/item-back.webp'"
           />
         </div>
       }

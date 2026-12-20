@@ -163,7 +163,7 @@ describe('label helpers', () => {
 
     it('attackmodifier renders its icon for a normal type', () => {
       const result = applyPlaceholder('%game.attackmodifier.plus1%');
-      expect(result).toContain('attackmodifier/icons/plus1.png');
+      expect(result).toContain('attackmodifier/icons/plus1.webp');
     });
 
     it('attackmodifier "rolling"/"target" use the condition-icon style instead', () => {

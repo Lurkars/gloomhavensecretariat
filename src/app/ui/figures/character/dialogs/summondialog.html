@@ -17,7 +17,7 @@
         @for (color of summonColors; track color) {
           <span class="summon-button" (click)="selectColor(color)" [ngClass]="{ active: color === summonColor }">
             <span class="image">
-              <img src="./assets/images/summons/{{ color }}.png" />
+              <img src="./assets/images/summons/{{ color }}.webp" />
             </span>
           </span>
         }
@@ -39,10 +39,10 @@
             <span class="summon-button">
               <span class="image" [ngClass]="{ fh: fhSummon }">
                 @if (!fhSummon && summonData.special) {
-                  <img src="./assets/images/summons/custom.png" />
+                  <img src="./assets/images/summons/custom.webp" />
                 }
                 @if (!fhSummon && !summonData.special) {
-                  <img src="./assets/images/summons/{{ summonColor }}.png" />
+                  <img src="./assets/images/summons/{{ summonColor }}.webp" />
                 }
                 <span class="summon-number">{{ summonNumber ? summonNumber : summonNumbers[i] !== -1 ? summonNumbers[i] : '-' }}</span>
               </span>
@@ -60,7 +60,7 @@
                   [src]="
                     summonData.thumbnailUrl
                       ? summonData.thumbnailUrl
-                      : './assets/images/summons/thumbnail/' + summonData.edition + '-' + summonData.name + '.png'
+                      : './assets/images/summons/thumbnail/' + summonData.edition + '-' + summonData.name + '.webp'
                   "
                 />
               </span>
@@ -73,7 +73,7 @@
           <span class="summon-button" (click)="addCustomSummon()" [ngClass]="{ disabled: customDisabled() }">
             <span class="image" [ngClass]="{ fh: fhSummon }">
               @if (!fhSummon) {
-                <img src="./assets/images/summons/{{ summonColor }}.png" />
+                <img src="./assets/images/summons/{{ summonColor }}.webp" />
               }
               <span class="summon-number">{{ summonNumber ? summonNumber : '-' }}</span>
             </span>

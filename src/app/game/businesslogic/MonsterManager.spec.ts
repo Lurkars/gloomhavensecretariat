@@ -528,18 +528,18 @@ describe('MonsterManager', () => {
 
     it('monsterThumbnail falls back to edition-name and records it on the data', () => {
       const data = buildMonsterData({ edition: 'gh', name: 'bandit-guard' });
-      expect(monsterManager.monsterThumbnail(data)).toEqual('./assets/images/monster/thumbnail/gh-bandit-guard.png');
+      expect(monsterManager.monsterThumbnail(data)).toEqual('./assets/images/monster/thumbnail/gh-bandit-guard.webp');
       expect(data.thumbnail).toEqual('gh-bandit-guard');
     });
 
     it('monsterArtwork uses the artwork path unless noArtwork is set', () => {
       const data = buildMonsterData({ edition: 'gh', name: 'bandit-guard' });
-      expect(monsterManager.monsterArtwork(data)).toEqual('./assets/artwork/monster/gh-bandit-guard.png');
+      expect(monsterManager.monsterArtwork(data)).toEqual('./assets/artwork/monster/gh-bandit-guard.webp');
     });
 
     it('monsterArtwork falls back to the thumbnail when noArtwork is set', () => {
       const data = buildMonsterData({ edition: 'gh', name: 'bandit-guard', noArtwork: true });
-      expect(monsterManager.monsterArtwork(data)).toEqual('./assets/images/monster/thumbnail/gh-bandit-guard.png');
+      expect(monsterManager.monsterArtwork(data)).toEqual('./assets/images/monster/thumbnail/gh-bandit-guard.webp');
     });
   });
 
