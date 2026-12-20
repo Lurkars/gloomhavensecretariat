@@ -163,6 +163,7 @@ export class ScenarioRewards {
   calendarSectionConditional: string[] = [];
   calendarSectionManual: { section: string; hint: string }[] = [];
   calendarIgnore: boolean = false;
+  skipEvent: boolean = false;
   lootDeckCards: number[] = [];
   removeLootDeckCards: number[] = [];
   townGuardAm: string[] = [];

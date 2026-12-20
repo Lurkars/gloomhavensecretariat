@@ -1048,6 +1048,34 @@ export class ScenarioFinishManager {
     );
   }
 
+  // city event (outpost event for FH) offered when returning to town after a scenario
+  townEventType(
+    scenario: ScenarioData,
+    rewards: ScenarioRewards | undefined,
+    success: boolean,
+    linked: boolean,
+    gainRewards: boolean,
+    internal: boolean = false
+  ): string | undefined {
+    if (
+      linked ||
+      internal ||
+      !gainRewards ||
+      !this.game.party.campaignMode ||
+      scenario.conclusion ||
+      scenario.solo ||
+      (rewards && (rewards.calendarIgnore || rewards.skipEvent)) ||
+      (!success && gameManager.editionRules('jotl')) ||
+      !settingsManager.settings.partySheet ||
+      !settingsManager.settings.events ||
+      !settingsManager.settings.eventsDraw
+    ) {
+      return undefined;
+    }
+    const type = gameManager.fhRules() ? gameManager.eventCardManager.seasonalEventType('outpost') : 'city';
+    return gameManager.eventCardManager.eventDeck(type).length ? type : undefined;
+  }
+
   // experience of the character after finishing, for previews
   finishExperience(character: Character, rewards: ScenarioRewards | undefined, success: boolean, challenges: number): number {
     return (
@@ -1640,6 +1668,7 @@ export class ScenarioFinishManager {
         this.game.scenario = undefined;
         this.game.sections = [];
         gameManager.roundManager.resetScenario();
+        this.game.eventDraw = this.townEventType(scenario, rewards, success, linked, gainRewards, internal);
       }
     }
   }

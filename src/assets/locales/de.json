@@ -2324,6 +2324,7 @@
         "winter-outpost": "Lege Ereignis {0} zurück ins Winter-Außenpostendeck",
         "winter-road": "Lege Ereignis {0} zurück ins Winter-Wegdeck"
       },
+      "skipEvent": "Diese Woche kein Außenposten-Ereignis abhandeln.",
       "soldiers": "{0} Soldaten",
       "townGuardAm": "Füge eine %game.townGuardAm.{1}:{0}% Karte zum Stadtwachendeck hinzu.",
       "unlockCharacter": {

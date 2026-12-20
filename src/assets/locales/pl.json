@@ -2108,6 +2108,7 @@
       "reputationFactions": "Zyskaj {1} reputacji %game.gh2eFaction:{0}%",
       "resources": "Zyskaj {1} %game.resource.{0}% każdy",
       "resourcesLose": "Utracono {1} %game.resource.{0}% każdy",
+      "skipEvent": "W tym tygodniu nie rozpatruj wydarzenia posterunku.",
       "townGuardAm": "Dodaj jedną kartę %game.townGuardAm.{1}:{0}% do talii straży miejskiej.",
       "unlockCharacter": {
         "": "Odblokuj",

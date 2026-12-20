@@ -1883,6 +1883,7 @@
       "reputationFactions": "ได้รับชื่อเสียง %game.gh2eFaction:{0}% {1}",
       "resources": "ได้รับ %game.resource.{0}% {1} ต่อคน",
       "resourcesLose": "เสีย %game.resource.{0}% {1} ต่อคน",
+      "skipEvent": "อย่า resolve outpost event สัปดาห์นี้",
       "townGuardAm": "เพิ่มการ์ด %game.townGuardAm.{1}:{0}% หนึ่งใบในเด็คทหารรักษาเมือง",
       "unlockCharacter": {
         "": "ปลดล็อก",

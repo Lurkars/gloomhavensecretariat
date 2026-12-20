@@ -416,6 +416,10 @@ export class EventCardManager {
     }
   }
 
+  seasonalEventType(type: string): string {
+    return (Math.max(this.game.party.weeks, 0) % 20 < 10 ? 'summer-' : 'winter-') + type;
+  }
+
   eventDeck(type: string): string[] {
     return this.game.party.eventDecks[type] || [];
   }

@@ -2096,6 +2096,7 @@
       "reputationFactions": "获得{1}点%game.gh2eFaction:{0}%声望",
       "resources": "每人获得{1} %game.resource.{0}%",
       "resourcesLose": "每人失去{1} %game.resource.{0}% each",
+      "skipEvent": "本周不结算前哨事件。",
       "townGuardAm": "添加一张%game.townGuardAm.{1}:{0}%卡到城镇守卫牌库。",
       "unlockCharacter": {
         "": "解锁",

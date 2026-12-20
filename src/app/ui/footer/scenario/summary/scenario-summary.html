@@ -1403,6 +1403,11 @@
                   <span class="placeholder text-white" [ghs-label]="'scenario.rewards.repeatScenario'"></span>
                 </div>
               }
+              @if (rewards.skipEvent) {
+                <div class="item custom">
+                  <span class="placeholder text-white" [ghs-label]="'scenario.rewards.skipEvent'"></span>
+                </div>
+              }
               @if (!!rewards.eventDecks && rewards.eventDecks.length) {
                 <div class="item event-deck">
                   @for (eventDeck of rewards.eventDecks; track eventDeck; let i = $index) {

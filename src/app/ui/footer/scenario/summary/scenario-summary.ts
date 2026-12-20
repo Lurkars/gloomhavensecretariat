@@ -394,6 +394,7 @@ export class ScenarioSummaryComponent {
         (rewards.chooseUnlockCharacter && rewards.chooseUnlockCharacter.length) ||
         rewards.unlockCharacter ||
         rewards.custom ||
+        rewards.skipEvent ||
         (rewards.lootDeckCards && rewards.lootDeckCards.length) ||
         (rewards.removeLootDeckCards && rewards.removeLootDeckCards.length) ||
         (rewards.townGuardAm && rewards.townGuardAm.length) ||

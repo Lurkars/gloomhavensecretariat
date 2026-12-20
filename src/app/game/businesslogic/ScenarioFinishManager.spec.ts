@@ -196,6 +196,108 @@ describe('ScenarioFinishManager', () => {
     settingsManager.settings.partySheet = partySheet;
   });
 
+  describe('town events after a scenario', () => {
+    const settings = {
+      partySheet: settingsManager.settings.partySheet,
+      events: settingsManager.settings.events,
+      eventsDraw: settingsManager.settings.eventsDraw,
+      automaticPassTime: settingsManager.settings.automaticPassTime
+    };
+    const scenarioData = () => Object.assign(new ScenarioData(), { index: '2', edition: 'test' });
+    const rewards = (values: Partial<ScenarioRewards>) => Object.assign(new ScenarioRewards(), values);
+
+    beforeEach(() => {
+      settingsManager.settings.partySheet = true;
+      settingsManager.settings.events = true;
+      settingsManager.settings.eventsDraw = true;
+      settingsManager.settings.automaticPassTime = false;
+      gameManager.game.party.campaignMode = true;
+      gameManager.game.party.eventDecks['city'] = ['1'];
+      gameManager.game.party.eventDecks['summer-outpost'] = ['2'];
+      gameManager.game.party.eventDecks['winter-outpost'] = ['3'];
+      vi.spyOn(gameManager, 'fhRules').mockReturnValue(false);
+    });
+
+    afterEach(() => Object.assign(settingsManager.settings, settings));
+
+    it('offers a city event after success and failure', () => {
+      expect(manager.townEventType(scenarioData(), undefined, true, false, true)).toBe('city');
+      expect(manager.townEventType(scenarioData(), undefined, false, false, true)).toBe('city');
+    });
+
+    it('offers a seasonal outpost event with FH rules', () => {
+      vi.spyOn(gameManager, 'fhRules').mockReturnValue(true);
+      gameManager.game.party.weeks = 9;
+      expect(manager.townEventType(scenarioData(), undefined, true, false, true)).toBe('summer-outpost');
+      gameManager.game.party.weeks = 10;
+      expect(manager.townEventType(scenarioData(), undefined, false, false, true)).toBe('winter-outpost');
+      gameManager.game.party.eventDecks['winter-outpost'] = [];
+      expect(manager.townEventType(scenarioData(), undefined, true, false, true)).toBeUndefined();
+    });
+
+    it('offers JotL city events only after a success', () => {
+      vi.spyOn(gameManager, 'editionRules').mockImplementation((edition) => edition === 'jotl');
+      expect(manager.townEventType(scenarioData(), undefined, true, false, true)).toBe('city');
+      expect(manager.townEventType(scenarioData(), undefined, false, false, true)).toBeUndefined();
+    });
+
+    it('offers no event for linked, internal, casual, solo or conclusion finishes', () => {
+      expect(manager.townEventType(scenarioData(), undefined, true, true, true)).toBeUndefined();
+      expect(manager.townEventType(scenarioData(), undefined, true, false, true, true)).toBeUndefined();
+      expect(manager.townEventType(scenarioData(), undefined, true, false, false)).toBeUndefined();
+      expect(manager.townEventType(Object.assign(scenarioData(), { solo: 'brute' }), undefined, true, false, true)).toBeUndefined();
+      expect(manager.townEventType(Object.assign(scenarioData(), { conclusion: true }), undefined, true, false, true)).toBeUndefined();
+      gameManager.game.party.campaignMode = false;
+      expect(manager.townEventType(scenarioData(), undefined, true, false, true)).toBeUndefined();
+    });
+
+    it('offers no event when the rewards skip it or ignore the calendar', () => {
+      expect(manager.townEventType(scenarioData(), rewards({ skipEvent: true }), true, false, true)).toBeUndefined();
+      expect(manager.townEventType(scenarioData(), rewards({ calendarIgnore: true }), true, false, true)).toBeUndefined();
+    });
+
+    it.each(['partySheet', 'events', 'eventsDraw'] as const)('offers no event when %s is disabled', (setting) => {
+      settingsManager.settings[setting] = false;
+      expect(manager.townEventType(scenarioData(), undefined, true, false, true)).toBeUndefined();
+    });
+
+    it('offers no event with an empty deck', () => {
+      gameManager.game.party.eventDecks['city'] = [];
+      expect(manager.townEventType(scenarioData(), undefined, true, false, true)).toBeUndefined();
+    });
+
+    it('sets the event draw when finishing a scenario', () => {
+      manager.finishScenario(gameManager.game.scenario, false, undefined, false, false, false, true);
+      expect(gameManager.game.scenario).toBeUndefined();
+      expect(gameManager.game.eventDraw).toBe('city');
+    });
+
+    it('skips the event draw with a skipping conclusion', () => {
+      const conclusion = Object.assign(new ScenarioData(), { index: '2.1', edition: 'test', rewards: rewards({ skipEvent: true }) });
+      manager.finishScenario(gameManager.game.scenario, true, conclusion, false, false, false, true);
+      expect(gameManager.game.eventDraw).toBeUndefined();
+    });
+
+    it('draws the outpost event of the season after passing the week', () => {
+      vi.spyOn(gameManager, 'fhRules').mockReturnValue(true);
+      vi.spyOn(gameManager.buildingsManager, 'nextWeek').mockImplementation(() => {});
+      vi.spyOn(gameManager.campaignManager, 'passWeekSections').mockImplementation(() => {});
+      settingsManager.settings.automaticPassTime = true;
+      gameManager.game.party.weeks = 9;
+      manager.finishScenario(gameManager.game.scenario, false, undefined, false, false, false, true);
+      expect(gameManager.game.party.weeks).toBe(10);
+      expect(gameManager.game.eventDraw).toBe('winter-outpost');
+    });
+
+    it('does not set the event draw when restarting or continuing a linked scenario', () => {
+      vi.spyOn(gameManager.scenarioManager, 'setScenario').mockImplementation(() => {});
+      manager.finishScenario(gameManager.game.scenario, false, undefined, true, false, false, true);
+      expect(gameManager.game.eventDraw).toBeUndefined();
+      manager.finishScenario(gameManager.game.scenario, true, undefined, false, true, false, true);
+      expect(gameManager.game.eventDraw).toBeUndefined();
+    });
+  });
+
   it('calculates the inspiration bonus and the experience preview', () => {
     const character = createTestCharacter(1);
     createTestCharacter(2);

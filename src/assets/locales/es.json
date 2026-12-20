@@ -2034,6 +2034,7 @@
       "reputationFactions": "Obtén {1} %game.gh2eFaction:{0}% reputación",
       "resources": "Cada personaje obtiene {1} %game.resource.{0}%",
       "resourcesLose": "Cada personaje pierde {1} %game.resource.{0}%",
+      "skipEvent": "No resuelvas un evento de Puesto Fronterizo esta semana.",
       "townGuardAm": "Añade una carta %game.townGuardAm.{1}:{0}% al mazo de la Guardia de la Ciudad.",
       "unlockCharacter": {
         "": "Desbloquea",

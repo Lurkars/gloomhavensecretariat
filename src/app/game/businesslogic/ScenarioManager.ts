@@ -211,13 +211,11 @@ export class ScenarioManager {
     }
 
     if (settingsManager.settings.partySheet && settingsManager.settings.events && scenarioData.eventType && !linked) {
-      let type = scenarioData.eventType;
-
-      if (scenarioData.edition === 'fh' && (type === 'road' || type === 'outpost')) {
-        type = (Math.max(this.game.party.weeks, 0) % 20 < 10 ? 'summer-' : 'winter-') + type;
-      }
-
-      this.game.eventDraw = type;
+      const type = scenarioData.eventType;
+      this.game.eventDraw =
+        scenarioData.edition === 'fh' && (type === 'road' || type === 'outpost')
+          ? gameManager.eventCardManager.seasonalEventType(type)
+          : type;
     }
 
     this.applyScenarioEvents();
