@@ -2324,6 +2324,7 @@
       "reputationFactions": "Gain {1} %game.gh2eFaction:{0}% reputation",
       "resources": "Gain {1} %game.resource.{0}% each",
       "resourcesLose": "Lose {1} %game.resource.{0}% each",
+      "skipEvent": "Do not resolve an outpost event this week.",
       "soldiers": "{0} soldiers",
       "townGuardAm": "Add one %game.townGuardAm.{1}:{0}% card to the town guard deck.",
       "unlockCharacter": {

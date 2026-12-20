@@ -1889,6 +1889,7 @@
       "reputation": "평판 {0}",
       "resources": "각 %game.resource.{0}% {1}개 획득",
       "resourcesLose": "각 %game.resource.{0}% {1}개 상실",
+      "skipEvent": "이번 주에 전초기지 이벤트를 처리하지 않음.",
       "townGuardAm": "%game.townGuardAm.{1}:{0}% 카드 하나를 마을 경비병 덱에 추가.",
       "unlockCharacter": {
         "": "해금",

@@ -1,0 +1,1 @@
+import{I as ri}from"./main-OZFHA7OV.js";export{ri as WorldMapComponent};
