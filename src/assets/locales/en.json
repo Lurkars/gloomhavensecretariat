@@ -2907,9 +2907,9 @@
     "bonusAdjustment": {
       "": "Level bonuses adjustment"
     },
-    "browserNavigation": {
-      "": "Undo/Redo with navigation",
-      "hint": "%wip%"
+    "browserHistoryUndos": {
+      "": "Undo steps in browser history",
+      "hint": "Adds up to this many undo steps to the browser history, so the back and forward buttons (or gestures) undo and redo. Each entry is titled with the change leading to it. Only own changes are added, browser history entries can not be removed afterwards. 0 disables this."
     },
     "calculate": {
       "": "Show calculated stats",
@@ -3222,6 +3222,10 @@
     "gh2eRules": "Gloomhaven 2nd Edition",
     "helperDefaults": {
       "": "Apply default Helper settings"
+    },
+    "helpIcons": {
+      "": "Help icons",
+      "hint": "Show the help icons (?), which open the matching topic of the help"
     },
     "hideAbsent": {
       "": "Hide absent figures",
@@ -4783,6 +4787,10 @@
     "": "Welcome to Gloomhaven Secretariat",
     "chooseCharacters": "Choose your characters",
     "chooseEdition": "Start a new campaign by choosing your Edition:",
+    "help": {
+      "": "Quick start",
+      "text": "New to Gloomhaven Secretariat? Learn the basics in a few steps:"
+    },
     "orChooseCharacters": "or start a casual game by adding characters directly",
     "settings": {
       "": "Settings",

@@ -1,5 +1,5 @@
 import { Dialog } from '@angular/cdk/dialog';
-import { ConnectionPositionPair, Overlay } from '@angular/cdk/overlay';
+import { Overlay } from '@angular/cdk/overlay';
 import { NgClass } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, input, OnInit, viewChild } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
@@ -14,7 +14,7 @@ import { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/en
 import { StablesComponent } from 'src/app/ui/figures/party/buildings/stables/stables';
 import { ElementComponent } from 'src/app/ui/header/element/element';
 import { GameClockDialogComponent } from 'src/app/ui/header/game-clock/game-clock';
-import { MainMenuComponent } from 'src/app/ui/header/menu/menu';
+import { ghsOpenMainMenu } from 'src/app/ui/header/menu/menu';
 import { SubMenu } from 'src/app/ui/header/menu/sub-menu';
 import { PartySheetComponent } from 'src/app/ui/header/party/party-sheet';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -155,16 +155,7 @@ export class HeaderComponent implements OnInit {
   }
 
   openMenu(menu: SubMenu | undefined = undefined) {
-    this.dialog.open(MainMenuComponent, {
-      panelClass: ['dialog'],
-      data: { subMenu: menu !== undefined ? menu : SubMenu.main, standalone: this.standalone() },
-      maxWidth: '90vw',
-      positionStrategy: this.overlay
-        .position()
-        .flexibleConnectedTo(this.mainMenuButton())
-        .withPositions([new ConnectionPositionPair({ originX: 'end', originY: 'top' }, { overlayX: 'start', overlayY: 'top' })])
-        .withDefaultOffsetX(10)
-    });
+    ghsOpenMainMenu(this.dialog, this.overlay, this.mainMenuButton(), menu !== undefined ? menu : SubMenu.main, this.standalone());
   }
 
   openEventEffects(eventMenu: boolean = true) {

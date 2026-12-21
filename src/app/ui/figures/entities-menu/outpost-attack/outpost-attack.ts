@@ -20,6 +20,7 @@ import { Building } from 'src/app/ui/figures/party/buildings/buildings';
 import { BuildingsListComponent } from 'src/app/ui/figures/party/buildings/list/buildings-list';
 import { PartySheetDialogComponent } from 'src/app/ui/figures/party/party-sheet-dialog';
 import { WorldMapComponent } from 'src/app/ui/figures/party/world-map/world-map';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsFloorPipe, GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
@@ -29,6 +30,7 @@ import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
   imports: [
+    HelpButtonComponent,
     NgClass,
     FormsModule,
     DragDropModule,

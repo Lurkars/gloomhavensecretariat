@@ -63,7 +63,7 @@
       }
       <h2><span [ghs-label]="'welcome'"></span></h2>
       @if (!gameManager.game.edition) {
-        <div class="container-row bordered">
+        <div class="container-row">
           <p [ghs-label]="'welcome.chooseEdition'"></p>
           <div class="editions">
             @for (editionData of gameManager.editionManager.editionsData() | trackUUID; track editionData._trackUUID) {
@@ -87,7 +87,7 @@
         </div>
       }
       @if (gameManager.game.edition) {
-        <div class="container-row bordered">
+        <div class="container-row">
           <div class="editions">
             <a tabclick class="edition selected" (click)="cancelCampaign(gameManager.game.edition)">
               @if (gameManager.editionManager.editionLogo(gameManager.game.edition)) {
@@ -148,6 +148,12 @@
         }
         <a tabclick class="add-characters" (click)="header.openMenu(SubMenu.character_add)">
           <span [ghs-label]="'hints.addCharacters'"></span>
+        </a>
+      </div>
+      <div class="container-row bordered">
+        <p [ghs-label]="'welcome.help.text'"></p>
+        <a tabclick class="settings-menu" (click)="openHelp()">
+          <span [ghs-label]="'welcome.help'"></span>
         </a>
       </div>
       <div class="container-row settings">

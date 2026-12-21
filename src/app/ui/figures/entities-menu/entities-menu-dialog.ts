@@ -43,6 +43,7 @@ import { EventCardAttackComponent } from 'src/app/ui/figures/event/attack/event-
 import { EventCardConditionComponent } from 'src/app/ui/figures/event/condition/event-card-condition';
 import { EventCardEffectComponent } from 'src/app/ui/figures/event/effect/event-card-effect';
 import { EntityIndexKeyComponent } from 'src/app/ui/figures/standee/entity-index-key/entity-index-key';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsMinZeroPipe, GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
@@ -55,6 +56,7 @@ import { ValueSignDirective } from 'src/app/ui/helper/ValueSign';
 
 @Component({
   imports: [
+    HelpButtonComponent,
     DragDropModule,
     NgClass,
     GhsLabelDirective,

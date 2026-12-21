@@ -1,0 +1,463 @@
+{
+  "help": {
+    "category": {
+      "start": "Getting started",
+      "scenario": "Playing a scenario",
+      "decks": "Decks",
+      "campaign": "Campaign",
+      "characters": "Characters",
+      "monsters": "Monsters",
+      "frosthaven": "Frosthaven outpost",
+      "multiplayer": "Multiple devices",
+      "data": "Data & backups",
+      "settings": "Settings",
+      "reference": "Reference",
+      "tips": "Tips & questions"
+    },
+    "topic": {
+      "firstScenario": {
+        "": "Your first scenario",
+        "intro": "GHS replaces the bookkeeping of the board game: HP dials, condition tokens, initiative, monster ability and attack modifier decks, element discs and the sheets. Map tiles and standees stay on the table. Your first scenario in ten steps:",
+        "steps": "<ol><li>Choose your edition on the welcome screen (later in %menu.main% &gt; <b>%campaign%</b>).</li><li><b>%character.add%</b> in the %menu.main%: add your characters and choose their level.</li><li><b>%scenario.set%</b>: choose the scenario. GHS adds the monsters of the first room and shows setup and special rules.</li><li>Set the initiative of every character: click the portrait and pick two digits, or <b>%character.abilities.cards.declareLongRest%</b>.</li><li>Click <b>%round.draw%</b> in the bottom left. GHS draws the monster ability cards and sorts all figures by initiative.</li><li>Take turns: the active figure is highlighted. Click its portrait or image to end its turn and start the next one.</li><li>Change HP and conditions in the entity menu: click a standee or the name of a character.</li><li>Draw attack modifiers: click the monster deck in the bottom right, characters use the deck button on their board.</li><li>When everybody acted, click <b>%round.next%</b> and continue with step 4.</li><li>Open doors and sections in the scenario dialog (click the scenario name in the footer) and finish the scenario there with <b>%scenario.finish.success%</b> or <b>%scenario.finish.failure%</b>.</li></ol>",
+        "hints": "Not sure what to do next? The hints next to the %menu.main% button always show the next step, click them to open the matching menu. Every change can be undone in the %menu.main% or with Ctrl+Z.",
+        "start": "Start small: almost every feature can be switched on or off in %settings%, so you can begin with the basics and add more (e.g. character ability cards or items) later."
+      },
+      "screen": {
+        "": "The screen at a glance",
+        "header": "<b>Header (top):</b> on the left the %menu.main% button %game.gameIcon:menu% with the hints for the next step and the server connection icon. In the middle, depending on your settings, the %scenario.eventEffects% button, the party sheet button with the party name, the pets button (Frosthaven) and the game clock. On the right the six elements.",
+        "board": "<b>Board (middle):</b> all figures in turn order: characters with their summons, monsters with stat card, ability card and standees, and objectives. With enough space the figures are shown in several columns.",
+        "footer": "<b>Footer (bottom):</b> on the left <b>%round.draw%</b> / <b>%round.next%</b> with the round counter and the round clock, the loot deck and challenge deck (Frosthaven) slide up next to it. In the middle the %entities.event.entities% button %game.gameIcon:entities%, the scenario name (click: scenario dialog), the level panel and active scenario rules. On the right the monster attack modifier deck (m), the ally deck (A) and, if enabled, the deck of the active character. Click the letter below a deck to collapse it.",
+        "menu": "The %menu.main% (also Esc) contains %state.undo% / %state.redo%, %scenario.set%, %section%, %monster.add%, %character.add%, %objective.add%, %campaign%, %settings%, %datamanagement%, %server.menu.connect%, %about% and this help. Warnings at the top of the menu point to problems, e.g. edition data that was not loaded."
+      },
+      "controls": {
+        "": "Controls: click, long press, drag",
+        "click": "<b>Click (tap)</b> is the main action, e.g. a portrait ends a turn, a standee opens its menu.",
+        "double": "<b>Double click (long press)</b> is the second action of many elements, e.g. remove a condition from the board, open the initiative dialog during a round or force an action that is not allowed right now. On touch screens a long press replaces the double click (setting <b>%settings.pressDoubleClick%</b>). This help writes it as \"double click (long press)\".",
+        "drag": "<b>Drag</b> left or right over a value to change it quickly: HP, XP and loot on the character board, and over the portrait for the initiative. With the mouse the scroll wheel works too (hold Shift for steps of 5). Figures can be reordered with drag &amp; drop.",
+        "zoom": "Zoom with %game.gameIcon:zoom-in% / %game.gameIcon:zoom-out% in the %settings%, with the keys + and - or with two fingers. F switches to fullscreen, ? shows all keyboard shortcuts."
+      },
+      "undo": {
+        "": "Undo, redo & log",
+        "undo": "Every change in GHS can be undone: use <b>%state.undo%</b> and <b>%state.redo%</b> at the top of the %menu.main% (they show what will be undone) or Ctrl+Z / Ctrl+Y.",
+        "dialog": "The icon between them opens the undo dialog. Click an entry of the history twice to jump directly to that state. The <b>log</b> lists every change, undo and redo with time and round, also changes of other players via the server. It is filtered to the current campaign and stores no game state, so it can be much longer than the undo history.",
+        "server": "With a server connection, undo and redo are locked for a moment after a change of another player, so you do not undo their change by accident."
+      },
+      "boxToApp": {
+        "": "From the box to the app",
+        "intro": "Where the components of the board game are in GHS:",
+        "table": "<table><tr><td><b>HP dials, condition tokens</b></td><td>Entity menu (click a standee or the name of a character), conditions are shown on the board</td></tr><tr><td><b>Initiative, turn order</b></td><td>Portrait of the character, sorted after %round.draw%</td></tr><tr><td><b>Element board</b></td><td>Top right in the header</td></tr><tr><td><b>Monster stat sleeves, ability decks</b></td><td>Stat card and ability card of each monster</td></tr><tr><td><b>Monster and ally modifier decks</b></td><td>Bottom right in the footer (m, A)</td></tr><tr><td><b>Character modifier decks, perks</b></td><td>Deck button on the character board, perks on the character sheet</td></tr><tr><td><b>Loot deck</b></td><td>Bottom left in the footer</td></tr><tr><td><b>Character sheets</b></td><td>Character sheet button on the character board</td></tr><tr><td><b>Party and campaign sheet</b></td><td>Party sheet button in the header</td></tr><tr><td><b>Event decks</b></td><td>%scenario.eventEffects% in the header</td></tr><tr><td><b>Outpost: calendar, buildings, town guard deck</b></td><td>Frosthaven campaign sheet</td></tr><tr><td><b>Map tiles, standees, overlays</b></td><td>Stay on the table, GHS tracks the standees by their number</td></tr></table>"
+      },
+      "editions": {
+        "": "Editions & campaign mode",
+        "welcome": "On the first start GHS shows a welcome screen: choose your edition to start a campaign, then set %party.campaignMode% (and the 2nd printing for Frosthaven). Or start a casual game by adding characters directly. <b>%hints.addAdditionalContent%</b> enables additional editions.",
+        "change": "Change the edition later in %menu.main% &gt; <b>%campaign%</b>. Play a campaign always with its own edition and not with <b>%edition.all%</b>: with all editions mixed GHS cannot apply edition-specific rules, e.g. the item shop stays empty.",
+        "campaignMode": "<b>%party.campaignMode%</b> follows the campaign rules: only unlocked scenarios can be played, rewards and unlocks are tracked. Without it (free play) you can play any scenario. You can switch at any time without losing data, scenarios finished in free play are tracked separately."
+      },
+      "yourData": {
+        "": "Where your game is stored",
+        "local": "GHS saves everything automatically in your browser, without account. The data belongs to this device and browser profile only.",
+        "incognito": "%game.gameIcon:warning% <b>Do not use a private or incognito window:</b> the browser deletes all data when it is closed.",
+        "backup": "To keep your game safe or move it to another device: export it in %datamanagement%, enable automatic backups, or connect to a server, which keeps the game and syncs all devices."
+      },
+      "addCharacters": {
+        "": "Adding characters",
+        "add": "Open <b>%character.add%</b> in the %menu.main%. Choose the level (1-9) at the top, filter by name and check <b>%edition.all%</b> to list the characters of all editions. <b>%character.remove%</b> takes characters out of the party, <b>%character.removeAll%</b> removes all of them.",
+        "locked": "Locked characters are shown as ???. Click <b>%character.unlock%</b> twice to unlock one, or <b>%character.unlockAll%</b> for a whole edition. In campaign mode, scenario rewards unlock characters automatically. Unlocked characters are listed in %datamanagement% &gt; <b>%datamanagement.unlocks%</b>.",
+        "retire": "%game.gameIcon:warning% <b>Removing is not retiring.</b> A removed character simply leaves the party, without prosperity, returned items or an entry on the campaign sheet. To retire a character, use <b>%character.progress.retirement%</b> in the personal quest of the character sheet.",
+        "envelope": "Hidden characters (e.g. of Envelope X): enable the envelope in %datamanagement% &gt; <b>%datamanagement.editionDataUrls%</b>, then type the complete secret phrase into the search box of %character.add% (not case-sensitive)."
+      },
+      "setScenario": {
+        "": "Choosing a scenario",
+        "choose": "Open <b>%scenario.set%</b> in the %menu.main%, choose the edition and filter by number or name. Solo scenarios and random dungeons have their own groups. The list shows which scenarios are finished, blocked or locked. In campaign mode only unlocked scenarios are listed: <b>%scenario.filterSuccess%</b> hides the finished ones and <b>%scenario.manual.add%</b> unlocks scenarios by number.",
+        "setup": "GHS adds the monsters of the first room and shows the <b>%scenario.setup%</b> (monsters, standees, overlays) and the special rules. A locked or blocked scenario shows its <b>%scenario.requirements%</b> first, you can start it anyway.",
+        "more": "<b>%spoiler.all%</b> shows the names of unrevealed scenarios, the flow chart button shows the unlock tree. For an own encounter choose <b>%scenario.custom%</b> and add monsters with <b>%monster.add%</b> (with %monster.showBoss% and %monster.showHidden%). <b>%scenario.reset%</b> starts the running scenario again."
+      },
+      "scenarioLevel": {
+        "": "Scenario level & solo",
+        "level": "GHS calculates the scenario level from the character levels (average divided by 2, rounded up). The level panel in the footer shows the resulting trap damage, gold conversion, bonus XP and hazardous terrain. Click it (or X) for the level dialog: switch off <b>%settings.levelCalculation%</b> to set the level (0-7) yourself, <b>%settings.levelAdjustment%</b> raises or lowers the calculated level (difficulty) and <b>%settings.bonusAdjustment%</b> changes only the level used for gold and bonus XP. <b>%settings.playerCount%</b> uses a fixed number of characters for all calculations, e.g. when not every character is managed in GHS. These values are kept per campaign.",
+        "solo": "<b>%game.solo%</b> is for one player controlling several characters. Gloomhaven raises the level of monsters and traps by 1 (gold and bonus XP stay), Frosthaven and Gloomhaven 2nd edition add 1 to the average character level before dividing. With five or more characters, <b>%settings.ge5Player%</b> applies the rules for more players, <b>%settings.ge5Player.capped%</b> still uses C=4 for calculations."
+      },
+      "sections": {
+        "": "Doors, rooms & sections",
+        "rooms": "Rooms and sections that can be opened next are shown in the footer. Click one to open it: GHS adds its monsters and standees and shows its rules. You also find them in the scenario dialog (click the scenario name). Before the first round a click opens the scenario dialog instead. The %game.gameIcon:scenario/treasure% icon next to the scenario name lists the treasures of the scenario, it is highlighted while treasures are not looted yet.",
+        "menu": "%menu.main% &gt; <b>%section%</b> lists the sections of the scenario, <b>%scenario.showAllSections%</b> those of the whole edition. Sections that finish the scenario are marked with a conclusion icon. If a section continues with another scenario, GHS offers to switch to it."
+      },
+      "initiative": {
+        "": "Initiative & drawing",
+        "set": "Before %round.draw%, click the portrait of a character to open the initiative dialog: pick two digits or <b>%character.abilities.cards.declareLongRest%</b> (99). You can also type into the initiative field or drag left or right over the portrait. During the round, a double click (long press) on the portrait opens the dialog again.",
+        "hidden": "Initiatives entered by other players (via server or the page /initiative) are shown as ?? until %round.draw%. With ability cards enabled, the portrait opens the cards and the leading card sets the initiative.",
+        "draw": "When all initiatives are set, click <b>%round.draw%</b> in the bottom left (or N). GHS draws an ability card for every monster type and sorts all figures by initiative."
+      },
+      "turns": {
+        "": "Turns & rounds",
+        "active": "The active figure is highlighted. Click its portrait or image (or Tab) to end its turn and start the next one, click again to undo. Finished figures are greyed out. Expiring conditions and effects like wound are applied at the start and end of the turn.",
+        "order": "Without <b>%settings.initiativeRequired%</b> or without monster ability cards, sort the figures by drag &amp; drop.",
+        "next": "When all figures acted, click <b>%round.next%</b>. Elements wane and the next round starts with the initiatives. The round clock next to the button shows the time of the round and the time in between.",
+        "hints": "GHS shows a hint when something is missing, e.g. initiatives, selected ability cards, battle goals or figures that did not act yet. Without monsters left it asks whether the scenario was successful, with all characters exhausted it offers a restart or failure."
+      },
+      "entityMenu": {
+        "": "HP, conditions & the entity menu",
+        "open": "Click a standee, summon, objective or the name or bars of a character to open its menu. Enter opens it for the active figure.",
+        "content": "<ul><li><b>HP</b> and max HP with plus and minus (also arrow keys), the skull kills a standee or exhausts a character.</li><li><b>Conditions:</b> click to add or remove, also bless, curse, empower and enfeeble for the attack modifier decks.</li><li><b>Shield and retaliate</b> (this round or persistent) and taunt, if enabled.</li><li><b>Monsters:</b> normal or elite, standee number, newly summoned, catch as pet (Frosthaven).</li><li><b>Characters:</b> XP, loot, level, absent, tokens, form and special actions, link to the character sheet.</li><li><b>Traps:</b> %entities.trap.dialog%.</li></ul>",
+        "board": "Conditions, immunities and markers are shown on the board, a double click (long press) removes them there. Standees of the active monster glow, a double click (long press) on a standee marks it as done."
+      },
+      "characterBoard": {
+        "": "The character board",
+        "values": "<b>XP and loot:</b> click adds 1, double click (long press) subtracts 1, or drag over the value. <b>HP:</b> drag over the value, a double click switches between damage and HP.",
+        "buttons": "The buttons on the right show the attack modifier deck of the character below the board, the battle goals, the items, add a summon (+) and open the character sheet. The icon above the summons opens the %entities.event.entities% for the character and its summons. The form icon next to the name switches forms.",
+        "fullview": "With <b>%settings.characterFullView%</b>, a double click on the character sheet button opens a full view of board and sheet, e.g. for the own device of a player."
+      },
+      "entitiesMenu": {
+        "": "Changing many figures & event effects",
+        "entities": "The <b>%entities.event.entities%</b> %game.gameIcon:entities% (footer) changes several figures at once: filter by %entities.filter.all%, %entities.filter.character%, %entities.filter.monster%, %entities.filter.objectives%, %entities.filter.allies% or %entities.filter.enemies%, or pick single figures and standees, then apply HP, conditions, shield, retaliate and more.",
+        "effects": "<b>%scenario.eventEffects%</b> %game.gameIcon:event-effects% (header) applies effects of event cards and other sources: <b>%scenario.eventEffects.progress%</b> (XP, gold, resources, checkmarks) and <b>%scenario.eventEffects.campaign%</b> (prosperity, reputation, inspiration, morale). It also draws events, random item designs and random scenarios, and starts outpost attacks. A double click on one of the two buttons opens the other menu."
+      },
+      "summons": {
+        "": "Summons",
+        "add": "Click + on the character board to add a summon: choose color and number of the token and a summon of the character, or enter a name. With ability cards, the played cards add their summons automatically.",
+        "turns": "New summons skip their first turn. With <b>%settings.activeSummons%</b>, the summons act one after the other at the start of the character turn: a double click (long press) on a summon toggles its active state, a double click on the portrait ends all summon turns."
+      },
+      "absent": {
+        "": "Absent players",
+        "what": "A player missing for a session? Mark the character as <b>%character.absent%</b> instead of removing it: click the name in the character sheet or use the entity menu. The name is struck through and the character is skipped. <b>%settings.hideAbsent%</b> hides absent characters (H).",
+        "rewards": "Absent characters get no scenario rewards. In the summary you can toggle them present if they should get XP anyway."
+      },
+      "elements": {
+        "": "Elements",
+        "round": "<b>During a round</b> click an inert element to infuse it (it becomes strong at the end of the turn), click a strong or waning element to consume it. A double click (long press) switches between strong and waning.",
+        "between": "<b>Between rounds</b> a click cycles inert, strong, waning, a double click goes the other way. Keys 1-6 change the elements too. Elements wane automatically at the end of the round, and with interactive abilities you can infuse or consume them directly on the monster ability card."
+      },
+      "objectives": {
+        "": "Objectives & escorts",
+        "add": "Scenarios add their objectives automatically. Use %menu.main% &gt; <b>%objective.add%</b> for an objective or <b>%escort.add%</b> for an escort, <b>%objective.remove%</b> removes them.",
+        "use": "An objective works like a monster group: add standees with <b>%objective.addEntity%</b> and set HP, conditions and initiative. Escorts are allies of the party. In its menu you set name, marker, the attack modifier deck it uses and its actions."
+      },
+      "abilityCards": {
+        "": "Playing with ability cards",
+        "enable": "With <b>%settings.characterAbilityCards%</b>, every character plays its ability cards in GHS. Click the hand size on the character board to manage the cards.",
+        "play": "<ol><li><b>Choose your hand</b> according to the hand size.</li><li>Each round <b>select 2 cards</b>, the leading card sets the initiative (<b>%character.abilities.cards.switch%</b>), or declare a long rest.</li><li>On your turn <b>play a half</b> of a card (click it again for the default action, Attack 2 / Move 2), then the other card. Cards go to the discard, lost or active pile automatically.</li><li>With less than 2 cards take a <b>%character.abilities.cards.shortRest%</b> or a long rest.</li></ol>",
+        "more": "The icons on a card move it to another pile, e.g. to fix a mistake. <b>%character.abilities.cards.editDeck%</b> adds or removes cards of the deck. With <b>%settings.interactiveAbilities%</b>, click the highlighted abilities to apply them. A double click (long press) on the hand size disables ability cards for a single character."
+      },
+      "scenarioDialog": {
+        "": "The scenario dialog",
+        "open": "Click the scenario name in the footer to open the scenario dialog, a double click opens the <b>%scenario.recap%</b> of all revealed texts.",
+        "content": "<ul><li>Level, treasures (loot a treasure for a character) and the Forteller narration, if linked.</li><li>Doors and sections to open, drawn random monster cards and random dungeon sections.</li><li>The <b>%scenario.setup%</b>, the scenario rules and links to %entities.event.entities% and %scenario.eventEffects%.</li><li>Round resets to correct the round counter.</li><li><b>%scenario.finish.success%</b>, <b>%scenario.finish.failure%</b>, <b>%scenario.cancel%</b> (no rewards) and <b>%scenario.reset%</b>.</li></ul>"
+      },
+      "finishScenario": {
+        "": "Finishing a scenario",
+        "finish": "Finish the scenario in the scenario dialog with <b>%scenario.finish.success%</b> or <b>%scenario.finish.failure%</b> (Shift+F). Adding a conclusion section finishes the scenario with that conclusion.",
+        "summary": "The summary lists per character: loot, gold, resources, XP gained, bonus XP (4 + 2x level on success), challenge and reward XP, treasures, items to distribute and battle goal checkmarks. Click the icon next to a name to exclude an absent character. Below are all campaign rewards: unlocked scenarios, achievements, stickers, calendar sections and more.",
+        "apply": "<b>%scenario.summary.apply%</b> applies everything to characters and campaign. Warnings help with special cases: an already finished scenario (<b>%scenario.summary.alreadyWarning.ignore%</b>), free play (<b>%scenario.summary.casualWarning.campaignRewards%</b>) or <b>%scenario.summary.conclusionWarning%</b>, when the conclusion section is missing.",
+        "stats": "<b>%scenario.stats.toggle.show%</b> shows damage, kills, heals and loot of the scenario (setting %settings.scenarioStats%). After a scenario GHS reminds you to back up your game."
+      },
+      "amDeck": {
+        "": "Attack modifier decks",
+        "monster": "The monster deck (m) and the ally deck (A) are in the bottom right. Click a deck to draw (after %round.draw%), the counter shows the remaining cards and a shuffle icon shows when the deck will be shuffled. The small buttons draw with advantage or disadvantage, show the deck fullscreen or open the deck dialog. Keys: M draws for the active figure, A and D with advantage and disadvantage.",
+        "character": "Every character has an own deck: the deck button on the character board shows it below the board. Rolling modifiers are chained automatically. Perks on the character sheet build the deck.",
+        "bless": "In the deck dialog, + and - next to <b>%game.attackModifiers.types.bless%</b>, <b>%game.attackModifiers.types.curse%</b> and the extra -1 cards shuffle cards in or remove them, for characters also <b>%game.attackModifiers.types.empower%</b> and <b>%game.attackModifiers.types.enfeeble%</b>. Drawn blesses and curses leave the deck automatically. The entity menu adds them as well.",
+        "dialog": "Click a drawn card or the gear icon to open the deck dialog: <b>%game.cards.revealAll%</b> / <b>%game.cards.coverAll%</b>, reveal single cards and keep them revealed, <b>%game.cards.shuffle%</b> (double click: only the upcoming cards), <b>%game.cards.removeDrawnDiscards%</b> and <b>%game.cards.edit%</b> to add, remove, reorder or restore cards. In Buttons &amp; Bugs, <b>%game.cards.edit.toggleBB%</b> shows the dice table."
+      },
+      "lootDeck": {
+        "": "Loot deck",
+        "what": "Frosthaven scenarios set up the loot deck automatically, it slides up in the bottom left. <b>%settings.alwaysLootDeck%</b> uses it in other editions too.",
+        "draw": "Click the deck (or L) when a character loots. With <b>%settings.applyLoot%</b> the active character gets the card, otherwise you choose the character. A random item card draws an item, which is equipped or sold with <b>%settings.applyLootRandomItem%</b>. The loot button on the character board lists the loot of the character.",
+        "dialog": "The deck dialog works like the attack modifier dialog. In addition <b>Show Loot Table</b> sets how many cards of each type the deck contains (<b>Apply Loot Table</b>), loot card enhancements of the campaign are added there, and special loot cards of scenario rewards can be toggled."
+      },
+      "campaignMenu": {
+        "": "Campaign menu & several campaigns",
+        "menu": "%menu.main% &gt; <b>%campaign%</b> is the start for everything between scenarios: edition, %party.campaignMode%, <b>%campaign.party%</b>, <b>%campaign.sheet%</b>, <b>%campaign.map%</b>, <b>%scenario.chart%</b>, <b>%campaign.items%</b>, <b>%campaign.battleGoals%</b>, <b>%game.events.deck.setup%</b>, the character sheets, <b>%campaign.enhancements%</b> and <b>%edition.conditions%</b> (use conditions of other editions).",
+        "multiple": "GHS manages several campaigns (parties) side by side. In <b>%campaign.campaignManagement%</b> at the bottom of the menu switch between them, name the current one, remove one (click twice) or <b>%campaign.campaignManagement.add%</b>. <b>%campaign.campaignManagement.reset%</b> clears the progress of the current campaign. While a scenario is running, campaigns cannot be switched."
+      },
+      "globalCampaign": {
+        "": "Global campaign management",
+        "what": "The global campaign management collects the progress of the whole campaign that is not printed on the party sheet: scenarios, conclusions, prosperity, achievements, items, treasures, players and retired characters.",
+        "open": "Open it with %menu.main% &gt; %campaign% &gt; <b>%campaign.sheet%</b> or with the headline at the top of the party sheet.",
+        "scenarios": "<b>%party.campaign.scenarios%:</b> click a title for its popup, the lock for missing requirements, the conclusion icon for rewards. Mark scenarios successful (double click to force), remove them or <b>%party.campaign.scenarios.unlock%</b> by number. <b>%party.campaign.scenarios.conclusions%</b> lists finished conclusion sections, <b>%party.campaign.scenarios.addConclusion%</b> adds one manually.",
+        "contents": "<ul><li><b>Prosperity:</b> click a tick to set it. Retirements and rewards add it automatically.</li><li><b>Donations</b> to the Sanctuary of the Great Oak (Gloomhaven, Crimson Scales).</li><li><b>%party.campaign.achievements%</b> with autocomplete.</li><li><b>%party.campaign.items%</b> and <b>%party.campaign.treasures%</b> by number.</li><li><b>%party.campaign.players%</b> with their previous characters: click to open the sheet, double click to replay a character set aside.</li><li><b>%party.campaign.retirements%</b>: view, edit (double click) or <b>%party.campaign.retirements.reactivate%</b>.</li><li>Time played and statistics of the campaign.</li></ul>",
+        "setting": "The sheet needs the setting <b>%settings.partySheet%</b>."
+      },
+      "statistics": {
+        "": "Statistics",
+        "record": "With <b>%settings.scenarioStats%</b> GHS records per character what happens in a scenario: damage dealt and received, heals, kills of normal, elite and boss monsters, exhaustion, loot, resources, XP, treasures and the same for summons. Every attempt of a scenario is kept with level and rounds.",
+        "open": "The %game.gameIcon:stats% icon opens <b>%scenario.stats%</b>: on the campaign sheet for the whole campaign, on the character sheet for one character, and next to a finished scenario in the scenario list of the campaign sheet or in the flow chart for this scenario. There you switch between its attempts. Totals and maximum values are shown per character and for the party."
+      },
+      "partySheet": {
+        "": "Party sheet",
+        "open": "Open the party sheet with the party name in the header, %campaign% &gt; <b>%campaign.party%</b> or P. Its layout follows the edition: Gloomhaven party sheet, Frosthaven campaign sheet or Gloomhaven 2nd edition sheet. At the bottom, <b>%party.campaign.sheet.enable%</b> switches to the Frosthaven sheet, e.g. to use the outpost in another edition.",
+        "gh": "The Gloomhaven sheet tracks the campaign, party name (create or remove campaigns next to it), location, notes, <b>%scenario.rewards.partyAchievements%</b> and <b>%party.reputation%</b> from -20 to 20 with the resulting shop price modifier. Links lead to the map and the flow chart, the headline to the global campaign management."
+      },
+      "gh2eSheet": {
+        "": "Gloomhaven 2nd edition sheet",
+        "sheet": "<ul><li>Party name, <b>%party.inspiration%</b>, notes and prosperity. Ticks with a section show it, click the section to read it (double click to force).</li><li><b>Faction reputation</b> from -10 to 20 per faction. Values above 12 stay locked until the faction is unlocked (double click to force).</li><li><b>Imbuement</b> track with its sections, it adds prosperity ticks too.</li><li><b>Great Oak donations:</b> every 5 donations add a prosperity tick.</li></ul>",
+        "imbuement": "Monster imbuement (appendix F) is chosen in %scenario.eventEffects%."
+      },
+      "events": {
+        "": "Event cards",
+        "types": "With <b>%settings.events%</b> GHS manages the event decks of your edition: road and city events, summer and winter road and outpost events and boat events in Frosthaven, rift events in Forgotten Circles. With <b>%settings.eventsDraw%</b> the road event is drawn when the scenario is set.",
+        "draw": "Draw events in %scenario.eventEffects%. Choose an option (requirements like traits or reputation are checked), then <b>%game.events.accept%</b> applies the effects or <b>%game.events.accept.notApply%</b> only marks the card as resolved. Effects with a choice open <b>%game.events.distribution%</b>.",
+        "decks": "<b>%game.events.deck.setup%</b> (campaign menu) shows each deck with its cards: draw, add and shuffle, remove cards, reset outcomes, search by number or <b>%game.events.deck.allTypes%</b>. Scenario rewards add and remove event cards automatically."
+      },
+      "forteller": {
+        "": "Forteller narration",
+        "what": "Forteller is the narration app for Gloomhaven and Frosthaven (an account with the narration is required). GHS links scenarios, sections and event cards to their narration, so the matching text is one click away.",
+        "setup": "<ol><li>Open your campaign on forteller.gg and copy the address of any of its pages (forteller.gg/play/...). GHS keeps only the campaign part of the link.</li><li>Paste it in %menu.main% &gt; <b>%settings%</b> &gt; <b>%settings.gamerules%</b> &gt; <b>%settings.forteller%</b> next to the edition. Only editions with Forteller narration are listed.</li></ol>The link is stored on this device only, so every player can use their own Forteller account.",
+        "use": "The %game.gameIcon:forteller% button (<b>%settings.forteller.open%</b>) opens the narration in a new tab: in the scenario dialog next to the scenario name and every section, in the section dialog and on drawn event cards. Without a link the buttons are hidden."
+      },
+      "mapChart": {
+        "": "World map & flow chart",
+        "map": "<b>%campaign.map%</b> %game.gameIcon:map% (campaign menu, party sheet or G) shows the stickers of the unlocked scenarios, click one for setup, start, completion and treasures. <b>%campaign.map.highlighting%</b> (H) makes them stand out. Frosthaven campaign stickers are placed automatically by event conclusions.",
+        "chart": "The <b>%scenario.chart%</b> %game.gameIcon:chart% (C) shows how scenarios unlock each other, the <b>%scenario.chart.legend%</b> explains the states. Outside campaign mode only known scenarios are shown, a double click on the campaign mode toggle shows the full chart with spoilers."
+      },
+      "items": {
+        "": "Items & shop",
+        "list": "<b>%campaign.items%</b> shows the items available in the shop. Search by name or number and filter with <b>Only affordable Items</b> or <b>Only owned Items</b>. Searched items that are not unlocked yet appear face down: reveal one to <b>Unlock Item</b>.",
+        "buy": "Characters buy items on their character sheet in the shop: the price (with reputation) is deducted, a double click on buy forces it. Items can also be added without costs (e.g. rewards), sold for half the price or shared (house rule). In Frosthaven the trading post limits purchases per outpost phase. Click an item name to equip it.",
+        "slots": "GHS checks the slots: one head, body and legs item, two one-handed or one two-handed item, and small items up to half the level (rounded up). With <b>%settings.characterItems%</b>, the items button on the character board marks items as used or refreshed during the scenario."
+      },
+      "characterSheet": {
+        "": "Character sheet",
+        "open": "Open the character sheet with the portrait button on the right of the character board, with %campaign% &gt; <b>%campaign.character%</b> or S in the entity menu.",
+        "content": "<ul><li>Name (click the title to toggle absent), level grid (click to set the level), XP and gold with notes.</li><li>Resources and <b>%character.progress.resources.move%</b> in Frosthaven, traits.</li><li><b>%character.progress.perks%</b>, <b>%character.progress.masteries%</b>, battle goal checkmarks and <b>%character.progress.personalQuest%</b>.</li><li>Items, player name and player number (sorting and the standalone pages), statistics.</li><li>Retirements and <b>%character.progress.perks.extra%</b>, <b>%character.setAside%</b> (replay it later from the campaign sheet), export and import of a single character.</li></ul>",
+        "lock": "The lock icon in the corner protects the sheet from accidental changes. A button switches between the Gloomhaven and the Frosthaven layout, RPG characters have their own sheet with attributes, talents and skills. In editions with donations you donate to the Sanctuary here, before the scenario starts."
+      },
+      "perks": {
+        "": "Perks & masteries",
+        "count": "GHS counts the available perk marks: one per level above 1, one per 3 battle goal checkmarks (up to 6), one per previous retirement of the player (<b>%character.progress.perks.extra%</b>) and one per mastery (Frosthaven). A warning shows when too many perks are checked.",
+        "deck": "Perks build the attack modifier deck of the character. During a scenario they are locked, because a change rebuilds and shuffles the deck: a double click (long press) on a checkbox changes it anyway."
+      },
+      "battleGoals": {
+        "": "Battle goals",
+        "draw": "With <b>%settings.battleGoals%</b>, every character draws battle goals before the first round with the button on the character board: 2 cards in Gloomhaven and Jaws of the Lion, 3 in Frosthaven and Gloomhaven 2nd edition. Pick one. GHS reminds you before the round if a goal is missing.",
+        "check": "In the scenario summary, record 0, 1 or 2 checkmarks. Every 3 checkmarks give a perk mark. <b>%campaign.battleGoals%</b> in the campaign menu chooses which battle goal cards are used."
+      },
+      "enhancements": {
+        "": "Ability cards & enhancements",
+        "cards": "Click the ability cards on the character sheet to see all cards of the class (<b>%character.abilities.show%</b>). On a level up, <b>%character.abilities.pickCard%</b>. A double click on a card adds it to or removes it from the deck, warnings show invalid decks.",
+        "enhance": "In the enhancement view, click a slot of a card to add an enhancement (double click removes one). GHS shows base costs, previous enhancements, enhancer bonus and total, and deducts the gold.",
+        "calc": "The <b>%campaign.enhancements%</b> (campaign menu or the page /calc) calculates costs without a character."
+      },
+      "personalQuest": {
+        "": "Personal quest & retirement",
+        "quest": "In <b>%character.progress.personalQuest%</b> on the character sheet, select the quest or <b>%character.progress.personalQuest.draw%</b>. Requirements have counters to fill in, many are tracked automatically (switch it off per quest). Quests show what they unlock.",
+        "retire": "When the quest is complete, click <b>%character.progress.retirement%</b> (double click forces it earlier). With <b>%settings.applyRetirement%</b> a dialog applies the retirement: prosperity, events, sections and unlocks, in Frosthaven and Gloomhaven 2nd edition resources to the supply or inspiration for an extra quest. Items return to the shop and the character moves to the retired characters of the campaign.",
+        "trials": "Frosthaven trials (<b>%settings.fhTrials%</b>): enter the trial card in the personal quest area, its effect is applied automatically."
+      },
+      "specialActions": {
+        "": "Special actions of characters",
+        "what": "Some characters have own mechanics, e.g. tokens, songs, modes or permanent bonuses. GHS shows them as small icons at the character, click one to toggle it. Most last until switched off, some end with the round, and some apply effects like XP or heal automatically.",
+        "examples": "Examples: Blinkblade time tokens, Banner Spear banners, the Prism modes, resonance tokens of the Shards, active song of the Music Note, mech suit of the Demolitionist, Nightfall of the Eclipse. Special actions also appear in the entity menu of the character."
+      },
+      "monsterStats": {
+        "": "Monsters & standees",
+        "standees": "Each monster shows its stat card. The + buttons add standees: white for normal, yellow for elite, red for boss. Choose the number, the summon icon adds a newly summoned standee. Number and type can be changed in the entity menu. With automatic standees, opened rooms add their standees.",
+        "name": "Click the monster name for the stats of all levels. There you make the monster an <b>%game.ally%</b>, set it <b>%game.allied%</b> or dormant and see special scenario rules. Click the level on the stat card to change it for this monster only. Click the image to start or end its turn.",
+        "remove": "%menu.main% &gt; <b>%monster.remove%</b> removes monsters, also <b>%monster.removeAll%</b> or <b>%monster.removeUnused%</b> (monsters without standees)."
+      },
+      "monsterAbilities": {
+        "": "Monster ability cards",
+        "draw": "With %round.draw%, every monster type gets an ability card with initiative and actions, values are calculated with the stats. Bosses use their own deck. Click a card for the deck dialog, double click to read a single card.",
+        "interactive": "With <b>%settings.interactiveAbilities%</b>, summons and element actions are highlighted on the card: select them and apply them for the listed standees below the card.",
+        "deck": "The deck dialog offers <b>%game.cards.revealAll%</b>, <b>%game.cards.shuffle%</b>, <b>%game.cards.keepRevealed%</b>, <b>%game.cards.edit%</b>, <b>%game.cards.drawAnother%</b> and <b>%game.cards.drawExtra%</b> (own card for a monster that shares its deck).",
+        "random": "Random monster cards and random dungeons: the drawn card is shown in the scenario dialog, click it to view it."
+      },
+      "fhSheet": {
+        "": "Frosthaven campaign sheet & resources",
+        "sheet": "The Frosthaven campaign sheet is the party sheet in Frosthaven (or <b>%party.campaign.sheet.enable%</b> in other editions). It tracks calendar, party name, <b>%party.campaign.sheet.supply%</b>, <b>%party.inspiration%</b>, <b>%party.campaign.sheet.totalDefense%</b>, soldiers, morale, town guard perks, stickers, buildings and the town guard deck. The headline opens the global campaign management.",
+        "resources": "Click the label of the <b>%party.campaign.sheet.supply%</b> to edit the nine resources: lumber, metal and hide (materials) and the six herbs. A character icon next to <b>%character.progress.resources.move%</b> moves all resources of that character to the supply. <b>%campaign.resources%</b> in the campaign menu shows the resources of supply and characters.",
+        "printing": "If you own the second printing, enable <b>%settings.fhSecondEdition%</b> for Frosthaven in the campaign menu or on the welcome screen. Some differences cannot be detected, so GHS needs to know."
+      },
+      "fhBuildings": {
+        "": "Buildings, garden & stables",
+        "list": "<b>%party.campaign.sheet.buildings%</b> lists number, level, state, costs, effects and interactions of every building. Click a name to switch between normal, damaged and wrecked (double click forces).",
+        "build": "Click the build, upgrade, repair or rebuild icon and confirm: GHS deducts the resources (choose what pays \"any\" costs, discounts are applied). With <b>%settings.applyBuildingRewards%</b> rewards like prosperity, soldiers or sections are applied. A double click (long press) on the icon builds without costs, a double click on the level downgrades.",
+        "garden": "<b>Garden</b> (building 24, <b>%settings.fhGarden%</b>): plant herbs, flip the garden card and harvest by hand or automatically when a week passes. <b>Stables</b> (building 88, <b>%settings.fhPets%</b>): catch pets in the entity menu of a monster, manage them with the pets button in the header and mark them active for the next scenario."
+      },
+      "fhCalendar": {
+        "": "Calendar & weekly sections",
+        "weeks": "The calendar shows all weeks with summer and winter. Click a week to set the current week. With <b>%settings.automaticPassTime%</b> a week passes after each scenario.",
+        "sections": "Double click (long press) a week to add or edit its sections. The lock icon protects the calendar, a double click on it allows adding or removing exactly one week. When a week passes, its sections are applied automatically (<b>%settings.automaticWeekSections%</b>), sections to read show a hint."
+      },
+      "fhOutpostAttack": {
+        "": "Outpost attacks",
+        "start": "Outpost events with an attack start it automatically. To start one manually, open %scenario.eventEffects% &gt; <b>%scenario.eventEffects.outpostAttack%</b> and enter attack value and targets.",
+        "attack": "The dialog shows the defense (with the morale bonus) and the targeted buildings. Drag buildings to change the order or use <b>%party.outpostAttack.filter.randomize%</b>. With intact barracks, choose soldiers for advantage. Draw from the <b>%party.campaign.townGuardDeck%</b> for each target: GHS marks the building damaged or wrecked. Continue with <b>%party.outpostAttack.next%</b> and apply with <b>%party.outpostAttack.finish%</b>. All connected devices follow the attack."
+      },
+      "fhTownGuard": {
+        "": "Morale, soldiers & town guard",
+        "list": "<ul><li><b>%party.morale%:</b> click the track to set it, the resulting defense is shown next to it.</li><li><b>%party.campaign.sheet.soldiers%:</b> click the next free soldier to train one (costs in the dialog), click a soldier to remove soldiers, double click sets the number without costs.</li><li><b>%party.campaign.sheet.townGuardPerks%:</b> check the marks, unlocked perks and their sections are shown.</li><li><b>%party.campaign.sheet.campaignStickers%:</b> most are added by rewards, add or remove others by name.</li><li><b>%party.campaign.townGuardDeck%:</b> add perk cards with %game.cards.edit% in the deck dialog.</li></ul>"
+      },
+      "fhCrafting": {
+        "": "Crafting & brewing",
+        "craft": "At the craftsman (building 34) characters craft items in their shop: the resource costs are deducted from the character or the supply. Potions can be distilled into a resource.",
+        "brew": "At the alchemist (building 35) characters brew potions from two herbs. The brewing table and grid show the known recipes, herbs are deducted automatically and a character can brew for another."
+      },
+      "fhExtras": {
+        "": "Challenges, trials & more",
+        "challenges": "<b>%settings.fhChallenges%</b>: draw challenge cards from the challenge deck in the bottom left before the first round, their effects are applied and their XP is part of the summary.",
+        "trials": "<b>%settings.fhTrials%</b>: each character draws a trial card, shown on the character sheet. With appendix F the favors replace them and are chosen in %scenario.eventEffects%.",
+        "crossover": "Frosthaven crossover characters (characters of other editions with Frosthaven perks and masteries) are additional content: enable them in %datamanagement% &gt; %datamanagement.editionDataUrls%."
+      },
+      "server": {
+        "": "Playing on several devices",
+        "what": "A GHS server shares one game between several devices in real time: every change is sent to all connected devices, e.g. so that each player follows the game on their own phone.",
+        "connect": "<ol><li>Open %menu.main% &gt; <b>%server.menu.connect%</b>.</li><li><b>%server.list.select%</b> fills in a public server, or enter host, port and secure connection of your own server.</li><li>Enter a <b>%server.code%</b> or <b>%server.code.uuid%</b>. Everybody with the same code joins the same game.</li><li>Click <b>%server.connect%</b>. A new code creates the game from your current game, an existing code loads the game of the server.</li></ol>",
+        "code": "On a public server the code identifies your game, it does not protect it: use a long code and share it only with your group. <b>%server.autoconnect%</b> connects on start, <b>%server.settings%</b> shares most settings (synced sections are marked with a sync icon)."
+      },
+      "connectionState": {
+        "": "Connection problems",
+        "icon": "The icon next to the %menu.main% button shows the connection, click it to reconnect or open the server menu. A warning icon shows the last error.",
+        "prevented": "If GHS is not connected to the configured server, game updates are prevented, so no changes get lost. Click <b>%server.connect%</b> to try again (check network, host, port and secure connection if it keeps failing), or <b>%server.force%</b> to play offline: these changes are discarded at the next reconnect. If the server rejects the game code, GHS does not reconnect automatically.",
+        "conflict": "Changes of several players at the same time are merged. If another player changed the same thing at the same moment, your change is not applied and GHS shows the game of the server."
+      },
+      "permissions": {
+        "": "Permissions & game codes",
+        "create": "The game code that created a game has full permissions. Connected with it, <b>%permissions.create%</b> adds more codes for the same game: <b>%permissions.all%</b> (cannot be changed later) or selected rights for characters, monsters, scenario, party, elements, round, level, decks and settings. Enter the new code and click <b>%permissions.save%</b>.",
+        "use": "Each player connects with the code of their permissions. Parts they may not change cannot be clicked, changes without permission are rejected by the server."
+      },
+      "otherDevices": {
+        "": "Pages for players & second devices",
+        "pages": "Add the path to the address of GHS and connect the page to the same server and game code:<ul><li><b>/initiative</b>: players enter their initiative on their phone, it is shown as ?? until %round.draw%.</li><li><b>/fullview</b>: board and character sheet of one character.</li><li><b>/am</b>: attack modifier decks only.</li><li><b>/loot</b>: the loot deck only.</li><li><b>/calc</b>: the enhancement calculator.</li></ul>",
+        "initiative": "On /initiative pick the character (double click opens a fixed page for it), type two digits and confirm with #, or use the long rest. It needs the permission for that character."
+      },
+      "selfHosting": {
+        "": "Own server & server details",
+        "host": "To run your own server, install Java 17 or newer and start the server jar from the ghs-server project. <b>Install latest client</b> in the server window makes GHS available in your local network. A client loaded via HTTPS needs a server with SSL, the included self-signed certificate is accepted once per device.",
+        "details": "A self-hosted server is private by default and only accepts the first game code. Servers limit unknown game codes per address and the size of a game. They can also store automatic backups and send commands (e.g. from external devices), which one connected client executes, marked with a small ° next to the connection icon.",
+        "editionData": "Additional edition data of other players is not loaded automatically, because it can contain scripts. The %menu.main% shows a warning, load or ignore it in %datamanagement%."
+      },
+      "exportImport": {
+        "": "Export, import & moving devices",
+        "export": "In %menu.main% &gt; <b>%datamanagement%</b>: <b>%datamanagement.exportGame%</b> saves the game as a file, <b>%datamanagement.exportDataDump%</b> saves everything (game, settings, history, backups). <b>%datamanagement.importFile%</b> imports any of these files, files of older versions are migrated automatically. Entries with (!) need a second click.",
+        "move": "To move to another device, export a data dump and import it there, or connect both devices to the same server and game code. Before sharing a file, disable <b>%settings.serverExportCode%</b>, it includes server code and credentials.",
+        "reset": "<b>%datamanagement.resetGame%</b> starts an empty game, the old game is kept in the game backups. <b>%datamanagement.exportSettings%</b> and <b>%datamanagement.resetSettings%</b> save or reset only the settings. <b>%datamanagement.clearAll%</b> deletes everything GHS stored on this device, including all backups: export a data dump first."
+      },
+      "backups": {
+        "": "Backups",
+        "game": "GHS keeps backups of replaced games, e.g. before a reset, an import or a migration. %datamanagement% offers <b>%datamanagement.backup.latest%</b>, all backups and deleting them. After a scenario GHS reminds you to download a backup.",
+        "auto": "<b>%datamanagement.backup.auto%</b> downloads a backup every x actions and after a scenario. With an upload URL the backup is sent to a server instead (method, file or raw JSON, authorization). A GHS server can receive these uploads.",
+        "migration": "<b>%tools.migration%</b> (/tools/migration) checks the stored data, migrates it manually and converts exported files of old versions."
+      },
+      "editionData": {
+        "": "Editions & own content",
+        "manage": "%datamanagement% &gt; <b>%datamanagement.editionDataUrls%</b> (or <b>%hints.addAdditionalContent%</b> on the welcome screen) lists all editions: enable additional content with the checkbox, drag editions to change the order.",
+        "own": "<b>%datamanagement.addEditionDataUrl%</b> loads own content (characters, monsters, scenarios) from a JSON URL. Only load data from sources you trust, edition data can contain scripts. The format is documented in the GHS repository, the editors under /editor help creating it.",
+        "missing": "If the data of an edition your game uses cannot be loaded, GHS does not load the game, so it is not saved incomplete. <b>%missingData.reload%</b> tries again, <b>%missingData.force%</b> continues without the data, everything using it gets lost."
+      },
+      "unlocksSpoilers": {
+        "": "Unlocks & spoilers",
+        "unlocks": "<b>%datamanagement.unlocks%</b> lists the unlocked characters: unlock one by name (e.g. fh:blinkblade) or remove unlocks.",
+        "spoilers": "<b>%datamanagement.spoilers%</b> lists the revealed spoilers (monsters and scenario names), add or remove them to hide them again."
+      },
+      "settingsOverview": {
+        "": "Settings",
+        "tabs": "%menu.main% &gt; <b>%settings%</b> is organized in tabs: gameplay, automation, character, monsters, edition-specific rules, display, interface, language and preferences. The search field filters all tabs. The info icon next to a setting explains it and names the settings it requires.",
+        "presets": "Under preferences, presets switch many settings at once, e.g. few automations like the former Gloomhaven Helper app. The topics of this help list their settings at the bottom, you can change them right there.",
+        "sync": "With <b>%server.settings%</b>, the sections marked with a sync icon are shared with all devices. Display, interface, hints, game clock and preferences stay on your device."
+      },
+      "settingsAutomation": {
+        "": "Automation",
+        "intro": "<b>%settings.automation%</b> decides how much GHS does by itself. Switch automations off if you prefer to apply things yourself, e.g. when GHS only tracks HP and decks next to the physical components.",
+        "turns": "<ul><li><b>%settings.automaticFirstFigure%</b> and <b>%settings.automaticEndRound%</b> start the first turn and end the round after the last turn.</li><li><b>%settings.applyLongRest%</b> heals 2 on the turn of a long resting character.</li><li><b>%settings.expireConditions%</b> removes conditions like strengthen after the turn, <b>%settings.applyConditions%</b> applies wound, regenerate, bane and more (single conditions can be excluded), <b>%settings.moveElements%</b> lets elements wane.</li><li><b>%settings.activeApplyConditions%</b> asks on damage whether poison, ward, brittle or shield apply, and on healing whether heal applies. Per condition it can apply them without asking.</li></ul>",
+        "rewards": "<ul><li><b>%settings.scenarioRewards%</b> gives gold, XP and other scenario rewards to the characters.</li><li><b>%settings.treasuresLoot%</b> gives the reward of a looted treasure to the character, e.g. gold, XP, an item or a random side scenario.</li><li><b>%settings.drawRandomItem%</b> and <b>%settings.drawRandomScenario%</b> draw random item designs and random scenarios when a reward asks for it.</li><li><b>%settings.automaticUnlocking%</b> unlocks characters from scenario rewards.</li><li><b>%settings.eventsApply%</b> and <b>%settings.eventsDraw%</b> apply and draw events.</li></ul>"
+      },
+      "settingsCharacters": {
+        "": "Character options",
+        "board": "<ul><li><b>%settings.characterHandSize%</b>, <b>%settings.characterTraits%</b> and <b>%settings.playerNumber%</b> show more on the character board, <b>%settings.hideCharacterHP%</b>, <b>%settings.hideCharacterLoot%</b> and <b>%settings.hideCharacterXP%</b> hide values you track elsewhere.</li><li><b>%settings.characterCompact%</b> shows narrow boards, <b>%settings.characterSheetCompact%</b> a compact character sheet instead of the printed layout.</li><li><b>%settings.characterIdentities%</b> switches the forms of characters with several forms with the icon next to the name, <b>%settings.characterIdentityHint%</b> shows the active form after the name.</li><li><b>%settings.characterSortIndex%</b> sorts the characters by player number between rounds.</li></ul>",
+        "permanent": "<b>%settings.characterAttackModifierDeckPermanent%</b> and <b>%settings.characterItemsPermanent%</b> show the attack modifier deck and the items below the board all the time. <b>%settings.characterAttackModifierDeckPermanentActive%</b> and <b>%settings.characterItemsPermanentActive%</b> open them automatically for the active character. <b>%settings.characterAttackModifierDeckActiveBottom%</b> shows the deck of the active character in the footer, <b>%settings.automaticAttackModifierFullscreen%</b> opens attack modifier and loot deck in fullscreen on small screens.",
+        "rules": "<b>%settings.characterShieldRetaliate%</b> tracks shield and retaliate, <b>%settings.activeSummons%</b> and <b>%settings.passiveSummons%</b> control the turns of summons, <b>%settings.characterItemsApply%</b> applies the effects of used items and <b>%settings.applyRetirement%</b> opens the retirement bonuses. <b>%settings.battleGoalsCharacter%</b> keeps the battle goal button on the board when character attack modifier decks are off, <b>%settings.alwaysEnableEnhancements%</b> ignores the requirements for enhancements and <b>%settings.characterItemsShareHouseRule%</b> allows sharing items (house rule)."
+      },
+      "settingsMonsters": {
+        "": "Monster options",
+        "values": "<b>%settings.calculate%</b> shows final values on the ability cards, e.g. Attack 4 instead of Attack +1. <b>%settings.calculateStats%</b> also adds range, targets and other values of the stat card, <b>%settings.calculateShieldStats%</b> adds shield and retaliate of the stat card to the card actions and <b>%settings.calculateAdvantageStats%</b> adds advantage to attacks.",
+        "cards": "<b>%settings.showFullAbilityCard%</b> shows the card title, <b>%settings.showExpandedAbilityCard%</b> all abilities at once and <b>%settings.abilityNumbers%</b> the card numbers. <b>%settings.hideStats%</b> hides the stats of normal or elite monsters without a standee on the board, <b>%settings.standeeStats%</b> shows the current shield and retaliate next to every standee. The font size of the cards is set in %settings.display%.",
+        "decks": "<b>%settings.removeUnusedMonster%</b> removes monsters without standees automatically. <b>%settings.monsterAttackModifierDeck%</b> and <b>%settings.allyAttackModifierDeck%</b> show or hide the monster and ally deck. The ally deck is used in Frosthaven, Gloomhaven 2nd edition and scenarios with an ally deck and appears as soon as an ally or allied monster or escort is on the board, <b>%settings.alwaysAllyAttackModifierDeck%</b> (%settings.gamerules%) shows it all the time in every edition."
+      },
+      "settingsEditionRules": {
+        "": "Edition rules & house rules",
+        "intro": "<b>%settings.gamerules%</b> holds the rules of single editions. Most of them follow the edition you play, the options starting with <i>always</i> use them in other editions too, e.g. Frosthaven rules in a Gloomhaven campaign.",
+        "fh": "<b>%settings.fhRules%:</b> loot, calendar, buildings, challenges, trials and pets (see the Frosthaven topics). <b>%settings.fhGhItems%</b> and <b>%settings.fhGh2eItems%</b> add the items of Gloomhaven and Forgotten Circles or of Gloomhaven 2nd edition to the supply, <b>%settings.unlockEnvelopeBuildings%</b> unlocks buildings when a personal quest opens an envelope. <b>%settings.alwaysLootDeck%</b>, <b>%settings.battleGoalsFh%</b>, <b>%settings.alwaysFhAdvantage%</b>, <b>%settings.alwaysAllyAttackModifierDeck%</b>, <b>%settings.alwaysHazardousTerrain%</b> and <b>%settings.alwaysFhSolo%</b> use Frosthaven rules in every edition.",
+        "gh2e": "<b>%settings.gh2eRules%:</b> <b>%settings.gh2eFhItems%</b> adds the Frosthaven items, <b>%settings.gh2eImbuement%</b> offers monster imbuement (appendix F) in %scenario.eventEffects%, <b>%settings.gh2eImbuementKeep%</b> keeps the last choice for all scenarios and <b>%settings.alwaysGh2eImbuement%</b> offers it in all editions. <b>%settings.gh2eForceFactionEnvelopes%</b> unlocks the content of the sealed faction envelopes.",
+        "bb": "<b>%settings.bbRules%:</b> <b>%settings.bbChars%</b> allows only one character, <b>%settings.bbAm%</b> rolls dice instead of a shuffled deck and <b>%settings.bbStandeeLimit%</b> limits monsters to 4 standees (otherwise 10).",
+        "house": "House rules: <b>%settings.amAdvantageHouseRule%</b>, <b>%settings.fhShareResources%</b> and <b>%settings.characterItemsShareHouseRule%</b> (tab %settings.character%). The Forteller links are set in this tab as well."
+      },
+      "display": {
+        "": "Display, zoom & theme",
+        "theme": "Choose the theme (default, Frosthaven, modern, Buttons &amp; Bugs) and Frosthaven style in the display settings. With automatic theme they follow the edition.",
+        "layout": "Zoom with %game.gameIcon:zoom-in% / %game.gameIcon:zoom-out%, + and - or two fingers (<b>%settings.pinchZoom%</b>). Zoom in stops when the layout no longer fits, a double click zooms in anyway. Columns (<b>%settings.columnsForce%</b> always uses all of them), fullscreen (F), autoscroll, wake lock and portrait mode can be set as well.",
+        "size": "<b>%settings.barsize%</b> changes the height of header and footer, <b>%settings.fontsize%</b> the text of ability and stat cards. <b>%settings.animations%</b> with <b>%settings.animationSpeed%</b>, <b>%settings.statAnimations%</b> highlights shield and retaliate and <b>%settings.characterAttackModifierAnimate%</b> animates draws from a closed character deck.",
+        "board": "Keys toggle extra information: H absent figures, Shift+H hand size and level, T traits, I damage instead of HP, # player number.",
+        "css": "<b>%settings.customCss%</b> at the end of %settings.display% adds your own CSS rules, e.g. to hide elements or change colors. It stays on this device."
+      },
+      "settingsInterface": {
+        "": "Interface & hints",
+        "turns": "<ul><li><b>%settings.turnConfirmation%</b> warns when the round ends before all figures acted, <b>%settings.initiativeRoundConfirm%</b> offers to start the round when all initiatives are set.</li><li><b>%settings.roundClock%</b>, <b>%settings.entitiesMenu%</b> and <b>%settings.damageHP%</b> change the footer and the boards.</li><li><b>%settings.eventsDrawReminder%</b>, <b>%settings.battleGoalsReminder%</b> and <b>%settings.backupHint%</b> remind you before the first round or after a scenario.</li></ul>",
+        "hints": "<b>%settings.hints%</b> shows the next step next to the menu button, <b>%settings.tooltips%</b> explains buttons when you hover them and <b>%settings.helpIcons%</b> shows the %game.gameIcon:help% icons that open this help.",
+        "errata": "<b>%settings.errata%</b> shows known errata of scenarios, sections, buildings and personal quests as notes. The data of GHS already contains the corrected values, the notes explain why GHS differs from your printing."
+      },
+      "settingsPreferences": {
+        "": "Controls, undo & debug",
+        "controls": "<b>%settings.controls%:</b> <b>%settings.pressDoubleClick%</b>, <b>%settings.dragFigures%</b> (without it and without initiative there is no way to reorder figures), <b>%settings.dragValues%</b> and <b>%settings.scrollWheelValues%</b>, each for HP, initiative, loot and XP.",
+        "undo": "<b>%settings.maxUndo%</b> limits the undo history, without IndexedDB (e.g. in some private windows) to 50. <b>%settings.maxLog%</b> limits the log, which records every change without the game state and can be much longer, -1 keeps everything. <b>%settings.browserHistoryUndos%</b> adds own changes to the browser history, so back and forward undo and redo.",
+        "debug": "<b>%settings.debug%</b> at the end of the settings links to tools and editors, <b>%tools.validateEditionData%</b> and <b>%tools.migration%</b>, measures the server ping and logs server messages. <b>%settings.feedbackErrors.clear%</b> resets the errors you chose to ignore in the feedback dialog.",
+        "soundboard": "The <b>%settings.debug.soundboardSounds%</b> holds sounds by id and URL. A command sent through the server, e.g. from an external device, plays them by their position in the list, so share the setting with all devices."
+      },
+      "keyboard": {
+        "": "Keyboard shortcuts",
+        "intro": "Press ? or the keyboard icon in the %menu.main% for all shortcuts. On a Mac use Cmd instead of Ctrl. Shortcuts are ignored while you type.",
+        "table": "<table><tr><td><b>Ctrl+Z / Ctrl+Y</b></td><td>Undo / redo</td></tr><tr><td><b>Esc / Backspace</b></td><td>Main menu</td></tr><tr><td><b>N</b></td><td>Draw / next round</td></tr><tr><td><b>Tab / Shift+Tab</b></td><td>Next / previous figure, before drawing: initiative input</td></tr><tr><td><b>M, A, D</b></td><td>Draw attack modifier for the active figure (A and D with advantage / disadvantage, setting %settings.amAdvantage%)</td></tr><tr><td><b>L</b></td><td>Draw loot, without loot deck: loot +1 of the active character (Shift+L: -1)</td></tr><tr><td><b>Alt+X / Shift+X</b></td><td>XP +1 / -1 of the active character</td></tr><tr><td><b>1-6</b></td><td>Elements</td></tr><tr><td><b>S or W + number</b></td><td>Select a figure and open its menu</td></tr><tr><td><b>Enter</b></td><td>Menu of the active figure</td></tr><tr><td><b>X</b></td><td>Level dialog</td></tr><tr><td><b>E</b></td><td>%scenario.eventEffects%</td></tr><tr><td><b>Shift+F</b></td><td>Scenario dialog</td></tr><tr><td><b>P / G / C</b></td><td>Party sheet / map / flow chart</td></tr><tr><td><b>F</b></td><td>Fullscreen</td></tr><tr><td><b>+ / - (arrow up / down)</b></td><td>Zoom, Ctrl+R resets the zoom</td></tr></table>",
+        "menu": "In an open entity menu: arrow keys change HP and max HP, numbers toggle conditions, X and L change XP and loot (Shift: -1, loot only without loot deck), B and C bless and curse (with Shift: remove), K or D kills or exhausts, S opens the character sheet, A toggles absent."
+      },
+      "gameClock": {
+        "": "Game clock & round clock",
+        "clock": "With <b>%settings.gameClock%</b> a clock in the header tracks how long you play. A double click clocks in or out, a click opens the sessions (double click a session to merge it with the previous one). The automatic game clock follows opening and closing GHS, with a server the clocks of all devices can be merged.",
+        "round": "The <b>%settings.roundClock%</b> next to %round.draw% shows the time of the current round and the time in between."
+      },
+      "tools": {
+        "": "Tools & editors",
+        "list": "These pages show content of the editions and may contain spoilers:<ul><li><b>/tools/decks</b>: monster and character ability decks by level.</li><li><b>/tools/attackmodifier</b>: attack modifier decks of characters.</li><li><b>/tools/events</b>, <b>/tools/items</b>, <b>/tools/treasures</b>, <b>/tools/random-monster-cards</b>.</li><li><b>/tools/label</b>: all labels per language, e.g. to check translations.</li><li><b>/editor/character</b>, <b>/editor/monster</b>, <b>/editor/deck</b>, <b>/editor/edition</b>: create or adjust edition data.</li></ul>"
+      },
+      "editionNotes": {
+        "": "Notes on the editions",
+        "gh": "<b>Gloomhaven:</b> global achievements and the Sanctuary donations on the campaign sheet, each donation adds 2 bless cards for the next scenario.",
+        "fh": "<b>Frosthaven:</b> outpost with buildings, resources, morale, town guard and calendar, loot deck, crafting, brewing, challenges, trials and pets. Set the 2nd printing in the campaign menu.",
+        "others": "<b>Jaws of the Lion:</b> no personal quests and no retirement. <b>Gloomhaven 2nd edition:</b> faction reputation, imbuement and donations on the party sheet. <b>Crimson Scales:</b> donations add oak modifiers. <b>Buttons &amp; Bugs:</b> one character, dice instead of a deck and 4 standees per monster, changeable in the edition-specific settings.",
+        "solo": "<b>Solo:</b> one player with several characters uses %game.solo% in the level dialog. Solo scenarios of single characters are listed separately in the scenario selection."
+      },
+      "about": {
+        "": "Updates, feedback & app",
+        "updates": "%menu.main% &gt; <b>%about%</b> shows the version and whether an update is available, <b>%about.forceUpdate%</b> reloads the app. When a new version was installed in the background, the menu offers to reload.",
+        "install": "<b>%app.install%</b> in the menu installs GHS as an app with offline support, apps for Windows, Mac, Linux and Android are available too.",
+        "feedback": "<b>%tools.feedback%</b> reports a problem: choose the type, describe it and attach the data dump if possible. If an error occurs during an action, GHS opens the feedback dialog (<b>%settings.feedbackErrors%</b>, can be switched off or the error ignored right there)."
+      },
+      "tips": {
+        "": "Tips & tricks",
+        "list": "<ul><li>Hold Shift while scrolling over a value for steps of 5.</li><li>Double click (long press) forces many actions that are blocked, e.g. perks during a scenario, buying without gold or a building without resources.</li><li>The hints next to the %menu.main% button open the menu for the next step.</li><li>Click an entry in the undo dialog twice to jump back several steps.</li><li>Players can enter their initiative on their phone with /initiative.</li><li>Every topic of this help lists its settings at the bottom, try them right there.</li><li>The %game.gameIcon:help% icons in many dialogs open the matching topic of this help. You can hide them at the top right of this help.</li></ul>"
+      },
+      "faq": {
+        "": "Common questions",
+        "absent": "<b>A player is missing, how do we keep the character in the party?</b> Mark the character as <b>%character.absent%</b>: click the name in the character sheet or use the entity menu. The name is struck through and the character is skipped. <b>%settings.hideAbsent%</b> hides absent characters. Absent characters get no scenario rewards, toggle them present in the summary if they should get XP anyway.",
+        "stored": "<b>Where is my progress stored?</b> In the browser of this device (IndexedDB), without account. %game.gameIcon:warning% Private or incognito windows delete all data when they are closed, always use a normal window. To keep the game safe, export it, enable automatic backups in %datamanagement% or connect to a server.",
+        "lost": "<b>My game is gone.</b> Was it a private window, another browser or another device? Look for backups in %datamanagement%, or import the last exported file.",
+        "move": "<b>How do we move our game to another device?</b> Use <b>%datamanagement.exportDataDump%</b> in %datamanagement% and open the file on the other device with <b>%datamanagement.importFile%</b> (click twice to confirm). Or connect both devices to the same server and game code.",
+        "initiative": "<b>Can players enter their initiative on their own phones?</b> Yes: open <b>/initiative</b> of the same GHS address on the phone, connect it to the same server and game code and pick the character.",
+        "envelope": "<b>How do we add a hidden character, e.g. of Envelope X?</b> Enable the envelope in %datamanagement% &gt; <b>%datamanagement.editionDataUrls%</b>, then type the complete secret phrase into the search box of %character.add% (not case-sensitive).",
+        "shop": "<b>The shop or scenario list is empty.</b> Play a campaign with its own edition, not with %edition.all%.",
+        "perks": "<b>I cannot change perks.</b> Perks are locked during a scenario. Finish or cancel it, or double click (long press) the checkbox.",
+        "calendar": "<b>How do we add a section to the Frosthaven calendar?</b> Double click (long press) the week on the campaign sheet to add or edit its sections.",
+        "sticker": "<b>A campaign sticker is missing on the map.</b> Stickers are placed when the matching event conclusion is registered. If one is missing, add it in the global campaign management (click the headline of the campaign sheet) with <b>%party.campaign.scenarios.addConclusion%</b> and one of these codes: blue-well, red-well, ice-spike, portcullis, stage.",
+        "prevented": "<b>%server.blocked%</b> GHS is set up for a server but not connected, so it blocks changes that would get lost. Connect again (check network, host, port and secure setting) or allow local changes, they are discarded on the next connect. If the server rejected your game code, check it and connect again later.",
+        "missingData": "<b>GHS says the game data of an edition could not be loaded.</b> Your game uses an edition whose data could not be loaded (e.g. network problems), so the game was not loaded to keep it from being saved incomplete. Check your connection and click <b>%missingData.reload%</b>. <b>%missingData.force%</b> loads the game without that data, everything that uses it gets lost."
+      }
+    },
+    "app": "App",
+    "back": "All topics",
+    "noResult": "No matching topic found",
+    "open": "Open {0}",
+    "related": "See also",
+    "search": "Search help",
+    "theme": "Light or dark",
+    "settings": "Related settings",
+    "untranslated": "This topic is not translated into your language yet. You can help translating it on Weblate.",
+    "quickstart": "New to GHS? Start here"
+  }
+}

@@ -10,6 +10,7 @@ import { AbilityCardComponent } from 'src/app/ui/figures/ability-card/ability-ca
 import { AbilityCardDialogComponent } from 'src/app/ui/figures/ability-card/ability-card-dialog';
 import { AbilityCardsPlayComponent } from 'src/app/ui/figures/character/abilities/ability-cards-play';
 import { EnhancementDialogComponent } from 'src/app/ui/figures/character/abilities/enhancements/enhancement-dialog';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { setAbilityCardsEditing } from 'src/app/ui/helper/ability-edit';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsRangePipe } from 'src/app/ui/helper/Pipes';
@@ -19,6 +20,7 @@ import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
   imports: [
+    HelpButtonComponent,
     NgClass,
     NgTemplateOutlet,
     FormsModule,

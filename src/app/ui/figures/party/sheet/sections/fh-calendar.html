@@ -28,7 +28,7 @@
   </a>
 </div>
 @if (!disableShortcuts()) {
-  <ghs-party-sheet-map-links [edition]="edition()" [dialogRef]="dialogRef()" />
+  <ghs-party-sheet-map-links [edition]="edition()" [dialogRef]="dialogRef()" [helpTopic]="'fhSheet'" />
 }
 @if (party.weeks === 80 + 80 * calendarSheet) {
   <span class="next" (click)="setWeek(party.weeks + 1)"

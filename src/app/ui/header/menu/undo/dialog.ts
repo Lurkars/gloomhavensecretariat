@@ -7,6 +7,7 @@ import { gameManager, labelManager, settingsManager } from 'src/app/game/busines
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { effectiveRevision, LogEntry } from 'src/app/game/model/LogEntry';
 import { escapeHtml } from 'src/app/game/util/text';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { AutoscrollDirective } from 'src/app/ui/helper/autoscroll';
 import { InViewportDirective } from 'src/app/ui/helper/in-viewport';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -28,7 +29,16 @@ export type LogRow = {
 };
 
 @Component({
-  imports: [NgClass, SlicePipe, InViewportDirective, AutoscrollDirective, GhsLabelDirective, GhsTooltipDirective, TabClickDirective],
+  imports: [
+    HelpButtonComponent,
+    NgClass,
+    SlicePipe,
+    InViewportDirective,
+    AutoscrollDirective,
+    GhsLabelDirective,
+    GhsTooltipDirective,
+    TabClickDirective
+  ],
   selector: 'ghs-undo-dialog',
   templateUrl: './dialog.html',
   styleUrls: ['./dialog.scss']

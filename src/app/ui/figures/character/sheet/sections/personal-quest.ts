@@ -11,6 +11,7 @@ import { PersonalQuestDrawDialog } from 'src/app/ui/figures/character/sheet/pers
 import { CharacterRetirementDialog } from 'src/app/ui/figures/character/sheet/retirement-dialog';
 import { CharacterSheetSection } from 'src/app/ui/figures/character/sheet/sections/section';
 import { TrialDialogComponent } from 'src/app/ui/figures/trials/dialog/trial-dialog';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
@@ -19,7 +20,16 @@ import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
-  imports: [NgClass, NgTemplateOutlet, GhsLabelDirective, GhsRangePipe, GhsTooltipDirective, PointerInputDirective, TrackUUIDPipe],
+  imports: [
+    HelpButtonComponent,
+    NgClass,
+    NgTemplateOutlet,
+    GhsLabelDirective,
+    GhsRangePipe,
+    GhsTooltipDirective,
+    PointerInputDirective,
+    TrackUUIDPipe
+  ],
   selector: 'ghs-character-sheet-personal-quest',
   templateUrl: 'personal-quest.html',
   styleUrls: ['../../../sheet.scss', './personal-quest.scss']

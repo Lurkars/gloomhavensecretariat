@@ -1,0 +1,96 @@
+@mixin theme {
+  --help-background: #efefef;
+  --help-card: #ffffff;
+  --help-text: var(--ghs-color-darkgray);
+  --help-heading: var(--ghs-color-darkgray);
+  --help-link: #a86f00;
+  --help-link-hover: var(--ghs-color-darkgray);
+  --help-strong: #1a6a87;
+  --help-border: #d0d6da;
+  --help-nav-active: rgba(236, 166, 16, 0.18);
+  --help-icon-filter: var(--ghs-filter-darkgray);
+
+  font-family: var(--ghs-font-gh-text);
+  color: var(--help-text);
+
+  &.dark {
+    --help-background: #181c20;
+    --help-card: #1e2428;
+    --help-text: #c8d0d6;
+    --help-heading: var(--ghs-color-white);
+    --help-link: var(--ghs-color-yellow);
+    --help-link-hover: var(--ghs-color-white);
+    --help-strong: var(--ghs-color-blue);
+    --help-border: #3a4248;
+    --help-nav-active: rgba(236, 166, 16, 0.15);
+    --help-icon-filter: var(--ghs-filter-white);
+  }
+
+  a {
+    cursor: pointer;
+    text-decoration: none;
+  }
+
+  ::ng-deep b,
+  ::ng-deep strong {
+    color: var(--help-strong);
+  }
+}
+
+@mixin header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6em 1em;
+  padding: 0.6em 1.2em;
+  color: var(--ghs-color-gray);
+  background-color: var(--ghs-color-darkgray);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  z-index: 2;
+
+  .title {
+    display: flex;
+    align-items: center;
+    gap: 0.4em;
+    font-family: var(--ghs-font-gh-title);
+    font-size: 1.4em;
+    color: var(--ghs-color-yellow);
+    white-space: nowrap;
+
+    img {
+      height: 1.4em;
+      width: auto;
+    }
+  }
+}
+
+@mixin header-button {
+  min-width: 0;
+  height: 1.8em;
+  margin: 0;
+  padding: 0 0.4em;
+  font-family: inherit;
+  font-size: 0.9em;
+  color: var(--ghs-color-gray);
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  cursor: pointer;
+
+  &:hover,
+  &:focus {
+    border-color: var(--ghs-color-yellow);
+    outline: none;
+  }
+
+  option {
+    color: var(--ghs-color-white);
+    background-color: var(--ghs-color-darkgray);
+  }
+}
+
+@mixin card {
+  background-color: var(--help-card);
+  border-radius: 6px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}

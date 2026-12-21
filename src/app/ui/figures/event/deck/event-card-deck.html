@@ -5,6 +5,7 @@
         <span [ghs-label]="'game.events.type.' + eventType"></span>
       </a>
     }
+    <ghs-help-button [topic]="'events'" />
     @if (upcomingCards.length) {
       <a (click)="drawEvent()">
         <span [ghs-label]="'scenario.eventEffects.drawEvent'" [ghs-label-args]="[type]"></span>

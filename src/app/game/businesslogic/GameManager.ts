@@ -3,6 +3,7 @@ import { ActionsManager } from 'src/app/game/businesslogic/ActionsManager';
 import { AttackModifierBuildManager } from 'src/app/game/businesslogic/AttackModifierBuildManager';
 import { AttackModifierManager } from 'src/app/game/businesslogic/AttackModifierManager';
 import { BattleGoalManager } from 'src/app/game/businesslogic/BattleGoalManager';
+import { BrowserHistoryManager } from 'src/app/game/businesslogic/BrowserHistoryManager';
 import { BuildingsManager } from 'src/app/game/businesslogic/BuildingsManager';
 import { CampaignManager } from 'src/app/game/businesslogic/CampaignManager';
 import { ChallengesManager } from 'src/app/game/businesslogic/ChallengesManager';
@@ -73,6 +74,7 @@ export class GameManager {
   serverSyncManager: ServerSyncManager;
   patchSyncManager: PatchSyncManager;
   historyManager: HistoryManager;
+  browserHistoryManager: BrowserHistoryManager;
   entityManager: EntityManager;
   conditionManager: ConditionManager;
   characterManager: CharacterManager;
@@ -131,6 +133,7 @@ export class GameManager {
     this.serverSyncManager = new ServerSyncManager(this.game);
     this.patchSyncManager = new PatchSyncManager(this.game);
     this.historyManager = new HistoryManager(this.game);
+    this.browserHistoryManager = new BrowserHistoryManager(this.game);
     this.entityManager = new EntityManager(this.game);
     this.conditionManager = new ConditionManager(this.game);
     this.characterManager = new CharacterManager(this.game);

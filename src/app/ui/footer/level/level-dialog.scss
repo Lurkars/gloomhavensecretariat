@@ -1,6 +1,13 @@
 .level-dialog {
+  position: relative;
   display: flex;
   flex-direction: column;
+
+  .level-help {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
 
   .menu {
     display: flex;

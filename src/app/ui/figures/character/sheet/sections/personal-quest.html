@@ -1,6 +1,7 @@
 <div class="personal-quest">
   <label
     ><span [ghs-label]="'character.progress.personalQuest'"></span>:
+    <ghs-help-button [topic]="'personalQuest'" />
     @if (personalQuestAutotrackSupported()) {
       <a
         class="personal-quest-autotrack ignore-denied"

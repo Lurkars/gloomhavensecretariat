@@ -1,6 +1,10 @@
 <div class="menu-container about">
   <div class="line">
-    <p [ghs-label]="'about.ip'" [ghs-label-args]="['<a href=\'https:\/\/cephalofair.com\' target=\'_blank\'>Cephalofair Games</a>']"></p>
+    <p
+      [ghs-label]="'about.ip'"
+      [ghs-label-args]="['<a href=\'https:\/\/cephalofair.com\' target=\'_blank\'>Cephalofair Games</a>']"
+      [ghs-label-args-replace]="false"
+    ></p>
   </div>
 
   <div class="columns columns-break">
@@ -94,9 +98,10 @@
           [ghs-label]="'about.license'"
           [ghs-label-args]="[
             branded
-              ? '<a href=\'https:\/\/\github.com\/Lurkars\/gloomhavensecretariat\/blob\/main\/LICENSE\'  target=\'_blank\'> AGPL3</a>'
+              ? '<a href=\'https:\/\/github.com\/Lurkars\/gloomhavensecretariat\/blob\/main\/LICENSE\' target=\'_blank\'>AGPL3</a>'
               : 'AGPL3'
           ]"
+          [ghs-label-args-replace]="false"
         ></p>
       </div>
     </div>

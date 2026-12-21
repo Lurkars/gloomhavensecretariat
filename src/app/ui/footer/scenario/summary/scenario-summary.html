@@ -8,6 +8,7 @@
         }
         <span class="text-white" [ghs-label]="gameManager.scenarioManager.scenarioTitle(scenario, conclusionOnly)"></span>
       </span>
+      <ghs-help-button [topic]="'finishScenario'" />
     </span>
     @if (success && !conclusionOnly && !rewardsOnly) {
       <span class="success"><span [ghs-label]="'scenario.finish.success'"></span></span>

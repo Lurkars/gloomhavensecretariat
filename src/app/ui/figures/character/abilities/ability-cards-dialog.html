@@ -7,6 +7,7 @@
         ></span
       ></label>
     }
+    <ghs-help-button [topic]="view === 'play' ? 'abilityCards' : 'enhancements'" />
   </ng-template>
   <div class="scroll-container">
     @if (view === 'play') {

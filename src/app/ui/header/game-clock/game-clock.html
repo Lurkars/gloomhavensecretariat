@@ -1,5 +1,5 @@
 <div class="game-clock-dialog">
-  <div class="title" [ghs-label]="'duration.gameClock'"></div>
+  <div class="title"><span [ghs-label]="'duration.gameClock'"></span><ghs-help-button [topic]="'gameClock'" /></div>
 
   <div class="control" (click)="toggleGameClock()">
     <img class="ghs-svg" [src]="'./assets/images/' + (current ? 'clock-out' : 'clock-in') + '.svg'" />

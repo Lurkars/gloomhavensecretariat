@@ -7,12 +7,13 @@ import { BuildingModel } from 'src/app/game/model/Building';
 import { BuildingData } from 'src/app/game/model/data/BuildingData';
 import { Party } from 'src/app/game/model/Party';
 import { BuildingsListComponent } from 'src/app/ui/figures/party/buildings/list/buildings-list';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 
 export type Building = { model: BuildingModel; data: BuildingData };
 
 @Component({
-  imports: [BuildingsListComponent, GhsLabelDirective],
+  imports: [HelpButtonComponent, BuildingsListComponent, GhsLabelDirective],
   selector: 'ghs-party-buildings',
   templateUrl: 'buildings.html',
   styleUrls: ['./buildings.scss']

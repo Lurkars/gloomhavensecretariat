@@ -902,7 +902,17 @@ ghs-pointer-input {
       background-image: none;
     }
   }
+}
 
+.help-dialog .cdk-dialog-container {
+  border-radius: 6px;
+  overflow: hidden;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.6);
+}
+
+.dialog,
+.dialog-invert,
+.help-dialog {
   &:not(.no-dialog-animations) .cdk-dialog-container {
     transform-origin: center center;
     animation: dialog-open calc(var(--ghs-animation-speed) * 150ms) ease-in-out;

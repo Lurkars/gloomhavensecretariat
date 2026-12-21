@@ -11,7 +11,7 @@
       <span [ghs-label]="'party.campaignMode'"></span>
     </span>
     @if (!disableShortcuts()) {
-      <ghs-party-sheet-map-links [edition]="edition()" [sheet]="sheet()" [dialogRef]="dialogRef()" />
+      <ghs-party-sheet-map-links [edition]="edition()" [sheet]="sheet()" [dialogRef]="dialogRef()" [helpTopic]="'globalCampaign'" />
     }
   </div>
   <ghs-party-campaign-scenarios

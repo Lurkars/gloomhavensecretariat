@@ -3,4 +3,5 @@
   @if (worldMap) {
     <img (click)="openMap()" src="./assets/images/map.svg" [ghs-tooltip]="'party.campaign.map'" />
   }
+  <ghs-help-button [topic]="helpTopic()" />
 </span>

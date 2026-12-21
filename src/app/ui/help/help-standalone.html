@@ -1,0 +1,55 @@
+<div class="help-page" [class.dark]="dark()">
+  <header class="help-header">
+    @if (initialized()) {
+      <a class="title" (click)="select(undefined)">
+        <img src="./assets/images/logo.svg" />
+        <span [ghs-label]="'help'"></span>
+      </a>
+      <div class="links">
+        <a routerLink="/" [ghs-label]="'help.app'"></a>
+        @if (branded) {
+          <a href="https://github.com/Lurkars/gloomhavensecretariat" target="_blank" rel="noopener">GitHub</a>
+        }
+        <select class="locale" (change)="setLocale($any($event.target).value)">
+          @for (locale of settingsManager.locales; track locale) {
+            <option
+              [value]="locale"
+              [selected]="locale === settingsManager.settings.locale"
+              [ghs-label]="'settings.locale.' + locale"
+            ></option>
+          }
+        </select>
+        <button class="theme" (click)="toggleDark()" [ghs-label]="'help.theme'" [ghs-label-attribute]="'title'">
+          {{ dark() ? '☀️' : '🌙' }}
+        </button>
+      </div>
+      <input
+        class="search"
+        type="search"
+        [ghs-label]="'help.search'"
+        [ghs-label-attribute]="'placeholder'"
+        [value]="filter()"
+        (input)="search($any($event.target).value)"
+      />
+      <button class="sidebar-toggle" (click)="toggleSidebar()">☰</button>
+    }
+  </header>
+
+  <div class="help-body" #content>
+    @if (initialized()) {
+      <nav class="sidebar" [class.open]="sidebarOpen()">
+        @for (category of categories; track category.id) {
+          <div class="category" [ghs-label]="'help.category.' + category.id"></div>
+          @for (topic of category.topics; track topic.id) {
+            <a [class.active]="topic.id === topicId()" (click)="select(topic.id)"><span [ghs-label]="'help.topic.' + topic.id"></span></a>
+          }
+        }
+      </nav>
+      <main class="main">
+        <div class="card">
+          <ghs-help [page]="true" [topic]="topicId()" (topicChange)="select($event)"></ghs-help>
+        </div>
+      </main>
+    }
+  </div>
+</div>

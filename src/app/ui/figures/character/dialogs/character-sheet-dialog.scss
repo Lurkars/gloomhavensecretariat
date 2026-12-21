@@ -6,6 +6,13 @@
     display: block;
   }
 
+  .sheet-help {
+    position: absolute;
+    top: calc(var(--ghs-unit) * 0.35 * var(--ghs-dialog-factor));
+    right: calc(var(--ghs-unit) * 1 + var(--ghs-unit) * 3.2 * var(--ghs-dialog-factor));
+    z-index: 2;
+  }
+
   .lock-toggle {
     position: sticky;
     top: 0;

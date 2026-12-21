@@ -11,15 +11,15 @@ import { GhsErrorHandler } from 'src/app/ui/tools/error-handler';
 import { environment } from 'src/environments/environment';
 
 /** matches `/<path>` and `/<path>/:character` with a single route, so the component is reused on parameter change */
-const characterRouteMatcher =
-  (path: string): UrlMatcher =>
+const optionalParamRouteMatcher =
+  (path: string, param: string = 'character'): UrlMatcher =>
   (segments: UrlSegment[]) => {
     if (segments.length === 0 || segments.length > 2 || segments[0].path !== path) {
       return null;
     }
     const posParams: Record<string, UrlSegment> = {};
     if (segments.length === 2) {
-      posParams['character'] = segments[1];
+      posParams[param] = segments[1];
     }
     return { consumed: segments, posParams };
   };
@@ -70,13 +70,17 @@ const routes: Routes = [
       )
   },
   {
-    matcher: characterRouteMatcher('initiative'),
+    matcher: optionalParamRouteMatcher('initiative'),
     loadComponent: () => import('src/app/ui/tools/standalone/initiative/initiative-standalone').then((m) => m.InitiativeStandaloneComponent)
   },
   {
-    matcher: characterRouteMatcher('fullview'),
+    matcher: optionalParamRouteMatcher('fullview'),
     loadComponent: () =>
       import('src/app/ui/tools/standalone/fullview/fullview-standalone').then((m) => m.CharacterFullViewStandaloneComponent)
+  },
+  {
+    matcher: optionalParamRouteMatcher('help', 'topic'),
+    loadComponent: () => import('src/app/ui/help/help-standalone').then((m) => m.HelpStandaloneComponent)
   },
   { path: '**', component: MainComponent }
 ];

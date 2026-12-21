@@ -537,6 +537,7 @@
         <div class="line" ghs-setting-menu="hints"></div>
         <div class="line" ghs-setting-menu="backupHint"></div>
         <div class="line" ghs-setting-menu="tooltips"></div>
+        <div class="line" ghs-setting-menu="helpIcons"></div>
       </div>
 
       <div class="line title span" ghs-setting-title-menu="gameClock"></div>
@@ -592,6 +593,7 @@
           [additionalHint]="platform.FIREFOX ? 'settings.maxUndo.hint.firefox' : ''"
         ></div>
         <div class="line" ghs-setting-menu="maxLog" type="number" [min]="-1"></div>
+        <div class="line" ghs-setting-menu="browserHistoryUndos" type="number" [min]="0"></div>
         <div class="line" ghs-setting-menu="pressDoubleClick"></div>
         <div class="line" ghs-setting-menu="dragFigures"></div>
         <div class="line" ghs-setting-menu="dragValues"></div>

@@ -22,6 +22,7 @@
       ><span [ghs-label]="'game.cards.shuffle'"></span
     ></a>
     <label><input type="checkbox" (click)="toggleEdit()" [checked]="edit" /><span [ghs-label]="'game.cards.edit'"></span></label>
+    <ghs-help-button [topic]="'monsterAbilities'" />
     <div class="insert-menu">
       @if (edit || bottomActions) {
         <a (click)="draw()"><span [ghs-label]="'game.cards.drawAnother'"></span></a>

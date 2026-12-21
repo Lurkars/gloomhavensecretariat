@@ -69,7 +69,7 @@ export class Settings {
   bbAm: boolean = true;
   bbChars: boolean = true;
   bbStandeeLimit: boolean = true;
-  browserNavigation: boolean = false;
+  browserHistoryUndos: number = 0;
   buildingEffectsVisible: boolean = false;
   buildingInteractionsVisible: boolean = false;
   calculate: boolean = true;
@@ -157,6 +157,7 @@ export class Settings {
   globalFontsize: number = 1;
   globalMapHighlighting: boolean = true;
   fullscreen: boolean = false;
+  helpIcons: boolean = true;
   hideAbsent: boolean = false;
   hideCharacterHP: boolean = false;
   hideCharacterLoot: boolean = false;
@@ -245,7 +246,7 @@ export const localSettings: string[] = [
   'autoscroll',
   'barsize',
   'backupHint',
-  'browserNavigation',
+  'browserHistoryUndos',
   'buildingEffectsVisible',
   'buildingInteractionsVisible',
   'calendarLocked',
@@ -292,6 +293,7 @@ export const localSettings: string[] = [
   'feedbackErrors',
   'feedbackErrorsIgnore',
   'fullscreen',
+  'helpIcons',
   'hideCharacterHP',
   'hideCharacterLoot',
   'hideCharacterXP',

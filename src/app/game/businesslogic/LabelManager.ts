@@ -159,7 +159,7 @@ export class LabelManager {
     from: any = this.label
   ): string {
     key += '';
-    if (!from) {
+    if (!from || typeof from !== 'object') {
       return empty ? this.emptyLabel(key, args) : path && key ? this.getLabel(key) : this.text(key || '');
     } else if (from[key]) {
       if (typeof from[key] === 'object') {

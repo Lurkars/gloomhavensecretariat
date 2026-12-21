@@ -168,12 +168,10 @@
         <div class="line">
           <a tabclick (click)="setActive(SubMenu.about)"><span [ghs-label]="'about'"></span></a>
         </div>
-        @if (branded) {
-          <div class="line">
-            <a href="https://help.gloomhaven-secretariat.de" target="_blank"><span [ghs-label]="'help'"></span></a>
-          </div>
-          <div class="separator"></div>
-        }
+        <div class="line">
+          <a tabclick (click)="helpDialog()"><span [ghs-label]="'help'"></span></a>
+        </div>
+        <div class="separator"></div>
         @if (gameManager.stateManager.installPrompt) {
           <div class="line">
             <a class="install" (click)="gameManager.stateManager.install()">
@@ -338,5 +336,10 @@
 @if (active !== SubMenu.main) {
   <div class="back" tabclick (click)="setActive(SubMenu.main)" [ghs-label]="'menu.backToMain'" [ghs-label-attribute]="'title'">
     <img class="ghs-svg" src="./assets/images/left.svg" />
+  </div>
+}
+@if (helpTopics[active]; as helpTopic) {
+  <div class="menu-help">
+    <ghs-help-button [topic]="helpTopic" />
   </div>
 }

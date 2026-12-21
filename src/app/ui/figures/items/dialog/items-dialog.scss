@@ -7,10 +7,17 @@
   }
 
   .header {
+    position: relative;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
+
+    .items-help {
+      position: absolute;
+      top: 0;
+      right: 0;
+    }
 
     .title {
       font-family: var(--ghs-font-title);

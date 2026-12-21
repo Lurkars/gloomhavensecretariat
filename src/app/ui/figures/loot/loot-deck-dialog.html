@@ -16,6 +16,7 @@
           ><span [ghs-label]="'game.cards.shuffle'"></span
         ></a>
         <label><input type="checkbox" (click)="toggleEdit()" [checked]="edit" /><span [ghs-label]="'game.cards.edit'"></span></label>
+        <ghs-help-button [topic]="'lootDeck'" />
         @if (edit) {
           <a class="toggle-config" (click)="configuration = !configuration; enhancements = false"
             ><img class="ghs-svg" src="./assets/images/settings.svg" />

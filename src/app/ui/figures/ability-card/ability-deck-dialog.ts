@@ -10,6 +10,7 @@ import { AbilityCard } from 'src/app/game/model/data/AbilityCard';
 import { GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
 import { AbilityCardComponent } from 'src/app/ui/figures/ability-card/ability-card';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { applyPlaceholder, GhsLabelDirective } from 'src/app/ui/helper/label';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
@@ -18,6 +19,7 @@ import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    HelpButtonComponent,
     NgClass,
     GhsLabelDirective,
     PointerInputDirective,

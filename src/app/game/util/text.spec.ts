@@ -81,6 +81,12 @@ describe('escaped user text in labels', () => {
     expect(labelManager.getLabel('unknown.' + name, [], true, true)).toEqual(escapeHtml('unknown.' + name));
   });
 
+  it('does not resolve keys below a string label to string properties', () => {
+    labelManager.label = { help: 'Help' };
+    expect(labelManager.getLabel('help.search')).toEqual('search');
+    expect(labelManager.getLabel('help.length')).toEqual('length');
+  });
+
   it('escapes arguments unless they are inserted as they are', () => {
     expect(labelManager.getLabel('test.arg', [name])).toEqual('x ' + escapeHtml(name));
     expect(labelManager.getLabel('test.arg', ['test.html'])).toEqual('x a<br>b');

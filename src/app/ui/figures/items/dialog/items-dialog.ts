@@ -16,6 +16,7 @@ import { ItemDistillDialogComponent } from 'src/app/ui/figures/items/character/i
 import { ItemShareDialogComponent } from 'src/app/ui/figures/items/character/item-share';
 import { ItemDialogComponent } from 'src/app/ui/figures/items/dialog/item-dialog';
 import { ItemComponent } from 'src/app/ui/figures/items/item/item';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { ghsDialogClosingHelper, ghsTextSearch } from 'src/app/ui/helper/Static';
@@ -24,6 +25,7 @@ import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
   imports: [
+    HelpButtonComponent,
     NgClass,
     FormsModule,
     GhsLabelDirective,

@@ -1,0 +1,663 @@
+import { Dialog } from '@angular/cdk/dialog';
+import { Overlay } from '@angular/cdk/overlay';
+import { gameManager } from 'src/app/game/businesslogic/Managers';
+import { Settings } from 'src/app/game/model/Settings';
+import { SubMenu } from 'src/app/ui/header/menu/sub-menu';
+
+export interface HelpTopicOpen {
+  label: string;
+  action: (dialog: Dialog, overlay: Overlay) => Promise<unknown>;
+}
+
+export interface HelpTopic {
+  // labels are `help.topic.<id>` (title) and `help.topic.<id>.<paragraph>`, one key per paragraph keeps translation updates small
+  id: string;
+  category: string;
+  paragraphs: string[];
+  settings?: (keyof Settings & string)[];
+  editions?: string[];
+  related?: string[];
+  open?: HelpTopicOpen;
+}
+
+export const helpCategories: string[] = [
+  'start',
+  'scenario',
+  'decks',
+  'campaign',
+  'characters',
+  'monsters',
+  'frosthaven',
+  'multiplayer',
+  'data',
+  'settings',
+  'reference',
+  'tips'
+];
+
+const openMenu = function (subMenu: SubMenu, label: string): HelpTopicOpen {
+  return {
+    label,
+    action: (dialog, overlay) =>
+      import('src/app/ui/header/menu/menu').then((m) =>
+        m.ghsOpenMainMenu(dialog, overlay, document.querySelector('ghs-header .menu-button'), subMenu)
+      )
+  };
+};
+
+const openPartySheet = function (label: string, campaign: boolean = false): HelpTopicOpen {
+  return {
+    label,
+    action: (dialog) =>
+      import('src/app/ui/figures/party/party-sheet-dialog').then((m) =>
+        dialog.open(m.PartySheetDialogComponent, {
+          panelClass: ['dialog-invert'],
+          data: campaign ? { campaign: true } : { partySheet: true }
+        })
+      )
+  };
+};
+
+const openEntitiesMenu = function (label: string, eventMenu: boolean): HelpTopicOpen {
+  return {
+    label,
+    action: (dialog) =>
+      import('src/app/ui/figures/entities-menu/entities-menu-dialog').then((m) =>
+        dialog.open(m.EntitiesMenuDialogComponent, { panelClass: ['dialog'], data: { eventMenu } })
+      )
+  };
+};
+
+const fullscreen = { panelClass: ['fullscreen-panel', 'no-dialog-animations'], backdropClass: ['fullscreen-backdrop'] };
+
+export const helpTopics: HelpTopic[] = [
+  {
+    id: 'firstScenario',
+    category: 'start',
+    paragraphs: ['intro', 'steps', 'hints', 'start'],
+    related: ['screen', 'controls', 'boxToApp'],
+    open: openMenu(SubMenu.character_add, 'character.add')
+  },
+  { id: 'screen', category: 'start', paragraphs: ['header', 'board', 'footer', 'menu'], related: ['controls', 'entitiesMenu', 'amDeck'] },
+  {
+    id: 'controls',
+    category: 'start',
+    paragraphs: ['click', 'double', 'drag', 'zoom'],
+    settings: ['pressDoubleClick', 'dragValues', 'scrollWheelValues', 'pinchZoom'],
+    related: ['keyboard', 'tips']
+  },
+  { id: 'undo', category: 'start', paragraphs: ['undo', 'dialog', 'server'], related: ['connectionState'] },
+  { id: 'boxToApp', category: 'start', paragraphs: ['intro', 'table'], related: ['firstScenario', 'screen'] },
+  {
+    id: 'editions',
+    category: 'start',
+    paragraphs: ['welcome', 'change', 'campaignMode'],
+    related: ['campaignMenu', 'editionData', 'editionNotes'],
+    open: openMenu(SubMenu.campaign, 'campaign')
+  },
+  {
+    id: 'yourData',
+    category: 'start',
+    paragraphs: ['local', 'incognito', 'backup'],
+    related: ['exportImport', 'backups', 'server'],
+    open: openMenu(SubMenu.datamanagement, 'datamanagement')
+  },
+  {
+    id: 'addCharacters',
+    category: 'scenario',
+    paragraphs: ['add', 'locked', 'retire', 'envelope'],
+    related: ['absent', 'personalQuest', 'unlocksSpoilers'],
+    open: openMenu(SubMenu.character_add, 'character.add')
+  },
+  {
+    id: 'setScenario',
+    category: 'scenario',
+    paragraphs: ['choose', 'setup', 'more'],
+    settings: ['scenarioRules', 'scenarioRulesAutoapply', 'addAllMonsters'],
+    related: ['scenarioLevel', 'sections', 'mapChart'],
+    open: openMenu(SubMenu.scenario, 'scenario.set')
+  },
+  { id: 'scenarioLevel', category: 'scenario', paragraphs: ['level', 'solo'], settings: ['alwaysFhSolo'], related: ['editionNotes'] },
+  {
+    id: 'sections',
+    category: 'scenario',
+    paragraphs: ['rooms', 'menu'],
+    settings: ['scenarioRooms', 'automaticStandees', 'treasures'],
+    related: ['scenarioDialog', 'monsterStats'],
+    open: openMenu(SubMenu.section, 'section')
+  },
+  {
+    id: 'initiative',
+    category: 'scenario',
+    paragraphs: ['set', 'hidden', 'draw'],
+    settings: ['initiativeRequired', 'initiativeRoundConfirm'],
+    related: ['turns', 'abilityCards', 'otherDevices']
+  },
+  {
+    id: 'turns',
+    category: 'scenario',
+    paragraphs: ['active', 'order', 'next', 'hints'],
+    settings: ['automaticFirstFigure', 'automaticEndRound', 'turnConfirmation', 'roundClock', 'sortFigures'],
+    related: ['initiative', 'elements', 'finishScenario']
+  },
+  {
+    id: 'entityMenu',
+    category: 'scenario',
+    paragraphs: ['open', 'content', 'board'],
+    settings: ['characterShieldRetaliate', 'standeeShieldRetaliate', 'activeStandees', 'expireConditions', 'applyConditions'],
+    related: ['entitiesMenu', 'characterBoard', 'keyboard']
+  },
+  {
+    id: 'characterBoard',
+    category: 'scenario',
+    paragraphs: ['values', 'buttons', 'fullview'],
+    settings: ['damageHP', 'damageHPToggle', 'characterFullView', 'characterHandSize', 'playerNumber'],
+    related: ['characterSheet', 'summons', 'amDeck', 'specialActions']
+  },
+  {
+    id: 'entitiesMenu',
+    category: 'scenario',
+    paragraphs: ['entities', 'effects'],
+    settings: ['entitiesMenu'],
+    related: ['entityMenu', 'events', 'fhOutpostAttack'],
+    open: openEntitiesMenu('entities.event.entities', false)
+  },
+  {
+    id: 'summons',
+    category: 'scenario',
+    paragraphs: ['add', 'turns'],
+    settings: ['summons', 'activeSummons', 'passiveSummons'],
+    related: ['characterBoard', 'abilityCards']
+  },
+  {
+    id: 'absent',
+    category: 'scenario',
+    paragraphs: ['what', 'rewards'],
+    settings: ['hideAbsent'],
+    related: ['addCharacters', 'finishScenario']
+  },
+  { id: 'elements', category: 'scenario', paragraphs: ['round', 'between'], settings: ['moveElements'], related: ['monsterAbilities'] },
+  {
+    id: 'objectives',
+    category: 'scenario',
+    paragraphs: ['add', 'use'],
+    related: ['monsterStats'],
+    open: openMenu(SubMenu.objective_add, 'objective.add')
+  },
+  {
+    id: 'abilityCards',
+    category: 'scenario',
+    paragraphs: ['enable', 'play', 'more'],
+    settings: ['characterAbilityCards', 'interactiveAbilities', 'applyLongRest'],
+    related: ['initiative', 'enhancements', 'summons']
+  },
+  {
+    id: 'scenarioDialog',
+    category: 'scenario',
+    paragraphs: ['open', 'content'],
+    related: ['sections', 'finishScenario', 'monsterAbilities']
+  },
+  {
+    id: 'finishScenario',
+    category: 'scenario',
+    paragraphs: ['finish', 'summary', 'apply', 'stats'],
+    settings: ['scenarioRewards', 'scenarioStats', 'backupHint'],
+    related: ['scenarioDialog', 'absent', 'battleGoals', 'globalCampaign']
+  },
+  {
+    id: 'amDeck',
+    category: 'decks',
+    paragraphs: ['monster', 'character', 'bless', 'dialog'],
+    settings: [
+      'amAdvantage',
+      'characterAttackModifierDeck',
+      'characterAttackModifierDeckPermanent',
+      'characterAttackModifierDeckActiveBottom',
+      'alwaysFhAdvantage',
+      'amAdvantageHouseRule'
+    ],
+    related: ['perks', 'lootDeck']
+  },
+  {
+    id: 'lootDeck',
+    category: 'decks',
+    paragraphs: ['what', 'draw', 'dialog'],
+    settings: ['lootDeck', 'applyLoot', 'alwaysLootApplyDialog', 'applyLootRandomItem', 'alwaysLootDeck'],
+    related: ['amDeck', 'fhSheet']
+  },
+  {
+    id: 'campaignMenu',
+    category: 'campaign',
+    paragraphs: ['menu', 'multiple'],
+    related: ['globalCampaign', 'partySheet', 'editions'],
+    open: openMenu(SubMenu.campaign, 'campaign')
+  },
+  {
+    id: 'globalCampaign',
+    category: 'campaign',
+    paragraphs: ['what', 'open', 'scenarios', 'contents', 'setting'],
+    settings: ['partySheet'],
+    related: ['partySheet', 'mapChart', 'personalQuest', 'statistics'],
+    open: openPartySheet('party.campaign.manage', true)
+  },
+  {
+    id: 'statistics',
+    category: 'campaign',
+    paragraphs: ['record', 'open'],
+    settings: ['scenarioStats'],
+    related: ['finishScenario', 'globalCampaign', 'characterSheet'],
+    open: openPartySheet('party.campaign.manage', true)
+  },
+  {
+    id: 'partySheet',
+    category: 'campaign',
+    paragraphs: ['open', 'gh'],
+    settings: ['partySheet'],
+    related: ['globalCampaign', 'gh2eSheet', 'fhSheet'],
+    open: openPartySheet('campaign.party')
+  },
+  {
+    id: 'gh2eSheet',
+    category: 'campaign',
+    paragraphs: ['sheet', 'imbuement'],
+    editions: ['gh2e'],
+    related: ['partySheet', 'editionNotes'],
+    open: openPartySheet('campaign.party')
+  },
+  {
+    id: 'events',
+    category: 'campaign',
+    paragraphs: ['types', 'draw', 'decks'],
+    settings: ['events', 'eventsApply', 'eventsDraw', 'eventsDrawReminder'],
+    related: ['entitiesMenu', 'fhOutpostAttack', 'forteller'],
+    open: {
+      label: 'game.events.deck.setup',
+      action: (dialog) =>
+        import('src/app/ui/figures/event/deck/event-card-deck').then((m) =>
+          dialog.open(m.EventCardDeckComponent, { panelClass: ['dialog'], data: { edition: gameManager.game.edition } })
+        )
+    }
+  },
+  {
+    id: 'forteller',
+    category: 'campaign',
+    paragraphs: ['what', 'setup', 'use'],
+    editions: ['gh', 'fh'],
+    related: ['scenarioDialog', 'sections', 'events'],
+    open: openMenu(SubMenu.settings, 'settings')
+  },
+  {
+    id: 'mapChart',
+    category: 'campaign',
+    paragraphs: ['map', 'chart'],
+    related: ['globalCampaign', 'setScenario'],
+    open: {
+      label: 'campaign.map',
+      action: (dialog) =>
+        import('src/app/ui/figures/party/world-map/world-map').then((m) =>
+          dialog.open(m.WorldMapComponent, { ...fullscreen, data: { edition: gameManager.game.edition } })
+        )
+    }
+  },
+  {
+    id: 'items',
+    category: 'campaign',
+    paragraphs: ['list', 'buy', 'slots'],
+    settings: ['characterItems', 'characterItemsApply', 'characterItemsShareHouseRule', 'drawRandomItem'],
+    related: ['characterSheet', 'fhCrafting'],
+    open: {
+      label: 'campaign.items',
+      action: (dialog) =>
+        import('src/app/ui/figures/items/dialog/items-dialog').then((m) =>
+          dialog.open(m.ItemsDialogComponent, { panelClass: ['dialog'], data: { edition: gameManager.game.edition } })
+        )
+    }
+  },
+  {
+    id: 'characterSheet',
+    category: 'characters',
+    paragraphs: ['open', 'content', 'lock'],
+    settings: ['characterSheet'],
+    related: ['perks', 'personalQuest', 'items', 'enhancements']
+  },
+  { id: 'perks', category: 'characters', paragraphs: ['count', 'deck'], related: ['battleGoals', 'amDeck', 'characterSheet'] },
+  {
+    id: 'battleGoals',
+    category: 'characters',
+    paragraphs: ['draw', 'check'],
+    settings: ['battleGoals', 'battleGoalsReminder', 'battleGoalsFh'],
+    related: ['perks', 'finishScenario']
+  },
+  {
+    id: 'enhancements',
+    category: 'characters',
+    paragraphs: ['cards', 'enhance', 'calc'],
+    settings: ['alwaysEnableEnhancements', 'alwaysFhEnhancements', 'temporaryEnhancements'],
+    related: ['abilityCards', 'characterSheet'],
+    open: {
+      label: 'campaign.enhancements',
+      action: (dialog) =>
+        import('src/app/ui/figures/character/abilities/enhancements/enhancement-dialog').then((m) =>
+          dialog.open(m.EnhancementDialogComponent, { panelClass: ['dialog'] })
+        )
+    }
+  },
+  {
+    id: 'personalQuest',
+    category: 'characters',
+    paragraphs: ['quest', 'retire', 'trials'],
+    settings: ['applyRetirement'],
+    related: ['characterSheet', 'globalCampaign', 'addCharacters']
+  },
+  { id: 'specialActions', category: 'characters', paragraphs: ['what', 'examples'], related: ['characterBoard', 'entityMenu'] },
+  {
+    id: 'monsterStats',
+    category: 'monsters',
+    paragraphs: ['standees', 'name', 'remove'],
+    settings: ['stats', 'showExpandedStatCard', 'standees', 'randomStandees', 'automaticStandees', 'automaticStandeesDialog', 'eliteFirst'],
+    related: ['monsterAbilities', 'entityMenu', 'sections'],
+    open: openMenu(SubMenu.monster_add, 'monster.add')
+  },
+  {
+    id: 'monsterAbilities',
+    category: 'monsters',
+    paragraphs: ['draw', 'interactive', 'deck', 'random'],
+    settings: ['abilities', 'abilityReveal', 'calculate', 'monsterInitativeRange', 'interactiveAbilities', 'combineInteractiveAbilities'],
+    related: ['monsterStats', 'elements', 'scenarioDialog']
+  },
+  {
+    id: 'fhSheet',
+    category: 'frosthaven',
+    paragraphs: ['sheet', 'resources', 'printing'],
+    settings: ['fhShareResources'],
+    related: ['fhBuildings', 'fhCalendar', 'fhTownGuard', 'partySheet'],
+    open: openPartySheet('campaign.party')
+  },
+  {
+    id: 'fhBuildings',
+    category: 'frosthaven',
+    paragraphs: ['list', 'build', 'garden'],
+    settings: ['applyBuildingRewards', 'fhGarden', 'fhPets'],
+    related: ['fhSheet', 'fhCrafting', 'fhOutpostAttack']
+  },
+  {
+    id: 'fhCalendar',
+    category: 'frosthaven',
+    paragraphs: ['weeks', 'sections'],
+    settings: ['automaticPassTime', 'automaticWeekSections'],
+    related: ['fhSheet', 'events']
+  },
+  {
+    id: 'fhOutpostAttack',
+    category: 'frosthaven',
+    paragraphs: ['start', 'attack'],
+    related: ['fhTownGuard', 'fhBuildings', 'events'],
+    open: openEntitiesMenu('scenario.eventEffects', true)
+  },
+  {
+    id: 'fhTownGuard',
+    category: 'frosthaven',
+    paragraphs: ['list'],
+    related: ['fhOutpostAttack', 'fhSheet'],
+    open: openPartySheet('campaign.party')
+  },
+  { id: 'fhCrafting', category: 'frosthaven', paragraphs: ['craft', 'brew'], related: ['items', 'fhBuildings'] },
+  {
+    id: 'fhExtras',
+    category: 'frosthaven',
+    paragraphs: ['challenges', 'trials', 'crossover'],
+    settings: ['fhChallenges', 'fhChallengesApply', 'fhChallengesReminder', 'fhTrials', 'fhTrialsApply'],
+    related: ['personalQuest', 'editionData']
+  },
+  {
+    id: 'server',
+    category: 'multiplayer',
+    paragraphs: ['what', 'connect', 'code'],
+    related: ['connectionState', 'permissions', 'otherDevices', 'selfHosting'],
+    open: openMenu(SubMenu.server, 'server.menu.connect')
+  },
+  {
+    id: 'connectionState',
+    category: 'multiplayer',
+    paragraphs: ['icon', 'prevented', 'conflict'],
+    related: ['server', 'undo'],
+    open: openMenu(SubMenu.server, 'server.menu.connect')
+  },
+  {
+    id: 'permissions',
+    category: 'multiplayer',
+    paragraphs: ['create', 'use'],
+    related: ['server', 'otherDevices'],
+    open: openMenu(SubMenu.server, 'server.menu.connect')
+  },
+  {
+    id: 'otherDevices',
+    category: 'multiplayer',
+    paragraphs: ['pages', 'initiative'],
+    settings: ['characterFullView'],
+    related: ['server', 'permissions', 'initiative']
+  },
+  {
+    id: 'selfHosting',
+    category: 'multiplayer',
+    paragraphs: ['host', 'details', 'editionData'],
+    related: ['server', 'backups', 'editionData']
+  },
+  {
+    id: 'exportImport',
+    category: 'data',
+    paragraphs: ['export', 'move', 'reset'],
+    settings: ['serverExportCode'],
+    related: ['backups', 'yourData', 'server'],
+    open: openMenu(SubMenu.datamanagement, 'datamanagement')
+  },
+  {
+    id: 'backups',
+    category: 'data',
+    paragraphs: ['game', 'auto', 'migration'],
+    settings: ['backupHint'],
+    related: ['exportImport', 'selfHosting'],
+    open: openMenu(SubMenu.datamanagement, 'datamanagement')
+  },
+  {
+    id: 'editionData',
+    category: 'data',
+    paragraphs: ['manage', 'own', 'missing'],
+    related: ['editions', 'tools', 'selfHosting'],
+    open: openMenu(SubMenu.editions, 'datamanagement.editionDataUrls')
+  },
+  {
+    id: 'unlocksSpoilers',
+    category: 'data',
+    paragraphs: ['unlocks', 'spoilers'],
+    related: ['addCharacters', 'setScenario'],
+    open: openMenu(SubMenu.datamanagement, 'datamanagement')
+  },
+  {
+    id: 'settingsOverview',
+    category: 'settings',
+    paragraphs: ['tabs', 'presets', 'sync'],
+    related: ['settingsAutomation', 'settingsCharacters', 'settingsMonsters', 'settingsEditionRules', 'display', 'settingsInterface'],
+    open: openMenu(SubMenu.settings, 'settings')
+  },
+  {
+    id: 'settingsAutomation',
+    category: 'settings',
+    paragraphs: ['intro', 'turns', 'rewards'],
+    settings: [
+      'automaticFirstFigure',
+      'automaticEndRound',
+      'applyLongRest',
+      'expireConditions',
+      'moveElements',
+      'scenarioRewards',
+      'treasuresLoot',
+      'drawRandomItem',
+      'drawRandomScenario',
+      'automaticUnlocking'
+    ],
+    related: ['turns', 'finishScenario', 'events', 'settingsOverview'],
+    open: openMenu(SubMenu.settings, 'settings')
+  },
+  {
+    id: 'settingsCharacters',
+    category: 'settings',
+    paragraphs: ['board', 'permanent', 'rules'],
+    settings: [
+      'characterTraits',
+      'hideCharacterHP',
+      'hideCharacterLoot',
+      'hideCharacterXP',
+      'characterCompact',
+      'characterSheetCompact',
+      'characterIdentities',
+      'characterIdentityHint',
+      'characterSortIndex',
+      'characterItemsPermanent',
+      'characterItemsPermanentActive',
+      'characterAttackModifierDeckPermanentActive',
+      'automaticAttackModifierFullscreen',
+      'battleGoalsCharacter'
+    ],
+    related: ['characterBoard', 'characterSheet', 'items', 'amDeck'],
+    open: openMenu(SubMenu.settings, 'settings')
+  },
+  {
+    id: 'settingsMonsters',
+    category: 'settings',
+    paragraphs: ['values', 'cards', 'decks'],
+    settings: [
+      'calculateStats',
+      'calculateShieldStats',
+      'calculateAdvantageStats',
+      'showFullAbilityCard',
+      'showExpandedAbilityCard',
+      'abilityNumbers',
+      'hideStats',
+      'standeeStats',
+      'removeUnusedMonster',
+      'monsterAttackModifierDeck',
+      'allyAttackModifierDeck'
+    ],
+    related: ['monsterStats', 'monsterAbilities', 'amDeck'],
+    open: openMenu(SubMenu.settings, 'settings')
+  },
+  {
+    id: 'settingsEditionRules',
+    category: 'settings',
+    paragraphs: ['intro', 'fh', 'gh2e', 'bb', 'house'],
+    settings: [
+      'fhGhItems',
+      'fhGh2eItems',
+      'unlockEnvelopeBuildings',
+      'alwaysAllyAttackModifierDeck',
+      'alwaysHazardousTerrain',
+      'gh2eFhItems',
+      'gh2eImbuement',
+      'gh2eImbuementKeep',
+      'alwaysGh2eImbuement',
+      'gh2eForceFactionEnvelopes',
+      'bbChars',
+      'bbAm',
+      'bbStandeeLimit'
+    ],
+    related: ['editionNotes', 'fhExtras', 'gh2eSheet', 'forteller'],
+    open: openMenu(SubMenu.settings, 'settings')
+  },
+  {
+    id: 'display',
+    category: 'settings',
+    paragraphs: ['theme', 'layout', 'size', 'board', 'css'],
+    settings: [
+      'automaticTheme',
+      'fhStyle',
+      'artwork',
+      'animations',
+      'statAnimations',
+      'characterAttackModifierAnimate',
+      'columns',
+      'columnsForce',
+      'autoscroll',
+      'wakeLock',
+      'portraitMode'
+    ],
+    related: ['settingsOverview', 'settingsInterface', 'keyboard']
+  },
+  {
+    id: 'settingsInterface',
+    category: 'settings',
+    paragraphs: ['turns', 'hints', 'errata'],
+    settings: ['turnConfirmation', 'initiativeRoundConfirm', 'hints', 'tooltips', 'helpIcons', 'errata'],
+    related: ['tips', 'display', 'settingsPreferences']
+  },
+  {
+    id: 'settingsPreferences',
+    category: 'settings',
+    paragraphs: ['controls', 'undo', 'debug', 'soundboard'],
+    settings: ['pressDoubleClick', 'dragFigures', 'dragValues', 'scrollWheelValues'],
+    related: ['controls', 'undo', 'tools', 'about'],
+    open: openMenu(SubMenu.settings, 'settings')
+  },
+  {
+    id: 'keyboard',
+    category: 'reference',
+    paragraphs: ['intro', 'table', 'menu'],
+    settings: ['keyboardShortcuts'],
+    related: ['controls', 'entityMenu'],
+    open: {
+      label: 'tools.keyboard',
+      action: (dialog) =>
+        import('src/app/ui/header/menu/keyboard-shortcuts/keyboard-shortcuts').then((m) =>
+          dialog.open(m.KeyboardShortcutsComponent, { panelClass: ['dialog'] })
+        )
+    }
+  },
+  {
+    id: 'gameClock',
+    category: 'reference',
+    paragraphs: ['clock', 'round'],
+    settings: ['gameClock', 'automaticGameClock', 'gameClockMerge', 'automaticGameClockFocus', 'roundClock'],
+    related: ['turns']
+  },
+  { id: 'tools', category: 'reference', paragraphs: ['list'], related: ['editionData', 'otherDevices'] },
+  { id: 'editionNotes', category: 'reference', paragraphs: ['gh', 'fh', 'others', 'solo'], related: ['editions', 'gh2eSheet', 'fhSheet'] },
+  {
+    id: 'about',
+    category: 'reference',
+    paragraphs: ['updates', 'install', 'feedback'],
+    related: ['exportImport'],
+    open: openMenu(SubMenu.about, 'about')
+  },
+  { id: 'tips', category: 'tips', paragraphs: ['list'], settings: ['hints', 'tooltips'], related: ['controls', 'keyboard'] },
+  {
+    id: 'faq',
+    category: 'tips',
+    paragraphs: [
+      'absent',
+      'stored',
+      'lost',
+      'move',
+      'initiative',
+      'envelope',
+      'shop',
+      'perks',
+      'calendar',
+      'sticker',
+      'prevented',
+      'missingData'
+    ],
+    related: ['absent', 'yourData', 'exportImport', 'otherDevices', 'addCharacters', 'connectionState', 'editionData', 'fhCalendar']
+  }
+];
+
+export const ghsHelpTopicAvailable = function (topic: HelpTopic): boolean {
+  return !topic.editions || !gameManager.game.edition || topic.editions.includes(gameManager.game.edition);
+};
+
+export const ghsHelpTopic = function (id: string | undefined | null): HelpTopic | undefined {
+  return id ? helpTopics.find((topic) => topic.id === id) : undefined;
+};
+
+export const ghsHelpTopicKeys = function (topic: HelpTopic): string[] {
+  return ['help.topic.' + topic.id, ...topic.paragraphs.map((paragraph) => 'help.topic.' + topic.id + '.' + paragraph)];
+};

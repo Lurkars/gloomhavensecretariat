@@ -297,7 +297,9 @@ export class StateManager {
 
   before(...info: (string | number | boolean)[]) {
     window.document.body.classList.add('working');
-    this.addToUndo((info && info.map((value) => '' + value)) || []);
+    const undoInfo = (info && info.map((value) => '' + value)) || [];
+    this.addToUndo(undoInfo);
+    gameManager.browserHistoryManager.push(undoInfo);
     gameManager.randomManager.beginChange();
   }
 

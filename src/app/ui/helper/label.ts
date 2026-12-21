@@ -458,6 +458,12 @@ export const applyPlaceholder = function (
   return output;
 };
 
+export function ghsLabelText(key: string, args: string[] = []): string {
+  const resolvedArgs = args.map((arg) => applyPlaceholder(labelManager.getLabel(arg, [], false), [], false, 'gh'));
+  const html = applyPlaceholder(labelManager.getLabel(key, resolvedArgs, false), resolvedArgs, false, 'gh');
+  return (new DOMParser().parseFromString(html, 'text/html').body.textContent || '').replace(/[\s\u200B]+/g, ' ').trim();
+}
+
 /** Replace Math.floor(X), Math.ceil(X), Math.min(X,N), Math.max(X,N) etc.
  * with localized display text when calculation is off.
  * Handles nested calls by recursively processing arguments.

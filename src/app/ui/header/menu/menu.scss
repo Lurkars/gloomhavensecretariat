@@ -7,6 +7,13 @@
   white-space: break-spaces;
 }
 
+.menu-help {
+  position: absolute;
+  top: calc(var(--ghs-unit) * 7 * var(--ghs-dialog-factor));
+  left: calc(var(--ghs-unit) * -0.75 * var(--ghs-dialog-factor));
+  z-index: 2;
+}
+
 .back {
   cursor: pointer;
   position: absolute;

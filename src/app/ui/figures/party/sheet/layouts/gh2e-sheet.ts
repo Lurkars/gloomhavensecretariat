@@ -7,11 +7,13 @@ import { PartySheetInspirationComponent } from 'src/app/ui/figures/party/sheet/s
 import { PartySheetNameComponent } from 'src/app/ui/figures/party/sheet/sections/name';
 import { PartySheetNotesComponent } from 'src/app/ui/figures/party/sheet/sections/notes';
 import { PartySheetProsperityComponent } from 'src/app/ui/figures/party/sheet/sections/prosperity';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 
 @Component({
   imports: [
     GhsLabelDirective,
+    HelpButtonComponent,
     PartySheetNameComponent,
     PartySheetInspirationComponent,
     PartySheetGh2eFactionsComponent,

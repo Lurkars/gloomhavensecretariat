@@ -11,6 +11,7 @@ import { EntitiesMenuDialogComponent } from 'src/app/ui/figures/entities-menu/en
 import { EventCardDialogComponent } from 'src/app/ui/figures/event/dialog/event-card-dialog';
 import { EventCardDrawComponent } from 'src/app/ui/figures/event/draw/event-card-draw';
 import { EventCardComponent } from 'src/app/ui/figures/event/event-card';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { ghsDialogClosingHelper } from 'src/app/ui/helper/Static';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
@@ -18,6 +19,7 @@ import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
   imports: [
+    HelpButtonComponent,
     NgClass,
     FormsModule,
     CdkDropList,

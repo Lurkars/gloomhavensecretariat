@@ -1,6 +1,7 @@
 import { Dialog, DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
+import { ConnectionPositionPair, Overlay } from '@angular/cdk/overlay';
 import { NgClass, SlicePipe } from '@angular/common';
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, ElementRef, inject, OnInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { SwUpdate } from '@angular/service-worker';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
@@ -27,6 +28,8 @@ import { ServerMenuComponent } from 'src/app/ui/header/menu/server/server';
 import { SettingsMenuComponent } from 'src/app/ui/header/menu/settings/settings';
 import { SubMenu } from 'src/app/ui/header/menu/sub-menu';
 import { UndoDialogComponent } from 'src/app/ui/header/menu/undo/dialog';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
+import { ghsOpenHelp } from 'src/app/ui/help/open-help';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { ghsDialogClosingHelper, ghsHasSpoilers, ghsIsSpoiled, ghsNotSpoiled, ghsUndoLockStyle } from 'src/app/ui/helper/Static';
 import { TabClickDirective } from 'src/app/ui/helper/tabclick';
@@ -34,6 +37,27 @@ import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 import { FeedbackDialogComponent } from 'src/app/ui/tools/feedback/feedback-dialog';
 import { environment } from 'src/environments/environment';
+
+export const ghsOpenMainMenu = function (
+  dialog: Dialog,
+  overlay: Overlay,
+  origin: ElementRef | Element | null,
+  subMenu: SubMenu = SubMenu.main,
+  standalone: boolean = false
+) {
+  return dialog.open(MainMenuComponent, {
+    panelClass: ['dialog'],
+    data: { subMenu, standalone },
+    maxWidth: '90vw',
+    positionStrategy: origin
+      ? overlay
+          .position()
+          .flexibleConnectedTo(origin)
+          .withPositions([new ConnectionPositionPair({ originX: 'end', originY: 'top' }, { overlayX: 'start', overlayY: 'top' })])
+          .withDefaultOffsetX(10)
+      : undefined
+  });
+};
 
 @Component({
   imports: [
@@ -53,7 +77,8 @@ import { environment } from 'src/environments/environment';
     ScenarioMenuComponent,
     SectionMenuComponent,
     ServerMenuComponent,
-    SettingsMenuComponent
+    SettingsMenuComponent,
+    HelpButtonComponent
   ],
   selector: 'ghs-main-menu',
   templateUrl: 'menu.html',
@@ -71,6 +96,23 @@ export class MainMenuComponent implements OnInit {
   GameState = GameState;
   SubMenu = SubMenu;
   active: SubMenu = SubMenu.main;
+  helpTopics: Partial<Record<SubMenu, string>> = {
+    [SubMenu.scenario]: 'setScenario',
+    [SubMenu.section]: 'sections',
+    [SubMenu.monster_add]: 'monsterStats',
+    [SubMenu.monster_remove]: 'monsterStats',
+    [SubMenu.character_add]: 'addCharacters',
+    [SubMenu.character_remove]: 'addCharacters',
+    [SubMenu.objective_add]: 'objectives',
+    [SubMenu.objective_remove]: 'objectives',
+    [SubMenu.settings]: 'settingsOverview',
+    [SubMenu.debug]: 'tools',
+    [SubMenu.server]: 'server',
+    [SubMenu.datamanagement]: 'exportImport',
+    [SubMenu.editions]: 'editionData',
+    [SubMenu.about]: 'about',
+    [SubMenu.campaign]: 'campaignMenu'
+  };
   standalone: boolean = false;
   branded = environment.branded;
   hasSpoilers = ghsHasSpoilers;
@@ -304,6 +346,11 @@ export class MainMenuComponent implements OnInit {
     this.dialog.open(FeedbackDialogComponent, {
       panelClass: ['dialog']
     });
+    this.close();
+  }
+
+  helpDialog() {
+    ghsOpenHelp(this.dialog);
     this.close();
   }
 

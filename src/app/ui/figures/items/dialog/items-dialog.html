@@ -1,6 +1,7 @@
 <div class="items-dialog" [ngClass]="{ fh: settingsManager.settings.theme === 'fh', modern: settingsManager.settings.theme === 'modern' }">
   <div class="scroll-container">
     <div class="header">
+      <span class="items-help"><ghs-help-button [topic]="'items'" /></span>
       @if (!character) {
         <span class="title" [ghs-label]="'game.items.shop' + (craftOnly ? '.craft' : buyOnly ? '.buy' : '')"></span>
       } @else {

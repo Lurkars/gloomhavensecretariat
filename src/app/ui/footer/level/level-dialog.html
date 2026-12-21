@@ -1,4 +1,5 @@
 <div class="level-dialog" [ngClass]="{ denied: gameManager.stateManager.permissions && !gameManager.stateManager.permissions.level }">
+  <span class="level-help"><ghs-help-button [topic]="'scenarioLevel'" /></span>
   @if (!gameManager.bbRules()) {
     <div class="menu">
       @if (gameManager.game.playerCount < 1) {

@@ -23,9 +23,10 @@ import { ObjectiveContainerComponent } from 'src/app/ui/figures/objective-contai
 import { FooterComponent } from 'src/app/ui/footer/footer';
 import { HeaderComponent } from 'src/app/ui/header/header';
 import { SubMenu } from 'src/app/ui/header/menu/sub-menu';
+import { ghsOpenHelp } from 'src/app/ui/help/open-help';
 import { FigureAutoscrollDirective } from 'src/app/ui/helper/autoscroll';
 import { KeyboardShortcuts } from 'src/app/ui/helper/keyboard-shortcuts';
-import { GhsLabelDirective } from 'src/app/ui/helper/label';
+import { GhsLabelDirective, ghsLabelText } from 'src/app/ui/helper/label';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { PointerInputService } from 'src/app/ui/helper/pointer-input-service';
 import { downloadJson } from 'src/app/ui/helper/Static';
@@ -282,6 +283,11 @@ export class MainComponent implements OnInit {
       });
     }
 
+    if (!this.destroyRef.destroyed) {
+      gameManager.browserHistoryManager.attach(ghsLabelText);
+      this.destroyRef.onDestroy(() => gameManager.browserHistoryManager.detach());
+    }
+
     this.listen(window, 'resize', () => {
       this.calcColumns();
     });
@@ -340,6 +346,10 @@ export class MainComponent implements OnInit {
 
   reload() {
     window.location.reload();
+  }
+
+  openHelp() {
+    ghsOpenHelp(this.dialog, 'firstScenario');
   }
 
   async automaticClockIn() {

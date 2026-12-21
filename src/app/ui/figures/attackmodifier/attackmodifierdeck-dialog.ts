@@ -18,6 +18,7 @@ import { ConditionName } from 'src/app/game/model/data/Condition';
 import { GameState } from 'src/app/game/model/Game';
 import { AttackModifierComponent } from 'src/app/ui/figures/attackmodifier/attackmodifier';
 import { AttackModiferDeckChange } from 'src/app/ui/figures/attackmodifier/attackmodifierdeck';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
@@ -25,6 +26,7 @@ import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
   imports: [
+    HelpButtonComponent,
     NgClass,
     GhsLabelDirective,
     PointerInputDirective,

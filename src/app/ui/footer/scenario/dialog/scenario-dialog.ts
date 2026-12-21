@@ -18,13 +18,14 @@ import { ScenarioSetupComponent } from 'src/app/ui/footer/scenario/scenario-setu
 import { SectionDialogComponent } from 'src/app/ui/footer/scenario/section/section-dialog';
 import { openScenarioFinish } from 'src/app/ui/footer/scenario/summary/scenario-finish';
 import { ScenarioTreasuresDialogComponent } from 'src/app/ui/footer/scenario/treasures/treasures-dialog';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { ghsDialogClosingHelper } from 'src/app/ui/helper/Static';
 import { TabClickDirective } from 'src/app/ui/helper/tabclick';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
-  imports: [NgClass, GhsLabelDirective, TabClickDirective, TrackUUIDPipe, ScenarioSetupComponent],
+  imports: [HelpButtonComponent, NgClass, GhsLabelDirective, TabClickDirective, TrackUUIDPipe, ScenarioSetupComponent],
   selector: 'ghs-scenario-dialog',
   templateUrl: './scenario-dialog.html',
   styleUrls: ['./scenario-dialog.scss']

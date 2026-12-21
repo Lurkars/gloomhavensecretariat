@@ -4,6 +4,7 @@ import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsNumberInput } from 'src/app/ui/helper/number-input/number-input';
 import { GhsRangePipe } from 'src/app/ui/helper/Pipes';
@@ -11,7 +12,7 @@ import { ghsValueSign } from 'src/app/ui/helper/Static';
 import { TabClickDirective } from 'src/app/ui/helper/tabclick';
 
 @Component({
-  imports: [NgClass, GhsLabelDirective, TabClickDirective, GhsRangePipe, GhsNumberInput],
+  imports: [HelpButtonComponent, NgClass, GhsLabelDirective, TabClickDirective, GhsRangePipe, GhsNumberInput],
   selector: 'ghs-level-dialog',
   templateUrl: './level-dialog.html',
   styleUrls: ['./level-dialog.scss']

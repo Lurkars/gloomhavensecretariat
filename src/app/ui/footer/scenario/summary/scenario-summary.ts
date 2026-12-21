@@ -27,6 +27,7 @@ import { DistributionChange, DistributionEntry, PartyDistributionComponent } fro
 import { ScenarioRequirementsDialogComponent } from 'src/app/ui/figures/party/requirements/requirements';
 import { TrialDialogComponent } from 'src/app/ui/figures/trials/dialog/trial-dialog';
 import { TreasureLabelComponent } from 'src/app/ui/footer/scenario/treasures/label/label';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsRangePipe, GhsValueSignPipe } from 'src/app/ui/helper/Pipes';
 import { ghsDialogClosingHelper } from 'src/app/ui/helper/Static';
@@ -35,6 +36,7 @@ import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
   imports: [
+    HelpButtonComponent,
     NgClass,
     NgTemplateOutlet,
     GhsLabelDirective,

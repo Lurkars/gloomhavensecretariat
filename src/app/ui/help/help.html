@@ -1,0 +1,91 @@
+<div class="help" [class.page]="page()" [class.dark]="dark()">
+  @if (!page()) {
+    <div class="help-header">
+      <a class="title" (click)="select(undefined)">
+        <img src="./assets/images/logo.svg" />
+        <span [ghs-label]="'help'"></span>
+      </a>
+      @if (loaded()) {
+        <div
+          class="help-icons line"
+          [ghs-setting-menu]="'helpIcons'"
+          [hint]="false"
+          [ghs-tooltip]="'settings.helpIcons.hint'"
+          overlayX="end"
+        ></div>
+      }
+      <button class="theme" (click)="toggleDark()" [ghs-label]="'help.theme'" [ghs-label-attribute]="'title'">
+        {{ dark() ? '☀️' : '🌙' }}
+      </button>
+    </div>
+  }
+  <div class="help-content">
+    @if (loaded()) {
+      @if (topic(); as topic) {
+        <a class="help-back" (click)="select(undefined)"
+          ><img class="ghs-svg" src="./assets/images/left.svg" />&nbsp;<span [ghs-label]="'help.back'"></span
+        ></a>
+        <h1 [ghs-label]="'help.topic.' + topic.id"></h1>
+
+        @if (untranslated()) {
+          <p class="untranslated">
+            <span [ghs-label]="'help.untranslated'"></span>
+            @if (branded) {
+              <a href="https://i18n.gloomhaven-secretariat.de/engage/gloomhavensecretariat/" target="_blank">Weblate</a>
+            }
+          </p>
+        }
+
+        @for (paragraph of topic.paragraphs; track paragraph) {
+          <div class="paragraph" [ghs-label]="'help.topic.' + topic.id + '.' + paragraph"></div>
+        }
+
+        @if (showOpen && topic.open) {
+          <a class="open" (click)="open(topic)"><span [ghs-label]="'help.open'" [ghs-label-args]="[topic.open.label]"></span></a>
+        }
+
+        @if (inDialog && topic.settings && topic.settings.length) {
+          <h2 [ghs-label]="'help.settings'"></h2>
+          <div class="settings">
+            @for (setting of topic.settings; track setting) {
+              <div class="line" [ghs-setting-menu]="setting"></div>
+            }
+          </div>
+        }
+
+        @if (related().length) {
+          <h2 [ghs-label]="'help.related'"></h2>
+          @for (relatedTopic of related(); track relatedTopic.id) {
+            <a class="topic" (click)="select(relatedTopic)"><span [ghs-label]="'help.topic.' + relatedTopic.id"></span></a>
+          }
+        }
+      } @else {
+        @if (page()) {
+          <h1 [ghs-label]="'help'"></h1>
+        } @else {
+          <input
+            type="text"
+            class="search"
+            [ghs-label]="'help.search'"
+            [ghs-label-attribute]="'placeholder'"
+            [value]="filter()"
+            (input)="filter.set($any($event.target).value)"
+          />
+        }
+        @if (!filter()) {
+          <a class="topic quickstart" (click)="select('firstScenario')"><span [ghs-label]="'help.quickstart'"></span></a>
+        }
+        @for (category of categories(); track category.id) {
+          <h2 [ghs-label]="'help.category.' + category.id"></h2>
+          <div class="topics">
+            @for (helpTopic of category.topics; track helpTopic.id) {
+              <a class="topic" (click)="select(helpTopic)"><span [ghs-label]="'help.topic.' + helpTopic.id"></span></a>
+            }
+          </div>
+        } @empty {
+          <p class="no-result" [ghs-label]="'help.noResult'"></p>
+        }
+      }
+    }
+  </div>
+</div>

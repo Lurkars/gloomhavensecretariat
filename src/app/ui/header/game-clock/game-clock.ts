@@ -4,13 +4,14 @@ import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { GameClockTimestamp } from 'src/app/game/model/Game';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsDurationLabelPipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
 import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
-  imports: [NgClass, GhsLabelDirective, PointerInputDirective, GhsDurationLabelPipe, TrackUUIDPipe, DatePipe],
+  imports: [HelpButtonComponent, NgClass, GhsLabelDirective, PointerInputDirective, GhsDurationLabelPipe, TrackUUIDPipe, DatePipe],
   selector: 'ghs-game-clock-dialog',
   templateUrl: 'game-clock.html',
   styleUrls: ['./game-clock.scss']

@@ -10,6 +10,7 @@ import { Loot, LootDeck, LootDeckConfig, LootType } from 'src/app/game/model/dat
 import { GameState } from 'src/app/game/model/Game';
 import { LootComponent } from 'src/app/ui/figures/loot/loot-card';
 import { LootDeckChange } from 'src/app/ui/figures/loot/loot-deck';
+import { HelpButtonComponent } from 'src/app/ui/help/help-button';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { GhsRangePipe } from 'src/app/ui/helper/Pipes';
 import { PointerInputDirective } from 'src/app/ui/helper/pointer-input';
@@ -19,6 +20,7 @@ import { TrackUUIDPipe } from 'src/app/ui/helper/trackUUID';
 
 @Component({
   imports: [
+    HelpButtonComponent,
     NgClass,
     GhsLabelDirective,
     PointerInputDirective,
