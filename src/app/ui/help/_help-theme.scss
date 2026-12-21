@@ -6,6 +6,7 @@
   --help-link: #a86f00;
   --help-link-hover: var(--ghs-color-darkgray);
   --help-strong: #1a6a87;
+  --help-spoiler: #fdf0ec;
   --help-border: #d0d6da;
   --help-nav-active: rgba(236, 166, 16, 0.18);
   --help-icon-filter: var(--ghs-filter-darkgray);
@@ -21,6 +22,7 @@
     --help-link: var(--ghs-color-yellow);
     --help-link-hover: var(--ghs-color-white);
     --help-strong: var(--ghs-color-blue);
+    --help-spoiler: #2a1a14;
     --help-border: #3a4248;
     --help-nav-active: rgba(236, 166, 16, 0.15);
     --help-icon-filter: var(--ghs-filter-white);
@@ -34,6 +36,48 @@
   ::ng-deep b,
   ::ng-deep strong {
     color: var(--help-strong);
+  }
+
+  ::ng-deep details.spoiler {
+    margin: 0.5em 0;
+    border: 1px solid var(--ghs-color-red);
+    border-radius: 4px;
+    background-color: var(--help-spoiler);
+
+    > summary {
+      display: flex;
+      align-items: center;
+      gap: 0.5em;
+      padding: 0.3em 0.8em;
+      color: var(--ghs-color-red);
+      list-style: none;
+      cursor: pointer;
+      user-select: none;
+
+      &::-webkit-details-marker {
+        display: none;
+      }
+
+      &::before {
+        content: '⚠';
+      }
+
+      &::after {
+        content: '▶';
+        margin-left: auto;
+        font-size: 0.6em;
+        transition: transform 0.2s;
+      }
+    }
+
+    &[open] > summary::after {
+      transform: rotate(90deg);
+    }
+
+    > div {
+      padding: 0.3em 0.8em 0.5em;
+      border-top: 1px solid rgba(226, 66, 31, 0.25);
+    }
   }
 }
 

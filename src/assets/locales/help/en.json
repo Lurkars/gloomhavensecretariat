@@ -64,7 +64,7 @@
         "add": "Open <b>%character.add%</b> in the %menu.main%. Choose the level (1-9) at the top, filter by name and check <b>%edition.all%</b> to list the characters of all editions. <b>%character.remove%</b> takes characters out of the party, <b>%character.removeAll%</b> removes all of them.",
         "locked": "Locked characters are shown as ???. Click <b>%character.unlock%</b> twice to unlock one, or <b>%character.unlockAll%</b> for a whole edition. In campaign mode, scenario rewards unlock characters automatically. Unlocked characters are listed in %datamanagement% &gt; <b>%datamanagement.unlocks%</b>.",
         "retire": "%game.gameIcon:warning% <b>Removing is not retiring.</b> A removed character simply leaves the party, without prosperity, returned items or an entry on the campaign sheet. To retire a character, use <b>%character.progress.retirement%</b> in the personal quest of the character sheet.",
-        "envelope": "Hidden characters (e.g. of Envelope X): enable the envelope in %datamanagement% &gt; <b>%datamanagement.editionDataUrls%</b>, then type the complete secret phrase into the search box of %character.add% (not case-sensitive)."
+        "envelope": "<details class=\"spoiler\"><summary>Spoiler: Envelope X and Envelope V</summary><div>Enable the envelope (Envelope X of Gloomhaven, Envelope V of Trail of Ashes) in %datamanagement% &gt; <b>%datamanagement.editionDataUrls%</b>, then type the complete secret phrase into the search box of %character.add% (not case-sensitive). The hidden character then appears in the list.</div></details>"
       },
       "setScenario": {
         "": "Choosing a scenario",
@@ -245,7 +245,7 @@
       "specialActions": {
         "": "Special actions of characters",
         "what": "Some characters have own mechanics, e.g. tokens, songs, modes or permanent bonuses. GHS shows them as small icons at the character, click one to toggle it. Most last until switched off, some end with the round, and some apply effects like XP or heal automatically.",
-        "examples": "Examples: Blinkblade time tokens, Banner Spear banners, the Prism modes, resonance tokens of the Shards, active song of the Music Note, mech suit of the Demolitionist, Nightfall of the Eclipse. Special actions also appear in the entity menu of the character."
+        "examples": "Examples: time tokens of the Blinkblade, banners of the Banner Spear, permanent bonuses of the Boneshaper, mech suit of the Demolitionist. Special actions also appear in the entity menu of the character."
       },
       "monsterStats": {
         "": "Monsters & standees",
@@ -440,11 +440,11 @@
         "lost": "<b>My game is gone.</b> Was it a private window, another browser or another device? Look for backups in %datamanagement%, or import the last exported file.",
         "move": "<b>How do we move our game to another device?</b> Use <b>%datamanagement.exportDataDump%</b> in %datamanagement% and open the file on the other device with <b>%datamanagement.importFile%</b> (click twice to confirm). Or connect both devices to the same server and game code.",
         "initiative": "<b>Can players enter their initiative on their own phones?</b> Yes: open <b>/initiative</b> of the same GHS address on the phone, connect it to the same server and game code and pick the character.",
-        "envelope": "<b>How do we add a hidden character, e.g. of Envelope X?</b> Enable the envelope in %datamanagement% &gt; <b>%datamanagement.editionDataUrls%</b>, then type the complete secret phrase into the search box of %character.add% (not case-sensitive).",
+        "envelope": "<b>How do we unlock Envelope X or Envelope V?</b> Enable the envelope in %datamanagement% &gt; <b>%datamanagement.editionDataUrls%</b>. <details class=\"spoiler\"><summary>Spoiler: what to do next</summary><div>Type the complete secret phrase into the search box of %character.add% (not case-sensitive). The hidden character then appears in the list.</div></details>",
         "shop": "<b>The shop or scenario list is empty.</b> Play a campaign with its own edition, not with %edition.all%.",
         "perks": "<b>I cannot change perks.</b> Perks are locked during a scenario. Finish or cancel it, or double click (long press) the checkbox.",
         "calendar": "<b>How do we add a section to the Frosthaven calendar?</b> Double click (long press) the week on the campaign sheet to add or edit its sections.",
-        "sticker": "<b>A campaign sticker is missing on the map.</b> Stickers are placed when the matching event conclusion is registered. If one is missing, add it in the global campaign management (click the headline of the campaign sheet) with <b>%party.campaign.scenarios.addConclusion%</b> and one of these codes: blue-well, red-well, ice-spike, portcullis, stage.",
+        "sticker": "<b>A campaign sticker is missing on the map.</b> Stickers are placed when the matching event conclusion is registered. If one is missing, add it in the global campaign management (click the headline of the campaign sheet) with <b>%party.campaign.scenarios.addConclusion%</b> and the code of the sticker. <details class=\"spoiler\"><summary>Spoiler: sticker codes</summary><div>blue-well, red-well, ice-spike, portcullis, stage</div></details>",
         "prevented": "<b>%server.blocked%</b> GHS is set up for a server but not connected, so it blocks changes that would get lost. Connect again (check network, host, port and secure setting) or allow local changes, they are discarded on the next connect. If the server rejected your game code, check it and connect again later.",
         "missingData": "<b>GHS says the game data of an edition could not be loaded.</b> Your game uses an edition whose data could not be loaded (e.g. network problems), so the game was not loaded to keep it from being saved incomplete. Check your connection and click <b>%missingData.reload%</b>. <b>%missingData.force%</b> loads the game without that data, everything that uses it gets lost."
       }
