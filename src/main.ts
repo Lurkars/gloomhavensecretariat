@@ -24,6 +24,24 @@ const optionalParamRouteMatcher =
     return { consumed: segments, posParams };
   };
 
+/** help build: the help is the whole app, `/`, `/:topic` and the regular `/help/:topic` */
+const helpRootMatcher: UrlMatcher = (segments: UrlSegment[]) => {
+  const offset = segments.length && segments[0].path === 'help' ? 1 : 0;
+  if (segments.length - offset > 1) {
+    return null;
+  }
+  const posParams: Record<string, UrlSegment> = {};
+  if (segments.length > offset) {
+    posParams['topic'] = segments[offset];
+  }
+  return { consumed: segments, posParams };
+};
+
+const helpRoutes: Routes = [
+  { matcher: helpRootMatcher, loadComponent: () => import('src/app/ui/help/help-standalone').then((m) => m.HelpStandaloneComponent) },
+  { path: '**', redirectTo: '' }
+];
+
 const routes: Routes = [
   { path: 'editor/edition', loadComponent: () => import('src/app/ui/tools/editor/edition').then((m) => m.EditionEditorComponent) },
   { path: 'editor/deck', loadComponent: () => import('src/app/ui/tools/editor/deck/deck').then((m) => m.DeckEditorComponent) },
@@ -97,9 +115,9 @@ if (Capacitor.isNativePlatform() && 'serviceWorker' in navigator) {
 bootstrapApplication(AppComponent, {
   providers: [
     provideZonelessChangeDetection(),
-    provideRouter(routes),
+    provideRouter(environment.help ? helpRoutes : routes),
     provideServiceWorker('ngsw-worker.js', {
-      enabled: environment.production && !environment.electron && !Capacitor.isNativePlatform(),
+      enabled: environment.production && !environment.electron && !environment.help && !Capacitor.isNativePlatform(),
       registrationStrategy: 'registerImmediately'
     }),
     {

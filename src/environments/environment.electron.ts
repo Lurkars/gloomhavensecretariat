@@ -1,5 +1,6 @@
 export const environment = {
   production: true,
   electron: true,
-  branded: true
+  branded: true,
+  help: false
 };

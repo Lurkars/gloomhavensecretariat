@@ -31,3 +31,11 @@ jobs:
             -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.PORT }}" \
             ./dist/gloomhavensecretariat/ \
             "${{ secrets.USER }}@${{ secrets.HOST }}:${{ secrets.TARGET }}/"
+      - name: Build help
+        run: npm run build -- --configuration production,help
+      - name: Publish help via scp
+        run: |
+          rsync -avz --delete \
+            -e "ssh -i ~/.ssh/deploy_key -p ${{ secrets.PORT }}" \
+            ./dist/help/ \
+            "${{ secrets.USER }}@${{ secrets.HOST }}:${{ secrets.HELP_TARGET }}/"

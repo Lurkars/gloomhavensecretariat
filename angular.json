@@ -96,6 +96,19 @@
                 }
               ]
             },
+            "help": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.help.ts"
+                }
+              ],
+              "outputPath": {
+                "base": "dist/help",
+                "browser": ""
+              },
+              "serviceWorker": false
+            },
             "electron": {
               "fileReplacements": [
                 {
@@ -139,6 +152,9 @@
             },
             "development": {
               "buildTarget": "gloomhavensecretariat:build:development"
+            },
+            "help": {
+              "buildTarget": "gloomhavensecretariat:build:development,help"
             }
           },
           "defaultConfiguration": "development"

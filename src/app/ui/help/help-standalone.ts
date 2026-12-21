@@ -10,6 +10,29 @@ import { ghsHelpTopicAvailable, helpCategories, HelpTopic, helpTopics } from 'sr
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { environment } from 'src/environments/environment';
 
+const legacyAnchors: Record<string, string> = {
+  's2-getting-started': 'firstScenario',
+  's3-before-scenario': 'setScenario',
+  's4-playing': 'turns',
+  's5-amd': 'amDeck',
+  's6-loot': 'lootDeck',
+  's7-finishing': 'finishScenario',
+  's8-campaign': 'campaignMenu',
+  's9-party': 'partySheet',
+  's10-fh-campaign': 'fhSheet',
+  's11-characters': 'characterSheet',
+  's12-special-actions': 'specialActions',
+  's13-items': 'items',
+  's14-monsters': 'monsterStats',
+  's15-server': 'server',
+  's16-data': 'exportImport',
+  's17-settings': 'settingsOverview',
+  's18-keyboard-shortcuts': 'keyboard',
+  's19-editions': 'editions',
+  's20-tools': 'tools',
+  's-faq': 'faq'
+};
+
 @Component({
   imports: [HelpComponent, GhsLabelDirective, RouterLink],
   selector: 'ghs-help-standalone',
@@ -27,6 +50,7 @@ export class HelpStandaloneComponent implements OnInit {
 
   settingsManager = settingsManager;
   branded: boolean = environment.branded;
+  helpOnly: boolean = environment.help;
   initialized = signal(false);
   dark = ghsHelpDark;
   sidebarOpen = signal(false);
@@ -39,6 +63,10 @@ export class HelpStandaloneComponent implements OnInit {
   }
 
   async ngOnInit() {
+    const legacy = this.route.snapshot.fragment && legacyAnchors[this.route.snapshot.fragment];
+    if (legacy && !this.route.snapshot.paramMap.get('topic')) {
+      await this.router.navigate(this.path(legacy), { replaceUrl: true });
+    }
     this.topicId.set(this.route.snapshot.paramMap.get('topic') || undefined);
     if (!gameManager.stateManager.ready) {
       try {
@@ -66,8 +94,13 @@ export class HelpStandaloneComponent implements OnInit {
   select(topic: string | undefined) {
     this.sidebarOpen.set(false);
     if (topic !== this.topicId()) {
-      this.router.navigate(topic ? ['/help', topic] : ['/help']);
+      this.router.navigate(this.path(topic));
     }
+  }
+
+  private path(topic: string | undefined): string[] {
+    const root = this.helpOnly ? '/' : '/help';
+    return topic ? [root, topic] : [root];
   }
 
   search(value: string) {

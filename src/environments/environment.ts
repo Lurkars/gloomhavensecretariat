@@ -5,7 +5,8 @@
 export const environment = {
   production: false,
   electron: false,
-  branded: true
+  branded: true,
+  help: false
 };
 
 /*

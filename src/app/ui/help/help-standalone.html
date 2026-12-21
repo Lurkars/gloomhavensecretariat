@@ -6,7 +6,9 @@
         <span [ghs-label]="'help'"></span>
       </a>
       <div class="links">
-        <a routerLink="/" [ghs-label]="'help.app'"></a>
+        @if (!helpOnly) {
+          <a routerLink="/" [ghs-label]="'help.app'"></a>
+        }
         @if (branded) {
           <a href="https://github.com/Lurkars/gloomhavensecretariat" target="_blank" rel="noopener">GitHub</a>
         }
