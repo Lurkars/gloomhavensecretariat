@@ -2907,9 +2907,9 @@
     "bonusAdjustment": {
       "": "Anpassung Boni Szenariostufe"
     },
-    "browserNavigation": {
-      "": "Rückgängig/Wiederherstellen über Navigation",
-      "hint": "%wip%"
+    "browserHistoryUndos": {
+      "": "Rückgängig-Schritte im Browserverlauf",
+      "hint": "Fügt bis zu so viele Rückgängig-Schritte zum Browserverlauf hinzu, damit die Zurück- und Vorwärts-Schaltflächen (oder Gesten) rückgängig machen und wiederherstellen. Jeder Eintrag trägt die Änderung, die zu ihm geführt hat, als Titel. Nur eigene Änderungen werden hinzugefügt, Einträge im Browserverlauf können nachträglich nicht entfernt werden. 0 deaktiviert dies."
     },
     "calculate": {
       "": "Zeige berechnete Werte an",
@@ -3222,6 +3222,10 @@
     "gh2eRules": "Glommhaven 2te Edition",
     "helperDefaults": {
       "": "Orig. Helper Einstellungen anwenden"
+    },
+    "helpIcons": {
+      "": "Hilfe-Symbole",
+      "hint": "Hilfe-Symbole (?) anzeigen, die das passende Thema der Hilfe öffnen"
     },
     "hideAbsent": {
       "": "Abwesende Figuren ausblenden",
@@ -4783,6 +4787,10 @@
     "": "Willkommen zu Gloomhaven Secretariat",
     "chooseCharacters": "Wähle die Charaktere aus",
     "chooseEdition": "Wähle eine Edition um eine neue Kampagne zu starten:",
+    "help": {
+      "": "Schnelleinstieg",
+      "text": "Neu bei Gloomhaven Secretariat? Lerne die Grundlagen in wenigen Schritten:"
+    },
     "orChooseCharacters": "oder wähle direkt Charaktere aus um ein freies Spiel zu starten",
     "settings": {
       "": "Einstellungen",

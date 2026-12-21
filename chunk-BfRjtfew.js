@@ -1,0 +1,1 @@
+import{h as k}from"./main-TFWUKTNT.js";export{k as KeyboardShortcutsComponent};

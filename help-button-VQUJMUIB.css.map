@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/ui/help/help-button.ts"],
+  "sourcesContent": ["\n    :host {\n      display: contents;\n    }\n\n    .help-button {\n      cursor: pointer;\n      flex-shrink: 0;\n      align-self: center;\n      width: auto;\n      height: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));\n      margin: 0 calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));\n      vertical-align: middle;\n      filter: var(--ghs-filter-white);\n\n      &:hover {\n        filter: var(--ghs-filter-gray);\n      }\n    }\n\n    :host-context(.dialog-invert) .help-button {\n      filter: none;\n\n      &:hover {\n        filter: var(--ghs-filter-gray);\n      }\n    }\n  "],
+  "mappings": "AACI,MACE,QAAA,SAGF,CAAA,YACE,OAAA,QACA,YAAA,EACA,WAAA,OACA,MAAA,KACA,OAAA,KAAA,IAAA,YAAA,EAAA,IAAA,EAAA,IAAA,sBACA,OAAA,EAAA,KAAA,IAAA,YAAA,EAAA,GAAA,EAAA,IAAA,sBACA,eAAA,OACA,OAAA,IAAA,oBAEA,CAVF,WAUE,OACE,OAAA,IAAA,mBAIJ,cAAA,CAAA,eAAA,CAfA,YAgBE,OAAA,KAEA,cAAA,CAAA,eAAA,CAlBF,WAkBE,OACE,OAAA,IAAA",
+  "names": []
+}
