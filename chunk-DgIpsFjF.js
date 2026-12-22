@@ -1,0 +1,1 @@
+import{a as me,i as he,n as De,o as v,r as Pe,s as z,t as $}from"./chunk-DGp1KgYB.js";import"./main-X5ZUXF7B.js";export{me as detectType,De as migrate,Pe as migrateBrowserStorage,he as migrateCharacter,$ as migrateDataDump,v as migrateGame,z as migrateSettings};

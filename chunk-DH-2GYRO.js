@@ -1,0 +1,1 @@
+import{n as v,t as C}from"./chunk-CZ-lyenT.js";import"./main-X5ZUXF7B.js";export{v as createArchitectureServices};
