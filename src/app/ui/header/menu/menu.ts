@@ -20,7 +20,6 @@ import { CampaignMenuComponent } from 'src/app/ui/header/menu/campaign/campaign'
 import { CharacterMenuComponent } from 'src/app/ui/header/menu/character/character';
 import { DatamanagementMenuComponent } from 'src/app/ui/header/menu/datamanagement/datamanagement';
 import { SettingsDebugMenuComponent } from 'src/app/ui/header/menu/debug/debug';
-import { KeyboardShortcutsComponent } from 'src/app/ui/header/menu/keyboard-shortcuts/keyboard-shortcuts';
 import { MonsterMenuComponent } from 'src/app/ui/header/menu/monster/monster';
 import { ScenarioMenuComponent } from 'src/app/ui/header/menu/scenario/scenario';
 import { SectionMenuComponent } from 'src/app/ui/header/menu/section/section';
@@ -354,10 +353,8 @@ export class MainMenuComponent implements OnInit {
     this.close();
   }
 
-  keyboardShourtcutsDialog() {
-    this.dialog.open(KeyboardShortcutsComponent, {
-      panelClass: ['dialog']
-    });
+  keyboardShortcutsHelp() {
+    ghsOpenHelp(this.dialog, 'keyboard');
     this.close();
   }
 }

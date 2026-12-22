@@ -7,6 +7,9 @@
   --help-link-hover: var(--ghs-color-darkgray);
   --help-strong: #1a6a87;
   --help-spoiler: #fdf0ec;
+  --help-row: #e9eef3;
+  --help-callout: rgba(236, 166, 16, 0.12);
+  --help-callout-critical: rgba(226, 66, 31, 0.1);
   --help-border: #d0d6da;
   --help-nav-active: rgba(236, 166, 16, 0.18);
   --help-icon-filter: var(--ghs-filter-darkgray);
@@ -23,6 +26,9 @@
     --help-link-hover: var(--ghs-color-white);
     --help-strong: var(--ghs-color-blue);
     --help-spoiler: #2a1a14;
+    --help-row: #2b333b;
+    --help-callout: rgba(236, 166, 16, 0.1);
+    --help-callout-critical: rgba(226, 66, 31, 0.14);
     --help-border: #3a4248;
     --help-nav-active: rgba(236, 166, 16, 0.15);
     --help-icon-filter: var(--ghs-filter-white);

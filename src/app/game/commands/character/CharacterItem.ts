@@ -65,12 +65,18 @@ export class CharacterItemBuyCommand extends SimpleItemCommandImpl {
   id: string = 'character.item.buy';
   requiredParameters: number = 3;
 
+  force(): boolean {
+    return this.parameters[3] === true;
+  }
+
   valid(character: Character, item: ItemData): boolean {
-    return gameManager.itemManager.canPurchase(item, character);
+    return (
+      [undefined, true, false].includes(this.parameters[3] as boolean) && gameManager.itemManager.canPurchase(item, character, this.force())
+    );
   }
 
   apply(character: Character, item: ItemData) {
-    gameManager.itemManager.buyItem(item, character);
+    gameManager.itemManager.buyItem(item, character, this.force());
   }
 }
 

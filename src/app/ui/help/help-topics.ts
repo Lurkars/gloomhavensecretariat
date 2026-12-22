@@ -18,6 +18,13 @@ export interface HelpTopic {
   editions?: string[];
   related?: string[];
   open?: HelpTopicOpen;
+  images?: HelpImage[];
+}
+
+// screenshots in src/assets/images/help/<file>.webp, created by `npm run help:screenshots`, shown after a paragraph or on top
+export interface HelpImage {
+  file: string;
+  after?: string;
 }
 
 export const helpCategories: string[] = [
@@ -75,10 +82,17 @@ export const helpTopics: HelpTopic[] = [
     id: 'firstScenario',
     category: 'start',
     paragraphs: ['intro', 'steps', 'hints', 'start'],
+    images: [{ file: 'welcome', after: 'intro' }],
     related: ['screen', 'controls', 'boxToApp'],
     open: openMenu(SubMenu.character_add, 'character.add')
   },
-  { id: 'screen', category: 'start', paragraphs: ['header', 'board', 'footer', 'menu'], related: ['controls', 'entitiesMenu', 'amDeck'] },
+  {
+    id: 'screen',
+    category: 'start',
+    paragraphs: ['header', 'board', 'footer', 'menu'],
+    images: [{ file: 'screen' }, { file: 'menu', after: 'menu' }],
+    related: ['controls', 'entitiesMenu', 'amDeck']
+  },
   {
     id: 'controls',
     category: 'start',
@@ -105,7 +119,7 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'addCharacters',
     category: 'scenario',
-    paragraphs: ['add', 'locked', 'retire', 'envelope'],
+    paragraphs: ['add', 'locked', 'retire'],
     related: ['absent', 'personalQuest', 'unlocksSpoilers'],
     open: openMenu(SubMenu.character_add, 'character.add')
   },
@@ -117,11 +131,19 @@ export const helpTopics: HelpTopic[] = [
     related: ['scenarioLevel', 'sections', 'mapChart'],
     open: openMenu(SubMenu.scenario, 'scenario.set')
   },
-  { id: 'scenarioLevel', category: 'scenario', paragraphs: ['level', 'solo'], settings: ['alwaysFhSolo'], related: ['editionNotes'] },
+  {
+    id: 'scenarioLevel',
+    category: 'scenario',
+    paragraphs: ['level', 'solo'],
+    images: [{ file: 'level', after: 'level' }],
+    settings: ['alwaysFhSolo'],
+    related: ['editionNotes']
+  },
   {
     id: 'sections',
     category: 'scenario',
     paragraphs: ['rooms', 'menu'],
+    images: [{ file: 'footer', after: 'rooms' }],
     settings: ['scenarioRooms', 'automaticStandees', 'treasures'],
     related: ['scenarioDialog', 'monsterStats'],
     open: openMenu(SubMenu.section, 'section')
@@ -130,6 +152,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'initiative',
     category: 'scenario',
     paragraphs: ['set', 'hidden', 'draw'],
+    images: [{ file: 'initiative', after: 'set' }],
     settings: ['initiativeRequired', 'initiativeRoundConfirm'],
     related: ['turns', 'abilityCards', 'otherDevices']
   },
@@ -144,6 +167,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'entityMenu',
     category: 'scenario',
     paragraphs: ['open', 'content', 'board'],
+    images: [{ file: 'entity-menu', after: 'open' }],
     settings: ['characterShieldRetaliate', 'standeeShieldRetaliate', 'activeStandees', 'expireConditions', 'applyConditions'],
     related: ['entitiesMenu', 'characterBoard', 'keyboard']
   },
@@ -151,6 +175,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'characterBoard',
     category: 'scenario',
     paragraphs: ['values', 'buttons', 'fullview'],
+    images: [{ file: 'character' }],
     settings: ['damageHP', 'damageHPToggle', 'characterFullView', 'characterHandSize', 'playerNumber'],
     related: ['characterSheet', 'summons', 'amDeck', 'specialActions']
   },
@@ -158,6 +183,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'entitiesMenu',
     category: 'scenario',
     paragraphs: ['entities', 'effects'],
+    images: [{ file: 'entities-menu', after: 'entities' }],
     settings: ['entitiesMenu'],
     related: ['entityMenu', 'events', 'fhOutpostAttack'],
     open: openEntitiesMenu('entities.event.entities', false)
@@ -166,6 +192,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'summons',
     category: 'scenario',
     paragraphs: ['add', 'turns'],
+    images: [{ file: 'summons', after: 'add' }],
     settings: ['summons', 'activeSummons', 'passiveSummons'],
     related: ['characterBoard', 'abilityCards']
   },
@@ -188,6 +215,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'abilityCards',
     category: 'scenario',
     paragraphs: ['enable', 'play', 'more'],
+    images: [{ file: 'ability-cards', after: 'play' }],
     settings: ['characterAbilityCards', 'interactiveAbilities', 'applyLongRest'],
     related: ['initiative', 'enhancements', 'summons']
   },
@@ -195,12 +223,14 @@ export const helpTopics: HelpTopic[] = [
     id: 'scenarioDialog',
     category: 'scenario',
     paragraphs: ['open', 'content'],
+    images: [{ file: 'scenario-dialog', after: 'open' }],
     related: ['sections', 'finishScenario', 'monsterAbilities']
   },
   {
     id: 'finishScenario',
     category: 'scenario',
     paragraphs: ['finish', 'summary', 'apply', 'stats'],
+    images: [{ file: 'scenario-summary', after: 'summary' }],
     settings: ['scenarioRewards', 'scenarioStats', 'backupHint'],
     related: ['scenarioDialog', 'absent', 'battleGoals', 'globalCampaign']
   },
@@ -208,6 +238,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'amDeck',
     category: 'decks',
     paragraphs: ['monster', 'character', 'bless', 'dialog'],
+    images: [{ file: 'am-deck', after: 'dialog' }],
     settings: [
       'amAdvantage',
       'characterAttackModifierDeck',
@@ -222,6 +253,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'lootDeck',
     category: 'decks',
     paragraphs: ['what', 'draw', 'dialog'],
+    images: [{ file: 'loot-deck', after: 'dialog' }],
     settings: ['lootDeck', 'applyLoot', 'alwaysLootApplyDialog', 'applyLootRandomItem', 'alwaysLootDeck'],
     related: ['amDeck', 'fhSheet']
   },
@@ -252,6 +284,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'partySheet',
     category: 'campaign',
     paragraphs: ['open', 'gh'],
+    images: [{ file: 'party-sheet', after: 'open' }],
     settings: ['partySheet'],
     related: ['globalCampaign', 'gh2eSheet', 'fhSheet'],
     open: openPartySheet('campaign.party')
@@ -289,7 +322,13 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'mapChart',
     category: 'campaign',
-    paragraphs: ['map', 'chart'],
+    paragraphs: ['open', 'map', 'popup', 'chart', 'campaign'],
+    images: [
+      { file: 'world-map', after: 'map' },
+      { file: 'fh-world-map', after: 'map' },
+      { file: 'scenario-popup', after: 'popup' },
+      { file: 'flow-chart', after: 'chart' }
+    ],
     related: ['globalCampaign', 'setScenario'],
     open: {
       label: 'campaign.map',
@@ -303,6 +342,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'items',
     category: 'campaign',
     paragraphs: ['list', 'buy', 'slots'],
+    images: [{ file: 'items', after: 'list' }],
     settings: ['characterItems', 'characterItemsApply', 'characterItemsShareHouseRule', 'drawRandomItem'],
     related: ['characterSheet', 'fhCrafting'],
     open: {
@@ -317,6 +357,10 @@ export const helpTopics: HelpTopic[] = [
     id: 'characterSheet',
     category: 'characters',
     paragraphs: ['open', 'content', 'lock'],
+    images: [
+      { file: 'character-sheet', after: 'open' },
+      { file: 'fh-character-sheet', after: 'lock' }
+    ],
     settings: ['characterSheet'],
     related: ['perks', 'personalQuest', 'items', 'enhancements']
   },
@@ -325,6 +369,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'battleGoals',
     category: 'characters',
     paragraphs: ['draw', 'check'],
+    images: [{ file: 'battle-goals', after: 'draw' }],
     settings: ['battleGoals', 'battleGoalsReminder', 'battleGoalsFh'],
     related: ['perks', 'finishScenario']
   },
@@ -354,6 +399,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'monsterStats',
     category: 'monsters',
     paragraphs: ['standees', 'name', 'remove'],
+    images: [{ file: 'monster' }],
     settings: ['stats', 'showExpandedStatCard', 'standees', 'randomStandees', 'automaticStandees', 'automaticStandeesDialog', 'eliteFirst'],
     related: ['monsterAbilities', 'entityMenu', 'sections'],
     open: openMenu(SubMenu.monster_add, 'monster.add')
@@ -362,6 +408,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'monsterAbilities',
     category: 'monsters',
     paragraphs: ['draw', 'interactive', 'deck', 'random'],
+    images: [{ file: 'monster-abilities', after: 'deck' }],
     settings: ['abilities', 'abilityReveal', 'calculate', 'monsterInitativeRange', 'interactiveAbilities', 'combineInteractiveAbilities'],
     related: ['monsterStats', 'elements', 'scenarioDialog']
   },
@@ -369,6 +416,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'fhSheet',
     category: 'frosthaven',
     paragraphs: ['sheet', 'resources', 'printing'],
+    images: [{ file: 'fh-sheet', after: 'sheet' }],
     settings: ['fhShareResources'],
     related: ['fhBuildings', 'fhCalendar', 'fhTownGuard', 'partySheet'],
     open: openPartySheet('campaign.party')
@@ -377,6 +425,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'fhBuildings',
     category: 'frosthaven',
     paragraphs: ['list', 'build', 'garden'],
+    images: [{ file: 'buildings', after: 'list' }],
     settings: ['applyBuildingRewards', 'fhGarden', 'fhPets'],
     related: ['fhSheet', 'fhCrafting', 'fhOutpostAttack']
   },
@@ -413,6 +462,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'server',
     category: 'multiplayer',
     paragraphs: ['what', 'connect', 'code'],
+    images: [{ file: 'server', after: 'connect' }],
     related: ['connectionState', 'permissions', 'otherDevices', 'selfHosting'],
     open: openMenu(SubMenu.server, 'server.menu.connect')
   },
@@ -434,6 +484,7 @@ export const helpTopics: HelpTopic[] = [
     id: 'otherDevices',
     category: 'multiplayer',
     paragraphs: ['pages', 'initiative'],
+    images: [{ file: 'initiative-page', after: 'initiative' }],
     settings: ['characterFullView'],
     related: ['server', 'permissions', 'initiative']
   },
@@ -476,7 +527,8 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'settingsOverview',
     category: 'settings',
-    paragraphs: ['tabs', 'presets', 'sync'],
+    paragraphs: ['tabs', 'language', 'presets', 'sync'],
+    images: [{ file: 'settings', after: 'tabs' }],
     related: ['settingsAutomation', 'settingsCharacters', 'settingsMonsters', 'settingsEditionRules', 'display', 'settingsInterface'],
     open: openMenu(SubMenu.settings, 'settings')
   },
@@ -525,8 +577,9 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'settingsMonsters',
     category: 'settings',
-    paragraphs: ['values', 'cards', 'decks'],
+    paragraphs: ['monsters', 'values', 'cards', 'decks'],
     settings: [
+      'monsters',
       'calculateStats',
       'calculateShieldStats',
       'calculateAdvantageStats',
@@ -601,16 +654,9 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'keyboard',
     category: 'reference',
-    paragraphs: ['intro', 'table', 'menu'],
+    paragraphs: ['intro', 'table', 'menu', 'mainMenu'],
     settings: ['keyboardShortcuts'],
-    related: ['controls', 'entityMenu'],
-    open: {
-      label: 'tools.keyboard',
-      action: (dialog) =>
-        import('src/app/ui/header/menu/keyboard-shortcuts/keyboard-shortcuts').then((m) =>
-          dialog.open(m.KeyboardShortcutsComponent, { panelClass: ['dialog'] })
-        )
-    }
+    related: ['controls', 'entityMenu']
   },
   {
     id: 'gameClock',
@@ -620,7 +666,25 @@ export const helpTopics: HelpTopic[] = [
     related: ['turns']
   },
   { id: 'tools', category: 'reference', paragraphs: ['list'], related: ['editionData', 'otherDevices'] },
-  { id: 'editionNotes', category: 'reference', paragraphs: ['gh', 'fh', 'others', 'solo'], related: ['editions', 'gh2eSheet', 'fhSheet'] },
+  {
+    id: 'editionNotes',
+    category: 'reference',
+    paragraphs: ['gh', 'fh', 'others', 'solo'],
+    related: ['editions', 'gh2eSheet', 'fhSheet', 'rpg']
+  },
+  {
+    id: 'rpg',
+    category: 'reference',
+    paragraphs: ['intro', 'speed', 'actions', 'sheet', 'powers', 'summons', 'conditions'],
+    editions: ['rpg'],
+    images: [
+      { file: 'rpg-monster', after: 'actions' },
+      { file: 'rpg-sheet', after: 'sheet' }
+    ],
+    settings: ['activeStandees', 'characterTraits'],
+    related: ['editionNotes', 'monsterAbilities', 'characterSheet', 'entityMenu', 'summons'],
+    open: openMenu(SubMenu.monster_add, 'monster.add')
+  },
   {
     id: 'about',
     category: 'reference',

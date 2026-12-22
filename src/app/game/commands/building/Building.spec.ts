@@ -113,6 +113,19 @@ describe('Building commands', () => {
     expect(character.progress.loot[LootType.metal]).toBe(1);
   });
 
+  it('forces a trade beyond the trade rules', () => {
+    const character = createTestCharacter(1);
+    character.progress.gold = 5;
+    gameManager.game.party.buildings = [new BuildingModel('mining-camp', 2)];
+    const values = [1, 'gold', 1, 'receive', -1, 'metal', 3];
+    expect(new BuildingTradeCommand('mining-camp', ...values).validParameters('mining-camp', ...values)).toBe(false);
+    expect(new BuildingTradeCommand('mining-camp', true, ...values).validParameters('mining-camp', true, ...values)).toBe(true);
+    new BuildingTradeCommand('mining-camp', true, ...values).execute();
+    expect(character.progress.gold).toBe(4);
+    expect(gameManager.game.party.loot[LootType.metal]).toBe(3);
+    expect(gameManager.game.party.buildings[0].operations).toBeUndefined();
+  });
+
   it('resolves an outpost attack on a building', () => {
     gameManager.game.party.buildings = [new BuildingModel('mining-camp', 1)];
     gameManager.game.party.soldiers = 2;

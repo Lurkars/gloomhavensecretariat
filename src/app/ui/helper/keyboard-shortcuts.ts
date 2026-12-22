@@ -13,7 +13,7 @@ import { ScenarioChartDialogComponent } from 'src/app/ui/figures/party/scenario-
 import { WorldMapComponent } from 'src/app/ui/figures/party/world-map/world-map';
 import { FooterComponent } from 'src/app/ui/footer/footer';
 import { HeaderComponent } from 'src/app/ui/header/header';
-import { KeyboardShortcutsComponent } from 'src/app/ui/header/menu/keyboard-shortcuts/keyboard-shortcuts';
+import { ghsOpenHelp } from 'src/app/ui/help/open-help';
 import { ghsDialogClosingHelper, ghsFilterInputFocus, ghsValueSign } from 'src/app/ui/helper/Static';
 
 export type KEYBOARD_SHORTCUT_EVENTS =
@@ -494,9 +494,7 @@ export class KeyboardShortcuts implements OnInit {
             }
           }
         } else if (!this.dialogOpen && !ctrlOrMeta && !event.altKey && event.key === '?') {
-          this.dialog.open(KeyboardShortcutsComponent, {
-            panelClass: ['dialog']
-          });
+          ghsOpenHelp(this.dialog, 'keyboard');
           event.preventDefault();
         } else if (!this.dialogOpen && !ctrlOrMeta && (event.altKey || event.shiftKey) && event.code === 'KeyX') {
           const character = gameManager.game.figures.find((figure) => figure instanceof Character && figure.active) as Character;

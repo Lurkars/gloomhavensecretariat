@@ -37,6 +37,7 @@
     "pretest": "node ./scripts/build-data.js",
     "test": "ng test",
     "e2e": "playwright test -c e2e/multiuser",
+    "help:screenshots": "playwright test -c e2e/help-screenshots",
     "lint": "eslint \"src/**/*.{ts,html}\"",
     "lint:fix": "eslint \"src/**/*.{ts,html}\" --fix",
     "format": "prettier --write \"src/**/*.{ts,html,scss}\"",

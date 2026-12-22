@@ -36,8 +36,30 @@
           </p>
         }
 
-        @for (paragraph of topic.paragraphs; track paragraph) {
-          <div class="paragraph" [ghs-label]="'help.topic.' + topic.id + '.' + paragraph"></div>
+        @for (block of blocks(); track $index) {
+          @if (block.paragraph) {
+            <div class="paragraph" [ghs-label]="'help.topic.' + topic.id + '.' + block.paragraph"></div>
+          } @else if (inDialog) {
+            <details class="screenshot">
+              <summary [ghs-label]="'help.screenshot'"></summary>
+              <img
+                loading="lazy"
+                [src]="'./assets/images/help/' + block.image + '.webp'"
+                [attr.srcset]="'./assets/images/help/' + block.image + '.webp 2x'"
+                [ghs-label]="'help.topic.' + topic.id"
+                [ghs-label-attribute]="'alt'"
+              />
+            </details>
+          } @else {
+            <img
+              class="screenshot"
+              loading="lazy"
+              [src]="'./assets/images/help/' + block.image + '.webp'"
+              [attr.srcset]="'./assets/images/help/' + block.image + '.webp 2x'"
+              [ghs-label]="'help.topic.' + topic.id"
+              [ghs-label-attribute]="'alt'"
+            />
+          }
         }
 
         @if (showOpen && topic.open) {

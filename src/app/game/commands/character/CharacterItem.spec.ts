@@ -61,6 +61,19 @@ describe('Character item commands', () => {
     expect(character.progress.items.length).toBe(1);
   });
 
+  it('forces buying an item past the trading post limit', () => {
+    const character = createTestCharacter(1);
+    character.progress.gold = 15;
+    vi.spyOn(gameManager.itemManager, 'pricerModifier').mockReturnValue(0);
+    vi.spyOn(gameManager.itemManager, 'canBuy').mockReturnValue(true);
+    vi.spyOn(gameManager.itemManager, 'buyLimitReached').mockReturnValue(true);
+    expect(new CharacterItemBuyCommand(1, 'test', 1).validParameters()).toBe(false);
+    expect(new CharacterItemBuyCommand(1, 'test', 1, 'yes').validParameters()).toBe(false);
+    new CharacterItemBuyCommand(1, 'test', 1, true).execute();
+    expect(character.progress.gold).toBe(5);
+    expect(character.progress.items.length).toBe(1);
+  });
+
   it('sells an owned item', () => {
     const character = createTestCharacter(1);
     character.progress.items.push(new Identifier(1, 'test'));

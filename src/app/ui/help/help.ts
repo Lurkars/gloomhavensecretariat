@@ -39,6 +39,18 @@ export class HelpComponent implements OnInit {
     const topic = this.topic();
     return !!topic && ghsHelpTopicUntranslated(topic.id);
   });
+  blocks = computed(() => {
+    const topic = this.topic();
+    if (!topic) {
+      return [];
+    }
+    const images = (after: string | undefined) =>
+      (topic.images || []).filter((image) => image.after === after).map((image) => ({ image: image.file }));
+    return [...images(undefined), ...topic.paragraphs.flatMap((paragraph) => [{ paragraph }, ...images(paragraph)])] as {
+      paragraph?: string;
+      image?: string;
+    }[];
+  });
   related = computed(() =>
     (this.topic()?.related || [])
       .map((id) => ghsHelpTopic(id))

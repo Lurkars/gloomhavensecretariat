@@ -76,7 +76,8 @@
     margin: 0.5em 0;
   }
 
-  .paragraph {
+  // the paragraphs are labels set as innerHTML, without the view encapsulation attributes
+  .paragraph ::ng-deep {
     ol,
     ul {
       margin: 0;
@@ -88,13 +89,100 @@
     }
 
     table {
+      width: 100%;
+      margin: 0.5em 0;
       border-collapse: collapse;
+      border: 1px solid var(--help-border);
+      line-height: 1.4;
+    }
+
+    tr:nth-child(even) {
+      background-color: var(--help-row);
     }
 
     td {
-      padding: 0.2em 0.6em;
+      padding: 0.45em 0.8em;
       border-bottom: 1px solid var(--help-border);
       vertical-align: top;
+
+      &:first-child {
+        width: 35%;
+        border-right: 1px solid var(--help-border);
+      }
+    }
+
+    kbd {
+      height: 1.8em;
+      min-width: 1.8em;
+      margin: 0.1em 0.15em;
+      vertical-align: middle;
+      text-align: center;
+
+      span {
+        top: -0.1em;
+        left: 0;
+        padding: 0 0.5em;
+        font-size: 0.85em;
+        line-height: 2em;
+      }
+    }
+
+    .help-callout {
+      position: relative;
+      margin: 0.3em 0;
+      padding: 0.5em 0.8em 0.5em 2.5em;
+      border-left: 4px solid var(--ghs-color-yellow);
+      border-radius: 4px;
+      background-color: var(--help-callout);
+
+      > .placeholder-game-icon {
+        position: absolute;
+        top: 0.5em;
+        left: 0.7em;
+      }
+
+      &.critical {
+        border-left-color: var(--ghs-color-red);
+        background-color: var(--help-callout-critical);
+      }
+    }
+
+    .help-callout > .placeholder-game-icon .ghs-svg,
+    .help-warning .placeholder-game-icon .ghs-svg {
+      height: 1.2em;
+      width: auto;
+      vertical-align: -0.2em;
+      filter: var(--ghs-filter-yellow);
+    }
+
+    .help-callout.critical > .placeholder-game-icon .ghs-svg,
+    .help-warning.critical .placeholder-game-icon .ghs-svg {
+      filter: var(--ghs-filter-red);
+    }
+  }
+
+  img.screenshot,
+  details.screenshot img {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 70vh;
+    margin: 0.8em auto;
+    border-radius: 4px;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  }
+
+  details.screenshot {
+    margin: 0.3em 0;
+
+    > summary {
+      color: var(--help-link);
+      cursor: pointer;
+
+      &:hover {
+        color: var(--help-link-hover);
+      }
     }
   }
 

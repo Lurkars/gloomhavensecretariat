@@ -1,3 +1,4 @@
+import { existsSync, readdirSync } from 'fs';
 import { labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Settings } from 'src/app/game/model/Settings';
 import { ghsHasLabelKey, ghsHelpTopicUntranslated, ghsLoadHelpLabels } from 'src/app/ui/help/help-labels';
@@ -68,6 +69,20 @@ describe('help topics', () => {
 
   it('keeps de in sync with en', () => {
     expect(keys(helpDe).sort()).toEqual(keys(helpEn).sort());
+  });
+
+  it('places screenshots after paragraphs of the topic and has all files', () => {
+    const files = helpTopics.flatMap((topic) =>
+      (topic.images || []).map((image) => {
+        if (image.after) {
+          expect(topic.paragraphs, topic.id + ': ' + image.file).toContain(image.after);
+        }
+        expect(existsSync('src/assets/images/help/' + image.file + '.webp'), image.file).toBe(true);
+        return image.file + '.webp';
+      })
+    );
+    expect(new Set(files).size).toBe(files.length);
+    expect(readdirSync('src/assets/images/help').sort()).toEqual([...files].sort());
   });
 
   it('references existing settings and topics', () => {

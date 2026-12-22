@@ -288,13 +288,15 @@ export class BuildingTradeCommand extends CommandImpl {
 
   validParameters(name: string, ...values: BASE_TYPE[]): boolean {
     const model = buildingModel(name);
-    return !!model && tradeValid(values) && gameManager.buildingsManager.canApplyTrade(model, tradeResult(values));
+    const { force, payment: tradeValues } = paymentParameters(values);
+    return !!model && tradeValid(tradeValues) && gameManager.buildingsManager.canApplyTrade(model, tradeResult(tradeValues), force);
   }
 
   executeWithParameters(name: string) {
     const model = buildingModel(name);
     if (model) {
-      gameManager.buildingsManager.applyTrade(model, tradeResult(this.parameters.slice(1)));
+      const { force, payment: tradeValues } = paymentParameters(this.parameters.slice(1));
+      gameManager.buildingsManager.applyTrade(model, tradeResult(tradeValues), force);
     } else {
       this.executionError('building not found');
     }
