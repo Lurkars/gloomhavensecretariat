@@ -1,8 +1,9 @@
 import { existsSync, readdirSync } from 'fs';
 import { labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
 import { Settings } from 'src/app/game/model/Settings';
-import { ghsHasLabelKey, ghsHelpTopicUntranslated, ghsLoadHelpLabels } from 'src/app/ui/help/help-labels';
-import { ghsHelpTopic, ghsHelpTopicKeys, helpCategories, helpTopics } from 'src/app/ui/help/help-topics';
+import { ghsHasLabelKey, ghsHelpActionLinked, ghsHelpTopicUntranslated, ghsLoadHelpLabels } from 'src/app/ui/help/help-labels';
+import { ghsHelpTopic, ghsHelpTopicKeys, helpActions, helpCategories, helpTopics } from 'src/app/ui/help/help-topics';
+import { applyPlaceholder } from 'src/app/ui/helper/label';
 import de from 'src/assets/locales/de.json';
 import en from 'src/assets/locales/en.json';
 import helpDe from 'src/assets/locales/help/de.json';
@@ -77,7 +78,7 @@ describe('help topics', () => {
         if (image.after) {
           expect(topic.paragraphs, topic.id + ': ' + image.file).toContain(image.after);
         }
-        expect(existsSync('src/assets/images/help/' + image.file + '.webp'), image.file).toBe(true);
+        expect.soft(existsSync('src/assets/images/help/' + image.file + '.webp'), image.file).toBe(true);
         return image.file + '.webp';
       })
     );
@@ -90,6 +91,9 @@ describe('help topics', () => {
     helpTopics.forEach((topic) => {
       (topic.settings || []).forEach((setting) => expect(setting in settings, topic.id + ': ' + setting).toBe(true));
       (topic.related || []).forEach((id) => expect(ghsHelpTopic(id), topic.id + ': ' + id).toBeDefined());
+      if (topic.next) {
+        expect(ghsHelpTopic(topic.next), topic.id + ': next ' + topic.next).toBeDefined();
+      }
     });
   });
 
@@ -104,9 +108,52 @@ describe('help topics', () => {
         .forEach((key) => expect(ghsHasLabelKey(base, key) || ghsHasLabelKey(help, key), key).toBe(true))
     );
   });
+
+  it('renders only existing images and labels', () => {
+    [
+      [helpEn, en],
+      [helpDe, de]
+    ].forEach(([help, base]) => {
+      labelManager.label = structuredClone(base);
+      labelManager.merge(labelManager.label, true, structuredClone(help));
+      strings(help).forEach((text) => {
+        const html = applyPlaceholder(text);
+        Array.from(html.matchAll(/src="\.\/([^"]+)"/g)).forEach((match) =>
+          expect.soft(existsSync('src/' + match[1]), match[1] + ' in ' + text.slice(0, 60)).toBe(true)
+        );
+        Array.from(text.matchAll(/%([\w.]+)%/g)).forEach(([placeholder, key]) =>
+          expect
+            .soft(applyPlaceholder(placeholder) !== labelManager.getLabel(key) || !!labelManager.labelExists(key), placeholder)
+            .toBe(true)
+        );
+      });
+    });
+  });
 });
 
 describe('ghsLoadHelpLabels', () => {
+  it('names every help action with an app label', () => {
+    Object.entries(helpActions).forEach(([key, action]) => {
+      expect(ghsHasLabelKey(en, key), key).toBe(true);
+      expect(action.label, key).toBe(key);
+    });
+  });
+
+  it('links the menus and dialogs mentioned in the paragraphs, but not in the titles', async () => {
+    labelManager.label = {};
+    mockHelpFetch({ en: helpEn });
+
+    await ghsLoadHelpLabels();
+
+    const steps = labelManager.label.help.topic.firstScenario.steps;
+    expect(steps).toContain('<a class="help-action" data-help-action="character.add">%character.add%</a>');
+    expect(steps).toContain('<a class="help-action" data-help-action="campaign">%campaign%</a>');
+    expect(steps).not.toContain('data-help-action="round.draw"');
+    expect(labelManager.label.help.topic.firstScenario['']).toBe(helpEn.help.topic.firstScenario['']);
+    expect(ghsHelpActionLinked('firstScenario', 'campaign')).toBe(true);
+    expect(ghsHelpActionLinked('settingsAutomation', 'settings')).toBe(false);
+  });
+
   it('merges the help labels and keeps the existing help label', async () => {
     labelManager.label = { help: 'Help' };
     mockHelpFetch({ en: helpEn });

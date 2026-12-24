@@ -30,6 +30,7 @@ export class SettingMenuComponent implements OnInit {
   readonly max = input<number | ''>('');
   readonly step = input<number>(0.1);
   readonly default = input<number>(1);
+  readonly live = input<boolean>(true);
   readonly hint = input<boolean>(true);
   readonly hintAbove = input<boolean>(true);
   readonly additionalHint = input<string>('');

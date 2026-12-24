@@ -25,7 +25,7 @@
     display: flex;
     align-items: center;
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
     text-shadow: var(--ghs-outline);
 
@@ -34,12 +34,12 @@
     }
 
     &.player-count {
-      font-size: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
 
     &.capped {
       margin-top: calc(var(--ghs-unit) * 0.3 * var(--ghs-dialog-factor));
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
   }
 
@@ -74,7 +74,7 @@
       width: calc(var(--ghs-unit) * 7 * var(--ghs-dialog-factor));
       cursor: pointer;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
       text-shadow: var(--ghs-outline);
 
@@ -119,7 +119,7 @@
     label {
       display: flex;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
     }
 

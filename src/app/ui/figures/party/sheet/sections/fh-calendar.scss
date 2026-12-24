@@ -18,7 +18,7 @@
     justify-content: center;
     align-items: center;
     margin-left: calc(var(--ghs-unit) * -4 * var(--ghs-dialog-factor));
-    font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     text-transform: uppercase;
 
     &:hover {
@@ -43,7 +43,7 @@
 
   .summer,
   .winter {
-    font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     margin-top: calc(var(--ghs-unit) * -1.8 * var(--ghs-dialog-factor));
 
     img {
@@ -107,7 +107,7 @@
   position: absolute;
   right: calc(var(--ghs-unit) * 11.5 * var(--ghs-dialog-factor));
   top: calc(var(--ghs-unit) * -0.5 * var(--ghs-dialog-factor));
-  font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   display: flex;
   align-items: center;
   display: flex;
@@ -184,8 +184,8 @@
       font-family: var(--ghs-font-text);
       display: flex;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
-      line-height: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+      line-height: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       z-index: 2;
       color: var(--ghs-color-darkgray);
 

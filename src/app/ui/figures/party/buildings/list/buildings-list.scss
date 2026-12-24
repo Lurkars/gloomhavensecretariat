@@ -5,7 +5,7 @@
   height: 100%;
   overflow-y: auto;
   margin-top: calc(var(--ghs-unit) * 0.8 * var(--ghs-dialog-factor));
-  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
   .building {
     position: relative;

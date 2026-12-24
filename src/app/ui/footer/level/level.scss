@@ -18,7 +18,7 @@
     span {
       display: flex;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-barsize));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-barsize) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
       margin: 0 calc(var(--ghs-unit) * 1 * var(--ghs-barsize));
       text-shadow: var(--ghs-outline-thin);

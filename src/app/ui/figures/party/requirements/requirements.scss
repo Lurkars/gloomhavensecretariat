@@ -3,7 +3,7 @@
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
   .achievement {
     display: flex;
@@ -18,11 +18,11 @@
     align-items: center;
     font-family: var(--ghs-font-text);
     color: var(--ghs-color-gray);
-    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   }
 
   .scenarios {
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     display: flex;
     justify-content: center;
     align-items: center;

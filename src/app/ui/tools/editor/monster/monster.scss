@@ -25,7 +25,7 @@
 
     .level {
       font-family: var(--ghs-font-gh-title);
-      font-size: calc(var(--ghs-unit) * 3);
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-global-fontsize));
       text-shadow: var(--ghs-outline);
       color: var(--ghs-color-gray);
       cursor: pointer;
@@ -38,7 +38,7 @@
 
     .select {
       pointer-events: none;
-      font-size: calc(var(--ghs-unit) * 3);
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-global-fontsize));
       color: var(--ghs-color-black);
     }
   }
@@ -196,7 +196,7 @@
       .name {
         font-family: var(--ghs-font-title);
         position: absolute;
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         top: calc(var(--ghs-unit) * 0.5);
         left: calc(var(--ghs-unit) * 7);
         width: calc(var(--ghs-unit) * 26);

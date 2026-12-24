@@ -12,8 +12,8 @@
     cursor: pointer;
     display: flex;
     font-family: var(--ghs-font-normal);
-    font-size: calc(var(--ghs-unit) * 2.8 * var(--ghs-barsize) * var(--ghs-text-factor));
-    line-height: calc(var(--ghs-unit) * 2.3 * var(--ghs-barsize) * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2.8 * var(--ghs-barsize) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
+    line-height: calc(var(--ghs-unit) * 2.3 * var(--ghs-barsize) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     text-shadow: var(--ghs-outline-thin);
 
     .index {
@@ -53,7 +53,7 @@
     }
 
     .scenario-level-container {
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-barsize) * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-barsize) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       margin-top: calc(var(--ghs-unit) * -0.2 * var(--ghs-barsize));
       margin-left: calc(var(--ghs-unit) * 1 * var(--ghs-barsize));
     }
@@ -81,7 +81,7 @@
     justify-content: center;
     align-items: center;
     flex-wrap: wrap;
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-barsize) * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-barsize) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
     text-shadow: var(--ghs-outline-thin);
     max-height: calc(var(--ghs-unit) * 3.5 * var(--ghs-barsize) * var(--ghs-text-factor));

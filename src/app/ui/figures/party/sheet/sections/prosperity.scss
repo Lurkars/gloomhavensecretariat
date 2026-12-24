@@ -13,7 +13,7 @@
     display: flex;
     justify-content: center;
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   }
 
   .legend {
@@ -33,8 +33,8 @@
       display: flex;
       height: calc(var(--ghs-unit) * 1.6 * var(--ghs-dialog-factor));
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-      line-height: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+      line-height: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       margin-bottom: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
     }
   }
@@ -84,8 +84,8 @@
         }
 
         .level {
-          font-size: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor));
-          line-height: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor));
+          font-size: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+          line-height: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
           font-family: var(--ghs-font-normal);
           position: absolute;
           top: 0;
@@ -128,7 +128,7 @@
       font-family: var(--ghs-font-fh-title);
       flex-direction: row;
       align-self: flex-start;
-      font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       align-items: center;
       width: auto;
       margin-top: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
@@ -141,7 +141,7 @@
     }
 
     .level {
-      font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
 
     .checklist {
@@ -179,8 +179,8 @@
         }
 
         .level {
-          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-          line-height: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+          line-height: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
           font-family: var(--ghs-font-normal);
           position: absolute;
           top: calc(var(--ghs-unit) * 1.9 * var(--ghs-dialog-factor));

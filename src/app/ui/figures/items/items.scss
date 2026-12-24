@@ -111,14 +111,14 @@
         justify-content: flex-end;
         align-items: center;
         font-family: var(--ghs-font-title);
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       }
 
       .name {
         cursor: pointer;
         display: inline-block;
         font-family: var(--ghs-font-title);
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
         &.disabled {
           cursor: initial;
@@ -126,7 +126,7 @@
       }
 
       .edition {
-        font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       }
 
       .action-icon {
@@ -200,7 +200,7 @@
       color: var(--ghs-color-black);
       display: flex;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
       img {
         height: 1em;
@@ -245,7 +245,7 @@
 :host-context(.character-sheet.compact) {
   input[type='number'],
   input[type='text'] {
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   }
 
   .item-list {

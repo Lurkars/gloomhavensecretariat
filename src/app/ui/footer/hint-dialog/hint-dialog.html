@@ -39,7 +39,7 @@
       ></a>
     }
     @if (isBattleGoals) {
-      <p><span [ghs-label]="'round.hint.battleGoals'"></span></p>
+      <p><span [ghs-label]="settingsManager.settings.battleGoals ? 'round.hint.battleGoals' : 'round.hint.battleGoalsReminder'"></span></p>
     }
     @if (isBattleGoals) {
       <a (click)="confirm()"><span [ghs-label]="'round.hint.confirm'"></span></a>

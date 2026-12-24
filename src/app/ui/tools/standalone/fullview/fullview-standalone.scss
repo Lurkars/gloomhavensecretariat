@@ -71,7 +71,7 @@ ghs-standalone-character-chooser.chooser {
   .mode {
     cursor: pointer;
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-bar-unit) * 2.8);
+    font-size: calc(var(--ghs-bar-unit) * 2.8 * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
     text-shadow: var(--ghs-outline);
 
@@ -108,7 +108,7 @@ ghs-standalone-character-chooser.chooser {
 
   &.empty {
     justify-content: center;
-    font-size: calc(var(--ghs-unit) * 3);
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-global-fontsize));
     color: var(--ghs-color-white);
     text-shadow: var(--ghs-outline);
     text-align: center;

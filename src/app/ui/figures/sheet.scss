@@ -16,7 +16,7 @@ label {
   align-items: var(--ghs-sheet-label-align-items);
   white-space: var(--ghs-sheet-label-white-space);
   font-family: var(--ghs-sheet-label-font-family, var(--ghs-font-title));
-  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
   img {
     width: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
@@ -128,8 +128,8 @@ input[type='text'] {
   user-select: auto;
   -webkit-user-select: auto;
   font-family: var(--ghs-font-text);
-  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-  line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+  line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   flex-grow: var(--ghs-sheet-input-text-flex-grow);
 }
 
@@ -142,8 +142,8 @@ input[type='number'] {
   user-select: auto;
   -webkit-user-select: auto;
   font-family: var(--ghs-font-text);
-  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-  line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+  line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   width: var(--ghs-sheet-input-number-width);
 }
 
@@ -154,8 +154,8 @@ textarea {
   user-select: auto;
   -webkit-user-select: auto;
   font-family: var(--ghs-font-text);
-  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-  line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+  line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   width: 100%;
   height: 100%;
 }

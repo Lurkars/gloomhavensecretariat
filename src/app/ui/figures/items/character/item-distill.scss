@@ -7,7 +7,7 @@
 
     .title {
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
     }
   }

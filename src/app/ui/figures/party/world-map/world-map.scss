@@ -107,7 +107,7 @@
     left: 0;
     bottom: 0;
     padding: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
     display: flex;
     align-items: center;

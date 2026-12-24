@@ -5,7 +5,7 @@
   align-items: center;
   font-family: var(--ghs-font-title);
   color: var(--ghs-color-white);
-  font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   margin-bottom: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
 
   .title {
@@ -19,31 +19,31 @@
       text-align: center;
       color: var(--ghs-color-white);
       font-family: var(--ghs-font-normal);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     }
   }
 
   .failure {
     color: var(--ghs-color-red);
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   }
 
   .success {
     color: var(--ghs-color-green);
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   }
 
   .casual {
     color: var(--ghs-color-red);
     font-family: var(--ghs-font-normal);
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   }
 
   .conclusion {
     text-align: center;
     color: var(--ghs-color-gray);
     font-family: var(--ghs-font-normal);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   }
 }
 
@@ -56,7 +56,7 @@
 
   .table {
     --ghs-summary-columns: 5;
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     display: grid;
     grid-template-columns: repeat(var(--ghs-summary-columns), auto);
     padding-bottom: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
@@ -137,7 +137,7 @@
     .head-col {
       font-family: var(--ghs-font-title);
       font-weight: bold;
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       flex-direction: row;
       justify-content: flex-end;
       background-image: url('../../../../../assets/images/dialog_background.webp');
@@ -253,8 +253,8 @@
         background-size: contain;
         background-repeat: no-repeat;
         background-position: center;
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-        line-height: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+        line-height: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-black);
         width: calc(var(--ghs-unit) * 5 * var(--ghs-dialog-factor));
         height: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
@@ -314,7 +314,7 @@
     label {
       color: var(--ghs-color-brown);
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
 
     .list {
@@ -323,7 +323,7 @@
       flex-direction: column;
       width: 100%;
       height: 100%;
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       font-family: var(--ghs-font-text);
       padding-bottom: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
       margin-bottom: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
@@ -373,7 +373,7 @@
           cursor: pointer;
           color: var(--ghs-color-white);
           justify-content: flex-start;
-          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
           font-family: var(--ghs-font-text);
 
           input[type='radio'] {
@@ -386,7 +386,7 @@
           cursor: pointer;
           font-family: var(--ghs-font-normal);
           color: var(--ghs-color-gray);
-          font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+          font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
           &:hover {
             opacity: 0.7;
@@ -489,7 +489,7 @@
       }
 
       .list {
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       }
     }
   }
@@ -499,7 +499,7 @@
   display: flex;
   margin-top: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
   font-family: var(--ghs-font-title);
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   justify-content: space-evenly;
   align-items: center;
 
@@ -529,7 +529,7 @@
 
     .text {
       font-family: var(--ghs-font-text);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
       white-space: nowrap;
     }

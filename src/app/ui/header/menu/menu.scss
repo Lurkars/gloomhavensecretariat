@@ -101,14 +101,14 @@
       margin: 0;
       padding: 0 calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
       word-wrap: break-word;
       white-space: wrap;
 
       a {
         display: inline;
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       }
     }
 
@@ -152,7 +152,7 @@
       display: flex;
       align-items: center;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
       text-shadow: var(--ghs-outline);
       white-space: nowrap;
@@ -222,7 +222,7 @@
 
         .info {
           font-family: var(--ghs-font-normal);
-          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         }
 
         &.disabled {
@@ -237,7 +237,7 @@
         display: flex;
         align-items: center;
         font-family: var(--ghs-font-normal);
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-red);
         cursor: zoom-out;
 
@@ -347,7 +347,7 @@
   }
 
   .objective-marker {
-    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   }
 
   .spoilers {
@@ -417,7 +417,7 @@
     border-style: solid;
     border-color: var(--ghs-color-gray);
     font-family: var(--ghs-font-text);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     appearance: none;
     -webkit-appearance: none;
     -moz-appearance: none;

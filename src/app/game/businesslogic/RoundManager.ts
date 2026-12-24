@@ -130,11 +130,14 @@ export class RoundManager {
   battleGoalsPending(): boolean {
     return (
       !this.missingInitiative() &&
-      settingsManager.settings.battleGoals &&
-      settingsManager.settings.battleGoalsReminder &&
+      (settingsManager.settings.battleGoals
+        ? settingsManager.settings.battleGoalsReminder
+        : settingsManager.settings.alwaysBattleGoalsReminder) &&
       this.game.scenario !== undefined &&
       this.firstRound &&
-      !this.game.figures.every((figure) => !(figure instanceof Character) || figure.battleGoal || figure.absent) &&
+      this.game.figures.some(
+        (figure) => figure instanceof Character && !figure.absent && (!settingsManager.settings.battleGoals || !figure.battleGoal)
+      ) &&
       !gameManager.bbRules()
     );
   }

@@ -3,7 +3,7 @@
   --ghs-sheet-label-white-space: nowrap;
   --ghs-sheet-title-justify-content: normal;
   --ghs-sheet-title-align-items: normal;
-  --ghs-sheet-title-font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+  --ghs-sheet-title-font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   --ghs-sheet-title-label-width: 100%;
   --ghs-sheet-checkbox-z-index: 2;
   --ghs-sheet-checkbox-size: 115%;
@@ -16,7 +16,7 @@
 .character-sheet {
   position: relative;
   background-color: var(--ghs-color-white);
-  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
   &.cs-sheet .container {
     background-image: url('../../../../../assets/images/cs/character/character-sheet.svg');

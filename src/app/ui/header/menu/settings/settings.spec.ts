@@ -121,6 +121,11 @@ describe('SettingsMenuComponent', () => {
       expect(settingsManager.settings.fhStyle).toBe(true);
       expect(settingsManager.settings.theme).toEqual('fh');
       expect(settingsManager.settings.scenarioRooms).toBe(true);
+      expect(settingsManager.settings.initiativeRequired).toBe(false);
+      expect(settingsManager.settings.expireConditions).toBe(true);
+      expect(settingsManager.settings.lootDeck).toBe(true);
+      expect(settingsManager.settings.characterSheet).toBe(true);
+      expect(settingsManager.settings.characterAttackModifierDeck).toBe(true);
     });
 
     it('lurkarsDefaults applies the full-feature preset', () => {

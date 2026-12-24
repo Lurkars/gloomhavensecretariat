@@ -12,7 +12,7 @@
       display: flex;
       align-items: center;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
       text-shadow: var(--ghs-outline);
       margin: 0 calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));

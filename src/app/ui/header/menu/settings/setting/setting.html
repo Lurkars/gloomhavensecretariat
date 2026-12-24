@@ -164,7 +164,7 @@
         [max]="max()"
         [value]="settingsManager.get(setting())"
         (change)="settingsManager.set(setting(), +rangeInput.value)"
-        (input)="settingsManager.apply(setting(), +rangeInput.value)"
+        (input)="live() && settingsManager.apply(setting(), +rangeInput.value)"
       />
     </label>
     <img src="./assets/images/hint.svg" class="hint-trigger ghs-svg" />

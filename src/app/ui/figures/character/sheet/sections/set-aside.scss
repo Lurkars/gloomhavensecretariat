@@ -12,7 +12,7 @@
 
     label {
       flex-shrink: 0;
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
 
     input[type='number'] {
@@ -24,7 +24,7 @@
     &.set-aside label {
       cursor: pointer;
       font-family: var(--ghs-font-normal);
-      font-size: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
       &:hover {
         opacity: 0.7;

@@ -7,7 +7,7 @@
     display: flex;
     justify-content: center;
     font-family: var(--ghs-font-text);
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   }
 
   .points {
@@ -17,7 +17,7 @@
 
     .point {
       cursor: pointer;
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       margin: 0 calc(var(--ghs-unit) * 0.25 * var(--ghs-dialog-factor));
 
       &.spent {
@@ -31,7 +31,7 @@
 
     label {
       cursor: pointer;
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       display: flex;
       justify-content: center;
       align-items: center;
@@ -48,7 +48,7 @@
       grid-template-columns: 2fr 0.5fr 0.5fr 1fr;
       font-family: var(--ghs-font-text);
       width: calc(var(--ghs-unit) * 35 * var(--ghs-dialog-factor));
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
 
       label {
@@ -99,7 +99,7 @@
     display: flex;
     margin-top: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     justify-content: space-evenly;
 
     a {

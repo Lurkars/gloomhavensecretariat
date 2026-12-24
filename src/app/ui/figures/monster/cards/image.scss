@@ -46,12 +46,12 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 6);
+      font-size: calc(var(--ghs-unit) * 6 * var(--ghs-global-fontsize));
     }
 
     .name {
       margin-top: calc(var(--ghs-unit) * -1);
-      font-size: calc(var(--ghs-unit) * 2);
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-global-fontsize));
     }
   }
 

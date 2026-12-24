@@ -10,7 +10,7 @@
     flex-wrap: wrap;
     font-family: var(--ghs-font-title);
     color: var(--ghs-color-white);
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     text-align: center;
     width: 100%;
   }
@@ -24,7 +24,7 @@
       cursor: pointer;
       font-family: var(--ghs-font-text);
       color: var(--ghs-color-white);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
       .ally {
         text-decoration: line-through;
@@ -45,7 +45,7 @@
     .title {
       position: sticky;
       top: 0;
-      font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       background-image: url('../../../../../assets/images/dialog_background.webp');
       z-index: 2;
       text-align: center;
@@ -74,7 +74,7 @@
         justify-content: center;
         align-items: center;
         flex-wrap: wrap;
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         margin: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor)) 0;
 
         .type {
@@ -105,7 +105,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         width: 1.5em;
         height: 1.5em;
         margin: calc(var(--ghs-unit) * 0.3 * var(--ghs-dialog-factor));
@@ -120,7 +120,7 @@
     .deck {
       z-index: 1;
       cursor: pointer;
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       text-align: center;
     }
   }

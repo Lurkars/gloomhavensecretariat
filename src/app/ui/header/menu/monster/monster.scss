@@ -67,6 +67,6 @@
 
   .hidden-monster a {
     font-style: italic;
-    font-size: calc(var(--ghs-unit) * 2.7 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2.7 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   }
 }

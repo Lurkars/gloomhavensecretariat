@@ -18,8 +18,8 @@
     width: calc(var(--ghs-unit) * 5 * var(--ghs-dialog-factor));
     height: calc(var(--ghs-unit) * 5 * var(--ghs-dialog-factor));
     color: var(--ghs-color-white);
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor));
-    line-height: calc(var(--ghs-unit) * 4.5 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+    line-height: calc(var(--ghs-unit) * 4.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     background-position: center;
     background-size: 100% auto;
     background-repeat: no-repeat;
@@ -46,8 +46,8 @@
   &.vertical .character {
     width: calc(var(--ghs-unit) * 10 * var(--ghs-text-factor));
     height: calc(var(--ghs-unit) * 10 * var(--ghs-text-factor));
-    font-size: calc(var(--ghs-unit) * 7 * var(--ghs-text-factor));
-    line-height: calc(var(--ghs-unit) * 9 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 7 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
+    line-height: calc(var(--ghs-unit) * 9 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
     img {
       margin-top: calc(var(--ghs-unit) * 1.5);

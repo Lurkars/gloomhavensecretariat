@@ -336,7 +336,7 @@
 
     .title {
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3.5);
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
       text-shadow: var(--ghs-outline);
       display: flex;
@@ -373,7 +373,7 @@
       margin-left: calc(var(--ghs-unit) * 0.5);
 
       .token {
-        font-size: calc(var(--ghs-unit) * 2.7);
+        font-size: calc(var(--ghs-unit) * 2.7 * var(--ghs-global-fontsize));
         margin: 0 calc(var(--ghs-unit) * 0.1);
 
         &.placeholder {
@@ -386,7 +386,7 @@
       position: relative;
       display: flex;
       margin-left: calc(var(--ghs-unit) * 0.5);
-      font-size: calc(var(--ghs-unit) * 2);
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-global-fontsize));
 
       .action {
         position: relative;
@@ -430,7 +430,7 @@
       position: relative;
       display: flex;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
       text-shadow: var(--ghs-outline);
 
@@ -449,7 +449,7 @@
         left: 100%;
         top: 50%;
         transform: translateY(-50%);
-        font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         width: calc(var(--ghs-unit) * 5 * var(--ghs-text-factor));
         height: calc(var(--ghs-unit) * 4.5 * var(--ghs-text-factor));
         z-index: 1000;
@@ -518,8 +518,8 @@
 
         .value {
           font-family: var(--ghs-font-title);
-          font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor));
-          line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor));
+          font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
+          line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
           color: var(--ghs-color-white);
           position: absolute;
           top: calc(var(--ghs-unit) * 2.1 * var(--ghs-text-factor));
@@ -586,7 +586,7 @@
         bottom: calc(var(--ghs-unit) * -1.5 * var(--ghs-text-factor));
         right: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor));
         font-family: var(--ghs-font-title);
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-white);
       }
 
@@ -634,7 +634,7 @@
     .loot {
       display: flex;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       filter: var(--ghs-filter-shadow);
       width: calc(var(--ghs-unit) * 6.5);
       margin-top: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor));
@@ -689,7 +689,7 @@
     width: calc(var(--ghs-unit) * 5 * var(--ghs-text-factor));
     height: calc(var(--ghs-unit) * 5 * var(--ghs-text-factor));
     cursor: pointer;
-    font-size: calc(var(--ghs-unit) * 10 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 10 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
     filter: var(--ghs-filter-gray);
     stroke: var(--ghs-color-black);
@@ -746,7 +746,7 @@
     justify-content: center;
     align-items: center;
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 2.4);
+    font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-global-fontsize));
     padding-right: calc(var(--ghs-unit) * 0.4);
     z-index: 1;
 
@@ -776,7 +776,7 @@
     justify-content: center;
     align-items: center;
     font-family: var(--ghs-font-text);
-    font-size: calc(var(--ghs-unit) * 2.4);
+    font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-global-fontsize));
     padding-right: calc(var(--ghs-unit) * 0.4);
     z-index: 1;
 
@@ -838,7 +838,7 @@
     .trait,
     .divider {
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 1.5);
+      font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-global-fontsize));
       color: var(--ghs-character-color);
       z-index: 2;
     }
@@ -872,7 +872,7 @@
       .trait,
       .divider {
         font-family: var(--ghs-font-fh-title);
-        font-size: calc(var(--ghs-unit) * 1.9);
+        font-size: calc(var(--ghs-unit) * 1.9 * var(--ghs-global-fontsize));
       }
 
       .trait {
@@ -925,7 +925,7 @@
     justify-content: center;
     align-items: center;
     font-family: var(--ghs-font-text);
-    font-size: calc(var(--ghs-unit) * 2.7);
+    font-size: calc(var(--ghs-unit) * 2.7 * var(--ghs-global-fontsize));
     z-index: 1;
     border: calc(var(--ghs-unit) * 0.2) solid var(--ghs-color-gray);
     border-top-left-radius: 80%;
@@ -941,7 +941,7 @@
     bottom: calc(var(--ghs-unit) * 0.5);
     color: var(--ghs-color-white);
     font-family: var(--ghs-font-normal);
-    font-size: calc(var(--ghs-unit) * 2);
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-global-fontsize));
 
     display: flex;
     justify-content: center;
@@ -965,7 +965,7 @@
         cursor: initial;
         display: flex;
         align-items: center;
-        font-size: calc(var(--ghs-unit) * 2.5);
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-global-fontsize));
         position: relative;
 
         .slot {
@@ -976,7 +976,7 @@
           position: absolute;
           top: calc(var(--ghs-unit) * 0.9);
           left: calc(var(--ghs-unit) * 0.1);
-          font-size: calc(var(--ghs-unit) * 1.3);
+          font-size: calc(var(--ghs-unit) * 1.3 * var(--ghs-global-fontsize));
           display: none;
 
           &.active {
@@ -1259,7 +1259,7 @@
         left: calc(var(--ghs-unit) * 1.7);
         width: calc(var(--ghs-unit) * 3.5);
         height: calc(var(--ghs-unit) * 3.5);
-        font-size: calc(var(--ghs-unit) * 2);
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-global-fontsize));
         border-radius: 80%;
       }
 
@@ -1289,7 +1289,7 @@
           }
 
           .name {
-            font-size: calc(var(--ghs-unit) * 3);
+            font-size: calc(var(--ghs-unit) * 3 * var(--ghs-global-fontsize));
             white-space: initial;
           }
         }
@@ -1409,7 +1409,7 @@
       }
 
       .health {
-        font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
         img {
           height: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));

@@ -64,7 +64,7 @@
     height: calc(var(--ghs-unit) * 7);
     width: calc(var(--ghs-unit) * 7);
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3);
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-global-fontsize));
     color: var(--ghs-color-white);
     text-shadow: var(--ghs-outline);
   }
@@ -77,7 +77,7 @@
     width: calc(var(--ghs-unit) * 7);
     cursor: pointer;
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3);
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
     text-shadow: var(--ghs-outline);
 

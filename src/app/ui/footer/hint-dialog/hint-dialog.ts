@@ -3,6 +3,7 @@ import { Component, HostListener, inject } from '@angular/core';
 import { GameManager } from 'src/app/game/businesslogic/GameManager';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
 import { gameManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { SettingsManager } from 'src/app/game/businesslogic/SettingsManager';
 import { GameState } from 'src/app/game/model/Game';
 import { openScenarioFinish } from 'src/app/ui/footer/scenario/summary/scenario-finish';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
@@ -20,6 +21,7 @@ export class HintDialogComponent {
   private ghsManager = inject(GhsManager);
 
   gameManager: GameManager = gameManager;
+  settingsManager: SettingsManager = settingsManager;
   GameState = GameState;
 
   isEmpty: boolean = false;

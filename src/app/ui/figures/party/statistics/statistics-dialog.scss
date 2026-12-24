@@ -1,6 +1,6 @@
 .statistics-dialog {
   position: relative;
-  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
   .header {
     .title {
@@ -10,7 +10,7 @@
       align-items: center;
 
       .number {
-        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       }
     }
 
@@ -38,7 +38,7 @@
         &.selected {
           opacity: 1;
           font-weight: bold;
-          font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+          font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
           cursor: default;
         }
 

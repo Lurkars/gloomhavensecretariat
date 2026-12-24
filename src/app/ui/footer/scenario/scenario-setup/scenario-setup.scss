@@ -14,14 +14,14 @@
     text-align: center;
     color: var(--ghs-color-gray);
     font-family: var(--ghs-font-normal);
-    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   }
 
   .checkbox {
     cursor: pointer;
     display: flex;
     font-family: var(--ghs-font-normal);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     margin: 0 calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
   }
 
@@ -41,7 +41,7 @@
       justify-content: center;
       color: var(--ghs-color-white);
       font-family: var(--ghs-font-normal);
-      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       background-color: var(--ghs-color-darkgray);
       padding: 0 calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor));
       border-bottom: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor)) solid var(--ghs-color-black);
@@ -55,7 +55,7 @@
 
       color: var(--ghs-color-black);
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       margin: 0 calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor));
 
       .checkbox {
@@ -94,7 +94,7 @@
       }
 
       .sign {
-        font-size: calc(var(--ghs-unit) * 2.7 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 2.7 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       }
 
       img {
@@ -162,7 +162,7 @@
               }
 
               .letter {
-                font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
+                font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
                 color: var(--ghs-color-white);
                 font-family: var(--ghs-font-title);
               }
@@ -199,8 +199,8 @@
           right: calc(var(--ghs-unit) * -1 * var(--ghs-dialog-factor));
           font-family: var(--ghs-font-gh-title);
           color: var(--ghs-color-white);
-          font-size: calc(var(--ghs-unit) * 9 * var(--ghs-text-factor));
-          line-height: calc(var(--ghs-unit) * 9 * var(--ghs-text-factor));
+          font-size: calc(var(--ghs-unit) * 9 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
+          line-height: calc(var(--ghs-unit) * 9 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
           background-color: var(--ghs-color-darkgray);
           border: 2px solid var(--ghs-color-gray);
           border-radius: 100%;
@@ -211,8 +211,8 @@
         text-align: center;
         color: var(--ghs-color-gray);
         font-family: var(--ghs-font-normal);
-        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
-        line-height: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
+        line-height: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         padding: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
       }
     }

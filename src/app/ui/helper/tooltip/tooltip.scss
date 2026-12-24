@@ -5,7 +5,7 @@
 
 div {
   position: relative;
-  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   font-weight: 200;
   margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor)) calc(var(--ghs-unit) * 1 * var(--ghs-text-factor));
   padding: calc(var(--ghs-unit) * 1 * var(--ghs-text-factor)) calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
@@ -39,14 +39,14 @@ div {
 
   &.small {
     font-weight: 100;
-    font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor)) calc(var(--ghs-unit) * 1 * var(--ghs-text-factor));
     padding: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor)) calc(var(--ghs-unit) * 1 * var(--ghs-text-factor));
   }
 
   &.large {
     font-weight: 400;
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     margin: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor)) calc(var(--ghs-unit) * 4 * var(--ghs-text-factor));
     padding: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor)) calc(var(--ghs-unit) * 4 * var(--ghs-text-factor));
   }

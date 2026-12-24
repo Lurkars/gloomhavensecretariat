@@ -13,7 +13,7 @@
       display: flex;
       align-items: center;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
       text-shadow: var(--ghs-outline);
       margin: calc(var(--ghs-unit) * 1 * var(--ghs-text-factor));
@@ -39,7 +39,7 @@
       }
 
       input[type='text'] {
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         min-width: initial;
       }
     }
@@ -83,7 +83,7 @@
         width: calc(var(--ghs-unit) * 36.5 * var(--ghs-dialog-factor));
         min-height: calc(var(--ghs-unit) * 5 * var(--ghs-dialog-factor));
         font-family: var(--ghs-font-text);
-        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-white);
         z-index: 2;
 
@@ -111,7 +111,7 @@
         }
 
         input {
-          font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+          font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
           margin-right: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
           flex-grow: 1;
           text-align: center;
@@ -200,7 +200,7 @@
             bottom: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
             width: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
             height: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
-            font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor));
+            font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
           }
         }
       }

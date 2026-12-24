@@ -14,7 +14,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-white);
     text-shadow: var(--ghs-outline);
     margin-bottom: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
@@ -23,7 +23,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
       img.action {
         filter: var(--ghs-filter-white);
@@ -32,14 +32,14 @@
 
     .operations {
       font-family: var(--ghs-font-text);
-      font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
 
     .costs {
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 2.6 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.6 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       margin-left: calc(var(--ghs-unit) * 0.3 * var(--ghs-dialog-factor));
 
       .cost {
@@ -67,7 +67,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: #000;
       text-shadow: none;
       padding: 0.1em 1em;
@@ -84,7 +84,7 @@
       min-width: calc(var(--ghs-unit) * 35 * var(--ghs-dialog-factor));
       margin-top: 0.5em;
       padding-top: 0.5em;
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       border-top: 0.1em solid var(--ghs-color-gray);
 
       .active {
@@ -104,7 +104,7 @@
 
   .table {
     --ghs-summary-columns: 5;
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     display: grid;
     grid-template-columns: repeat(var(--ghs-summary-columns), auto);
     padding-bottom: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
@@ -131,7 +131,7 @@
     .head-col {
       font-family: var(--ghs-font-title);
       font-weight: bold;
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       flex-direction: row;
       justify-content: flex-end;
       background-image: url('../../../../../../assets/images/dialog_background.webp');

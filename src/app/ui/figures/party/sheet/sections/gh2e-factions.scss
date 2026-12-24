@@ -22,7 +22,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 2.1 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.1 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
       img {
         width: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
@@ -48,8 +48,8 @@
           position: relative;
           font-family: var(--ghs-font-fh-text);
           height: calc(var(--ghs-unit) * 2.02 * var(--ghs-dialog-factor));
-          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-          line-height: calc(var(--ghs-unit) * 2.1 * var(--ghs-dialog-factor));
+          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+          line-height: calc(var(--ghs-unit) * 2.1 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         }
 
         .section {
@@ -175,8 +175,8 @@
 
     .text {
       font-family: var(--ghs-font-fh-normal);
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-      line-height: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+      line-height: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
   }
 }

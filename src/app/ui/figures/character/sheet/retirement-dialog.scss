@@ -14,7 +14,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-white);
     text-shadow: var(--ghs-outline);
     margin: 0 calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
@@ -25,7 +25,7 @@
       justify-content: center;
       align-items: center;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
       min-width: calc(var(--ghs-unit) * 44 * var(--ghs-dialog-factor));
 
@@ -55,7 +55,7 @@
     min-width: calc(var(--ghs-unit) * 35 * var(--ghs-dialog-factor));
     margin-top: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
     padding-top: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     border-top: calc(var(--ghs-unit) * 0.2 * var(--ghs-dialog-factor)) solid var(--ghs-color-gray);
 
     .active {
@@ -69,7 +69,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    font-size: calc(var(--ghs-unit) * 2.6 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2.6 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   }
 
   .conclusion {
@@ -104,7 +104,7 @@
 
   .personal-quest {
     font-family: var(--ghs-font-text);
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -123,7 +123,7 @@
       justify-content: center;
       align-items: center;
       font-family: var(--ghs-font-text);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
     }
   }
@@ -159,7 +159,7 @@
     align-items: center;
 
     input {
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       margin-right: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
     }
   }
@@ -171,7 +171,7 @@
 
     .card-id {
       text-align: right;
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       margin-right: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
       width: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-text-factor));
       min-width: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-text-factor));

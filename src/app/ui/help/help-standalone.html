@@ -39,11 +39,13 @@
 
   <div class="help-body" #content>
     @if (initialized()) {
-      <nav class="sidebar" [class.open]="sidebarOpen()">
+      <nav class="sidebar" [class.open]="sidebarOpen()" #sidebar>
         @for (category of categories; track category.id) {
           <div class="category" [ghs-label]="'help.category.' + category.id"></div>
           @for (topic of category.topics; track topic.id) {
-            <a [class.active]="topic.id === topicId()" (click)="select(topic.id)"><span [ghs-label]="'help.topic.' + topic.id"></span></a>
+            <a [class.active]="topic.id === topicId()" [attr.data-topic]="topic.id" (click)="select(topic.id)"
+              ><span [ghs-label]="'help.topic.' + topic.id"></span
+            ></a>
           }
         }
       </nav>

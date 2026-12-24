@@ -3,7 +3,7 @@
   flex-direction: column;
   position: relative;
   padding: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   min-width: calc(var(--ghs-unit) * 70);
   height: calc(var(--ghs-unit) * 68 * var(--ghs-dialog-factor));
   max-height: calc(var(--ghs-unit) * 68 * var(--ghs-dialog-factor));
@@ -40,7 +40,7 @@
       margin-top: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
 
       .state {
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         font-family: var(--ghs-font-text);
 
         &.confirm {

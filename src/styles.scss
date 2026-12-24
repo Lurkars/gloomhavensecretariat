@@ -78,6 +78,7 @@ body {
   --ghs-small-text-factor: 1;
   --ghs-barsize: 1;
   --ghs-fontsize: 1;
+  --ghs-global-fontsize: 1;
   --ghs-unit: calc(var(--ghs-width) / var(--ghs-factor));
   --ghs-max-width: calc(var(--ghs-unit) * 99.9);
   --form-background: transparent;
@@ -431,7 +432,7 @@ a {
 .value-overlay {
   position: relative;
   margin-left: calc(var(--ghs-unit) * 1 * var(--ghs-text-factor));
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   font-family: var(--ghs-font-normal);
   text-shadow: none;
   display: flex;
@@ -1028,7 +1029,7 @@ input[type='number'] {
   user-select: auto;
   -webkit-user-select: auto;
   font-family: var(--ghs-font-text);
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 }
 
 label {
@@ -1215,7 +1216,7 @@ input[type='radio'] {
     width: 100%;
     min-width: calc(var(--ghs-unit) * 20 * var(--ghs-dialog-factor));
     font-family: var(--ghs-font-text);
-    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
     z-index: 999;
 

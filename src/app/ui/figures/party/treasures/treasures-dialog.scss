@@ -9,7 +9,7 @@
 
     .title {
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-yellow);
 
       .icon {
@@ -59,7 +59,7 @@
         background-size: contain;
         background-repeat: no-repeat;
         background-position: center;
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-black);
         width: calc(var(--ghs-unit) * 7 * var(--ghs-dialog-factor));
         height: calc(var(--ghs-unit) * 6 * var(--ghs-dialog-factor));
@@ -121,7 +121,7 @@
     display: flex;
     margin-top: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     justify-content: space-evenly;
     align-items: center;
 

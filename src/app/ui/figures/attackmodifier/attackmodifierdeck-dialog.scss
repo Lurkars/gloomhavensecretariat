@@ -19,7 +19,7 @@
       display: flex;
       align-items: center;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
       text-shadow: var(--ghs-outline);
       margin: 0 calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
@@ -45,7 +45,7 @@
 
       a {
         cursor: pointer;
-        font-size: calc(var(--ghs-unit) * 7 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 7 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-white);
         text-shadow: var(--ghs-outline);
 
@@ -79,7 +79,7 @@
         right: 0;
         bottom: 0;
         color: var(--ghs-color-white);
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         text-shadow: var(--ghs-outline);
 
         &.badge-character-icon {

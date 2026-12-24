@@ -13,7 +13,7 @@
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-white);
     text-shadow: var(--ghs-outline);
     margin: 0 calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
@@ -24,7 +24,7 @@
       justify-content: center;
       align-items: center;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
       min-width: calc(var(--ghs-unit) * 44 * var(--ghs-dialog-factor));
 
@@ -49,7 +49,7 @@
   .values {
     display: grid;
     grid-template-columns: auto auto auto auto;
-    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
     label {
       color: var(--ghs-color-white);

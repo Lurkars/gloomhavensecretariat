@@ -67,7 +67,7 @@
         flex-wrap: wrap;
         width: 100%;
         height: calc(var(--ghs-unit) * 1.92 * var(--ghs-dialog-factor));
-        font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         z-index: 2;
 
         .section {
@@ -93,7 +93,7 @@
         align-items: center;
         width: 100%;
         height: calc(var(--ghs-unit) * 5.7 * var(--ghs-dialog-factor));
-        font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
         &:nth-child(2) {
           height: calc(var(--ghs-unit) * 11.5 * var(--ghs-dialog-factor));

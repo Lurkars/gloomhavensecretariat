@@ -4,7 +4,7 @@
   justify-content: center;
   align-items: center;
   font-family: var(--ghs-font-title);
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   color: var(--ghs-color-white);
 
   .monster {
@@ -13,7 +13,7 @@
     justify-content: center;
     align-items: center;
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
 
     .standee {
@@ -87,7 +87,7 @@
     width: calc(var(--ghs-unit) * 7 * var(--ghs-dialog-factor));
     cursor: pointer;
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-white);
     text-shadow: var(--ghs-outline);
 
@@ -184,7 +184,7 @@
   display: flex;
   justify-content: center;
   font-family: var(--ghs-font-normal);
-  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   margin-top: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
 
   a {
@@ -200,7 +200,7 @@
   display: flex;
   justify-content: space-between;
   font-family: var(--ghs-font-normal);
-  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   margin-top: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
 
   a {

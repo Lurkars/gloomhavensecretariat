@@ -1,6 +1,6 @@
 .button {
   cursor: pointer;
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
   display: flex;
   width: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));

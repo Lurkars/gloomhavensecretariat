@@ -10,6 +10,17 @@
       <span [ghs-label]="'settings.debug.rightClick'"></span>
     </label>
   </div>
+  <div class="line">
+    <label>
+      <input
+        tabclick
+        type="checkbox"
+        [checked]="settingsManager.settings.debugTextSelection"
+        (change)="settingsManager.toggle('debugTextSelection')"
+      />
+      <span [ghs-label]="'settings.debug.textSelection'"></span>
+    </label>
+  </div>
   <div class="separator"></div>
   <div class="line">
     <label>

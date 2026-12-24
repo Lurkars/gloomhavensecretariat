@@ -40,7 +40,7 @@
 
     label {
       flex-shrink: 0;
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
 
     input[type='number'] {
@@ -54,6 +54,6 @@
 :host-context(.character-sheet.compact) {
   input[type='number'],
   input[type='text'] {
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   }
 }

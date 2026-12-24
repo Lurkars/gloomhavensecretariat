@@ -6,7 +6,7 @@
   justify-content: center;
   align-items: center;
   font-family: var(--ghs-font-title);
-  font-size: calc(var(--ghs-unit) * 4.5 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 4.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   color: var(--ghs-color-white);
   text-shadow: var(--ghs-outline);
   transition: width calc(var(--ghs-animation-speed) * 500ms) ease-in-out;
@@ -41,7 +41,7 @@
     font-family: var(--ghs-font-title);
     color: var(--ghs-color-white);
     text-shadow: var(--ghs-outline);
-    font-size: calc(var(--ghs-unit) * 4.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 4.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     -moz-appearance: textfield;
 
     &::-webkit-outer-spin-button,

@@ -20,19 +20,19 @@
     gap: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
 
     ghs-number-input {
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
   }
 
   .title {
     display: block;
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     text-align: center;
     margin: 0;
   }
 
   p.hint {
-    font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-disabled);
     text-shadow: none;
     text-align: center;
@@ -40,7 +40,7 @@
   }
 
   .empty {
-    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-disabled);
     text-shadow: none;
   }

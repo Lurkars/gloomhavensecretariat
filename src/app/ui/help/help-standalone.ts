@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, inject, OnInit, signal, viewChild } from '@angular/core';
+import { afterNextRender, Component, DestroyRef, ElementRef, inject, Injector, OnInit, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { GhsManager } from 'src/app/game/businesslogic/GhsManager';
@@ -44,9 +44,11 @@ export class HelpStandaloneComponent implements OnInit {
   private router = inject(Router);
   private destroyRef = inject(DestroyRef);
   private ghsManager = inject(GhsManager);
+  private injector = inject(Injector);
 
   readonly help = viewChild(HelpComponent);
   readonly content = viewChild<ElementRef>('content');
+  readonly sidebar = viewChild<ElementRef>('sidebar');
 
   settingsManager = settingsManager;
   branded: boolean = environment.branded;
@@ -88,7 +90,21 @@ export class HelpStandaloneComponent implements OnInit {
         help.select(topic);
       }
       this.content()?.nativeElement.scrollTo?.(0, 0);
+      afterNextRender(() => this.revealTopic(topic), { injector: this.injector });
     });
+  }
+
+  // scrolls only the sidebar, so the page content keeps its position
+  private revealTopic(topic: string | undefined) {
+    const sidebar: HTMLElement | undefined = this.sidebar()?.nativeElement;
+    const link = topic && sidebar ? sidebar.querySelector<HTMLElement>('[data-topic="' + topic + '"]') : null;
+    if (!sidebar || !link || !sidebar.clientHeight) {
+      return;
+    }
+    const top = link.getBoundingClientRect().top - sidebar.getBoundingClientRect().top;
+    if (top < 0 || top + link.offsetHeight > sidebar.clientHeight) {
+      sidebar.scrollTop += top - (sidebar.clientHeight - link.offsetHeight) / 2;
+    }
   }
 
   select(topic: string | undefined) {

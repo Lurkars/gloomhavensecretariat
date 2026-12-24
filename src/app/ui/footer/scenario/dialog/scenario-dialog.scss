@@ -13,7 +13,7 @@
     display: flex;
     justify-content: center;
     font-family: var(--ghs-font-text);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
     .treasures {
       cursor: pointer;
@@ -32,7 +32,7 @@
     }
 
     .scenario-level-container {
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       margin-top: calc(var(--ghs-unit) * 0.7 * var(--ghs-dialog-factor));
       margin-left: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
     }
@@ -42,7 +42,7 @@
   .recap {
     cursor: pointer;
     font-family: var(--ghs-font-text);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   }
 
   .index {
@@ -79,7 +79,7 @@
   }
 
   .sections {
-    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     display: flex;
     justify-content: center;
     flex-wrap: wrap;
@@ -99,7 +99,7 @@
 
   .open-sections {
     margin-top: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     display: flex;
     flex-direction: column;
 
@@ -160,7 +160,7 @@
 
     a {
       cursor: pointer;
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
       &:hover {
         opacity: 0.6;
@@ -173,7 +173,7 @@
     margin-top: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
     padding-top: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
     a {
       cursor: pointer;
@@ -199,7 +199,7 @@
       display: flex;
       justify-content: space-between;
       font-family: var(--ghs-font-normal);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       margin-top: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
 
       a:not(:first-child) {
@@ -220,7 +220,7 @@
       cursor: pointer;
       font-family: var(--ghs-font-title);
       color: var(--ghs-color-white);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       margin: 0 calc(var(--ghs-unit) * 1 * var(--ghs-barsize));
       display: flex;
       justify-content: center;

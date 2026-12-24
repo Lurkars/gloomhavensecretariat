@@ -4,7 +4,7 @@
   justify-content: center;
   align-items: center;
   width: 100%;
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor));
   color: var(--ghs-color-gray);
 }
@@ -15,7 +15,7 @@
   justify-content: center;
   align-items: center;
   width: 100%;
-  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor));
   color: var(--ghs-color-yellow);
 }
@@ -25,7 +25,7 @@
   display: flex;
   align-items: center;
   font-family: var(--ghs-font-title);
-  font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   color: var(--ghs-color-gray);
   text-shadow: var(--ghs-outline);
   margin: 0 calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
@@ -79,7 +79,7 @@
       justify-content: center;
       align-items: center;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-darkgray);
       text-shadow: var(--ghs-outline);
       height: calc(var(--ghs-unit) * 5 * var(--ghs-dialog-factor));
@@ -115,7 +115,7 @@
     .separator {
       color: var(--ghs-color-darkgray);
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor));
     }
   }

@@ -64,7 +64,7 @@
         top: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
         left: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
         font-family: var(--ghs-font-title);
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-white);
         text-shadow: none;
         transform: translateX(-50%);
@@ -72,7 +72,7 @@
     }
 
     ghs-action {
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     }
 
     .close,

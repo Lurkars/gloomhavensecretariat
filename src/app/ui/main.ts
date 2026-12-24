@@ -96,6 +96,7 @@ export class MainComponent implements OnInit {
 
   constructor() {
     this.ghsManager.uiChangeEffect(() => {
+      document.body.classList.toggle('no-select', !isDevMode() && !settingsManager.settings.debugTextSelection);
       this.figures = gameManager.game.figures.filter(
         (figure) =>
           (settingsManager.settings.monsters || !(figure instanceof Monster)) &&
@@ -239,7 +240,6 @@ export class MainComponent implements OnInit {
 
   async ngOnInit() {
     this.isTouch = window.matchMedia('(pointer: coarse)').matches;
-    document.body.classList.add('no-select');
     try {
       await storageManager.init();
     } catch {
@@ -349,7 +349,7 @@ export class MainComponent implements OnInit {
   }
 
   openHelp() {
-    ghsOpenHelp(this.dialog, 'firstScenario');
+    ghsOpenHelp(this.dialog, 'introduction');
   }
 
   async automaticClockIn() {

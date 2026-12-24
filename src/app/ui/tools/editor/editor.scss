@@ -48,7 +48,7 @@ a {
   &.button {
     justify-content: center;
     font-family: var(--ghs-font-gh-normal);
-    font-size: calc(var(--ghs-unit) * 3);
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-global-fontsize));
     color: var(--ghs-color-white);
     padding: calc(var(--ghs-unit) * 1);
     margin: calc(var(--ghs-unit) * 1) auto;
@@ -72,7 +72,7 @@ a {
 }
 
 .base-data {
-  font-size: calc(var(--ghs-unit) * 2.5);
+  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-global-fontsize));
   color: var(--ghs-color-white);
   width: 70%;
   min-width: 300px;

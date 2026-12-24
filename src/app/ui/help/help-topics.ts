@@ -17,6 +17,7 @@ export interface HelpTopic {
   settings?: (keyof Settings & string)[];
   editions?: string[];
   related?: string[];
+  next?: string;
   open?: HelpTopicOpen;
   images?: HelpImage[];
 }
@@ -77,21 +78,87 @@ const openEntitiesMenu = function (label: string, eventMenu: boolean): HelpTopic
 
 const fullscreen = { panelClass: ['fullscreen-panel', 'no-dialog-animations'], backdropClass: ['fullscreen-backdrop'] };
 
+const openDialog = function (label: string, load: (dialog: Dialog) => Promise<unknown>): HelpTopicOpen {
+  return { label, action: (dialog) => load(dialog) };
+};
+
+// menus and dialogs the help texts can open, keyed by the label that names them: every mention of the label in a help text links to it
+export const helpActions: Record<string, HelpTopicOpen> = {
+  'menu.main': openMenu(SubMenu.main, 'menu.main'),
+  campaign: openMenu(SubMenu.campaign, 'campaign'),
+  settings: openMenu(SubMenu.settings, 'settings'),
+  datamanagement: openMenu(SubMenu.datamanagement, 'datamanagement'),
+  'datamanagement.editionDataUrls': openMenu(SubMenu.editions, 'datamanagement.editionDataUrls'),
+  'server.menu.connect': openMenu(SubMenu.server, 'server.menu.connect'),
+  about: openMenu(SubMenu.about, 'about'),
+  'scenario.set': openMenu(SubMenu.scenario, 'scenario.set'),
+  section: openMenu(SubMenu.section, 'section'),
+  'character.add': openMenu(SubMenu.character_add, 'character.add'),
+  'character.remove': openMenu(SubMenu.character_remove, 'character.remove'),
+  'monster.add': openMenu(SubMenu.monster_add, 'monster.add'),
+  'monster.remove': openMenu(SubMenu.monster_remove, 'monster.remove'),
+  'objective.add': openMenu(SubMenu.objective_add, 'objective.add'),
+  'objective.remove': openMenu(SubMenu.objective_remove, 'objective.remove'),
+  'entities.event.entities': openEntitiesMenu('entities.event.entities', false),
+  'scenario.eventEffects': openEntitiesMenu('scenario.eventEffects', true),
+  'campaign.party': openPartySheet('campaign.party'),
+  'campaign.sheet': openPartySheet('campaign.sheet', true),
+  'campaign.map': openDialog('campaign.map', (dialog) =>
+    import('src/app/ui/figures/party/world-map/world-map').then((m) =>
+      dialog.open(m.WorldMapComponent, { ...fullscreen, data: { edition: gameManager.game.edition } })
+    )
+  ),
+  'scenario.chart': openDialog('scenario.chart', (dialog) =>
+    import('src/app/ui/figures/party/scenario-chart/scenario-chart').then((m) =>
+      dialog.open(m.ScenarioChartDialogComponent, { ...fullscreen, data: { edition: gameManager.game.edition } })
+    )
+  ),
+  'campaign.items': openDialog('campaign.items', (dialog) =>
+    import('src/app/ui/figures/items/dialog/items-dialog').then((m) =>
+      dialog.open(m.ItemsDialogComponent, { panelClass: ['dialog'], data: { edition: gameManager.game.edition } })
+    )
+  ),
+  'campaign.enhancements': openDialog('campaign.enhancements', (dialog) =>
+    import('src/app/ui/figures/character/abilities/enhancements/enhancement-dialog').then((m) =>
+      dialog.open(m.EnhancementDialogComponent, { panelClass: ['dialog'] })
+    )
+  ),
+  'campaign.battleGoals': openDialog('campaign.battleGoals', (dialog) =>
+    import('src/app/ui/figures/battlegoal/setup/battlegoal-setup').then((m) =>
+      dialog.open(m.BattleGoalSetupDialog, { panelClass: ['dialog'] })
+    )
+  ),
+  'game.events.deck.setup': openDialog('game.events.deck.setup', (dialog) =>
+    import('src/app/ui/figures/event/deck/event-card-deck').then((m) =>
+      dialog.open(m.EventCardDeckComponent, { panelClass: ['dialog'], data: { edition: gameManager.game.edition } })
+    )
+  )
+};
+
 export const helpTopics: HelpTopic[] = [
+  {
+    id: 'introduction',
+    category: 'start',
+    paragraphs: ['what', 'does', 'own', 'help'],
+    related: ['boxToApp', 'editions', 'yourData'],
+    next: 'firstScenario'
+  },
   {
     id: 'firstScenario',
     category: 'start',
     paragraphs: ['intro', 'steps', 'hints', 'start'],
     images: [{ file: 'welcome', after: 'intro' }],
     related: ['screen', 'controls', 'boxToApp'],
-    open: openMenu(SubMenu.character_add, 'character.add')
+    next: 'screen',
+    open: openMenu(SubMenu.campaign, 'campaign')
   },
   {
     id: 'screen',
     category: 'start',
     paragraphs: ['header', 'board', 'footer', 'menu'],
     images: [{ file: 'screen' }, { file: 'menu', after: 'menu' }],
-    related: ['controls', 'entitiesMenu', 'amDeck']
+    related: ['controls', 'entitiesMenu', 'amDeck'],
+    next: 'controls'
   },
   {
     id: 'controls',
@@ -222,7 +289,7 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'scenarioDialog',
     category: 'scenario',
-    paragraphs: ['open', 'content'],
+    paragraphs: ['open', 'content', 'recap'],
     images: [{ file: 'scenario-dialog', after: 'open' }],
     related: ['sections', 'finishScenario', 'monsterAbilities']
   },
@@ -303,13 +370,7 @@ export const helpTopics: HelpTopic[] = [
     paragraphs: ['types', 'draw', 'decks'],
     settings: ['events', 'eventsApply', 'eventsDraw', 'eventsDrawReminder'],
     related: ['entitiesMenu', 'fhOutpostAttack', 'forteller'],
-    open: {
-      label: 'game.events.deck.setup',
-      action: (dialog) =>
-        import('src/app/ui/figures/event/deck/event-card-deck').then((m) =>
-          dialog.open(m.EventCardDeckComponent, { panelClass: ['dialog'], data: { edition: gameManager.game.edition } })
-        )
-    }
+    open: helpActions['game.events.deck.setup']
   },
   {
     id: 'forteller',
@@ -330,13 +391,7 @@ export const helpTopics: HelpTopic[] = [
       { file: 'flow-chart', after: 'chart' }
     ],
     related: ['globalCampaign', 'setScenario'],
-    open: {
-      label: 'campaign.map',
-      action: (dialog) =>
-        import('src/app/ui/figures/party/world-map/world-map').then((m) =>
-          dialog.open(m.WorldMapComponent, { ...fullscreen, data: { edition: gameManager.game.edition } })
-        )
-    }
+    open: helpActions['campaign.map']
   },
   {
     id: 'items',
@@ -345,13 +400,7 @@ export const helpTopics: HelpTopic[] = [
     images: [{ file: 'items', after: 'list' }],
     settings: ['characterItems', 'characterItemsApply', 'characterItemsShareHouseRule', 'drawRandomItem'],
     related: ['characterSheet', 'fhCrafting'],
-    open: {
-      label: 'campaign.items',
-      action: (dialog) =>
-        import('src/app/ui/figures/items/dialog/items-dialog').then((m) =>
-          dialog.open(m.ItemsDialogComponent, { panelClass: ['dialog'], data: { edition: gameManager.game.edition } })
-        )
-    }
+    open: helpActions['campaign.items']
   },
   {
     id: 'characterSheet',
@@ -370,7 +419,7 @@ export const helpTopics: HelpTopic[] = [
     category: 'characters',
     paragraphs: ['draw', 'check'],
     images: [{ file: 'battle-goals', after: 'draw' }],
-    settings: ['battleGoals', 'battleGoalsReminder', 'battleGoalsFh'],
+    settings: ['battleGoals', 'battleGoalsReminder', 'alwaysBattleGoalsReminder', 'battleGoalsFh'],
     related: ['perks', 'finishScenario']
   },
   {
@@ -379,13 +428,7 @@ export const helpTopics: HelpTopic[] = [
     paragraphs: ['cards', 'enhance', 'calc'],
     settings: ['alwaysEnableEnhancements', 'alwaysFhEnhancements', 'temporaryEnhancements'],
     related: ['abilityCards', 'characterSheet'],
-    open: {
-      label: 'campaign.enhancements',
-      action: (dialog) =>
-        import('src/app/ui/figures/character/abilities/enhancements/enhancement-dialog').then((m) =>
-          dialog.open(m.EnhancementDialogComponent, { panelClass: ['dialog'] })
-        )
-    }
+    open: helpActions['campaign.enhancements']
   },
   {
     id: 'personalQuest',
@@ -485,7 +528,7 @@ export const helpTopics: HelpTopic[] = [
     category: 'multiplayer',
     paragraphs: ['pages', 'initiative'],
     images: [{ file: 'initiative-page', after: 'initiative' }],
-    settings: ['characterFullView'],
+    settings: ['characterFullView', 'standaloneInitiativeAutomatic'],
     related: ['server', 'permissions', 'initiative']
   },
   {
@@ -513,7 +556,7 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'editionData',
     category: 'data',
-    paragraphs: ['manage', 'own', 'missing'],
+    paragraphs: ['manage', 'own', 'missing', 'warning'],
     related: ['editions', 'tools', 'selfHosting'],
     open: openMenu(SubMenu.editions, 'datamanagement.editionDataUrls')
   },
@@ -541,6 +584,7 @@ export const helpTopics: HelpTopic[] = [
       'automaticEndRound',
       'applyLongRest',
       'expireConditions',
+      'activeApplyConditions',
       'moveElements',
       'scenarioRewards',
       'treasuresLoot',

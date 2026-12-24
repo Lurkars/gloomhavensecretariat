@@ -16,6 +16,7 @@ export class Settings {
   addAllMonsters: boolean = false;
   allyAttackModifierDeck: boolean = true;
   alwaysAllyAttackModifierDeck: boolean = false;
+  alwaysBattleGoalsReminder: boolean = false;
   alwaysEnableEnhancements: boolean = false;
   alwaysFhAdvantage: boolean = false;
   alwaysFhEnhancements: boolean = false;
@@ -112,6 +113,7 @@ export class Settings {
   debugEditWorldMap: boolean = false;
   debugEventCards: boolean = false;
   debugRightClick: boolean = false;
+  debugTextSelection: boolean = false;
   dragFigures: boolean = true;
   dragValues: boolean = true;
   dragValuesHp: boolean = true;
@@ -147,6 +149,7 @@ export class Settings {
   fhTrials: boolean = false;
   fhTrialsApply: boolean = true;
   fontsize: number = 1;
+  globalFontsize: number = 1;
   fortellerLinks: Partial<Record<string, string>> = {};
   gameClock: boolean = false;
   gameClockMerge: boolean = true;
@@ -154,7 +157,6 @@ export class Settings {
   gh2eForceFactionEnvelopes: boolean = false;
   gh2eImbuement: boolean = true;
   gh2eImbuementKeep: boolean = false;
-  globalFontsize: number = 1;
   globalMapHighlighting: boolean = true;
   fullscreen: boolean = false;
   helpIcons: boolean = true;
@@ -187,7 +189,6 @@ export class Settings {
   removeUnusedMonster: boolean = false;
   roundClock: boolean = true;
   scenarioDialogSetup: boolean = false;
-  scenarioNumberInput: boolean = false;
   scenarioRewards: boolean = true;
   scenarioRooms: boolean = true;
   scenarioRules: boolean = true;
@@ -233,6 +234,7 @@ export class Settings {
 }
 
 export const localSettings: string[] = [
+  'alwaysBattleGoalsReminder',
   'animations',
   'animationSpeed',
   'artwork',
@@ -271,6 +273,7 @@ export const localSettings: string[] = [
   'debugEditWorldMap',
   'debugEventCards',
   'debugRightClick',
+  'debugTextSelection',
   'dragFigures',
   'dragValues',
   'dragValuesHp',

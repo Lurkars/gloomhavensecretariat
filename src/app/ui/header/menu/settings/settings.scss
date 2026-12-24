@@ -14,7 +14,7 @@
 
     input {
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
       background: transparent;
       border: calc(var(--ghs-unit) * 0.1) solid var(--ghs-color-gray);
@@ -43,7 +43,7 @@
       cursor: pointer;
       padding: calc(var(--ghs-unit) * 0.8 * var(--ghs-dialog-factor)) calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
       white-space: nowrap;
       border-bottom: calc(var(--ghs-unit) * 0.3) solid transparent;
@@ -148,7 +148,7 @@
 
         .value {
           font-family: var(--ghs-font-title);
-          font-size: calc(var(--ghs-unit) * 1.3 * var(--ghs-dialog-factor));
+          font-size: calc(var(--ghs-unit) * 1.3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
           color: var(--ghs-color-white);
           position: absolute;
           bottom: 0;
@@ -212,7 +212,7 @@
   border: calc(var(--ghs-unit) * 0.1) solid var(--ghs-color-gray);
   color: var(--ghs-color-gray);
   font-family: monospace;
-  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   padding: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
   resize: vertical;
 

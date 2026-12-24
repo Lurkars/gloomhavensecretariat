@@ -8,7 +8,7 @@
     align-items: center;
     font-family: var(--ghs-font-normal);
     color: var(--ghs-color-white);
-    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
     .title {
       position: relative;
@@ -17,7 +17,7 @@
       align-items: center;
 
       .number {
-        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       }
 
       img.solo {
@@ -63,7 +63,7 @@
     }
 
     .subtitle {
-      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     }
   }
 
@@ -98,7 +98,7 @@
         background-size: contain;
         background-repeat: no-repeat;
         background-position: center;
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-black);
         width: calc(var(--ghs-unit) * 7 * var(--ghs-dialog-factor));
         height: calc(var(--ghs-unit) * 6 * var(--ghs-dialog-factor));
@@ -161,7 +161,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-white);
         z-index: 2;
       }
@@ -206,7 +206,7 @@
     display: flex;
     margin-top: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     justify-content: space-evenly;
     align-items: center;
 
@@ -255,7 +255,7 @@
     .recap {
       cursor: pointer;
       font-family: var(--ghs-font-text);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       margin-left: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor));
     }
 

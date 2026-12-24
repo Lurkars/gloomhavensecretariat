@@ -1,7 +1,7 @@
 .distribution {
   .table {
     --ghs-summary-columns: 3;
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     display: grid;
     grid-template-columns: repeat(var(--ghs-summary-columns), auto);
     padding-bottom: calc(var(--ghs-unit) * 1.5 * var(--ghs-dialog-factor));
@@ -28,7 +28,7 @@
     .head-col {
       font-family: var(--ghs-font-title);
       font-weight: bold;
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       flex-direction: row;
       justify-content: flex-end;
       background-image: url('../../../../../assets/images/dialog_background.webp');
@@ -88,7 +88,7 @@
     }
 
     .name {
-      font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       white-space: nowrap;
 
       &.absent {

@@ -36,7 +36,7 @@ There are a few other apps that are specialised or niche and therefore not taken
 | Character Attack Modifier Deck                                                  | ✅              | ✅          | ⛔        | ✅         | ⛔        |
 | Character Perks                                                                 | ✅              | ✅          | ➖        | ✅         | ➖        |
 | Character Scenario XP                                                           | ✅              | ✅          | ✅        | ✅         | ✅        |
-| Character Scenario Gold                                                         | ✅              | ⛔          | ✅        | ✅         | ✅        |
+| Character Scenario Gold                                                         | ✅              | ✅❗[^23]    | ✅        | ✅         | ✅        |
 | Character Progress (XP, Gold/Resources, Items, Perks etc.)                      | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
 | Character Items                                                                 | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
 | Character Ability Cards                                                         | ✅❗[^1.4]      | ⛔          | ⛔        | ✅         | ⛔        |
@@ -66,7 +66,7 @@ There are a few other apps that are specialised or niche and therefore not taken
 | Gloomhaven 2nd Edition                                                          | ✅❗[^3.2]      | ✅❗[^3.3]  | ⛔        | ✅❗[^3.4] | ⛔        |
 | Mercenary Packs                                                                 | ✅ [^3]         | ✅          | ⛔        | ✅         | ⛔        |
 | Buttons & Bugs                                                                  | ✅              | ✅[^2.2]    | ⛔        | ⛔         | ⛔        |
-| Gloomhaven: The Roleplaying Game                                                | ✅❗[^3.5]      | ❔          | ⛔        | ❔         | ⛔        |
+| Gloomhaven: The Roleplaying Game                                                | ✅❗[^3.5]      | ⛔          | ⛔        | ❔         | ⛔        |
 | The Crimson Scales                                                              | ✅[^2.1]        | ✅          | ⛔        | ✅         | ⛔        |
 | Trail Of Ashes                                                                  | ✅[^2.1]        | ✅          | ⛔        | ✅         | ⛔        |
 | Solo Scenarios (for supported Editions)                                         | ✅              | ✅          | ⛔        | ✅         | ⛔        |
@@ -76,7 +76,7 @@ There are a few other apps that are specialised or niche and therefore not taken
 | supports Envelope X                                                             | ✅[^3]          | ✅          | ➖        | ✅         | ✅        |
 | supports Frosthaven Crossover Characters                                        | ✅[^3]          | ➖[^19]     | ➖[^19]   | ✅         | ➖[^19]   |
 | support Satire's Extended Battle Goals                                          | ✅[^3.1]        | ➖          | ➖        | ✅         | ➖        |
-| Skulls in the Snow (FH Mini Campaign)                                           | ✅[^3]          | ⛔          | ⛔        | ✅         | ⛔        |
+| Skulls in the Snow (FH Mini Campaign)                                           | ✅[^3]          | ✅          | ⛔        | ✅         | ⛔        |
 | ConQuest Personal Quests (FH/GH2E)                                              | ✅[^3]          | ➖          | ➖        | ❔         | ➖        |
 | Updated digital Solo Items                                                      | ✅[^3]          | ➖          | ➖        | ❔         | ➖        |
 | Buttons & Bugs - Promotional Content                                            | ✅[^3]          | ⛔          | ⛔        | ⛔         | ⛔        |
@@ -87,7 +87,7 @@ There are a few other apps that are specialised or niche and therefore not taken
 | Right Management for clients                                                    | ✅              | ⛔          | ⛔        | ⛔         | ⛔        |
 | Remote Commands (e.g. for external input devices)                               | ✅[^4]          | ⛔          | ⛔        | ⛔         | ⛔        |
 | Undo/Redo function                                                              | ✅              | ✅          | ✅        | ✅[^13]    | ✅        |
-| Undo/Redo history                                                               | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
+| Undo/Redo history                                                               | ✅              | ✅          | ⛔        | ✅         | ⛔        |
 | Calculate Abilities (based on stats)                                            | ✅              | ✅          | ✅        | ✅         | ✅        |
 | Add Basic Values to Stats                                                       | ✅              | ✅          | ⛔        | ✅         | ✅        |
 | Show calculated Shield/Retaliate Values                                         | ✅              | ⛔          | ⛔        | ✅         | ⛔        |
@@ -213,7 +213,7 @@ There are a few other apps that are specialised or niche and therefore not taken
 
 [^16.1]: Some special monsters missing
 
-[^16.2]: Only spawns rules yet
+[^16.2]: Timed spawns, round reminders, level adjustments, allies and inactive monsters
 
 [^17.1]: By default only shown on hovering card or fullscreen card, can be activated permanently in settings
 
@@ -228,3 +228,5 @@ There are a few other apps that are specialised or niche and therefore not taken
 [^21]: Unlocked during gameplay
 
 [^22]: Only for Frosthaven and Gloomhaven 1E yet
+
+[^23]: Only the coins of looted Loot Deck cards

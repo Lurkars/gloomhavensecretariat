@@ -32,7 +32,7 @@
 
   .initiative-range {
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 2.5);
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-global-fontsize));
     position: absolute;
     color: var(--ghs-color-gray);
     left: calc(var(--ghs-unit) * 0.5);
@@ -43,7 +43,7 @@
 
   .left-abilities {
     font-family: var(--ghs-font-gh-text);
-    font-size: calc(var(--ghs-unit) * 2.2);
+    font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-global-fontsize));
     position: absolute;
     color: var(--ghs-color-gray);
     right: calc(var(--ghs-unit) * 0.5);
@@ -223,7 +223,7 @@
 
   &.fh:not(.flipped) {
     .left-abilities {
-      font-size: calc(var(--ghs-unit) * 2.6);
+      font-size: calc(var(--ghs-unit) * 2.6 * var(--ghs-global-fontsize));
       text-shadow: var(--ghs-outline);
     }
   }

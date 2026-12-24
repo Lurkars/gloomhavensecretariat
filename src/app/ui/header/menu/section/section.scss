@@ -25,7 +25,7 @@
     height: calc(var(--ghs-unit) * 7 * var(--ghs-dialog-factor));
     width: calc(var(--ghs-unit) * 7 * var(--ghs-dialog-factor));
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
     border-radius: 100%;
 

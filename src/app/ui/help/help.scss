@@ -7,7 +7,7 @@
   box-sizing: border-box;
   width: calc(var(--ghs-unit) * 90 * var(--ghs-dialog-factor));
   max-width: 100%;
-  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   line-height: 1.7;
 
   &:not(.page) {
@@ -112,15 +112,29 @@
     }
 
     kbd {
+      height: 1.35em;
+      min-width: 1.35em;
+      margin: -0.2em 0.1em;
+      vertical-align: text-bottom;
+      text-align: center;
+
+      span {
+        top: -0.5em;
+        left: 0;
+        padding: 0 0.4em;
+        font-size: 0.75em;
+        line-height: 1.8em;
+      }
+    }
+
+    td kbd {
       height: 1.8em;
       min-width: 1.8em;
       margin: 0.1em 0.15em;
       vertical-align: middle;
-      text-align: center;
 
       span {
         top: -0.1em;
-        left: 0;
         padding: 0 0.5em;
         font-size: 0.85em;
         line-height: 2em;
@@ -187,8 +201,7 @@
   }
 
   .help-back,
-  .topic,
-  .open {
+  .topic {
     display: flex;
     align-items: center;
     margin: 0.3em 0;
@@ -199,14 +212,68 @@
     width: auto;
   }
 
-  .quickstart {
-    font-size: 1.15em;
-    text-decoration: underline;
+  // opens a part of the game, so it looks like the app and not like a help link
+  .open {
+    display: inline-block;
+    margin: 1em 0;
+    padding: 0.3em 1em;
+    font-family: var(--ghs-font-gh-title);
+    font-size: 1.1em;
+    color: var(--ghs-color-white);
+    background-color: var(--ghs-color-darkgray);
+    border: 2px solid var(--ghs-color-yellow);
+    border-radius: 4px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+
+    &:hover {
+      color: var(--ghs-color-yellow);
+    }
   }
 
-  .open {
-    margin-top: 1em;
-    text-decoration: underline;
+  // links of the help texts to menus and dialogs, only in the app: the standalone help shows them as text
+  ::ng-deep .help-action,
+  ::ng-deep .help-action:hover {
+    color: inherit;
+  }
+
+  &.actions ::ng-deep .help-action {
+    color: var(--help-strong);
+    text-decoration: underline dotted;
+    text-underline-offset: 0.2em;
+    cursor: pointer;
+
+    b {
+      color: inherit;
+    }
+
+    &:hover {
+      color: var(--help-link-hover);
+    }
+  }
+
+  ::ng-deep mark.help-mark {
+    color: inherit;
+    background-color: rgba(236, 166, 16, 0.45);
+    border-radius: 2px;
+  }
+
+  .next {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.3em;
+    margin: 1.2em 0 0.3em;
+    font-size: 1.15em;
+    color: var(--help-link);
+
+    img {
+      height: 1em;
+      width: auto;
+    }
+
+    &:hover {
+      color: var(--help-link-hover);
+    }
   }
 
   .search {

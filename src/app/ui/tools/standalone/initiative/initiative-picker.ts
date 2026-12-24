@@ -9,6 +9,7 @@ import { GameState } from 'src/app/game/model/Game';
 import { CharacterSheetDialog } from 'src/app/ui/figures/character/dialogs/character-sheet-dialog';
 import { GhsLabelDirective } from 'src/app/ui/helper/label';
 import { ghsFilterInputFocus } from 'src/app/ui/helper/Static';
+import { GhsTooltipDirective } from 'src/app/ui/helper/tooltip/tooltip';
 
 /**
  * Number pad to enter a (hidden) initiative for a single character.
@@ -16,7 +17,7 @@ import { ghsFilterInputFocus } from 'src/app/ui/helper/Static';
  * so multiple players can enter their initiative at the same time without conflicting game states.
  */
 @Component({
-  imports: [NgClass, GhsLabelDirective],
+  imports: [NgClass, GhsLabelDirective, GhsTooltipDirective],
   selector: 'ghs-initiative-picker',
   templateUrl: './initiative-picker.html',
   styleUrls: ['./initiative-picker.scss', '../../../../ui/figures/character/cards/initiative-dialog.scss']

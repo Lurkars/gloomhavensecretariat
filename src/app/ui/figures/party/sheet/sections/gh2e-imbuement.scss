@@ -87,7 +87,7 @@
             justify-content: flex-end;
             align-items: center;
             font-family: var(--ghs-font-fh-text);
-            font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
+            font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
             z-index: 2;
 
             &::before {
@@ -113,7 +113,7 @@
 
             .section {
               font-family: var(--ghs-font-fh-title);
-              font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+              font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
               margin-top: calc(var(--ghs-unit) * -0.1 * var(--ghs-dialog-factor));
               width: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
 

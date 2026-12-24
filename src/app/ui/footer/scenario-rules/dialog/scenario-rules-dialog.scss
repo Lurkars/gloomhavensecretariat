@@ -1,5 +1,5 @@
 h2 {
-  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   color: var(--ghs-color-darkgray);
   margin: 0;
   padding: 0;
@@ -21,7 +21,7 @@ h2 {
 
   a {
     cursor: pointer;
-    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
     &:hover {
       opacity: 0.6;

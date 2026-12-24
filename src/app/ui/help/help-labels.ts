@@ -1,5 +1,5 @@
 import { labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
-import { ghsHelpTopicKeys, helpTopics } from 'src/app/ui/help/help-topics';
+import { ghsHelpTopicKeys, helpActions, helpTopics } from 'src/app/ui/help/help-topics';
 
 let loadedFor: any = undefined;
 let untranslatedTopics: string[] = [];
@@ -50,7 +50,30 @@ export const ghsLoadHelpLabels = async function (): Promise<void> {
 
   labelManager.merge(labelManager.label, true, label);
   labelManager.merge(labelManager.label, false, defaultLabel);
+  linkHelpActions(labelManager.label.help && labelManager.label.help.topic);
   loadedFor = labelManager.label;
+};
+
+// mentions of a menu or dialog in the paragraphs (not the titles) become links, the help opens them in the app
+const linkHelpActions = function (topics: any) {
+  Object.values(topics || {}).forEach((topic: any) =>
+    Object.keys(topic || {})
+      .filter((key) => key && typeof topic[key] === 'string' && !topic[key].includes('data-help-action'))
+      .forEach(
+        (key) =>
+          (topic[key] = topic[key].replace(/%([\w.]+)%/g, (match: string, label: string) =>
+            helpActions[label] ? '<a class="help-action" data-help-action="' + label + '">' + match + '</a>' : match
+          ))
+      )
+  );
+};
+
+export const ghsHelpActionLinked = function (topicId: string, label: string): boolean {
+  const topic = labelManager.label.help && labelManager.label.help.topic && labelManager.label.help.topic[topicId];
+  return (
+    !!topic &&
+    Object.keys(topic).some((key) => key && typeof topic[key] === 'string' && topic[key].includes('data-help-action="' + label + '"'))
+  );
 };
 
 export const ghsHelpTopicUntranslated = function (id: string): boolean {

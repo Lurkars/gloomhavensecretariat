@@ -43,7 +43,7 @@ main {
   overflow: auto;
   color: var(--ghs-color-darkgray);
   font-family: var(--ghs-font-title);
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
   img {
     width: 100%;
@@ -64,7 +64,7 @@ main {
   transform: translate(-50%, -50%);
   z-index: 999;
 
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   text-align: center;
   color: var(--ghs-color-white);
 
@@ -72,7 +72,7 @@ main {
     display: flex;
     margin-top: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     justify-content: space-evenly;
     align-items: flex-start;
 
@@ -96,12 +96,12 @@ main {
 
       .tries {
         font-family: var(--ghs-font-text);
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       }
 
       .tries-hint {
         font-family: var(--ghs-font-text);
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-yellow-light);
       }
     }
@@ -115,7 +115,7 @@ main {
 
       .force-hint {
         font-family: var(--ghs-font-text);
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-yellow-light);
       }
     }
@@ -183,7 +183,7 @@ main {
 
   h2 {
     color: var(--ghs-color-darkgray);
-    font-size: calc(var(--ghs-unit) * 4.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 4.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     text-align: center;
     margin-top: calc(var(--ghs-unit) * -7 * var(--ghs-text-factor));
     margin-bottom: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
@@ -194,7 +194,7 @@ main {
     color: var(--ghs-color-darkgray);
     font-family: var(--ghs-font-text);
     margin: calc(var(--ghs-unit) * 0.2 * var(--ghs-text-factor));
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     text-align: center;
   }
 
@@ -232,12 +232,12 @@ main {
 
       .text {
         font-family: var(--ghs-font-title);
-        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         text-shadow: var(--ghs-outline);
 
         &.small {
           display: none;
-          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
+          font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
           color: var(--ghs-color-darkgray);
           text-shadow: none;
         }
@@ -272,7 +272,7 @@ main {
         flex-direction: row;
         color: var(--ghs-color-darkgray);
         font-family: var(--ghs-font-title);
-        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
         .ghs-svg {
           height: 1.2em;
@@ -305,10 +305,10 @@ main {
       }
 
       .text {
-        font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
         &.small {
-          font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+          font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         }
       }
 
@@ -323,7 +323,7 @@ main {
   }
 
   .fh-second-edition {
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
     input[type='checkbox'] {
       color: var(--ghs-color-black);
@@ -359,7 +359,7 @@ main {
     justify-content: center;
 
     p {
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-darkgray);
       text-align: justify;
     }
@@ -368,7 +368,7 @@ main {
       cursor: pointer;
       display: flex;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-black);
       margin-top: calc(var(--ghs-unit) * 1 * var(--ghs-text-factor));
 
@@ -392,7 +392,7 @@ main {
     color: var(--ghs-color-darkgray);
     cursor: pointer;
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-text-factor));
 
     &:hover {
@@ -402,7 +402,7 @@ main {
 
   .settings {
     .settings-menu {
-      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       margin: calc(var(--ghs-unit) * 0.2 * var(--ghs-text-factor));
     }
   }
@@ -413,7 +413,7 @@ main {
     align-items: center;
     justify-content: center;
     color: var(--ghs-color-white);
-    font-size: calc(var(--ghs-unit) * 4.5 * var(--ghs-text-factor) * var(--ghs-barsize));
+    font-size: calc(var(--ghs-unit) * 4.5 * var(--ghs-text-factor) * var(--ghs-barsize) * var(--ghs-global-fontsize));
     z-index: 2;
 
     img {
@@ -703,11 +703,11 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   color: var(--ghs-color-white);
 
   .hide {
-    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-darkgray);
     cursor: pointer;
     display: flex;

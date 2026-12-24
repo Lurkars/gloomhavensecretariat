@@ -7,7 +7,7 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
     tr {
       margin: 0;
@@ -18,7 +18,7 @@
     th {
       label {
         cursor: pointer;
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         display: flex;
         justify-content: flex-end;
         align-items: center;
@@ -126,7 +126,7 @@
     display: flex;
     margin-top: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     justify-content: space-between;
     align-items: center;
 

@@ -3,7 +3,7 @@
   --ghs-sheet-label-white-space: normal;
   --ghs-sheet-title-justify-content: center;
   --ghs-sheet-title-align-items: center;
-  --ghs-sheet-title-font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+  --ghs-sheet-title-font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   --ghs-sheet-title-label-width: auto;
   --ghs-sheet-checkbox-z-index: auto;
   --ghs-sheet-checkbox-size: 110%;
@@ -15,7 +15,7 @@
 
 .party-sheet-dialog {
   position: relative;
-  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 }
 
 .container {

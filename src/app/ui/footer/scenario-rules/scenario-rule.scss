@@ -1,5 +1,5 @@
 .rule {
-  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
   .and {
     margin: 0 0.2em;
@@ -18,7 +18,7 @@
 
     input {
       color: var(--ghs-color-white);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       font-family: var(--ghs-font-text);
       width: 2em;
       background-color: transparent;
@@ -101,6 +101,6 @@
   p {
     margin: 0;
     padding: 0;
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   }
 }

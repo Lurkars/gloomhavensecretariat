@@ -204,11 +204,12 @@ export class SettingsManager {
     } else if (setting === 'animationSpeed') {
       document.body.style.setProperty('--ghs-animation-speed', value + '');
     } else if (setting === 'fontsize') {
-      document.body.style.setProperty('--ghs-fontsize', value + '');
-    } else if (setting === 'barsize') {
-      document.body.style.setProperty('--ghs-barsize', value + '');
+      document.body.style.setProperty('--ghs-fontsize', value * this.settings.globalFontsize + '');
     } else if (setting === 'globalFontsize') {
       document.body.style.setProperty('--ghs-global-fontsize', value + '');
+      document.body.style.setProperty('--ghs-fontsize', this.settings.fontsize * value + '');
+    } else if (setting === 'barsize') {
+      document.body.style.setProperty('--ghs-barsize', value + '');
     } else if (setting === 'portraitMode') {
       if (value) {
         document.body.classList.add('portrait-mode');

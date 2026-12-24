@@ -7,7 +7,7 @@
     justify-content: center;
     color: var(--ghs-color-gray);
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   }
 
   .control {
@@ -16,7 +16,7 @@
     justify-content: center;
     align-items: center;
     color: var(--ghs-color-white);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     padding: calc(var(--ghs-unit) * 1 * var(--ghs-dialog-factor)) 0;
     border-bottom: calc(var(--ghs-unit) * 0.2 * var(--ghs-dialog-factor)) solid var(--ghs-color-gray);
 
@@ -38,7 +38,7 @@
     max-height: calc(var(--ghs-unit) * 40 * var(--ghs-dialog-factor));
     overflow: auto;
     color: var(--ghs-color-gray);
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
     .timestamp {
       margin: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor)) 0;

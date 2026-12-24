@@ -12,21 +12,21 @@
       margin: 0;
       padding: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor));
       color: var(--ghs-color-gray);
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     }
 
     a {
       cursor: pointer;
       margin-top: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
       color: var(--ghs-color-gray);
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
       &:hover {
         color: var(--ghs-color-white);
       }
 
       &.small {
-        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         font-style: italic;
       }
     }

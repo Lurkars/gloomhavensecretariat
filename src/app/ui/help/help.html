@@ -1,4 +1,4 @@
-<div class="help" [class.page]="page()" [class.dark]="dark()">
+<div class="help" [class.page]="page()" [class.dark]="dark()" [class.actions]="inDialog">
   @if (!page()) {
     <div class="help-header">
       <a class="title" (click)="select(undefined)">
@@ -38,7 +38,7 @@
 
         @for (block of blocks(); track $index) {
           @if (block.paragraph) {
-            <div class="paragraph" [ghs-label]="'help.topic.' + topic.id + '.' + block.paragraph"></div>
+            <div class="paragraph" [ghs-label]="'help.topic.' + topic.id + '.' + block.paragraph" (click)="openAction($event)"></div>
           } @else if (inDialog) {
             <details class="screenshot">
               <summary [ghs-label]="'help.screenshot'"></summary>
@@ -62,7 +62,7 @@
           }
         }
 
-        @if (showOpen && topic.open) {
+        @if (openButton() && topic.open) {
           <a class="open" (click)="open(topic)"><span [ghs-label]="'help.open'" [ghs-label-args]="[topic.open.label]"></span></a>
         }
 
@@ -73,6 +73,13 @@
               <div class="line" [ghs-setting-menu]="setting"></div>
             }
           </div>
+        }
+
+        @if (next(); as next) {
+          <a class="next" (click)="select(next)">
+            <span [ghs-label]="'help.next'" [ghs-label-args]="['help.topic.' + next.id]"></span>
+            <img class="ghs-svg" src="./assets/images/right.svg" />
+          </a>
         }
 
         @if (related().length) {
@@ -93,9 +100,6 @@
             [value]="filter()"
             (input)="filter.set($any($event.target).value)"
           />
-        }
-        @if (!filter()) {
-          <a class="topic quickstart" (click)="select('firstScenario')"><span [ghs-label]="'help.quickstart'"></span></a>
         }
         @for (category of categories(); track category.id) {
           <h2 [ghs-label]="'help.category.' + category.id"></h2>

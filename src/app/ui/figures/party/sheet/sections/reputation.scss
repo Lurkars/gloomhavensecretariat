@@ -13,7 +13,7 @@
     align-items: center;
     width: calc(var(--ghs-unit) * 8 * var(--ghs-dialog-factor));
     height: calc(var(--ghs-unit) * 5.6 * var(--ghs-dialog-factor));
-    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   }
 
   &.reputation {
@@ -29,8 +29,8 @@
         position: relative;
         font-family: var(--ghs-font-normal);
         height: calc(var(--ghs-unit) * 1.635 * var(--ghs-dialog-factor));
-        font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
-        line-height: calc(var(--ghs-unit) * 2.1 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+        line-height: calc(var(--ghs-unit) * 2.1 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
       }
 
       .value {
@@ -71,7 +71,7 @@
         display: flex;
         justify-content: center;
         align-items: center;
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
         width: 100%;
         height: calc(var(--ghs-unit) * 6.5 * var(--ghs-dialog-factor));
 

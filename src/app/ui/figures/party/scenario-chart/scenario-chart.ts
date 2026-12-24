@@ -96,7 +96,7 @@ export class ScenarioChartDialogComponent implements OnInit, AfterViewInit {
       },
       theme: 'base',
       themeVariables: {
-        fontSize: 'calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor))',
+        fontSize: 'calc(var(--ghs-unit) * 3.5 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize))',
         fontFamily: 'var(--ghs-font-text)',
         darkMode: true,
         primaryColor: '#202830',

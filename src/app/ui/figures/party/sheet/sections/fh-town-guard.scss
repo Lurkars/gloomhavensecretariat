@@ -24,7 +24,7 @@
   z-index: 1;
 
   label {
-    font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 2.4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     justify-content: center;
   }
 
@@ -65,7 +65,7 @@
       display: grid;
       grid-template-columns: calc(var(--ghs-unit) * 6.2 * var(--ghs-dialog-factor)) auto;
       margin-bottom: calc(var(--ghs-unit) * 0.57 * var(--ghs-dialog-factor));
-      font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
 
       .sections {
         display: flex;
@@ -79,8 +79,8 @@
           align-items: center;
           margin-top: calc(var(--ghs-unit) * 0.2 * var(--ghs-dialog-factor));
           border: calc(var(--ghs-unit) * 0.3 * var(--ghs-dialog-factor)) solid var(--ghs-color-black);
-          font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
-          line-height: calc(var(--ghs-unit) * 1.4 * var(--ghs-dialog-factor));
+          font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
+          line-height: calc(var(--ghs-unit) * 1.4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
           background-color: var(--ghs-color-white);
 
           img {

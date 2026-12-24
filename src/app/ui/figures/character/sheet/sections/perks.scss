@@ -12,8 +12,8 @@
 
 .perk {
   font-family: var(--ghs-font-normal);
-  font-size: calc(var(--ghs-unit) * 1.9 * var(--ghs-dialog-factor) * var(--ghs-text-factor));
-  line-height: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 1.9 * var(--ghs-dialog-factor) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
+  line-height: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
   margin-top: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
   margin-left: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
   display: flex;
@@ -126,8 +126,8 @@
   }
 
   .perk {
-    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-text-factor));
-    line-height: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
+    line-height: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
     .checkboxes .checkbox {
       width: calc(var(--ghs-unit) * 2.5 * var(--ghs-dialog-factor) * var(--ghs-text-factor));

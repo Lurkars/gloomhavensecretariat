@@ -34,7 +34,7 @@
     flex-wrap: wrap;
 
     label {
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
     }
 
@@ -44,7 +44,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-darkgray);
       text-shadow: var(--ghs-outline);
       height: calc(var(--ghs-unit) * 4 * var(--ghs-dialog-factor));
@@ -52,7 +52,7 @@
 
       &.level {
         font-family: var(--ghs-font-title);
-        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       }
 
       &.placeholder {
@@ -155,7 +155,7 @@
     .condition,
     .jump {
       cursor: pointer;
-      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       display: flex;
       justify-content: center;
       align-items: center;
@@ -166,7 +166,7 @@
       border-radius: 100%;
 
       &.condition {
-        font-size: calc(var(--ghs-unit) * 2.1 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 2.1 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       }
 
       &:hover {
@@ -196,7 +196,7 @@
 
 table {
   margin: 0 calc(var(--ghs-unit) * 2 * var(--ghs-text-factor));
-  font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor));
+  font-size: calc(var(--ghs-unit) * 4 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
 
   th {
     text-align: left;

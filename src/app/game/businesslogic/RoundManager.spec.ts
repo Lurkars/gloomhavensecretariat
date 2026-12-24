@@ -4,11 +4,13 @@ import { CharacterData } from 'src/app/game/model/data/CharacterData';
 import { CharacterSpecialAction, CharacterStat } from 'src/app/game/model/data/CharacterStat';
 import { MonsterData } from 'src/app/game/model/data/MonsterData';
 import { MonsterType } from 'src/app/game/model/data/MonsterType';
+import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { GameState } from 'src/app/game/model/Game';
 import { Monster } from 'src/app/game/model/Monster';
 import { MonsterEntity } from 'src/app/game/model/MonsterEntity';
 import { ObjectiveContainer } from 'src/app/game/model/ObjectiveContainer';
 import { ObjectiveEntity } from 'src/app/game/model/ObjectiveEntity';
+import { Scenario } from 'src/app/game/model/Scenario';
 import { Summon, SummonColor } from 'src/app/game/model/Summon';
 
 // RoundManager implements the round/turn progression rules. `drawAvailable()` is fully covered
@@ -179,6 +181,39 @@ describe('RoundManager', () => {
       canDrawCard.mockReturnValue(false);
       expect(gameManager.roundManager.challengesPending()).toBe(false);
       gameManager.challengesManager.enabled = false;
+    });
+
+    it('reminds of battle goals before the first round, with tracking only while a goal is missing', () => {
+      settingsManager.settings.initiativeRequired = false;
+      settingsManager.settings.battleGoals = false;
+      settingsManager.settings.battleGoalsReminder = true;
+      settingsManager.settings.alwaysBattleGoalsReminder = false;
+      const character = buildCharacter('test-char');
+      character.battleGoal = true;
+      gameManager.game.figures = [character];
+      gameManager.roundManager.firstRound = true;
+      gameManager.game.scenario = new Scenario(new ScenarioData());
+      expect(gameManager.roundManager.battleGoalsPending()).toBe(false);
+      settingsManager.settings.alwaysBattleGoalsReminder = true;
+      expect(gameManager.roundManager.battleGoalsPending()).toBe(true);
+      expect(gameManager.roundManager.drawBlocked()).toBe(true);
+      gameManager.game.scenario = undefined;
+      expect(gameManager.roundManager.battleGoalsPending()).toBe(false);
+      gameManager.game.scenario = new Scenario(new ScenarioData());
+      settingsManager.settings.battleGoals = true;
+      expect(gameManager.roundManager.battleGoalsPending()).toBe(false);
+      character.battleGoal = false;
+      expect(gameManager.roundManager.battleGoalsPending()).toBe(true);
+      character.absent = true;
+      expect(gameManager.roundManager.battleGoalsPending()).toBe(false);
+      character.absent = false;
+      settingsManager.settings.battleGoalsReminder = false;
+      expect(gameManager.roundManager.battleGoalsPending()).toBe(false);
+      settingsManager.settings.battleGoalsReminder = true;
+      gameManager.roundManager.firstRound = false;
+      expect(gameManager.roundManager.battleGoalsPending()).toBe(false);
+      settingsManager.settings.battleGoals = false;
+      settingsManager.settings.alwaysBattleGoalsReminder = false;
     });
 
     it('fails the scenario once no character is alive and nothing is active', () => {

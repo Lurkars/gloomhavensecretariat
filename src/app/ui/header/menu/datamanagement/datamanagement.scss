@@ -118,13 +118,13 @@
   flex-grow: 1;
   contain: inline-size;
   font-family: var(--ghs-font-normal);
-  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   color: var(--ghs-color-yellow);
 }
 
 .pending-edition {
   font-family: var(--ghs-font-normal);
-  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
+  font-size: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
   color: var(--ghs-color-gray);
   text-shadow: var(--ghs-outline);
 

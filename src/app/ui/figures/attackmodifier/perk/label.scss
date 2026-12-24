@@ -103,7 +103,7 @@
     justify-content: center;
     align-items: center;
     font-family: var(--ghs-font-gh-title);
-    font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     width: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor));
     height: calc(var(--ghs-unit) * 2.3 * var(--ghs-dialog-factor));
     margin-left: calc(var(--ghs-unit) * 0.5 * var(--ghs-dialog-factor));
@@ -111,7 +111,7 @@
     vertical-align: middle;
 
     &.small {
-      font-size: calc(var(--ghs-unit) * 1.6 * var(--ghs-dialog-factor));
+      font-size: calc(var(--ghs-unit) * 1.6 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     }
 
     img.null {
@@ -137,7 +137,7 @@
     justify-content: center;
     align-items: center;
     font-family: var(--ghs-font-gh-title);
-    font-size: calc(var(--ghs-unit) * 1.4 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 1.4 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     height: calc(var(--ghs-unit) * 2 * var(--ghs-dialog-factor));
     aspect-ratio: 1.1547;
     margin-right: calc(var(--ghs-unit) * 0.3 * var(--ghs-dialog-factor));

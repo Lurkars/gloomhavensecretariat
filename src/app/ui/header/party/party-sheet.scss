@@ -11,7 +11,7 @@
     align-items: center;
     font-family: var(--ghs-font-title);
     color: var(--ghs-color-gray);
-    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-small-text-factor) * var(--ghs-barsize));
+    font-size: calc(var(--ghs-unit) * 3 * var(--ghs-small-text-factor) * var(--ghs-barsize) * var(--ghs-global-fontsize));
     text-shadow: var(--ghs-outline);
 
     &:hover {

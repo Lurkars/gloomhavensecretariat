@@ -21,8 +21,8 @@
       width: calc(var(--ghs-unit) * 5);
       height: calc(var(--ghs-unit) * 5);
       color: var(--ghs-color-white);
-      font-size: calc(var(--ghs-unit) * 3.5);
-      line-height: calc(var(--ghs-unit) * 4.5);
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-global-fontsize));
+      line-height: calc(var(--ghs-unit) * 4.5 * var(--ghs-global-fontsize));
       background-position: center;
       background-size: 100% auto;
       background-repeat: no-repeat;
@@ -89,7 +89,7 @@
       align-items: center;
       cursor: pointer;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 4);
+      font-size: calc(var(--ghs-unit) * 4 * var(--ghs-global-fontsize));
       margin: calc(var(--ghs-unit) * 1);
       color: var(--ghs-color-darkgray);
 
@@ -121,8 +121,8 @@
       .deck {
         width: calc(var(--ghs-unit) * 10);
         height: calc(var(--ghs-unit) * 10);
-        font-size: calc(var(--ghs-unit) * 7);
-        line-height: calc(var(--ghs-unit) * 9);
+        font-size: calc(var(--ghs-unit) * 7 * var(--ghs-global-fontsize));
+        line-height: calc(var(--ghs-unit) * 9 * var(--ghs-global-fontsize));
 
         img {
           margin-top: calc(var(--ghs-unit) * 1.5);
@@ -153,7 +153,7 @@
       align-items: end;
 
       a {
-        font-size: calc(var(--ghs-unit) * 5);
+        font-size: calc(var(--ghs-unit) * 5 * var(--ghs-global-fontsize));
 
         &:nth-child(1) {
           margin-right: calc(var(--ghs-unit) * 1);

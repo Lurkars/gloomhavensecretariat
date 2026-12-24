@@ -15,7 +15,7 @@
   input {
     text-align: center;
     align-self: center;
-    font-size: calc(var(--ghs-unit) * 6 * var(--ghs-dialog-factor));
+    font-size: calc(var(--ghs-unit) * 6 * var(--ghs-dialog-factor) * var(--ghs-global-fontsize));
     margin-top: calc(var(--ghs-unit) * 3 * var(--ghs-dialog-factor));
   }
 

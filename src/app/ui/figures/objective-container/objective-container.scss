@@ -118,7 +118,7 @@
         position: relative;
         display: flex;
         margin-left: calc(var(--ghs-unit) * 0.5);
-        font-size: calc(var(--ghs-unit) * 2);
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-global-fontsize));
 
         .action {
           position: relative;
@@ -155,7 +155,7 @@
     .title {
       pointer-events: none;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 3.5);
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
       text-shadow: var(--ghs-outline);
       display: flex;
@@ -180,7 +180,7 @@
     .health {
       display: flex;
       align-items: center;
-      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor));
+      font-size: calc(var(--ghs-unit) * 3.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
       color: var(--ghs-color-white);
       text-shadow: var(--ghs-outline);
       width: calc(var(--ghs-unit) * 11 * var(--ghs-text-factor));
@@ -226,7 +226,7 @@
       width: calc(var(--ghs-unit) * 28);
       display: flex;
       justify-content: center;
-      font-size: calc(var(--ghs-unit) * 2.5);
+      font-size: calc(var(--ghs-unit) * 2.5 * var(--ghs-global-fontsize));
     }
 
     .bottom-spacer {
@@ -238,7 +238,7 @@
 
   ghs-interactive-actions {
     position: absolute;
-    font-size: calc(var(--ghs-unit) * 1.5);
+    font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-global-fontsize));
     left: 0;
     width: 100%;
     bottom: 0;
@@ -278,14 +278,14 @@
     }
 
     .map-marker {
-      font-size: calc(var(--ghs-unit) * 6.5);
+      font-size: calc(var(--ghs-unit) * 6.5 * var(--ghs-global-fontsize));
     }
 
     .objective-marker {
       position: absolute;
       bottom: calc(var(--ghs-unit) * -1);
       right: calc(var(--ghs-unit) * -1);
-      font-size: calc(var(--ghs-unit) * 2.1);
+      font-size: calc(var(--ghs-unit) * 2.1 * var(--ghs-global-fontsize));
       z-index: 1;
     }
   }
@@ -352,8 +352,8 @@
 
       .value {
         font-family: var(--ghs-font-title);
-        font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor));
-        line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor));
+        font-size: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
+        line-height: calc(var(--ghs-unit) * 1.5 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
         color: var(--ghs-color-white);
         position: absolute;
         top: calc(var(--ghs-unit) * 2.1 * var(--ghs-text-factor));
@@ -385,7 +385,7 @@
     width: calc(var(--ghs-unit) * 5 * var(--ghs-text-factor));
     height: calc(var(--ghs-unit) * 5 * var(--ghs-text-factor));
     cursor: pointer;
-    font-size: calc(var(--ghs-unit) * 10 * var(--ghs-text-factor));
+    font-size: calc(var(--ghs-unit) * 10 * var(--ghs-text-factor) * var(--ghs-global-fontsize));
     color: var(--ghs-color-gray);
     filter: var(--ghs-filter-gray);
     stroke: var(--ghs-color-black);
@@ -484,11 +484,11 @@
       }
 
       .map-marker {
-        font-size: calc(var(--ghs-unit) * 5.2);
+        font-size: calc(var(--ghs-unit) * 5.2 * var(--ghs-global-fontsize));
       }
 
       .objective-marker {
-        font-size: calc(var(--ghs-unit) * 1.8);
+        font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-global-fontsize));
       }
     }
 
@@ -546,11 +546,11 @@
         }
 
         .map-marker {
-          font-size: calc(var(--ghs-unit) * 3.2);
+          font-size: calc(var(--ghs-unit) * 3.2 * var(--ghs-global-fontsize));
         }
 
         .objective-marker {
-          font-size: calc(var(--ghs-unit) * 1.2);
+          font-size: calc(var(--ghs-unit) * 1.2 * var(--ghs-global-fontsize));
         }
       }
 
@@ -565,7 +565,7 @@
           }
 
           .name {
-            font-size: calc(var(--ghs-unit) * 3);
+            font-size: calc(var(--ghs-unit) * 3 * var(--ghs-global-fontsize));
             white-space: initial;
           }
         }

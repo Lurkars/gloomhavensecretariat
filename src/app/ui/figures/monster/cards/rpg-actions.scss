@@ -14,7 +14,7 @@
   background: linear-gradient(var(--ghs-color-darkred), #2a0800);
   color: var(--ghs-color-white);
   font-family: var(--ghs-font-normal);
-  font-size: calc(var(--ghs-unit) * 1.8);
+  font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-global-fontsize));
 
   .speeds {
     display: flex;
@@ -29,12 +29,12 @@
       padding: calc(var(--ghs-unit) * 0.4) 0;
       cursor: pointer;
       font-family: var(--ghs-font-title);
-      font-size: calc(var(--ghs-unit) * 2.2);
+      font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-global-fontsize));
       color: var(--ghs-color-gray);
       border-bottom: calc(var(--ghs-unit) * 0.25) solid transparent;
 
       .initiative {
-        font-size: calc(var(--ghs-unit) * 2.8);
+        font-size: calc(var(--ghs-unit) * 2.8 * var(--ghs-global-fontsize));
       }
 
       &:hover {
@@ -72,17 +72,17 @@
         align-items: baseline;
         gap: calc(var(--ghs-unit) * 0.6);
         font-family: var(--ghs-font-title);
-        font-size: calc(var(--ghs-unit) * 2);
+        font-size: calc(var(--ghs-unit) * 2 * var(--ghs-global-fontsize));
         color: var(--ghs-color-red);
 
         .elite-label {
-          font-size: calc(var(--ghs-unit) * 1.4);
+          font-size: calc(var(--ghs-unit) * 1.4 * var(--ghs-global-fontsize));
           color: var(--ghs-color-yellow);
         }
       }
 
       .action-content {
-        font-size: calc(var(--ghs-unit) * 2.2);
+        font-size: calc(var(--ghs-unit) * 2.2 * var(--ghs-global-fontsize));
 
         ::ng-deep > .actions {
           flex-direction: row;
@@ -137,7 +137,7 @@
     background-color: var(--ghs-color-white);
     color: var(--ghs-color-black);
     font-family: var(--ghs-font-title);
-    font-size: calc(var(--ghs-unit) * 1.8);
+    font-size: calc(var(--ghs-unit) * 1.8 * var(--ghs-global-fontsize));
     cursor: pointer;
     opacity: 0.6;
 
@@ -158,17 +158,17 @@
 
     &.type {
       padding: 0 calc(var(--ghs-unit) * 0.6);
-      font-size: calc(var(--ghs-unit) * 1.6);
+      font-size: calc(var(--ghs-unit) * 1.6 * var(--ghs-global-fontsize));
     }
 
     &.small.type {
-      font-size: calc(var(--ghs-unit) * 1.3);
+      font-size: calc(var(--ghs-unit) * 1.3 * var(--ghs-global-fontsize));
     }
 
     &.small {
       min-width: calc(var(--ghs-unit) * 1.9);
       height: calc(var(--ghs-unit) * 1.9);
-      font-size: calc(var(--ghs-unit) * 1.4);
+      font-size: calc(var(--ghs-unit) * 1.4 * var(--ghs-global-fontsize));
       cursor: default;
       opacity: 1;
     }
@@ -208,11 +208,11 @@
       background-color: transparent;
 
       .action-label {
-        font-size: calc(var(--ghs-unit) * 2.6);
+        font-size: calc(var(--ghs-unit) * 2.6 * var(--ghs-global-fontsize));
       }
 
       .action-content {
-        font-size: calc(var(--ghs-unit) * 2.8);
+        font-size: calc(var(--ghs-unit) * 2.8 * var(--ghs-global-fontsize));
       }
     }
   }
