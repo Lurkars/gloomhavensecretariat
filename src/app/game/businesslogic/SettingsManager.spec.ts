@@ -62,6 +62,7 @@ describe('SettingsManager', () => {
     it('loads the settings and labels for the help without edition data and game', async () => {
       vi.spyOn(storageManager, 'init').mockRejectedValue(new Error('no storage'));
       vi.spyOn(storageManager, 'read').mockRejectedValue(new Error('no storage'));
+      const stateInit = vi.spyOn(gameManager.stateManager, 'init');
       const fetchSpy = vi
         .spyOn(window, 'fetch')
         .mockImplementation((input: RequestInfo | URL) =>
@@ -77,7 +78,7 @@ describe('SettingsManager', () => {
       expect(labelManager.getLabel('help')).toBe('Help');
       expect(fetchSpy.mock.calls.map(([input]) => input.toString()).filter((url) => url.includes('/assets/data/'))).toEqual([]);
       expect(gameManager.editionManager.editionData).toEqual([]);
-      expect(gameManager.stateManager.ready).toBeFalsy();
+      expect(stateInit).not.toHaveBeenCalled();
     });
   });
 
