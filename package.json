@@ -36,6 +36,8 @@
     "postbuild": "node ./scripts/post-build.js",
     "pretest": "node ./scripts/build-data.js",
     "test": "ng test",
+    "pretest:shuffle": "node ./scripts/build-data.js",
+    "test:shuffle": "ng test --watch=false --runner-config vitest-shuffle.config.mts",
     "e2e": "playwright test -c e2e/multiuser",
     "help:screenshots": "playwright test -c e2e/help-screenshots",
     "lint": "eslint \"src/**/*.{ts,html}\"",
