@@ -70,7 +70,9 @@ export class HelpStandaloneComponent implements OnInit {
       await this.router.navigate(this.path(legacy), { replaceUrl: true });
     }
     this.topicId.set(this.route.snapshot.paramMap.get('topic') || undefined);
-    if (!gameManager.stateManager.ready) {
+    if (this.helpOnly) {
+      await settingsManager.initHelp();
+    } else if (!gameManager.stateManager.ready) {
       try {
         await storageManager.init();
       } catch {

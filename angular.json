@@ -103,6 +103,7 @@
                   "with": "src/environments/environment.help.ts"
                 }
               ],
+              "browser": "src/main.help.ts",
               "outputPath": {
                 "base": "dist/help",
                 "browser": ""

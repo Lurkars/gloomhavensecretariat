@@ -2,9 +2,9 @@
 
 ## [Latest Online Version](https://gloomhaven-secretariat.de)
 
-## [Help & User Guide](https://help.gloomhaven-secretariat.de)
-
 [![Publish Latest Online Version](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/latest.yml/badge.svg)](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/latest.yml) [![Build and Publish Release](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/release.yml/badge.svg)](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/release.yml) [![Publish Docker Image](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/publish-docker-image.yml/badge.svg)](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/publish-docker-image.yml)
+
+## [Help & User Guide](https://help.gloomhaven-secretariat.de)
 
 <img width="776" alt="image" src="./resources/Screenshot.png">
 

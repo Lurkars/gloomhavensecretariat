@@ -24,6 +24,7 @@ export class SettingsManager {
   settings: Settings = new Settings();
   locales: string[] = ['en', 'de', 'fr', 'ko', 'es', 'it', 'zh_Hans', 'zh_Hant', 'ru', 'pt', 'pl', 'th'];
   development: boolean = false;
+  private localeUpdates: number = 0;
   debugManager: DebugManager = debugManager;
 
   async init(development: boolean) {
@@ -63,6 +64,16 @@ export class SettingsManager {
     gameManager.triggerUiChange();
   }
 
+  async initHelp() {
+    try {
+      await storageManager.init();
+    } catch {
+      // fallback to local storage
+    }
+    await this.loadSettings();
+    gameManager.triggerUiChange();
+  }
+
   async loadSettings() {
     let loadDefault = false;
     try {
@@ -93,7 +104,7 @@ export class SettingsManager {
       }
     }
 
-    this.updateLocale(this.settings.locale);
+    await this.updateLocale(this.settings.locale);
 
     await this.applyInitial();
   }
@@ -380,14 +391,15 @@ export class SettingsManager {
   }
 
   async updateLocale(locale: string) {
-    labelManager.label = {};
+    const update = ++this.localeUpdates;
+    const label = {};
 
     await fetch('./assets/locales/' + locale + '.json')
       .then((response) => {
         return response.json();
       })
       .then((data) => {
-        labelManager.label = labelManager.merge(labelManager.label, true, data);
+        labelManager.merge(label, true, data);
       })
       .catch((error: Error) => {
         console.error('Invalid locale: ' + locale, error);
@@ -401,7 +413,7 @@ export class SettingsManager {
           return response.json();
         })
         .then((data) => {
-          labelManager.label = labelManager.merge(labelManager.label, false, data);
+          labelManager.merge(label, false, data);
         })
         .catch((error: Error) => {
           console.error('Invalid locale: ' + locale, error);
@@ -409,6 +421,10 @@ export class SettingsManager {
         });
     }
 
+    if (update !== this.localeUpdates) {
+      return;
+    }
+    labelManager.label = label;
     labelManager.label.data = {};
     for (const editionData of gameManager.editionManager.editionData) {
       labelManager.loadDataLabel(editionData);

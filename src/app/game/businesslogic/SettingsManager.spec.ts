@@ -1,4 +1,4 @@
-import { gameManager, labelManager, settingsManager } from 'src/app/game/businesslogic/Managers';
+import { gameManager, labelManager, settingsManager, storageManager } from 'src/app/game/businesslogic/Managers';
 import { EditionData } from 'src/app/game/model/data/EditionData';
 import { ScenarioData } from 'src/app/game/model/data/ScenarioData';
 import { Settings } from 'src/app/game/model/Settings';
@@ -31,6 +31,53 @@ describe('SettingsManager', () => {
       fetchSpy.mockResolvedValue({ ok: true, json: () => Promise.resolve({ edition: 'fh' }) } as Response);
       expect((await gameManager.editionManager.loadEditionData('./assets/data/fh.json'))?.edition).toBe('fh');
       expect(gameManager.editionManager.failedEditionDataUrls).toEqual([]);
+    });
+  });
+
+  describe('updateLocale / initHelp', () => {
+    const response = (data: any) => ({ ok: true, json: () => Promise.resolve(data) }) as Response;
+
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it('keeps the labels of the latest locale update when an older one finishes later', async () => {
+      let resolveOld: (value: Response) => void = () => {};
+      vi.spyOn(window, 'fetch').mockImplementation((input: RequestInfo | URL) =>
+        input.toString().endsWith('/de.json')
+          ? new Promise<Response>((resolve) => (resolveOld = resolve))
+          : Promise.resolve(response({ help: 'Help' }))
+      );
+
+      const old = settingsManager.updateLocale('de');
+      await settingsManager.updateLocale('en');
+      labelManager.merge(labelManager.label, true, { help: { topic: { undo: { '': 'Undo' } } } });
+      resolveOld(response({ help: 'Hilfe' }));
+      await old;
+
+      expect(labelManager.label.help.topic.undo['']).toBe('Undo');
+      expect(labelManager.getLabel('help')).toBe('Help');
+    });
+
+    it('loads the settings and labels for the help without edition data and game', async () => {
+      vi.spyOn(storageManager, 'init').mockRejectedValue(new Error('no storage'));
+      vi.spyOn(storageManager, 'read').mockRejectedValue(new Error('no storage'));
+      const fetchSpy = vi
+        .spyOn(window, 'fetch')
+        .mockImplementation((input: RequestInfo | URL) =>
+          Promise.resolve(
+            input.toString().endsWith('/en.json')
+              ? response({ help: 'Help' })
+              : ({ ok: false, json: () => Promise.reject(new Error('not found')) } as Response)
+          )
+        );
+
+      await settingsManager.initHelp();
+
+      expect(labelManager.getLabel('help')).toBe('Help');
+      expect(fetchSpy.mock.calls.map(([input]) => input.toString()).filter((url) => url.includes('/assets/data/'))).toEqual([]);
+      expect(gameManager.editionManager.editionData).toEqual([]);
+      expect(gameManager.stateManager.ready).toBeFalsy();
     });
   });
 
