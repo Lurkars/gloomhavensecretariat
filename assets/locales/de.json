@@ -2017,6 +2017,7 @@
       "abilityCards": "Nicht alle Charaktere mit Fertigkeitskarten haben ihre Karten gewählt oder die Karte für ihre lange Rast verloren!",
       "active": "Es waren noch nicht alle Figuren am Zug. Trotzdem die Runde beenden?",
       "battleGoals": "Es haben noch nicht alle Charaktere ein Kampfziel ausgewählt. Trotzdem die Runde starten?",
+      "battleGoalsReminder": "Haben alle Charaktere ein Kampfziel ausgewählt? Trotzdem die Runde starten?",
       "challenges": "Es wurden noch nicht alle Herausforderungskarten gezogen. Trotzdem die Runde starten?",
       "confirm": "Bestätigen",
       "confirmFailed": "Szenario mit Niederlage beenden",
@@ -2732,6 +2733,10 @@
       "": "Immer Angriffsmodifikatordeck für Verbündete",
       "hint": "Das Angriffsmodifikatordeck für Verbündete immer anzeigen"
     },
+    "alwaysBattleGoalsReminder": {
+      "": "Immer Kampfziele Erinnerung",
+      "hint": "Zeigt vor der ersten Runde eines Szenarios eine Erinnerung, die Kampfziele zu wählen, auch ohne %settings.battleGoals%."
+    },
     "alwaysEnableEnhancements": {
       "": "Verbesserungen immer aktivieren",
       "hint": "Alle Voraussetzungen für Fertigkeitsverbesserungen ignorieren, sodass sie immer verfügbar sind."
@@ -3043,6 +3048,7 @@
       "": "Debug Einstellung/Werkzeuge",
       "logServerMessages": "Servermeldungen protokollieren",
       "rightClick": "Rechtsklick immer erlauben",
+      "textSelection": "Textauswahl immer erlauben",
       "soundboardSounds": {
         "": "Soundboard",
         "hint": "Sounds des Soundboards. Einen Sound per ID und URL (z.B. https://example.com/sound.ogg) hinzufügen. Diese Einstellung sollte zwischen allen Clients synchronisiert werden, da Sounds über ihre Position in der Liste abgespielt werden.",
@@ -3220,6 +3226,10 @@
       "hint": "Aktiviere automatisch die letzte Monster Durchtränkung für alle Szenarien."
     },
     "gh2eRules": "Glommhaven 2te Edition",
+    "globalFontsize": {
+      "": "Schriftgröße",
+      "hint": "Größe aller Texte einstellen. Kästen behalten ihre Größe, große Werte können das Layout brechen."
+    },
     "helperDefaults": {
       "": "Orig. Helper Einstellungen anwenden"
     },
@@ -3369,9 +3379,6 @@
       "": "Rundenzeit",
       "hint": "Zeigt die Zeit für die Runde und zwischen den Runden neben dem Ziehen Button an."
     },
-    "scenarioNumberInput": {
-      "": "Numerische Szenario Eingabe"
-    },
     "scenarioRewards": {
       "": "Belohnungen von Szenario anwenden",
       "hint": "Automatische Belohnungen für Szenario anwenden: Gold, XP etc. an die entsprechenden Charaktere"
@@ -3415,6 +3422,10 @@
     "sortFigures": {
       "": "Figuren sortieren",
       "hint": "Automatische Sortieren der Figuren. Falls deaktiviert, muss die Reihenfolge manuell über Drag'n'Drop festgelegt werden."
+    },
+    "standaloneInitiativeAutomatic": {
+      "": "Automatisch",
+      "hint": "Sende die Initiative, sobald die zweite Ziffer oder die lange Rast eingegeben ist, ohne Bestätigung."
     },
     "standeeShieldRetaliate": {
       "": "Schild und Vergeltung",

@@ -1,0 +1,1 @@
+import{bt as R}from"./main-KKMHL7PS.js";export{R as BattleGoalSetupDialog};

@@ -2017,6 +2017,7 @@
       "abilityCards": "Not all characters with ability cards selected their cards or chose the card to lose for their long rest!",
       "active": "Not all figures are done yet. End round anyway?",
       "battleGoals": "Not all characters chose a Battle Goal. Start round anyway?",
+      "battleGoalsReminder": "Did all characters choose a Battle Goal? Start round anyway?",
       "challenges": "Not all Challenge cards are drawn yet. Start round anyway?",
       "confirm": "Confirm",
       "confirmFailed": "Finish Scenario with failure",
@@ -2732,6 +2733,10 @@
       "": "Always Attack Modifier Deck for allies",
       "hint": "Always show the Attack Modifier Deck for allies"
     },
+    "alwaysBattleGoalsReminder": {
+      "": "Always Battle Goals Reminder",
+      "hint": "Show a reminder to choose Battle Goals before the first round of a scenario, even without %settings.battleGoals%."
+    },
     "alwaysEnableEnhancements": {
       "": "Always enable Enhancements",
       "hint": "Ignore all requirements for enhancements, so they are always available."
@@ -3043,6 +3048,7 @@
       "": "Debug Settings/Tools",
       "logServerMessages": "Log Server Messages",
       "rightClick": "Always enable Right-Click",
+      "textSelection": "Always enable text selection",
       "soundboardSounds": {
         "": "Soundboard",
         "hint": "Sounds of the soundboard. Add a sound by id and URL (e.g. https://example.com/sound.ogg). Sync this setting across clients, as sounds are played by their position in the list.",
@@ -3220,6 +3226,10 @@
       "hint": "Always apply the last Monster Imbuent setting to all scenarios."
     },
     "gh2eRules": "Gloomhaven 2nd Edition",
+    "globalFontsize": {
+      "": "Font size",
+      "hint": "Set the size of all texts. Boxes keep their size, so large values can break the layout."
+    },
     "helperDefaults": {
       "": "Apply default Helper settings"
     },
@@ -3369,9 +3379,6 @@
       "": "Round Clock",
       "hint": "Show the time for the round and in-between next to the draw button."
     },
-    "scenarioNumberInput": {
-      "": "Scenario Number Input"
-    },
     "scenarioRewards": {
       "": "Apply Scenario Rewards",
       "hint": "Automatically apply scenario rewards: give gold, XP etc. to characters"
@@ -3415,6 +3422,10 @@
     "sortFigures": {
       "": "Sort figures",
       "hint": "Automatically sort figures. If disabled, the order must be set manually via Drag'n'Drop."
+    },
+    "standaloneInitiativeAutomatic": {
+      "": "Automatic",
+      "hint": "Send the initiative as soon as the second digit or the long rest is entered, without confirming."
     },
     "standeeShieldRetaliate": {
       "": "Shield and Retaliate",

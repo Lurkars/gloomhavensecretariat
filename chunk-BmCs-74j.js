@@ -1,0 +1,1 @@
+import{C,w as v}from"./chunk-9LdpdimJ.js";import"./main-KKMHL7PS.js";export{v as createArchitectureServices};
