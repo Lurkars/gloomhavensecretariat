@@ -2,6 +2,8 @@
 
 ## [Latest Online Version](https://gloomhaven-secretariat.de)
 
+## [Help & User Guide](https://help.gloomhaven-secretariat.de)
+
 [![Publish Latest Online Version](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/latest.yml/badge.svg)](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/latest.yml) [![Build and Publish Release](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/release.yml/badge.svg)](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/release.yml) [![Publish Docker Image](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/publish-docker-image.yml/badge.svg)](https://github.com/Lurkars/gloomhavensecretariat/actions/workflows/publish-docker-image.yml)
 
 <img width="776" alt="image" src="./resources/Screenshot.png">
@@ -11,6 +13,7 @@
 ## Table of Contents
 
 - [Introduction](#introduction)
+- [Help](#help)
 - [Support me](#support-me)
 - [Current Features](#current-features)
 - [Contributing](#contributing)
@@ -40,12 +43,18 @@ An extensive settings menu ensures highly individual customization to suit all r
 
 _Gloomhaven Secretariat_ is open-source software built with [Angular](https://angular.io/) and is open for the community to actively [contribute](./CONTRIBUTING.md) ideas, suggestions and of course feedback and bug fixes. You can also help [translating](#translating) the app.
 
-A basic user guide is available [online](https://help.gloomhaven-secretariat.de).
-
 > SPOILER WARNING:
 > The `label/spoiler` folder in the `data` folders, and therefore the final edition data files in the releases in the `./assets/data` folder, contain spoilers by including the appropriate label.
 >
 > [More information about spoilers in this repository](https://github.com/Lurkars/gloomhavensecretariat/discussions/103)
+
+## Help
+
+The [GHS Help](https://help.gloomhaven-secretariat.de) explains every part of the app, from [what GHS does](https://help.gloomhaven-secretariat.de/introduction) and [your first scenario](https://help.gloomhaven-secretariat.de/firstScenario) to campaign, outpost, settings and [keyboard shortcuts](https://help.gloomhaven-secretariat.de/keyboard), with screenshots and a search.
+
+The same help is built into the app: open it in the main menu, or with the help icons in many dialogs, which open the matching topic. In the app, the menus and dialogs named in the help texts are links that open them directly, while the help stays open.
+
+The help is currently available in English and German, other languages can be [translated on Weblate](https://i18n.gloomhaven-secretariat.de/engage/gloomhavensecretariat/).
 
 ## Support me
 
@@ -117,7 +126,8 @@ A basic user guide is available [online](https://help.gloomhaven-secretariat.de)
   - PWA for installation on all devices!
   - Synchronise state (+ settings) with [GHS Server](https://github.com/Lurkars/ghs-server)
   - Manage permissions for different clients with [GHS Server](https://github.com/Lurkars/ghs-server)
-  - [Keyboard Shortcuts](./resources/keyboard-shortcuts.md)
+  - In-app [help](#help) with search, screenshots and links into the app
+  - [Keyboard Shortcuts](https://help.gloomhaven-secretariat.de/keyboard)
   - Load custom JSON edition data for custom content!
   - Edit monster attack modifier and monster ability decks (support for Diviner class mechanics): reveal cards, remove cards, rearrange cards
   - Support for Frosthaven loot deck (including enhancements) and town guard deck

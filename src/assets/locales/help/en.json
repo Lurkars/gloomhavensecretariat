@@ -20,7 +20,7 @@
         "what": "Gloomhaven Secretariat (GHS) is a companion app for Gloomhaven, Frosthaven and the other games of the series. It replaces the bookkeeping of the board game: HP dials, condition tokens, initiative, monster ability and attack modifier decks, element discs and the sheets. Map tiles and standees stay on the table, the ability cards of the characters too, unless you play them in GHS.",
         "does": "<ul><li><b>During a scenario</b> GHS adds the monsters of each room, calculates their stats for the scenario level, draws monster ability and attack modifier cards, sorts the turn order and handles conditions and elements.</li><li><b>Between scenarios</b> it keeps the party and character sheets, unlocks scenarios and characters, applies the rewards and manages the Frosthaven outpost.</li></ul>",
         "own": "You decide how much GHS does: almost every feature and automation can be switched off in %settings%, from tracking only HP and the monster decks up to the complete campaign. Your game is saved in this browser without an account, a server shares it between several devices.",
-        "help": "This help explains every part of GHS. The %game.gameIcon:help% icons in many dialogs open the matching topic. Dark buttons open the described menu or dialog in GHS, the help stays open behind it. Continue with your first scenario."
+        "help": "This help explains every part of GHS. The %game.gameIcon:help% icons in many dialogs open the matching topic. Highlighted names of menus and dialogs and the dark buttons open them in GHS, the help stays open behind them. Continue with your first scenario."
       },
       "firstScenario": {
         "": "Your first scenario",
